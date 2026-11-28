@@ -15,6 +15,7 @@ export const HARNESS_SECTIONS = [
   "phase2-concepts",
   "phase3-outfits",
   "phase4-quality",
+  "preference-sweep",
   "input-parity",
   "fixture-expectations",
   "adversarial",

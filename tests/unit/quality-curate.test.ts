@@ -34,7 +34,7 @@ describe("curation with the default threshold", () => {
   it("accepts every template fixture as is, with no revisions and no calls", async () => {
     for (const s of scenarios) {
       const c = await run(s.id);
-      expect(c.engineVersion).toBe("recommend-0.2");
+      expect(c.engineVersion).toBe("recommend-0.3");
       expect(c.quality?.revisedRoles).toEqual([]);
       expect(c.quality?.lowConfidence).toEqual([]);
       expect(c.diagnostics.curation).toMatchObject({ mode: "none", modelCalls: 0 });
@@ -203,7 +203,7 @@ describe("calibration sheets", () => {
       env: { ...process.env, LOG_LEVEL: "silent" },
     });
     expect(readFileSync(join(out, "calibration-sheet.csv"), "utf8").trim().split("\n")).toHaveLength(4);
-    expect(readFileSync(join(out, "calibration-key.csv"), "utf8")).toMatch(/rubric-0\.1,recommend-0\.2/);
+    expect(readFileSync(join(out, "calibration-key.csv"), "utf8")).toMatch(/rubric-0\.1,recommend-0\.3/);
     expect(JSON.parse(readFileSync(join(out, "summary.json"), "utf8")).quality).toMatchObject({ outfits: 3 });
   }, 30_000);
 });

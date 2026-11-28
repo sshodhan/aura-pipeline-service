@@ -9,7 +9,11 @@
  * revises weak ones once: with the model writer (default 1 call) when the
  * outfits came from a model, otherwise with a template rewrite (no call). A
  * request therefore makes at most 5 model calls by default.
- * Phase 5's HTTP route and any batch runner are meant to call this.
+ *
+ * A style the person asked for is shown first even when it does not handle the
+ * weather: its weather gaps come back as `weatherAdvice`, and template-built
+ * `weatherAlternatives` follow it (src/engine/weather-alternatives.ts; no model
+ * calls). Phase 5's HTTP route and any batch runner are meant to call this.
  *
  * Pure and key-free; models, if any, are injected through the writers.
  */
@@ -18,6 +22,7 @@ import type { KnowledgeStore } from "../knowledge/store";
 import { composeOutfits, DEFAULT_MAX_OUTFIT_CALLS } from "./compose";
 import { parseContext } from "./context";
 import { curateCollection, DEFAULT_MAX_CURATION_CALLS } from "./curate";
+import { buildWeatherAlternatives, weatherAdvice } from "./weather-alternatives";
 import { DEFAULT_MAX_MODEL_CALLS, evidenceForWriter, planStyleDirections } from "./plan";
 import { RECOMMEND_ENGINE_VERSION, RECOMMENDATION_SCHEMA_VERSION, type RecommendationCollection } from "./outfit-types";
 import type { OutfitWriter } from "./outfit-writer";
@@ -76,6 +81,7 @@ export async function recommend(input: unknown, store: KnowledgeStore, options: 
       recommendations: [],
       validation: { concepts: plan.validation, outfits: null },
       quality: null,
+      weatherAlternatives: [],
       errors: plan.errors,
       diagnostics: { concepts: plan.diagnostics, outfits: null, curation: null, totalModelCalls: plan.diagnostics.modelCalls, latencyMs: Date.now() - startedAt },
     };
@@ -109,15 +115,18 @@ export async function recommend(input: unknown, store: KnowledgeStore, options: 
   // still returns outfits, but never as "ok": the unmet checks of the final outfits are reported instead.
   const validation = curated?.validation ?? composed.validation;
   const unmet = validation.issues.map((i) => `${i.role ?? "collection"}: ${i.code}${i.constraint ? ` (${i.constraint})` : ""}: ${i.message}`);
+  const weatherAlternatives = await buildWeatherAlternatives({ ...composeInput, outfits, validation, asOf, idPrefix: (plan.contextFingerprint ?? "request").slice(0, 8) });
   return {
     ...base,
     status: !validation.passed ? "constraints_unmet" : plan.status === "fallback" || composed.fellBack ? "fallback" : "ok",
     recommendations: plan.concepts.map((concept) => {
       const quality = curated?.quality.assessments.find((a) => a.role === concept.role);
-      return { role: concept.role, concept, outfit: outfits.find((o) => o.role === concept.role)!, ...(quality ? { quality } : {}) };
+      const advice = weatherAdvice(concept.role, validation);
+      return { role: concept.role, concept, outfit: outfits.find((o) => o.role === concept.role)!, ...(quality ? { quality } : {}), ...(advice ? { weatherAdvice: advice } : {}) };
     }),
     validation: { concepts: plan.validation, outfits: validation },
     quality: curated?.quality ?? null,
+    weatherAlternatives,
     errors: unmet,
     diagnostics: {
       concepts: plan.diagnostics,

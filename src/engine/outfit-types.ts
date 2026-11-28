@@ -16,7 +16,7 @@ import type { CollectionQuality, CurationDiagnostics, QualityAssessment } from "
 import type { CollectionDiagnostics, CollectionValidation, ConceptRole, ConstraintCode, DirectionSelection, InterpretedContext, StyleConcept } from "./types";
 import { ROLES } from "./types";
 
-export const RECOMMEND_ENGINE_VERSION = "recommend-0.2";
+export const RECOMMEND_ENGINE_VERSION = "recommend-0.3";
 export const RECOMMENDATION_SCHEMA_VERSION = "1.0";
 
 /** Garments per outfit: footwear plus a top and bottom (or a dress) at minimum. */
@@ -116,6 +116,11 @@ export interface OutfitIssue {
 export interface OutfitValidation {
   passed: boolean;
   issues: OutfitIssue[];
+  /**
+   * Weather gaps on a style the person asked for: shown as advice, never failures, and
+   * followed by weather-ready alternatives (BUG-20261128-d915). Empty otherwise.
+   */
+  advisories: OutfitIssue[];
   /** Core slots (top or dress, bottom, outerwear, footwear) whose garment type differs, per pair. */
   differingCoreSlots: { a: ConceptRole; b: ConceptRole; slots: number }[];
 }
@@ -130,6 +135,39 @@ export interface Recommendation {
   outfit: OutfitSpec;
   /** Phase 4 rubric assessment; absent when curation is off. */
   quality?: QualityAssessment;
+  /**
+   * Present only on a look the person asked for whose garments do not handle the weather: the gaps
+   * as plain advice. The look is still shown first; `weatherAlternatives` follow it.
+   */
+  weatherAdvice?: WeatherAdvice;
+}
+
+export interface WeatherAdvice {
+  /** One sentence for the client, e.g. "This look isn't built for today's weather: …". */
+  note: string;
+  gaps: { constraint: ConstraintCode | null; category: GarmentDraft["category"] | null; message: string }[];
+}
+
+export const WEATHER_ALTERNATIVE_KINDS = ["weather_ready", "weather_first"] as const;
+export type WeatherAlternativeKind = (typeof WEATHER_ALTERNATIVE_KINDS)[number];
+
+/**
+ * An extra suggestion shown after a requested look that does not handle the weather (never instead of it):
+ * - weather_ready: the same style, with only the pieces that miss the weather taken from the closest
+ *   aesthetic's vocabulary;
+ * - weather_first: the aesthetic that best suits today's weather, not already among the three looks.
+ * Every alternative passes every outfit check, weather included. Template-built; no model calls.
+ */
+export interface WeatherAlternative {
+  kind: WeatherAlternativeKind;
+  /** The role of the requested look this follows. */
+  follows: ConceptRole;
+  concept: StyleConcept;
+  outfit: OutfitSpec;
+  /** One sentence for the client: what this option changes and why. */
+  note: string;
+  /** Garment types taken from other aesthetics' vocabularies (weather_ready). */
+  borrowed: string[];
 }
 
 /**
@@ -154,6 +192,8 @@ export interface RecommendationCollection {
   validation: { concepts: CollectionValidation | null; outfits: OutfitValidation | null };
   /** Phase 4 rubric scores and curation decisions; null when curation is off or nothing was composed. */
   quality: CollectionQuality | null;
+  /** Weather-appropriate follow-ups to a requested look the weather does not suit; empty otherwise. */
+  weatherAlternatives: WeatherAlternative[];
   errors: string[];
   diagnostics: {
     concepts: CollectionDiagnostics;

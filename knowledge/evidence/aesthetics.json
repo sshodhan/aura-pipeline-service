@@ -1475,7 +1475,7 @@
     ],
     "editorialStatus": "provisional",
     "editorialReview": {
-      "lastReviewedAt": "2026-10-18",
+      "lastReviewedAt": "2026-11-28",
       "reviewedBy": "claude (draft for human editorial review)"
     },
     "profile": {
@@ -1613,8 +1613,7 @@
             5
           ],
           "protects": [
-            "cold",
-            "wind"
+            "cold"
           ]
         },
         {
@@ -1825,7 +1824,7 @@
         }
       ]
     },
-    "knowledgeVersion": "fashion-2026-10.3"
+    "knowledgeVersion": "fashion-2026-11.1"
   },
   {
     "id": "ar-streetwear",
@@ -2664,7 +2663,7 @@
     ],
     "editorialStatus": "provisional",
     "editorialReview": {
-      "lastReviewedAt": "2026-10-18",
+      "lastReviewedAt": "2026-11-28",
       "reviewedBy": "claude (draft for human editorial review)"
     },
     "profile": {
@@ -2823,8 +2822,7 @@
             3
           ],
           "protects": [
-            "cold",
-            "wind"
+            "cold"
           ]
         },
         {
@@ -2980,7 +2978,7 @@
         }
       ]
     },
-    "knowledgeVersion": "fashion-2026-10.3"
+    "knowledgeVersion": "fashion-2026-11.1"
   },
   {
     "id": "ar-quiet-luxury",

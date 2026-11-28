@@ -17,8 +17,10 @@ import type { RecommendationContext } from "../baseline/fixtures";
 import type { TextGenerationModel } from "../pipeline/core/generate-outfits";
 import type { GarmentOption, GarmentProtection } from "../knowledge/schema";
 import type { KnowledgeHit, KnowledgeStore } from "../knowledge/store";
-import { GARMENT_PATTERNS as P, climateDistance, templateUsable } from "./garments";
+import { GARMENT_PATTERNS as P, climateDistance, protectsAgainst, templateUsable } from "./garments";
+import { CLIMATE_BANDS } from "../knowledge/schema";
 import { OCCASION_LABEL, capitalize, composePalette, list, mentionsAny } from "./palette";
+import { aestheticDistance } from "./directions";
 import { buildOutfitPrompt, parseOutfitResponse } from "./outfit-prompt";
 import { classifyColor } from "./colors";
 import { garmentDraftSchema, outfitDraftSchema, type GarmentDraft, type OutfitDraft } from "./outfit-types";
@@ -32,6 +34,12 @@ export interface TemplateHint {
   maxAccents?: number;
   /** Use neutrals of one temperature only. */
   neutralTemperature?: "warm" | "cool";
+  /**
+   * Weather-ready rewrite of a requested style (src/engine/weather-alternatives.ts): where this
+   * aesthetic's own garments cannot meet the weather, take the piece from another aesthetic's
+   * vocabulary (closest aesthetic first) and keep the aesthetic's own garments everywhere else.
+   */
+  borrowWeatherPieces?: boolean;
 }
 
 /** Revision feedback: codes, roles and field or category names only. */
@@ -121,6 +129,19 @@ interface Choice {
   color: string;
 }
 
+/** Garments of every other aesthetic, with how far that aesthetic is from this one (0–1), for borrowing. */
+function borrowable(store: KnowledgeStore, aesthetic: string): { g: GarmentOption; distance: number }[] {
+  const records = store.query({ types: ["aesthetic_reference"], includeExpired: true }).map((h) => h.evidence);
+  const self = records.find((e) => e.aesthetics[0] === aesthetic);
+  const profiled = (e: (typeof records)[number]) => ({ aesthetic: e.aesthetics[0]!, evidenceId: e.id, title: e.title, profile: e.profile!, silhouettes: e.silhouettes, materials: e.materials });
+  return records
+    .filter((e) => e !== self && e.profile)
+    .flatMap((e) => {
+      const distance = self?.profile ? aestheticDistance(profiled(self), profiled(e)) : 1;
+      return (e.profile!.garments ?? []).filter(templateUsable).map((g) => ({ g, distance }));
+    });
+}
+
 export class TemplateOutfitWriter implements OutfitWriter {
   readonly mode = "template" as const;
   readonly modelId = null;
@@ -140,6 +161,11 @@ export class TemplateOutfitWriter implements OutfitWriter {
     const profile = record.profile!;
     const options = (profile.garments ?? []).filter(templateUsable);
     const hint = request.templateHints?.[concept.role];
+    // A requested style is dressed even in weather it does not claim (BUG-20261128-d915): when every
+    // climate it claims is two or more bands away, its own garments are allowed, nearest climate first.
+    const band = (c: string) => CLIMATE_BANDS.indexOf(c as (typeof CLIMATE_BANDS)[number]);
+    const reach = Math.min(...profile.climates.map((c) => Math.abs(band(c) - band(s.climate))));
+    const relaxClimate = s.preferredAesthetics.includes(concept.aesthetic) && reach > 1;
 
     const rain = codes.has("rain_protection") || codes.has("snow_protection");
     const cold = codes.has("insulation") || codes.has("snow_protection");
@@ -147,15 +173,15 @@ export class TemplateOutfitWriter implements OutfitWriter {
     const outerNeeds: GarmentProtection[] = [...(rain ? ["rain" as const] : []), ...(cold ? ["cold" as const] : []), ...(codes.has("wind_protection") ? ["wind" as const] : [])];
 
     const [lo, hi] = s.formalityBand;
-    const score = (g: GarmentOption, needs: GarmentProtection[]): number | null => {
+    const score = (g: GarmentOption, needs: GarmentProtection[], relax = relaxClimate): number | null => {
       const cd = climateDistance(g, s.climate);
-      if (cd > 1) return null;
+      if (cd > 1 && !relax) return null;
       const overlaps = g.formality[0] <= hi && g.formality[1] >= lo;
       const gap = overlaps ? 0 : g.formality[1] < lo ? lo - g.formality[1] : g.formality[0] - hi;
       if (gap > (s.strictFormality ? 0 : 1)) return null;
       const t = `${g.type} ${g.material}`;
-      let v = (cd === 0 ? 4 : 1) + (overlaps ? 2 : 0) + (g.formality[0] <= s.targetFormality && s.targetFormality <= g.formality[1] ? 2 : 0);
-      for (const n of needs) if ((g.protects ?? []).includes(n)) v += 3;
+      let v = (cd === 0 ? 4 : 1 - 2 * (cd - 1)) + (overlaps ? 2 : 0) + (g.formality[0] <= s.targetFormality && s.targetFormality <= g.formality[1] ? 2 : 0);
+      for (const n of needs) if (protectsAgainst(g, n)) v += 3;
       if (codes.has("performance")) v += (P.technical.test(t) || P.athleticFootwear.test(t) ? 4 : -2) - (P.heavy.test(t) ? 6 : 0);
       if ((s.climate === "warm" || s.climate === "hot") && g.category !== "footwear" && g.category !== "accessory" && P.heavy.test(t)) v -= 6;
       if (s.climate === "cold" && LIGHT_FABRIC.test(t)) v -= 3;
@@ -164,15 +190,30 @@ export class TemplateOutfitWriter implements OutfitWriter {
       return v;
     };
     // Weather needs are a hard filter whenever some garment meets them all; otherwise the closest scores best.
-    const best = (pred: (g: GarmentOption) => boolean, needs: GarmentProtection[] = []): GarmentOption | null => {
-      const eligible = options.filter((g) => pred(g) && score(g, needs) !== null);
-      const meeting = eligible.filter((g) => needs.every((n) => (g.protects ?? []).includes(n)));
+    const pick = (pool: GarmentOption[], pred: (g: GarmentOption) => boolean, needs: GarmentProtection[], relax: boolean, bias = (_g: GarmentOption) => 0) => {
+      const eligible = pool.filter((g) => pred(g) && score(g, needs, relax) !== null);
+      const meeting = eligible.filter((g) => needs.every((n) => protectsAgainst(g, n)));
       let top: { g: GarmentOption; v: number } | null = null;
       for (const g of meeting.length > 0 ? meeting : eligible) {
-        const v = score(g, needs);
-        if (v !== null && (!top || v > top.v)) top = { g, v };
+        const v = score(g, needs, relax)! + bias(g);
+        if (!top || v > top.v) top = { g, v };
       }
       return top?.g ?? null;
+    };
+    // What the weather asks of a piece: its protections, and nothing heavy (and something breathable) in the heat.
+    const meetsWeather = (g: GarmentOption | null, needs: GarmentProtection[]) => {
+      if (!g || !needs.every((n) => protectsAgainst(g, n)) || climateDistance(g, s.climate) > 1) return false;
+      if (!codes.has("breathable") || g.category === "footwear" || g.category === "accessory") return true;
+      const t = `${g.type} ${g.material}`;
+      return !P.heavy.test(t) && (g.layer === "mid" || g.layer === "outer" || P.breathable.test(t));
+    };
+    const borrowPool = hint?.borrowWeatherPieces ? borrowable(store, concept.aesthetic) : [];
+    const best = (pred: (g: GarmentOption) => boolean, needs: GarmentProtection[] = []): GarmentOption | null => {
+      const own = pick(options, pred, needs, relaxClimate);
+      if (borrowPool.length === 0 || meetsWeather(own, needs)) return own;
+      // Weather-ready: the closest aesthetic's piece that meets the weather (never relaxed).
+      const borrowed = pick(borrowPool.filter((b) => meetsWeather(b.g, needs)).map((b) => b.g), pred, needs, false, (g) => -4 * (borrowPool.find((b) => b.g === g)?.distance ?? 1));
+      return borrowed ?? own;
     };
 
     // Slots: base top, bottom and footwear always; layers and accessories as the weather asks.
@@ -195,8 +236,8 @@ export class TemplateOutfitWriter implements OutfitWriter {
     take("bottom", best((g) => g.category === "bottom"));
     const footNeeds: GarmentProtection[] = [...(rain ? ["rain" as const] : []), ...(codes.has("snow_protection") ? ["cold" as const] : [])];
     take("footwear", best((g) => g.category === "footwear" && (!codes.has("snow_protection") || P.snowFootwear.test(g.type)), footNeeds) ?? best((g) => g.category === "footwear", footNeeds));
-    if (codes.has("sun_protection")) take("accessory", best((g) => g.category === "accessory" && (g.protects ?? []).includes("sun"), ["sun"]));
-    else if (cold) take("accessory", best((g) => g.category === "accessory" && (g.protects ?? []).includes("cold"), ["cold"]));
+    if (codes.has("sun_protection")) take("accessory", best((g) => g.category === "accessory" && protectsAgainst(g, "sun"), ["sun"]));
+    else if (cold) take("accessory", best((g) => g.category === "accessory" && protectsAgainst(g, "cold"), ["cold"]));
 
     for (const p of picks) {
       if (!used.has(p.option.category)) used.set(p.option.category, new Set());
@@ -283,6 +324,7 @@ export class TemplateOutfitWriter implements OutfitWriter {
   private why(c: Choice, concept: StyleConcept, request: OutfitWriteRequest): string {
     const s = request.interpreted.signals;
     const g = c.option;
+    // For a vocabulary garment protectsAgainst() is its tags, so phrase them in their authored order.
     const protects = (g.protects ?? []).map((p) => PROTECTION_PHRASE[p]);
     switch (c.slot) {
       case "top":

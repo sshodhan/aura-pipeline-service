@@ -59,8 +59,12 @@ describe("outfit validator: negative cases", () => {
   it("keeps heavy fabrics out of the heat and asks for shade in the sun", async () => {
     const { outfits, check } = await setup("austin-teen-hangout-hot");
     expect(check(outfits).passed).toBe(true);
-    const heavy = editGarment(outfits, "best_bet", "top", { type: "chunky wool sweater", name: "white chunky wool sweater", material: "wool" });
+    const heavy = editGarment(outfits, "adjacent", "top", { type: "chunky wool sweater", name: "white chunky wool sweater", material: "wool" });
     expect(check(heavy).issues.some((i) => i.code === "missing_constraint" && i.constraint === "breathable")).toBe(true);
+    // The best bet is the style the person asked for ("creative"): the same weather gap is advice, not a failure.
+    const requested = check(editGarment(outfits, "best_bet", "top", { type: "chunky wool sweater", name: "white chunky wool sweater", material: "wool" }));
+    expect(requested.passed).toBe(true);
+    expect(requested.advisories.some((i) => i.role === "best_bet" && i.constraint === "breathable")).toBe(true);
     const noShade = without(outfits, "adjacent", (g) => g.category === "accessory");
     expect(check(noShade).issues.some((i) => i.code === "missing_constraint" && i.constraint === "sun_protection")).toBe(true);
     const risky = editGarment(outfits, "exploration", "top", { details: "sheer panel at the back" });

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { buildOutfitPrompt } from "../../src/engine/outfit-prompt";
 import { outfitDraftSchema } from "../../src/engine/outfit-types";
-import { ModelOutfitWriter, TemplateOutfitWriter } from "../../src/engine/outfit-writer";
+import { ModelOutfitWriter, TemplateOutfitWriter, type OutfitWriter } from "../../src/engine/outfit-writer";
 import { recommend } from "../../src/engine/recommend";
 import { ModelConceptWriter, TemplateConceptWriter } from "../../src/engine/writer";
 import { regionForScenario } from "../../src/knowledge/coverage";
@@ -126,16 +126,24 @@ describe("template outfits from model-written concepts", () => {
   });
 });
 
-describe("hard constraints the template cannot meet", () => {
+describe("hard constraints that fail", () => {
   it("are reported as constraints_unmet with their issues, never as ok", async () => {
+    // A non-weather hard check (completeness) fails on every look: still constraints_unmet.
     const s = scenario("chicago-work-snow");
-    const context = { ...s.context, preferences: { ...s.context.preferences, preferredAesthetics: ["romantic"] } };
-    const c = await recommend(context, store, { conceptWriter: new TemplateConceptWriter(), outfitWriter: new TemplateOutfitWriter(), asOf: AS_OF, region: regionForScenario(s) });
-    expect(c.recommendations[0]?.concept.aesthetic).toBe("romantic");
+    const template = new TemplateOutfitWriter();
+    const shoeless: OutfitWriter = {
+      mode: "template",
+      modelId: null,
+      async write(request) {
+        const r = await template.write(request);
+        return { ...r, drafts: r.drafts!.map((d) => ({ ...d, garments: d.garments.filter((g) => g.category !== "footwear") })) };
+      },
+    };
+    const c = await recommend(s.context, store, { conceptWriter: new TemplateConceptWriter(), outfitWriter: shoeless, asOf: AS_OF, region: regionForScenario(s), curate: false });
     expect(c.validation.outfits?.passed).toBe(false);
     expect(c.status).toBe("constraints_unmet");
     expect(c.recommendations).toHaveLength(3);
-    expect(c.errors.join("\n")).toMatch(/best_bet: missing_constraint \(rain_protection\)/);
+    expect(c.errors.join("\n")).toMatch(/best_bet: incomplete_outfit/);
     // The benchmark fixtures are unaffected.
     expect((await recommend(s.context, store, { conceptWriter: new TemplateConceptWriter(), outfitWriter: new TemplateOutfitWriter(), asOf: AS_OF, region: regionForScenario(s) })).status).toBe("ok");
   });
