@@ -2,11 +2,12 @@
 
 **Status:** Phase 3 of [`FASHION_INTELLIGENCE_DESIGN.md`](./FASHION_INTELLIGENCE_DESIGN.md).
 
-- **Engine version:** `recommend-0.1` (concept stage `concepts-0.1`); reads
-  knowledge release `fashion-2026-10.3`. Phase 4 adds curation after this
-  stage and bumps the engine to `recommend-0.2`
-  ([`QUALITY_CURATION.md`](./QUALITY_CURATION.md)); with `curate: false` the
-  output below is unchanged, byte for byte.
+- **Engine version:** `recommend-0.3` (concept stage `concepts-0.1`); reads
+  knowledge release `fashion-2026-11.1`. Phase 4 added curation after this
+  stage (`recommend-0.2`, [`QUALITY_CURATION.md`](./QUALITY_CURATION.md));
+  `recommend-0.3` adds weather advice and weather alternatives (§5a). With
+  `curate: false` the outfits below are unchanged, byte for byte, and on the 20
+  benchmark fixtures `recommend-0.3` returns the same looks as `recommend-0.2`.
 - **What it does:** dresses each of Phase 2's three style concepts as a
   complete outfit. Each garment has a category, layer, type, color, material,
   fit, silhouette and a reason. Each outfit adds layering, proportion, color
@@ -29,7 +30,7 @@
 recommend(context)
   └─ planStyleDirections   Phase 2: interpret → select 3 aesthetics → write concepts → validate (≤2 model calls)
   └─ composeOutfits        Phase 3: dress each concept → validate → one revision → template fallback (≤2 model calls)
-  └─ RecommendationCollection   recommendations[3] = {role, concept, outfit} + validation + diagnostics
+  └─ RecommendationCollection   recommendations[3] = {role, concept, outfit} + weatherAlternatives + validation + diagnostics
 ```
 
 Composition is a **separate stage**. It has its own call budget, its own
@@ -75,18 +76,20 @@ prompts, as they are in the consumer app today.
   `insufficient_knowledge`. `fallback` if either stage fell back.
   `constraints_unmet` if the final outfits still fail a hard check: they are
   returned, with each unmet check in `errors`, and must not be shown as valid.
-  The usual cause is a stated aesthetic whose garment vocabulary cannot cover
-  the weather (for example a romantic best bet in snow with no water-resistant
-  coat): 11 of 220 benchmark scenario × preferred-aesthetic pairs today. The
-  20 fixtures are unaffected;
+  A requested look's weather gaps are advice (§5), not hard failures, so they
+  never cause this status; before `recommend-0.3` they did, for 11 of 220
+  benchmark scenario × preferred-aesthetic pairs;
 - `requestId`, `contextFingerprint`, `asOf`, `interpreted`, `selection`;
-- `recommendations[3]`;
-- `validation: {concepts, outfits}`, `errors`;
+- `recommendations[3]`, each `{role, concept, outfit, weatherAdvice?}`;
+- `weatherAlternatives[]` (§5a), empty unless a requested look has weather
+  advice;
+- `validation: {concepts, outfits}`, where `outfits` adds `advisories` beside
+  `issues`; `errors`;
 - `diagnostics: {concepts, outfits, totalModelCalls, latencyMs}`.
 
 ---
 
-## 3. Garment vocabularies (knowledge release `fashion-2026-10.3`)
+## 3. Garment vocabularies (knowledge release `fashion-2026-11.1`)
 
 Every aesthetic profile now has `garments[]`: 193 options across the 11
 aesthetics, Aura editorial and provisional
@@ -95,6 +98,27 @@ aesthetics, Aura editorial and provisional
 - `category`, `type`, `material`, `fit` and `layer`;
 - the `climates` and `formality` range it suits;
 - what weather it `protects` against: `rain`, `wind`, `cold` or `sun`.
+
+**One definition of protection** (since 2026-11-28, BUG-20261128-386c).
+`protectsAgainst(garment, need, index?)` in `src/engine/garments.ts` is the
+only place that decides whether a garment protects against rain, wind, cold or
+sun. The template, the coverage rule, the validator and the e2e harness's
+fixture expectations all call it.
+
+- **A vocabulary garment** (a `GarmentOption`, or a written garment whose
+  `type` is in the vocabulary index, `garmentIndex(store)`) is judged by its
+  `protects` tags. The tags are the editorial record, so they are the truth.
+- **A garment a model invented** is judged by its wording: water-resistant
+  materials and rain footwear for rain, insulating materials for cold,
+  wind-resistant shells for wind, a hat or sunglasses for sun.
+- Before this, the checker read wording only, and disagreed with the tags on 12
+  garments. 8 were coats tagged for wind (wool, quilted, shearling-lined).
+  Two of them lost the tag in the review below, and the other 6 now pass in
+  windy weather. The remaining 4 pass on wording but have no tag
+  (BUG-20261128-684c, an editorial review).
+- Release `fashion-2026-11.1` removed `wind` from two open, unfastened coats
+  whose tag was wrong: romantic's soft wool wrap coat and bohemian's wool
+  blanket coat.
 
 **Coverage rule.** `garmentCoverageGaps` in `src/engine/garments.ts` is
 tested for all 11 aesthetics. For every climate and formality level an
@@ -137,6 +161,16 @@ defaults.
   (`composePalette`, `src/engine/palette.ts`): avoided colors are removed, a
   stated preferred color becomes the top's color, and footwear stays neutral.
 - **Fit.** A requested fit is applied to the top, bottom and outer layer.
+- **A requested style in weather it doesn't claim.** When the aesthetic is a
+  stated preference and every climate it claims is two or more bands from
+  today's, its own garments are still used, nearest climate first
+  (`relaxClimate`). The look is the person's; its weather gaps become advice
+  (§5).
+- **Borrowing** (`TemplateHint.borrowWeatherPieces`, used only for the
+  weather-ready alternative in §5a). A slot whose own pick doesn't meet the
+  weather takes the closest aesthetic's piece that does (nearest by
+  `aestheticDistance`), never relaxed on climate. Every other slot keeps the
+  aesthetic's own garment.
 
 It runs in tests and local runs, and is the fallback. **It makes no claim to
 editorial quality.**
@@ -176,6 +210,33 @@ The checks are deterministic and structural:
 | `evidence_not_provided` / `unsupported_claim` / `minor_safety` | As in Phase 2: cited ids were provided; no city or trend claims without evidence; age-appropriate for minors |
 | `outfit_schema` | Every outfit conforms to the published draft schema (lengths, enums, required fields). Model output is parsed against it already; this also covers template output, whose text is built from concept text and is held to the schema's limits |
 
+**Weather checks on a requested look are advice** (since 2026-11-28,
+BUG-20261128-d915). An outfit whose aesthetic is a stated preference is the
+person's request:
+
+- its weather issues (`missing_outer_layer`, and `missing_constraint` for rain,
+  snow, insulation, wind, warm or light layer, breathable or sun) go to
+  `validation.outfits.advisories`, not `issues`;
+- they never make the collection `constraints_unmet`;
+- each such look carries `weatherAdvice` (§5a).
+
+Every other check still applies to it, and every check, weather included,
+still applies to the other looks and to the alternatives.
+
+Advice is for gaps the style can't fill, not for a piece the writer left out
+(BUG-20261128-abfb):
+
+- **Model drafts.** A passing model draft whose requested look has advisories
+  gets the stage's revision, with their codes, and the version with fewer is
+  kept. This stays within the stage's 2 calls.
+- **Template drafts** need no revision: the template already picks a
+  weather-meeting garment whenever the style has one.
+- **Curation** never keeps a revision that adds an advisory.
+
+`outfitIssues(outfit, input)` runs every per-outfit check (schema, completeness,
+weather, occasion, colors, names, reasons, fit, evidence, safety) on one outfit.
+`validateOutfits` uses it for each look, and the alternatives use it too.
+
 **What this does not judge.**
 
 - Whether a garment is well chosen, colors harmonize, proportions flatter or
@@ -184,6 +245,58 @@ The checks are deterministic and structural:
 - The rubric and curation are Phase 4
   ([`QUALITY_CURATION.md`](./QUALITY_CURATION.md)); human calibration is
   Phase 6.
+
+---
+
+## 5a. Weather alternatives (`src/engine/weather-alternatives.ts`)
+
+**The rule** is the owner's: "just like in a store, the attendee will always
+first show you what you asked and then follow up with something that is more
+appropriate but they never not listen to the customer."
+
+**What the collection carries.** When a requested look has weather advisories:
+
+- **The look stays first and unchanged.** `recommendations[i].weatherAdvice`
+  holds a plain note and the gaps: `{note, gaps: [{constraint, category,
+  message}]}`. The note reads "This is the style you asked for. It isn't built
+  for today's rain and cold, so weather-ready options follow it."
+- **`weatherAlternatives[]` follow it**, up to two per requested look, in
+  this order:
+  - **`weather_ready`**: the same concept, rewritten by the template with
+    borrowing on (§4). Only the pieces that miss the weather come from a close
+    style. `borrowed` lists them, and the note says which. Its outfit id is
+    `<concept id>-weather-ready`.
+  - **`weather_first`**: the aesthetic that best suits today's weather. It must
+    be eligible, fully suit the climate (`climateFit` 1) and not already be one
+    of the three looks. It gets a template concept (validated like any concept)
+    and a template outfit. Its concept id is `<fingerprint>-weather-first`.
+- Each alternative has `kind`, `follows` (the role of the look it follows),
+  `concept`, `outfit`, `note` and `borrowed`.
+
+**Guarantees.**
+
+- **Only on a real gap.** With no weather advisories, `weatherAlternatives` is
+  empty and no look has `weatherAdvice`. That covers all 20 benchmark fixtures.
+- **Every alternative passes every outfit check**, weather included
+  (`outfitIssues`). One that doesn't is dropped, never returned. For
+  `weather_first`, up to three candidates are tried in fit order.
+- **No model calls.** Both alternatives are template-built, so the 5-call
+  budget is unchanged.
+- **The rubric does not score them.** Curation (Phase 4) scores and revises
+  the three looks only. Alternatives are built after curation, from the final
+  looks.
+
+**Measured** (the e2e `preference-sweep`, every scenario × every aesthetic
+stated, 220 requests, template writers):
+
+- 197 show the stated style first. The other 23 are formality, not weather,
+  and an open decision (BUG-20261128-29df).
+- None is `constraints_unmet`; before this change 11 were.
+- 14 carry weather advice, and each gets both alternatives (28 in all).
+
+**Not judged.** Whether the borrowed piece suits the look, or whether the
+weather-first style is the one a stylist would pick. Template wording makes no
+editorial claim.
 
 ---
 
@@ -261,7 +374,8 @@ All of the following is **Implemented**:
 | Use | API |
 |---|---|
 | Full recommendations for a context | `recommend(context, store, {conceptWriter, outfitWriter, asOf, region?, maxModelCallsPerStage?})` |
-| Hard checks to separate from subjective scoring | `validateCollection` (concepts) and `validateOutfits` (outfits), with typed issue codes |
+| Hard checks to separate from subjective scoring | `validateCollection` (concepts) and `validateOutfits` (outfits), with typed issue codes; `outfitIssues` for one outfit |
+| Weather protection | `protectsAgainst(garment, need, garmentIndex(store))`, the one definition |
 | Distinctness signal | `differingCoreSlots(a, b)` and `validation.outfits.differingCoreSlots` |
 | Per-stage diagnostics for cost and latency gates | `diagnostics.concepts`, `diagnostics.outfits`, `totalModelCalls` |
 | Keyless runs | the template writers, `runRecommendScenarios`, `npm run recommend` |

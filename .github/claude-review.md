@@ -71,9 +71,12 @@ a command. Name the regression guard.
 - [ ] Fixture parity: `npm run concepts` and `npm run recommend` compared
   before and after, with timing and diagnostics stripped. The result is stated
   (LESSON-20261128-c5be).
-- [ ] The scenario × preferred-aesthetic sweep was run, and the failures it
-  found are fixed or filed (LESSON-20261128-2ed4). For now it's a script; it
-  becomes a harness check with BUG-20261128-d915.
+- [ ] The scenario × preferred-aesthetic sweep passed (the e2e
+  `preference-sweep` section), and anything new it lists as needing a person
+  is fixed or filed (LESSON-20261128-2ed4).
+- [ ] A stated preference is shown first, and a gap it causes is advice in a
+  displayed field, with an alternative that passes every check
+  (LESSON-20261128-3828, ENGINEERING_GUIDELINES §1.10).
 - [ ] A generator and a checker of the same rule share one predicate
   (LESSON-20261128-135d).
 - [ ] A rule that cites a knowledge record measures what the record says

@@ -63,7 +63,10 @@ called by both, plus the knowledge coverage rule where it applies
 vocabulary garments and untagged model garments, choose between them inside
 that predicate, not in two copies.
 
-Known exception: §2.2.
+Weather protection is the worked example: `protectsAgainst(garment, need,
+index?)` in `src/engine/garments.ts` is called by the template, the coverage
+rule, the validator and the harness's fixture expectations. New protection logic goes through it; never test
+`g.protects` or `GARMENT_PATTERNS` directly for protection.
 
 ### 1.5 Budgets and fallbacks never loop
 
@@ -102,8 +105,9 @@ Known exception: §2.2.
   diagnostics stripped. State the result in the PR (LESSON-20261128-c5be).
 - When a change touches selection, composition, validation or the garment
   vocabulary, also sweep every scenario against every preferred aesthetic: 220
-  combinations today (LESSON-20261128-2ed4). The sweep becomes a harness check
-  with BUG-20261128-d915.
+  combinations today (LESSON-20261128-2ed4). The sweep is the e2e
+  `preference-sweep` section, so `npm run e2e` runs it; read its
+  needs-a-person entries too.
 
 ### 1.9 Every bug fix leaves a trace
 
@@ -114,6 +118,21 @@ A bug fix needs:
   mistake could recur elsewhere.
 
 The full loop is in `.github/claude-review.md` §2g.
+
+### 1.10 A stated preference comes first; gaps are advice
+
+When something the person asked for (a style today; later a fit, color or
+budget) can't meet a constraint, don't drop it or hide it
+(LESSON-20261128-3828). Return:
+
+- the requested result, first and unchanged;
+- the gap, as plain advice in a field the consumer displays (not only in
+  `selection.notes` or diagnostics);
+- at least one alternative that passes every check.
+
+The weather case is the worked example: `advisories`, `weatherAdvice` and
+`weatherAlternatives` (`docs/OUTFIT_COMPOSITION.md` §5a). Only the gap the
+request causes becomes advice. Every other hard check stays hard.
 
 ---
 
@@ -133,12 +152,16 @@ It's kept, behavior-preserved, for the Phase 0 baseline. Don't copy its
 patterns into `src/engine`. Don't fix its defects in passing either: they're
 documented, and changes there need their own PR.
 
-### 2.2 Weather protection defined twice
+### 2.2 Weather protection defined twice (resolved 2026-11-28)
 
-The template and the coverage rule read garment `protects` tags. The validator
-reads garment wording (`GARMENT_PATTERNS`). This is BUG-20261128-386c, open
-pending a decision. Don't add a third definition. New protection logic goes
-through whichever predicate that fix settles on.
+Fixed in BUG-20261128-386c: there is now one predicate, `protectsAgainst`
+(§1.4). The section is kept so its number stays stable. Two things are still
+open:
+
+- the wording rules for garments a model invents are loose (`boots` counts as
+  rain footwear) (BUG-20261128-684c);
+- stated styles the occasion rules out are still dropped silently
+  (BUG-20261128-29df). Don't copy that path for new preferences; follow §1.10.
 
 ### 2.3 Aspirational documents
 

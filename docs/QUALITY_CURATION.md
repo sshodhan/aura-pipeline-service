@@ -4,8 +4,18 @@
 The user approved it with two decisions: a **rules-only rubric** (no model
 judge) and **keep and flag** an outfit that is still weak after its revision.
 
-- **Versions:** engine `recommend-0.2` (Phase 3 was `recommend-0.1`); rubric
-  `rubric-0.1`; knowledge release `fashion-2026-10.3` (unchanged).
+- **Versions:** engine `recommend-0.3` (Phase 3 was `recommend-0.1`, Phase 4
+  `recommend-0.2`); rubric `rubric-0.1`; knowledge release `fashion-2026-11.1`.
+  `recommend-0.3` adds weather advice and weather alternatives
+  ([`OUTFIT_COMPOSITION.md`](./OUTFIT_COMPOSITION.md) §5a). The rubric and
+  curation are unchanged, and the scores below are unchanged on the 20
+  fixtures.
+- **Weather alternatives are not scored.** Curation scores and revises the
+  three looks only. Alternatives are built afterwards, from the final looks,
+  and must pass every outfit check instead. A requested look's weather gaps
+  are `advisories`, not hard checks, so they don't appear in `hardChecks`.
+  A revision is kept only if it adds no advisory, because the rubric doesn't
+  read weather protection (BUG-20261128-abfb).
 - **What it does:**
   - scores every outfit from 1 to 5 on four editorial dimensions, each score
     with its reasons;

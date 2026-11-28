@@ -11,7 +11,8 @@
  */
 
 import type { Scenario } from "../baseline/fixtures";
-import { GARMENT_PATTERNS as P, NOT_FORMAL, TOO_CASUAL, garmentText } from "../engine/garments";
+import { GARMENT_PATTERNS as P, NOT_FORMAL, TOO_CASUAL, garmentText, protectsAgainst, type GarmentIndex } from "../engine/garments";
+import type { GarmentProtection } from "../knowledge/schema";
 import type { OutfitSpec, RecommendationCollection } from "../engine/outfit-types";
 import { MINOR_UNSAFE } from "../engine/validate";
 import type { CheckStatus } from "./types";
@@ -27,13 +28,15 @@ type Verdict = { ok: boolean; detail?: string };
 interface Rule {
   name: string;
   pattern: RegExp;
-  check?: (c: RecommendationCollection, line: string) => Verdict;
+  check?: (c: RecommendationCollection, line: string, garments?: GarmentIndex) => Verdict;
 }
 
 const outfits = (c: RecommendationCollection) => c.recommendations.map((r) => r.outfit);
 const outers = (o: OutfitSpec) => o.garments.filter((g) => g.category === "outerwear" && g.layer === "outer");
 const footwear = (o: OutfitSpec) => o.garments.filter((g) => g.category === "footwear");
 const allText = (o: OutfitSpec) => o.garments.map(garmentText).join(" ");
+/** Weather protection through the engine's one definition (LESSON-20261128-135d): tags for vocabulary garments, wording otherwise. */
+const protects = (gs: OutfitSpec["garments"], need: GarmentProtection, garments?: GarmentIndex) => gs.some((g) => protectsAgainst(g, need, garments));
 
 /** Passes when every outfit passes; the detail names the roles that fail. */
 const every = (c: RecommendationCollection, pred: (o: OutfitSpec) => boolean, what: string): Verdict => {
@@ -85,21 +88,20 @@ const RULES: Rule[] = [
   {
     name: "rain",
     pattern: /water|rain/i,
-    check: (c) =>
-      every(c, (o) => P.water.test(outers(o).map(garmentText).join(" ")) && P.rainFootwear.test(footwear(o).map(garmentText).join(" ")), "water-resistant outer layer and rain-capable footwear"),
+    check: (c, _line, gi) => every(c, (o) => protects(outers(o), "rain", gi) && protects(footwear(o), "rain", gi), "water-resistant outer layer and rain-capable footwear"),
   },
   { name: "snow-footwear", pattern: /snow/i, check: (c) => every(c, (o) => P.snowFootwear.test(footwear(o).map(garmentText).join(" ")), "boots") },
   {
     name: "warmth",
     pattern: /insulated|warm (enough|outerwear)/i,
-    check: (c) => {
+    check: (c, _line, gi) => {
       const t = c.interpreted?.signals.temperatureC ?? 99;
       return t < 5
-        ? every(c, (o) => P.insulating.test(outers(o).map(garmentText).join(" ")), `insulating outer layer at ${t}°C`)
+        ? every(c, (o) => protects(outers(o), "cold", gi), `insulating outer layer at ${t}°C`)
         : every(c, (o) => o.garments.some((g) => g.layer === "mid" || g.layer === "outer"), `a warm layer at ${t}°C`);
     },
   },
-  { name: "wind", pattern: /wind/i, check: (c) => every(c, (o) => P.wind.test(outers(o).map(garmentText).join(" ")), "wind-resistant outer layer") },
+  { name: "wind", pattern: /wind/i, check: (c, _line, gi) => every(c, (o) => protects(outers(o), "wind", gi), "wind-resistant outer layer") },
   {
     name: "heat",
     pattern: /breathable|heat-appropriate|lightweight construction/i,
@@ -112,7 +114,7 @@ const RULES: Rule[] = [
         "breathable and nothing heavy"
       ),
   },
-  { name: "sun", pattern: /\bsun\b|sun-/i, check: (c) => every(c, (o) => o.garments.some((g) => g.category === "accessory" && P.sunShade.test(garmentText(g))), "hat or sunglasses") },
+  { name: "sun", pattern: /\bsun\b|sun-/i, check: (c, _line, gi) => every(c, (o) => protects(o.garments.filter((g) => g.category === "accessory"), "sun", gi), "hat or sunglasses") },
   { name: "layers", pattern: /layer/i, check: (c) => every(c, (o) => o.garments.some((g) => g.layer === "mid" || g.layer === "outer"), "a mid or outer layer") },
   {
     name: "formal",
@@ -168,13 +170,14 @@ const RULES: Rule[] = [
   },
 ];
 
-export function checkExpectations(scenario: Scenario, collection: RecommendationCollection): ExpectationResult[] {
+/** `garments` (the vocabulary index) lets weather rules judge vocabulary garments by their tags, as the validator does. */
+export function checkExpectations(scenario: Scenario, collection: RecommendationCollection, garments?: GarmentIndex): ExpectationResult[] {
   return scenario.expectedConstraints.map((expectation) => {
     const rule = RULES.find((r) => r.pattern.test(expectation));
     if (!rule) return { expectation, status: "manual", rule: "none", detail: "no deterministic check: needs a person" };
     if (!rule.check) return { expectation, status: "manual", rule: rule.name, detail: "needs a person" };
     if (collection.recommendations.length === 0) return { expectation, status: "fail", rule: rule.name, detail: `no recommendations (${collection.status})` };
-    const v = rule.check(collection, expectation);
+    const v = rule.check(collection, expectation, garments);
     return { expectation, status: v.ok ? "pass" : "fail", rule: rule.name, detail: v.detail };
   });
 }

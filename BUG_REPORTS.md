@@ -6,7 +6,7 @@ Filed: 2026-11-28
 
 ## Open-Bug Triage Index
 
-**Updated:** 2026-11-28 · **Open:** 3 (of 3 filed)
+**Updated:** 2026-11-28 · **Open:** 3 (of 6 filed)
 
 Aura's promise is a recommendation a person can trust and wear today. AGENTS.md
 puts it as **a compelling stylist before a personalized one**. Open bugs are
@@ -93,14 +93,14 @@ Medium or Low) orders rows within a tier. It never moves a bug across tiers.
 
 | ID | Sev | Bug | Status note |
 |----|-----|-----|-------------|
-| BUG-20261128-d915 | Medium | A stated style that cannot cover the day's weather gets no weather-appropriate option; the look is only reported as `constraints_unmet` | Open: owner decided 2026-11-28 to keep the stated style and add weather-appropriate alternatives |
-| BUG-20261128-386c | Medium | Two definitions of "wind-resistant": the template trusts garment tags, the checker reads garment wording, so tagged wool coats fail in windy weather | Blocked — Needs Decision: recommendation in the entry, awaiting the owner |
-| BUG-20261128-a9a4 | Low | Warm rain at a business occasion: classic-prep has no rain-capable shoe formal enough, so the template picks leather loafers | Open (Deferred): owner chose not to fix now, 2026-11-28 |
+| BUG-20261128-29df | Medium | A stated style the occasion's formality rules out is silently not shown first (23 of 220 sweep requests) | Blocked — Needs Decision: does the store-attendant rule extend to the occasion? Options in the entry |
+| BUG-20261128-a9a4 | Low | Warm rain at a business occasion: classic-prep has no rain-capable shoe formal enough, so the template picks leather loafers | Open (Deferred): owner chose not to fix now, 2026-11-28. Since `recommend-0.3` the gap is advice with a weather-ready alternative |
 
 ### P2 — Knowledge, contract and data integrity
 
 | ID | Sev | Bug | Status note |
 |----|-----|-----|-------------|
+| BUG-20261128-684c | Low | Four vocabulary garments pass the wording rules for a protection their tags don't claim; with tags now the truth, they need one editorial look | Blocked — Needs Decision: a tag review, provisional editorial judgment |
 
 ### P3 — Engineering and QA hygiene
 
@@ -126,6 +126,13 @@ check: "footwear is not suited to rain". The scenario is client meetings at
 leather penny loafers. Since 2026-11-27, `recommend()` returns this as
 `constraints_unmet` with the issue in `errors`, so it is reported, not
 silent.
+
+**Since 2026-11-28 (`recommend-0.3`, BUG-20261128-d915).** The classic-prep look is
+a stated preference, so its weather gap is advice, not a failure. The status
+is `ok`; the look carries `weatherAdvice`; and a `weather_ready` alternative
+follows it, swapping only the loafers for rubber-soled leather derbies borrowed
+from a close style. The knowledge gap itself is unchanged: classic-prep's own
+vocabulary still has no formal rain shoe.
 
 ### Root cause
 
@@ -164,8 +171,9 @@ wording.
 
 ### Regression guard
 
-To add with the fix: a coverage-rule test for climate × formality × rain, and
-the sweep as a harness check (planned with BUG-20261128-d915).
+To add with the fix: a coverage-rule test for climate × formality × rain. The
+sweep now exists as the e2e `preference-sweep` section; after the fix this
+request should carry no `weatherAdvice`.
 
 ### References
 
@@ -178,7 +186,7 @@ the sweep as a harness check (planned with BUG-20261128-d915).
 ## BUG-20261128-386c: Two definitions of "wind-resistant" make tagged wool coats fail in windy weather
 
 **Severity:** Medium
-**Status:** Blocked — Needs Decision
+**Status:** Fixed (2026-11-28)
 **Component:** `src/engine/outfit-validate.ts` (weather checks), `src/engine/garments.ts` (`GARMENT_PATTERNS.wind`), `src/engine/outfit-writer.ts` (template `protects` filter), `knowledge/evidence/aesthetics.json` (`protects` tags)
 
 ### Description
@@ -230,21 +238,73 @@ day. An open, belted wrap coat is the weakest claim.
 **Decision needed from the owner:** whether to accept "tags are the truth for
 vocabulary garments", and the result of the tag review.
 
+### Fix
+
+The owner accepted the recommendation on 2026-11-28 ("yes to both").
+
+- **One predicate.** `protectsAgainst(garment, need, index?)` in
+  `src/engine/garments.ts` is now the only definition.
+  - A `GarmentOption`, or a written garment whose `type` is in
+    `garmentIndex(store)`, is judged by its `protects` tags.
+  - Anything else (a garment a model invented) is judged by its wording.
+- **Every caller uses it.** The template's filter and scoring
+  (`outfit-writer.ts`), the coverage rule (`garmentCoverageGaps`) and the
+  validator's weather checks (`outfit-validate.ts`, via
+  `OutfitValidationInput.garments`) all call it. `compose.ts` and `curate.ts`
+  pass the index.
+- **Sibling found in the pre-PR sweep:** the e2e fixture-expectations rules
+  (`src/harness/expectations.ts`) were a fourth copy, reading wording only.
+  Their rain, warmth, wind and sun rules now call `protectsAgainst` with the
+  index too. They had passed on the fixtures, but they would have failed a
+  tagged wool coat that the validator accepts.
+- **Tag review**, knowledge release `fashion-2026-11.1`:
+  - The soft wool wrap coat (`ar-romantic`) loses `wind`. This is the one the
+    owner approved.
+  - **Extended beyond the approval:** the wool blanket coat (`ar-bohemian`)
+    also loses `wind`. It is the same kind of open, unfastened coat, so the
+    same reasoning applies. It is flagged in the PR for the owner to confirm
+    or reverse.
+  - The dense double-faced and longline wool coats keep `wind`.
+- **Measured.** Tags and wording had disagreed on 12 vocabulary garments,
+  counted at the slots the checker reads (outer layer for rain, cold and wind;
+  footwear for rain; accessory for sun).
+  - 8 were outer layers tagged for wind that failed the wording: wool,
+    quilted and shearling-lined coats. The review removed the tag from 2 of
+    them, the open coats. The other 6 now pass.
+  - The 4 that pass the wording but have no tag are now judged by their tags.
+    They are filed for review as BUG-20261128-684c.
+  - On the 20 fixtures the output is unchanged: concepts and recommendations
+    match `main`, apart from version labels.
+- **Result.** In windy Chicago, quiet-luxury (double-faced wool coat) and
+  artistic-minimal (longline wool coat) now pass the wind check. Romantic now
+  picks its own lightweight cotton trench, which is tagged for wind, instead of
+  the wrap coat. None of the three gets advice or alternatives.
+
 ### Regression guard
 
-To add with the fix: the tag-versus-check consistency test above, and the
-220-combination sweep (BUG-20261128-d915).
+`tests/unit/protection.test.ts`:
+
+- every vocabulary garment, for every need, gets the same answer as an option
+  and as a written draft, and that answer is its tags;
+- an invented garment is judged by its wording;
+- windy Chicago with quiet-luxury raises no wind issue or advisory;
+- the two reviewed coats are pinned to `protects: ["cold"]`;
+- every aesthetic still meets the coverage rule after the review;
+- the harness's wind expectation passes the tagged double-faced wool coat
+  (this test failed before the harness fix).
+
+The e2e `preference-sweep` runs all 220 combinations on every `npm test`.
 
 ### References
 
 Analysis on 2026-11-28 (gap 2 of the 11 failing combinations). Lesson:
-LESSON-20261128-135d.
+LESSON-20261128-135d. Follow-up: BUG-20261128-684c.
 
 ## BUG-20261128-d915: A stated style that cannot cover the weather gets no weather-appropriate option
 
 **Severity:** Medium
-**Status:** Open
-**Component:** `src/engine/recommend.ts`, `src/engine/compose.ts`, `src/engine/outfit-writer.ts`, `src/engine/directions.ts`, `docs/CONSUMER_INTEGRATION_CONTRACT.md`
+**Status:** Fixed (2026-11-28)
+**Component:** `src/engine/recommend.ts`, `src/engine/compose.ts`, `src/engine/outfit-writer.ts`, `src/engine/directions.ts`, `src/engine/weather-alternatives.ts`, `src/engine/outfit-validate.ts`, `docs/CONSUMER_INTEGRATION_CONTRACT.md`
 
 ### Description
 
@@ -288,14 +348,252 @@ weather-ready suggestions come after it, as offers.
    - `docs/OUTFIT_COMPOSITION.md`;
    - `docs/E2E_HARNESS.md`.
 
+### Fix
+
+Engine `recommend-0.3`. The owner approved the default proposal on 2026-11-28
+("yes to both").
+
+1. **Selection** (`directions.ts`). A stated preference whose formality suits
+   the occasion is the best bet even when its climates are far from today's.
+   Before, 9 of 220 were dropped with only a note. The note now says "kept as
+   the best bet although …". The other two directions still come only from
+   aesthetics that suit both formality and climate. Preferences the occasion
+   rules out are unchanged and filed as BUG-20261128-29df.
+2. **The template dresses it anyway** (`outfit-writer.ts`). When every climate
+   the requested aesthetic claims is two or more bands away, its own garments
+   are allowed, nearest climate first (`relaxClimate`).
+3. **Weather gaps are advice** (`outfit-validate.ts`). On an outfit whose
+   aesthetic is a stated preference, weather issues go to
+   `validation.outfits.advisories`. Every other check stays hard. The look
+   carries `weatherAdvice`, a plain note plus the gaps, and the status stays
+   `ok`.
+4. **Alternatives follow it** (`weather-alternatives.ts`, new). Up to two,
+   only when there's a weather gap:
+   - `weather_ready`: the same concept, with only the pieces that miss the
+     weather borrowed from the closest aesthetic (`borrowWeatherPieces`);
+   - `weather_first`: the best eligible aesthetic that fully suits the climate
+     and isn't already shown.
+   Each must pass every outfit check (`outfitIssues`), or it is dropped. Both
+   are template-built, so they add no model calls.
+5. **Docs:** `docs/OUTFIT_COMPOSITION.md` §5 and §5a,
+   `docs/STYLE_DIRECTIONS.md` §4, `docs/CONSUMER_INTEGRATION_CONTRACT.md`
+   A8.6 and A9, `docs/E2E_HARNESS.md` and `docs/QUALITY_CURATION.md`.
+
+**Measured** on the 220-request sweep:
+
+- 197 show the stated style first;
+- 0 are `constraints_unmet` (11 before);
+- 14 carry advice, each followed by both alternatives (28, all passing);
+- the 20 fixtures are unchanged: no advice and no alternatives.
+
 ### Regression guard
 
-To add with the fix: a harness sweep of every scenario × preferred aesthetic.
-Each combination must either pass, or keep the stated style first and offer at
-least one alternative that passes every check.
+- `tests/unit/weather-alternatives.test.ts`:
+  - romantic in Chicago snow comes first, `ok`, with advice;
+  - relaxed coastal in snow (every claimed climate far away) comes first;
+  - both alternatives are present, in order, and pass every check and the
+    schema;
+  - no extra model calls, including with a model writer;
+  - no alternatives on the 20 fixtures, or for a style that copes with the
+    weather;
+  - the formality case is pinned until BUG-20261128-29df is decided.
+- `tests/unit/outfit-validate.test.ts`: a requested best bet's heat gap is an
+  advisory, and the same gap on another look is a hard issue.
+- `tests/unit/outfit-model.test.ts`: `constraints_unmet` still fires on a hard
+  failure that isn't weather, such as a writer that leaves out footwear.
+- The e2e `preference-sweep` section (`src/harness/preferences.ts`) runs every
+  scenario × aesthetic and checks `shown-first`, `advice-not-failure` and
+  `alternatives`.
 
 ### References
 
 Analysis on 2026-11-28 (gap 1). The owner's decision: keep the requested
 style, and add more weather-appropriate suggestions for the client, shown after
-the requested look. Lesson: LESSON-20261128-3828.
+the requested look. Lesson: LESSON-20261128-3828. Follow-up:
+BUG-20261128-29df.
+
+## BUG-20261128-29df: A stated style the occasion's formality rules out is silently not shown first
+
+**Severity:** Medium
+**Status:** Blocked — Needs Decision
+**Component:** `src/engine/directions.ts` (`preferredPool`, `formalityFits`), `src/harness/preferences.ts` (`occasion-ruled-out`)
+
+### Description
+
+The store-attendant rule (BUG-20261128-d915) now keeps a stated style first
+whatever the weather. It does not do so when the occasion's formality rules
+the style out.
+
+The e2e `preference-sweep` finds 23 of 220 requests where this happens:
+
+| Scenario | Stated styles not shown first |
+|---|---|
+| `miami-formal-warm` (formal event) | bohemian, relaxed-coastal, rugged-utility, sport-luxe, streetwear |
+| `atlanta-work-storm` (client meetings, strict business) | bohemian, relaxed-coastal, rugged-utility, sport-luxe, streetwear |
+| `portland-gala-casual-lifestyle` (gala) | bohemian, relaxed-coastal, rugged-utility, sport-luxe, streetwear |
+| `seattle-active-cool` (athletic) | artistic-minimal, bohemian, classic-prep, eclectic-maximalist, quiet-luxury, relaxed-coastal, relaxed-metropolitan-tailoring, romantic |
+
+The only trace is a line in `selection.notes`: "stated preference X does not
+suit this context: formality …". The consumer contract doesn't display it, so
+the person asked for a style and got three others with no explanation.
+
+### Root cause
+
+`selectDirections` builds the best-bet pool from preferences with
+`formalityFits` (`directions.ts`). The 2026-11-28 change relaxed the climate
+filter for stated preferences, on the owner's weather rule. It deliberately
+left the formality filter alone, because the owner's decision named weather
+only.
+
+### Fix (proposed; needs the owner's decision)
+
+Formality is not the same as weather. Weather can be layered around: a
+romantic look plus a borrowed rain coat still works. A dress code often can't
+be: streetwear at a gala, or a silk romantic look for a run. Options:
+
+1. **Keep today's behavior, but say so.** Add a field like
+   `occasionAdvice: "You asked for streetwear; for a gala we led with X"` so
+   the person isn't ignored silently. This is the smallest change.
+2. **Show it first, dressed up or down** to the occasion's band, with its
+   occasion gaps as advice (the weather rule, applied to formality). This
+   needs garments in the right formality band, and many vocabularies have none
+   (for example, no gala-level streetwear). The template would fall back to
+   the nearest band, so the look might not suit the occasion.
+3. **Show it first only within one band** of the occasion, and use option 1
+   beyond that.
+
+Recommendation: option 1 now; consider option 3 once vocabularies have more
+formality range. Not decided; this waits for the owner.
+
+### Regression guard
+
+Today's behavior is pinned in `tests/unit/weather-alternatives.test.ts`
+("a requested style that does not suit the occasion …"). The sweep lists each
+case as needing a person (`occasion-ruled-out`). After the fix, update both
+to the decided rule.
+
+### References
+
+Found by the e2e `preference-sweep` on 2026-11-28. Related:
+BUG-20261128-d915 (the weather rule). Lesson: LESSON-20261128-3828.
+
+## BUG-20261128-684c: Four vocabulary garments pass the wording rules for a protection their tags don't claim
+
+**Severity:** Low
+**Status:** Blocked — Needs Decision
+**Component:** `knowledge/evidence/aesthetics.json` (garment `protects` tags), `src/engine/garments.ts` (`GARMENT_PATTERNS`)
+
+### Description
+
+Since BUG-20261128-386c, a vocabulary garment's tags are the truth for its
+protection. A comparison of tags against the old wording rules, over every
+vocabulary garment at the slots the checker reads (outer layer for rain, cold
+and wind; footwear for rain; accessory for sun), found 12 disagreements:
+
+- 8 were outer layers tagged for wind that failed the wording (wool, quilted
+  and shearling-lined coats). Release `fashion-2026-11.1` removed the tag from
+  the 2 open coats; the other 6 now pass, as intended.
+- 4 pass the wording but carry no tag, so they are now judged unprotected:
+
+| Aesthetic | Garment | Climates | Wording match | Tagged? |
+|---|---|---|---|---|
+| bohemian | suede ankle boots | cool, mild | `boots` → rain footwear | No `rain` |
+| bohemian | wide-brim felt hat | cool, mild | `brim`, `hat` → sun | No `sun` |
+| eclectic-maximalist | embroidered satin bomber | mild, warm | `bomber` → wind | No `wind` |
+| quiet-luxury | suede overshirt jacket | cool, mild | `suede` → wind | No `wind` |
+
+Nothing visible changed. The fixture outputs are identical, and no sweep check
+fails.
+
+### Root cause
+
+The tags were authored editorially, and the wording rules were written
+separately for model-written garments. Nothing compared the two until the
+predicates were merged.
+
+### Fix (proposed; editorial)
+
+One provisional editorial review of the four tags, in a knowledge release:
+
+- **Suede ankle boots:** leave untagged. Suede is a poor rain shoe; the
+  wording rule is too loose here.
+- **Wide-brim felt hat:** probably add `sun`. A wide brim shades, whatever the
+  climate.
+- **Satin bomber, suede overshirt:** a judgment call. Both close at the
+  front, but satin and suede are not shells.
+
+**Also review the wording rules,** which still judge garments a model invents.
+`boots` counts as rain footwear, and `suede` and `leather` as wind-resistant,
+so a model's "suede chelsea boots" would pass a rain check. That is not live
+(the model writer isn't deployed), and it predates this change.
+
+### Regression guard
+
+To add with the fix: pin the reviewed tags in `tests/unit/protection.test.ts`,
+as the 2026-11-28 coats are. If the wording rules change, add a case to
+"judges a garment a model invented by its wording".
+
+### References
+
+Found during the BUG-20261128-386c fix on 2026-11-28. Lesson:
+LESSON-20261128-135d.
+
+## BUG-20261128-abfb: Softening weather checks to advice let a model or a curation revision drop a rain coat from a requested look
+
+**Severity:** High
+**Status:** Fixed (2026-11-28)
+**Component:** `src/engine/compose.ts` (model revision loop), `src/engine/curate.ts` (`adopt`)
+
+### Description
+
+Found in this PR's own pre-PR review, before it merged, so it never shipped.
+Once a requested look's weather gaps became `advisories` (BUG-20261128-d915),
+two decisions that read only hard `issues` stopped seeing them:
+
+- **Compose.** A model draft whose requested best bet left out the rain coat
+  passed validation, so it was accepted without a revision. Quiet luxury has a
+  water-repellent coat, but the look came back `ok` with advice saying the
+  style "isn't built for" the rain. That is false: the writer left the coat
+  out, not the style.
+- **Curation.** A revision that scored higher on the rubric was kept even
+  though it swapped the requested look's water-repellent coat for a wool coat
+  that isn't rain-capable. The rubric doesn't read protection, and the hard
+  checks no longer failed.
+
+Before `recommend-0.3`, both were hard failures: the first was revised, and
+the second was rejected.
+
+### Root cause
+
+`validation.passed` meant two things: "safe to return" and "nothing left to
+fix". Moving weather gaps to advisories kept the first meaning, correctly,
+and silently dropped the second, for every caller that used `passed` to decide
+whether to revise or keep a revision.
+
+### Fix
+
+- **Compose.** A passing model draft with advisories gets the stage's
+  revision too, with their issue codes, and the version with fewer advisories
+  is kept. Template output is unaffected, because the template already picks a
+  weather-meeting garment whenever the style has one. The cost is at most the
+  stage's existing 2-call budget, so the 5-call cap holds.
+- **Curation.** A revision is kept only if it adds no advisory, as well as
+  passing the hard checks and scoring higher.
+
+Fixture output is unchanged, as are the sweep and the strict-threshold
+counts.
+
+### Regression guard
+
+`tests/unit/weather-alternatives.test.ts`, "a requested look's weather gap
+that its own style can fill". The case is `nyc-work-cold-rain` with quiet luxury:
+
+- a model draft without the rain coat is revised (2 calls, `missing_constraint`
+  in the revision prompt) and ends with no advice;
+- a curation revision that drops the rain coat is not kept.
+
+Both failed before the fix.
+
+### References
+
+Lesson: LESSON-20261128-d5f0. Related: BUG-20261128-d915.

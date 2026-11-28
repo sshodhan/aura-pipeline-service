@@ -10,13 +10,18 @@
  *
  * Keyword checks are heuristics: passing them shows each requirement is met
  * in words, not that the outfit is good. Quality is Phase 4.
+ *
+ * A style the person asked for is shown even when it can't handle the weather
+ * (BUG-20261128-d915): weather gaps on such an outfit are returned as
+ * `advisories`, not issues, and weather-ready alternatives follow it
+ * (src/engine/weather-alternatives.ts). Every other check stays hard.
  */
 
-import { GARMENT_PATTERNS as P, NOT_FORMAL, TOO_CASUAL, garmentText } from "./garments";
+import { GARMENT_PATTERNS as P, NOT_FORMAL, TOO_CASUAL, garmentText, protectsAgainst, type GarmentIndex } from "./garments";
 import { escapeRegex } from "./palette";
 import { HOLLOW, MINOR_UNSAFE, TREND_CLAIM, makesLocalClaim, words } from "./validate";
 import { MAX_GARMENTS, MIN_GARMENTS, outfitDraftSchema, type GarmentDraft, type OutfitDraft, type OutfitIssue, type OutfitValidation } from "./outfit-types";
-import { ROLES, type ConceptRole, type InterpretedContext, type StyleConcept } from "./types";
+import { ROLES, type ConceptRole, type ConstraintCode, type InterpretedContext, type StyleConcept } from "./types";
 
 export interface OutfitValidationInput {
   interpreted: InterpretedContext;
@@ -24,7 +29,26 @@ export interface OutfitValidationInput {
   providedEvidenceIds: string[];
   hasRegionalEvidence: boolean;
   hasContemporaryEvidence: boolean;
+  /** The garment vocabulary, so vocabulary garments are judged by their tags; without it, by wording only. */
+  garments?: GarmentIndex;
 }
+
+/** Constraints about the weather; on a requested style, these become advice rather than failures. */
+export const WEATHER_CONSTRAINTS: ReadonlySet<ConstraintCode> = new Set<ConstraintCode>([
+  "rain_protection",
+  "snow_protection",
+  "insulation",
+  "wind_protection",
+  "warm_layer",
+  "light_layer",
+  "breathable",
+  "sun_protection",
+]);
+
+export const isWeatherIssue = (i: OutfitIssue) => i.code === "missing_outer_layer" || (i.code === "missing_constraint" && i.constraint !== undefined && WEATHER_CONSTRAINTS.has(i.constraint));
+
+/** The person stated this outfit's aesthetic: their request wins over the weather. */
+const requested = (o: OutfitDraft, input: OutfitValidationInput) => input.interpreted.signals.preferredAesthetics.includes(o.aesthetic);
 
 /** Core slots compared for distinctness. A dress fills the top slot. */
 const CORE_SLOTS = ["top", "bottom", "outerwear", "footwear"] as const;
@@ -58,9 +82,7 @@ export function genericWhyReason(why: string): string | null {
 
 export function validateOutfits(drafts: OutfitDraft[], input: OutfitValidationInput): OutfitValidation {
   const issues: OutfitIssue[] = [];
-  const s = input.interpreted.signals;
-  const codes = new Set(input.interpreted.constraints.map((c) => c.code));
-  const provided = new Set(input.providedEvidenceIds);
+  const advisories: OutfitIssue[] = [];
   const add = (issue: OutfitIssue) => issues.push(issue);
 
   for (const role of ROLES) {
@@ -68,15 +90,44 @@ export function validateOutfits(drafts: OutfitDraft[], input: OutfitValidationIn
     if (count !== 1) add({ code: "outfit_coverage", role, message: `expected one ${role} outfit, found ${count}` });
   }
 
-  // The published contract: lengths, enums and required fields (template output is not parsed anywhere else).
   for (const o of drafts) {
-    const parsed = outfitDraftSchema.safeParse(o);
-    if (!parsed.success) {
-      for (const i of parsed.error.issues.slice(0, 3)) add({ code: "outfit_schema", role: o.role, message: `${i.path.join(".")}: ${i.message}` });
-    }
+    for (const issue of outfitIssues(o, input)) (requested(o, input) && isWeatherIssue(issue) ? advisories : issues).push(issue);
   }
 
-  for (const o of drafts) {
+  // Distinctness across the collection.
+  const differing: OutfitValidation["differingCoreSlots"] = [];
+  const byRole = (r: ConceptRole) => drafts.find((d) => d.role === r);
+  for (const [a, b] of [["best_bet", "adjacent"], ["best_bet", "exploration"], ["adjacent", "exploration"]] as [ConceptRole, ConceptRole][]) {
+    const oa = byRole(a);
+    const ob = byRole(b);
+    if (!oa || !ob) continue;
+    const slots = differingCoreSlots(oa, ob);
+    differing.push({ a, b, slots });
+    if (slots < MIN_DIFFERING_CORE_SLOTS) add({ code: "not_distinct_garments", role: b, message: `${a} and ${b} differ in only ${slots} core garment(s)` });
+  }
+
+  return { passed: issues.length === 0, issues, advisories, differingCoreSlots: differing };
+}
+
+/**
+ * Every check on one outfit on its own (no collection checks, no advice): what a
+ * weather alternative must pass. Its concept must be in `input.concepts`.
+ */
+export function outfitIssues(o: OutfitDraft, input: OutfitValidationInput): OutfitIssue[] {
+  const issues: OutfitIssue[] = [];
+  const s = input.interpreted.signals;
+  const codes = new Set(input.interpreted.constraints.map((c) => c.code));
+  const provided = new Set(input.providedEvidenceIds);
+  const add = (issue: OutfitIssue) => issues.push(issue);
+  const protects = (gs: GarmentDraft[], need: Parameters<typeof protectsAgainst>[1]) => gs.some((g) => protectsAgainst(g, need, input.garments));
+
+  // The published contract: lengths, enums and required fields (template output is not parsed anywhere else).
+  const parsed = outfitDraftSchema.safeParse(o);
+  if (!parsed.success) {
+    for (const i of parsed.error.issues.slice(0, 3)) add({ code: "outfit_schema", role: o.role, message: `${i.path.join(".")}: ${i.message}` });
+  }
+
+  {
     const role = o.role;
     const concept = input.concepts.find((c) => c.role === role);
     if (concept && o.aesthetic !== concept.aesthetic) {
@@ -99,19 +150,18 @@ export function validateOutfits(drafts: OutfitDraft[], input: OutfitValidationIn
       add({ code: "incomplete_outfit", role, field: "garments", message: `has ${o.garments.length} garments (${MIN_GARMENTS}–${MAX_GARMENTS})` });
     }
 
-    // Weather, on the garment that handles it.
-    const outerText = outers.map(garmentText).join(" ");
+    // Weather, on the garment that handles it (one definition of protection: src/engine/garments.ts).
     const footText = footwear.map(garmentText).join(" ");
     const needsOuter = codes.has("rain_protection") || codes.has("snow_protection") || codes.has("insulation") || codes.has("wind_protection");
     if (needsOuter && outers.length === 0) add({ code: "missing_outer_layer", role, category: "outerwear", message: "the weather calls for an outer layer" });
     const missing = (constraint: OutfitIssue["constraint"], category: GarmentDraft["category"] | undefined, message: string) =>
       add({ code: "missing_constraint", role, constraint, category, message });
     if (outers.length > 0 || !needsOuter) {
-      if ((codes.has("rain_protection") || codes.has("snow_protection")) && !P.water.test(outerText)) missing("rain_protection", "outerwear", "outer layer is not water-resistant");
-      if ((codes.has("insulation") || codes.has("snow_protection")) && !P.insulating.test(outerText)) missing("insulation", "outerwear", "outer layer is not insulating");
-      if (codes.has("wind_protection") && !P.wind.test(outerText)) missing("wind_protection", "outerwear", "outer layer is not wind-resistant");
+      if ((codes.has("rain_protection") || codes.has("snow_protection")) && !protects(outers, "rain")) missing("rain_protection", "outerwear", "outer layer is not water-resistant");
+      if ((codes.has("insulation") || codes.has("snow_protection")) && !protects(outers, "cold")) missing("insulation", "outerwear", "outer layer is not insulating");
+      if (codes.has("wind_protection") && !protects(outers, "wind")) missing("wind_protection", "outerwear", "outer layer is not wind-resistant");
     }
-    if (codes.has("rain_protection") && !P.rainFootwear.test(footText)) missing("rain_protection", "footwear", "footwear is not suited to rain");
+    if (codes.has("rain_protection") && !protects(footwear, "rain")) missing("rain_protection", "footwear", "footwear is not suited to rain");
     if (codes.has("snow_protection") && !P.snowFootwear.test(footText)) missing("snow_protection", "footwear", "snow needs boots");
     if ((codes.has("warm_layer") || codes.has("light_layer")) && !o.garments.some((g) => g.layer === "mid" || g.layer === "outer")) {
       missing(codes.has("warm_layer") ? "warm_layer" : "light_layer", undefined, "needs a removable mid or outer layer");
@@ -121,7 +171,7 @@ export function validateOutfits(drafts: OutfitDraft[], input: OutfitValidationIn
       for (const g of heavy) missing("breathable", g.category, `${g.type} is too heavy for the heat`);
       if (![...baseTops, ...by("dress"), ...by("bottom")].some((g) => P.breathable.test(garmentText(g)))) missing("breathable", "top", "no breathable fabric next to the skin");
     }
-    if (codes.has("sun_protection") && !accessories.some((g) => P.sunShade.test(garmentText(g)))) missing("sun_protection", "accessory", "needs a hat or sunglasses for the sun");
+    if (codes.has("sun_protection") && !protects(accessories, "sun")) missing("sun_protection", "accessory", "needs a hat or sunglasses for the sun");
     if (codes.has("performance")) {
       if (!P.athleticFootwear.test(footText)) missing("performance", "footwear", "needs running or trail footwear");
       if (![...by("top"), ...by("bottom")].some((g) => P.technical.test(garmentText(g)))) missing("performance", "top", "needs technical fabrics");
@@ -167,18 +217,5 @@ export function validateOutfits(drafts: OutfitDraft[], input: OutfitValidationIn
     if (!input.hasRegionalEvidence && makesLocalClaim(all, s.city)) add({ code: "unsupported_claim", role, message: "makes a city or regional style claim without regional evidence" });
     if (s.minor && MINOR_UNSAFE.test(all)) add({ code: "minor_safety", role, constraint: "minor_safe", message: "uses styling language unsuitable for a minor" });
   }
-
-  // Distinctness across the collection.
-  const differing: OutfitValidation["differingCoreSlots"] = [];
-  const byRole = (r: ConceptRole) => drafts.find((d) => d.role === r);
-  for (const [a, b] of [["best_bet", "adjacent"], ["best_bet", "exploration"], ["adjacent", "exploration"]] as [ConceptRole, ConceptRole][]) {
-    const oa = byRole(a);
-    const ob = byRole(b);
-    if (!oa || !ob) continue;
-    const slots = differingCoreSlots(oa, ob);
-    differing.push({ a, b, slots });
-    if (slots < MIN_DIFFERING_CORE_SLOTS) add({ code: "not_distinct_garments", role: b, message: `${a} and ${b} differ in only ${slots} core garment(s)` });
-  }
-
-  return { passed: issues.length === 0, issues, differingCoreSlots: differing };
+  return issues;
 }

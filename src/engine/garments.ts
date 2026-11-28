@@ -6,7 +6,8 @@
  * weather patterns, the occasion blocklist, and the vocabulary coverage rule.
  */
 
-import { CLIMATE_BANDS, type AestheticProfile, type ClimateBand, type GarmentOption } from "../knowledge/schema";
+import { CLIMATE_BANDS, type AestheticProfile, type ClimateBand, type GarmentOption, type GarmentProtection } from "../knowledge/schema";
+import type { KnowledgeStore } from "../knowledge/store";
 
 /** Remedy vocabulary per weather need. Patterns name the remedy, never the weather itself. */
 export const GARMENT_PATTERNS = {
@@ -40,6 +41,43 @@ export const garmentText = (g: { type: string; material: string; name?: string; 
 
 export const templateUsable = (g: GarmentOption) => g.category !== "dress" && !TEMPLATE_EXCLUDED.test(g.type);
 
+/** Every vocabulary garment by type, across aesthetics (a type carries the same tags wherever it appears). */
+export type GarmentIndex = ReadonlyMap<string, GarmentOption>;
+
+export function garmentIndex(store: KnowledgeStore): GarmentIndex {
+  const index = new Map<string, GarmentOption>();
+  for (const { evidence } of store.query({ types: ["aesthetic_reference"], includeExpired: true })) {
+    for (const g of evidence.profile?.garments ?? []) if (!index.has(g.type)) index.set(g.type, g);
+  }
+  return index;
+}
+
+type GarmentLike = { type: string; material: string; category?: string; name?: string; details?: string };
+const isOption = (g: GarmentLike | GarmentOption): g is GarmentOption => "climates" in g;
+
+/**
+ * The one definition of "this garment protects against that weather", used by the
+ * template, the vocabulary coverage rule and the validator (BUG-20261128-386c):
+ * - a vocabulary garment (a GarmentOption, or a draft whose type is in the index)
+ *   is judged by its editorial `protects` tags;
+ * - any other garment (a model wrote it, so it has no tags) is judged by its wording.
+ */
+export function protectsAgainst(g: GarmentLike | GarmentOption, need: GarmentProtection, index?: GarmentIndex): boolean {
+  const option = isOption(g) ? g : index?.get(g.type);
+  if (option) return (option.protects ?? []).includes(need);
+  const text = garmentText(g);
+  switch (need) {
+    case "rain":
+      return (g.category === "footwear" ? GARMENT_PATTERNS.rainFootwear : GARMENT_PATTERNS.water).test(text);
+    case "cold":
+      return GARMENT_PATTERNS.insulating.test(text);
+    case "wind":
+      return GARMENT_PATTERNS.wind.test(text);
+    case "sun":
+      return GARMENT_PATTERNS.sunShade.test(text);
+  }
+}
+
 const covers = (g: GarmentOption, climate: ClimateBand, formality: number) =>
   g.climates.includes(climate) && g.formality[0] <= formality && formality <= g.formality[1];
 
@@ -65,24 +103,24 @@ export function garmentCoverageGaps(profile: AestheticProfile): string[] {
       if (!has((g) => g.category === "top" && g.layer !== "mid" && g.layer !== "outer")) gaps.push(`${climate} f${f}: base top`);
       if (!has((g) => g.category === "bottom")) gaps.push(`${climate} f${f}: bottom`);
       if (!has((g) => g.category === "footwear")) gaps.push(`${climate} f${f}: footwear`);
-      if ((climate === "cold" || climate === "cool") && !has((g) => g.category === "outerwear" && g.layer === "outer" && (g.protects ?? []).includes("cold"))) {
+      if ((climate === "cold" || climate === "cool") && !has((g) => g.category === "outerwear" && g.layer === "outer" && protectsAgainst(g, "cold"))) {
         gaps.push(`${climate} f${f}: insulating outer layer`);
       }
     }
-    if (climate === "cold" && !garments.some((g) => g.category === "outerwear" && (g.protects ?? []).includes("rain") && (g.protects ?? []).includes("cold"))) {
+    if (climate === "cold" && !garments.some((g) => g.category === "outerwear" && protectsAgainst(g, "rain") && protectsAgainst(g, "cold"))) {
       gaps.push("cold: insulating, rain-capable outer layer");
     }
-    if (!garments.some((g) => g.category === "footwear" && g.climates.includes(climate) && (g.protects ?? []).includes("rain"))) {
+    if (!garments.some((g) => g.category === "footwear" && g.climates.includes(climate) && protectsAgainst(g, "rain"))) {
       gaps.push(`${climate}: rain-capable footwear`);
     }
-    if (climate === "cold" && !garments.some((g) => g.category === "footwear" && GARMENT_PATTERNS.snowFootwear.test(g.type) && (g.protects ?? []).includes("rain"))) {
+    if (climate === "cold" && !garments.some((g) => g.category === "footwear" && GARMENT_PATTERNS.snowFootwear.test(g.type) && protectsAgainst(g, "rain"))) {
       gaps.push("cold: boots for snow");
     }
-    if ((climate === "warm" || climate === "hot") && !garments.some((g) => g.category === "accessory" && g.climates.includes(climate) && (g.protects ?? []).includes("sun"))) {
+    if ((climate === "warm" || climate === "hot") && !garments.some((g) => g.category === "accessory" && g.climates.includes(climate) && protectsAgainst(g, "sun"))) {
       gaps.push(`${climate}: shade accessory`);
     }
   }
-  if (!garments.some((g) => g.category === "outerwear" && (g.protects ?? []).includes("rain"))) gaps.push("rain-capable outer layer");
+  if (!garments.some((g) => g.category === "outerwear" && protectsAgainst(g, "rain"))) gaps.push("rain-capable outer layer");
   return gaps;
 }
 

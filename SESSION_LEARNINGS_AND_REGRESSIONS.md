@@ -28,6 +28,9 @@ time, and which files share the risk.
 - **An override keeps the person's choice and still reports the gap.** Offer
   the better option after it, like a good store attendant
   (LESSON-20261128-3828, BUG-20261128-d915).
+- **Softening a check changes every caller of "passed".** Find each decision
+  that read it (revise, keep, fall back) before moving a check to advice
+  (LESSON-20261128-d5f0, BUG-20261128-abfb).
 - **Status comes from the final validation**, never from "the code path
   finished" (LESSON-20261128-384d).
 - **Text built from upstream text is held to the downstream schema at the
@@ -74,13 +77,26 @@ differ (tagged vocabulary garments versus untagged, model-written
 ones), choose between them in that one predicate. Add a test that every
 example one side accepts, the other accepts too.
 
-**Applies to.** `src/engine/garments.ts` (`GARMENT_PATTERNS`,
-`garmentCoverageGaps`), `src/engine/outfit-writer.ts` (template `protects`
-filter), `src/engine/outfit-validate.ts`, `src/engine/quality.ts` (rubric
+**Reinforced (2026-11-28, the fix).** The rule now lives in
+`protectsAgainst(garment, need, index?)`: tags for vocabulary garments, wording
+only for garments a model invented. Merging the two copies surfaced 12
+disagreements at once. 8 garments were tagged but failed the wording; 4 passed
+the wording with no tag (BUG-20261128-684c). Making one source authoritative
+also makes its mistakes authoritative: two open coats had a wrong `wind` tag
+and needed a knowledge release before the merge. When you collapse two
+definitions into one, diff them over every input first and review what the
+winning side gets wrong. The pre-PR sibling sweep then found a fourth copy, in
+the harness's fixture expectations. Checkers copy rules too, so grep the
+harness as well as the engine.
+
+**Applies to.** `src/engine/garments.ts` (`protectsAgainst`, `GARMENT_PATTERNS`,
+`garmentCoverageGaps`), `src/engine/outfit-writer.ts` (template filter and
+scoring), `src/engine/outfit-validate.ts`, `src/engine/quality.ts` (rubric
 families), `src/harness/expectations.ts`.
 
-**Guard.** To add with the BUG-20261128-386c fix: a tag-versus-check
-consistency test.
+**Guard.** `tests/unit/protection.test.ts`. Every vocabulary garment, for every
+need, gets its tags' answer as an option and as a written draft, and the
+reviewed coats are pinned.
 
 ## LESSON-20261128-2ed4: A rule checked one dimension at a time misses combinations
 
@@ -99,12 +115,17 @@ formality × weather need × stated preference.
 actually produce. Keep a sweep test over scenario × option, not only the
 fixture list.
 
+**Reinforced (2026-11-28).** The sweep is now a harness section. Its first
+full run found a case no fixture meets: 23 stated styles that the occasion's
+formality rules out (BUG-20261128-29df).
+
 **Applies to.** `src/engine/garments.ts` (`garmentCoverageGaps`),
 `src/harness/index.ts` (`phase1-knowledge` coverage checks), any new
 vocabulary or rule table.
 
-**Guard.** To add with BUG-20261128-a9a4 and BUG-20261128-d915: the
-scenario × preferred-aesthetic sweep in the harness.
+**Guard.** The e2e `preference-sweep` section (`src/harness/preferences.ts`),
+which runs every scenario × stated aesthetic, 220 requests, on every
+`npm test`.
 
 ## LESSON-20261128-3828: An override keeps the person's choice and still reports the gap
 
@@ -130,12 +151,56 @@ offers a better option next to it.
 
 Never demote the preferred result, and never drop the gap from the response.
 
-**Applies to.** `src/engine/directions.ts` (stated preference → best bet),
-`src/engine/recommend.ts`, `src/engine/compose.ts`, and any future
-preference or override path (stated fit, colors, budget).
+**Reinforced (2026-11-28, the fix).** The first sweep showed the first wrong
+answer was common, not rare. 32 of 220 requests silently dropped the stated
+style: 9 for weather and 23 for formality. Only a line in `selection.notes`
+recorded it, and the consumer never shows that field.
 
-**Guard.** To add with the BUG-20261128-d915 fix: the sweep check that the
-stated style stays first and at least one alternative passes every check.
+- The weather cases now follow the rule: the look comes first, with
+  `weatherAdvice`, followed by `weatherAlternatives`.
+- The formality cases are still silent, pending the owner
+  (BUG-20261128-29df).
+
+A note in a diagnostics field is not telling the person. If the consumer
+contract doesn't display it, the override is silent.
+
+**Applies to.** `src/engine/directions.ts` (stated preference → best bet),
+`src/engine/recommend.ts`, `src/engine/compose.ts`,
+`src/engine/weather-alternatives.ts`, `src/engine/outfit-validate.ts`
+(advisories), and any future preference or override path (stated fit, colors,
+budget, occasion).
+
+**Guard.** `tests/unit/weather-alternatives.test.ts`, and the e2e
+`preference-sweep` checks `shown-first`, `advice-not-failure` and
+`alternatives`.
+
+## LESSON-20261128-d5f0: Softening a check changes every caller of "passed"
+
+**Context.** To honor a requested style, its weather gaps moved from hard
+`issues` to `advisories` (BUG-20261128-d915). Status read `passed` correctly.
+But the model revision loop in `compose.ts` and curation's `adopt` also read
+`passed`: one to decide whether to revise, the other whether to keep a
+revision. A model draft without a rain coat was no longer revised, and a
+higher-scoring revision that dropped one was kept. The pre-PR review caught
+it (BUG-20261128-abfb).
+
+**The pattern.** A boolean like `passed` carries several meanings at once:
+safe to return, nothing to fix, and better than or equal to before. Changing
+what feeds it changes all of them, and callers that relied on a different
+meaning break without a type error.
+
+**What to do.** Before reclassifying a check (hard to advice, error to
+warning, issue to note), grep every reader of the result and say, for each,
+which meaning it needs. Give a decision that needs "nothing to fix" its own
+input (here, `advisories`), rather than letting it read the narrowed
+`passed`.
+
+**Applies to.** `src/engine/compose.ts` (revision loop), `src/engine/curate.ts`
+(`adopt`, decisions), `src/engine/plan.ts` (concept revision), `recommend.ts`
+(status), the harness, and any future severity split.
+
+**Guard.** `tests/unit/weather-alternatives.test.ts` ("a requested look's
+weather gap that its own style can fill").
 
 ## LESSON-20261128-384d: Status comes from the final validation
 

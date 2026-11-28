@@ -63,3 +63,23 @@ owner's explicit request).
   slot, and showing scores or `low_confidence`.
 - [ ] How the app shows `constraints_unmet`, and the weather alternatives from
   BUG-20261128-d915, is decided and documented.
+- [ ] The adapter shows `weatherAdvice` with its look, every time (§A8.6). A
+  requested look with weather gaps is status `ok`, so an adapter that drops
+  the advice presents a look unsuited to the weather as fine, with no warning.
+
+## Part 5: Human read of weather alternatives
+
+**When:** a change to selection, the template writer, borrowing, or the
+weather alternatives (`src/engine/weather-alternatives.ts`).
+
+- [ ] Run the e2e harness, or the sweep cases in
+  `tests/unit/weather-alternatives.test.ts`, and read at least five
+  `weather_ready` looks. Does each borrowed piece sit with the rest of the
+  style? (For example, a bonded technical down coat on a romantic look is
+  weather-correct but may read as off-style.)
+- [ ] Read the matching `weather_first` looks. Is the style a stylist would
+  suggest for that day?
+- [ ] Read each `weatherAdvice` note and alternative `note` aloud. Each should
+  be plain and accurate, with no blame on the person's choice.
+- [ ] List anything off-style in the PR; editorial fixes go to the vocabulary,
+  not to code.

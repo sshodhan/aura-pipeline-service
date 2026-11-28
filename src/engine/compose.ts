@@ -3,13 +3,15 @@
  *
  * composeOutfits(concepts) → three validated outfits:
  *   1. the writer dresses the three concepts (template, or one model call);
- *   2. the outfits are validated; with a model, one revision with issue codes;
+ *   2. the outfits are validated; with a model, one revision with issue codes
+ *      (also when a passing draft leaves a requested look with weather advice);
  *   3. if the model cannot produce valid outfits within its call budget, the
  *      deterministic template dresses the same concepts instead of looping.
  */
 
 import type { RecommendationContext } from "../baseline/fixtures";
 import type { KnowledgeHit, KnowledgeStore } from "../knowledge/store";
+import { garmentIndex } from "./garments";
 import { validateOutfits } from "./outfit-validate";
 import { TemplateOutfitWriter, type OutfitWriter, type OutfitWriteRequest } from "./outfit-writer";
 import type { OutfitDraft, OutfitIssue, OutfitSpec, OutfitValidation } from "./outfit-types";
@@ -76,6 +78,7 @@ export async function composeOutfits(input: ComposeInput, options: ComposeOption
     latencyMs: 0,
     evidenceProvided,
   };
+  const garments = garmentIndex(input.store);
   const validate = (drafts: OutfitDraft[]) =>
     validateOutfits(drafts, {
       interpreted: input.interpreted,
@@ -83,6 +86,7 @@ export async function composeOutfits(input: ComposeInput, options: ComposeOption
       providedEvidenceIds: evidenceProvided,
       hasRegionalEvidence: input.evidence.some((h) => h.evidence.type === "regional_influence"),
       hasContemporaryEvidence: input.evidence.some((h) => h.evidence.type === "contemporary_observation"),
+      garments,
     });
   const request: OutfitWriteRequest = { ...input };
 
@@ -105,8 +109,14 @@ export async function composeOutfits(input: ComposeInput, options: ComposeOption
       if (result.drafts) {
         const validation = validate(result.drafts);
         if (validation.passed) {
-          accepted = { drafts: result.drafts, validation };
-          break;
+          // Weather advice is for gaps the requested style cannot fill. A model may simply have left out a
+          // piece the style has, so a passing draft with advisories gets the revision too, with their codes;
+          // the version with fewer advisories is kept (BUG-20261128-abfb, LESSON-20261128-d5f0).
+          if (!accepted || validation.advisories.length < accepted.validation.advisories.length) accepted = { drafts: result.drafts, validation };
+          if (accepted.validation.advisories.length === 0) break;
+          attempt.issueCodes = [...new Set(accepted.validation.advisories.map((i) => i.code))];
+          feedback = accepted.validation.advisories;
+          continue;
         }
         attempt.outcome = "validation_failed";
         attempt.issueCodes = [...new Set(validation.issues.map((i) => i.code))];

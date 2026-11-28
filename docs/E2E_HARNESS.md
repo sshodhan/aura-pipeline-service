@@ -1,12 +1,13 @@
 # End-to-end validation harness
 
 **Status:** Implemented (`src/harness/`, `npm run e2e`; harness
-`e2e-0.2`). It validates Phases 0–4 together on the 20 benchmark scenarios.
+`e2e-0.3`). It validates Phases 0–4 together on the 20 benchmark scenarios,
+and sweeps every scenario with every aesthetic stated as the preference.
 
 - **What it is:** one command that checks every phase against its documented
   claims, each fixture's own expectations, hostile input, broken models and
   the consumer contract.
-- **Keys:** none by default. It runs in about 0.4 s with template writers,
+- **Keys:** none by default. It runs in about 1 s with template writers,
   the mock model and scripted models.
 - **Output:** a report in which every check is **pass**, **fail**,
   **needs a person**, or **skipped**.
@@ -42,6 +43,7 @@ an outfit stage is broken.
 | `phase2-concepts` | Three valid, distinct directions per scenario | Concept checks pass; three distinct aesthetics; adjacent at least 0.45 from the best bet; a stated preference becomes the best bet. |
 | `phase3-outfits` | Three valid outfits per scenario | All checks pass. Each outfit conforms to the published schema, belongs to its concept, and differs from the others in at least 2 core garments. At most 4 model calls for concepts and outfits. Template output, curation included, is identical on a second run. |
 | `phase4-quality` | The rubric and curation ([`QUALITY_CURATION.md`](./QUALITY_CURATION.md)) | Details below |
+| `preference-sweep` | The store-attendant rule across all 220 scenario × stated-aesthetic requests (the cross-product the 20 fixtures never meet, LESSON-20261128-2ed4) | Details below |
 | `input-parity` | Every input the current pipeline drops reaches the new engine | For each field Phase 0 reports dropped (gender expression, age range, colors, fit, comfort, extra aesthetics), the interpreted context carries it. |
 | `fixture-expectations` | Each scenario's `expectedConstraints` (written in plain English in the fixtures) | Rules map lines to checks. "No white or cream garments" → no garment uses them. "Waterproof outer layer and footwear" → water-resistant outer layer and rain-capable footwear. Lines without a rule are marked as needing a person. |
 | `adversarial` | Hostile input, broken models, the budget | Details below |
@@ -62,6 +64,20 @@ an outfit stage is broken.
 - **Revisions.** A failing draft is revised with issue codes only.
 - **Too little knowledge.** With too few aesthetics, the result is an honest
   `insufficient_knowledge`.
+
+**Preference sweep**, per scenario, over all 11 aesthetics stated in turn
+([`OUTFIT_COMPOSITION.md`](./OUTFIT_COMPOSITION.md) §5a):
+
+- `shown-first`: the stated style is the best bet whenever its formality suits
+  the occasion, whatever the weather;
+- `advice-not-failure`: no collection is `constraints_unmet`, and every one
+  keeps the consumer contract; a requested look's weather gaps are advice;
+- `alternatives`: every look with weather advice is followed by a
+  `weather_ready` alternative, and every alternative passes every outfit
+  check, weather included;
+- `occasion-ruled-out` (needs a person): stated styles the occasion's formality
+  rules out, which are not shown first. That is today's behavior and an open
+  decision (BUG-20261128-29df).
 
 **Phase 4 checks**, per scenario:
 
@@ -86,7 +102,9 @@ an outfit stage is broken.
 
 ---
 
-## Results (template writers, as of 2026-10-18)
+## Results (template writers, as of 2026-10-18, harness `e2e-0.3`)
+
+560 pass, 0 fail, 51 need a person, 1 skipped.
 
 | Section | Pass | Fail | Needs a person | Skipped |
 |---|---|---|---|---|
@@ -95,11 +113,24 @@ an outfit stage is broken.
 | phase2-concepts | 65 | 0 | 0 | 0 |
 | phase3-outfits | 100 | 0 | 0 | 0 |
 | phase4-quality | 143 | 0 | 0 | 0 |
+| preference-sweep | 60 | 0 | 4 | 0 |
 | input-parity | 46 | 0 | 0 | 0 |
 | fixture-expectations | 47 | 0 | 27 | 0 |
 | adversarial | 32 | 0 | 0 | 0 |
 | consumer-adapter | 40 | 0 | 20 | 0 |
 | live-model | 0 | 0 | 0 | 1 |
+
+**Preference sweep, 220 requests:**
+
+- 197 show the stated style first.
+- 23 don't, all on formality: 5 each at the Miami formal event, the Atlanta
+  storm workday and the Portland gala (bohemian, relaxed coastal, rugged
+  utility, sport-luxe, streetwear), and 8 for Seattle's athletic morning (every
+  aesthetic but rugged utility, sport-luxe and streetwear). These are the 4
+  scenarios needing a person (BUG-20261128-29df).
+- 0 are `constraints_unmet` (11 were before `recommend-0.3`).
+- 14 carry weather advice, and each gets both alternatives: 28 alternatives,
+  all passing every check.
 
 **Fixture expectations needing a person (27):**
 
