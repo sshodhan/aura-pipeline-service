@@ -46,9 +46,13 @@ names the guard that protects it. Newest first.
   owner approved and needs their confirmation. Guard:
   `tests/unit/protection.test.ts`.
 - **Weather advice can't hide a writer's omission** (BUG-20261128-abfb). A
-  model draft whose requested look has advice gets the stage's revision, and
-  curation never keeps a revision that adds advice. Guard:
+  model draft whose requested look has advice gets the stage's revision. Neither
+  composition nor curation keeps a revision that adds or trades a weather gap;
+  gaps are matched by identity, not count. Guard:
   `tests/unit/weather-alternatives.test.ts`.
+- **Weather-first ids name the look they follow** (BUG-20261128-5adf):
+  `<fingerprint>-<role>-weather-first`, so two alternatives in one response
+  never share ids.
 - **A hard failure that isn't weather still returns `constraints_unmet`**, for
   example an outfit with no footwear. Guard: `tests/unit/outfit-model.test.ts`.
 

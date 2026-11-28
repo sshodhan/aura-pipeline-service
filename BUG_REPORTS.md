@@ -6,7 +6,7 @@ Filed: 2026-11-28
 
 ## Open-Bug Triage Index
 
-**Updated:** 2026-11-28 · **Open:** 3 (of 6 filed)
+**Updated:** 2026-11-28 · **Open:** 3 (of 7 filed)
 
 Aura's promise is a recommendation a person can trust and wear today. AGENTS.md
 puts it as **a compelling stylist before a personalized one**. Open bugs are
@@ -573,12 +573,21 @@ whether to revise or keep a revision.
 ### Fix
 
 - **Compose.** A passing model draft with advisories gets the stage's
-  revision too, with their issue codes, and the version with fewer advisories
-  is kept. Template output is unaffected, because the template already picks a
-  weather-meeting garment whenever the style has one. The cost is at most the
-  stage's existing 2-call budget, so the 5-call cap holds.
-- **Curation.** A revision is kept only if it adds no advisory, as well as
-  passing the hard checks and scoring higher.
+  revision too, with their issue codes. Template output is unaffected, because
+  the template already picks a weather-meeting garment whenever the style has
+  one. The cost is at most the stage's existing 2-call budget, so the 5-call
+  cap holds.
+- **Curation.** A revision must pass the hard checks and score higher, as
+  before.
+- **Both use one rule, `weatherGapsWithin(after, before)`**
+  (`outfit-validate.ts`): a revision is kept only if every advisory it has
+  was already there, matched by identity (role, code, constraint, category) as
+  a multiset. Compose also requires it to have fewer.
+- **Codex review on PR #11 found the first version incomplete.** That version
+  compared counts. With no outer layer, the outer-layer protection checks are
+  skipped, so dropping an inadequate coat traded its protection gaps for one
+  `missing_outer_layer`. That passed a count check while losing the coat
+  (romantic in Chicago snow).
 
 Fixture output is unchanged, as are the sweep and the strict-threshold
 counts.
@@ -592,8 +601,50 @@ that its own style can fill". The case is `nyc-work-cold-rain` with quiet luxury
   in the revision prompt) and ends with no advice;
 - a curation revision that drops the rain coat is not kept.
 
-Both failed before the fix.
+"a revision may remove weather gaps, never trade them" covers romantic in
+Chicago snow: neither curation nor composition keeps a revision that drops the
+coat altogether. All four tests failed before their fix.
 
 ### References
 
 Lesson: LESSON-20261128-d5f0. Related: BUG-20261128-d915.
+
+## BUG-20261128-5adf: Two weather-first alternatives in one response shared every id
+
+**Severity:** Low
+**Status:** Fixed (2026-11-28)
+**Component:** `src/engine/weather-alternatives.ts` (`weatherFirst`)
+
+### Description
+
+Codex found this on PR #11, before merge. When two requested looks both
+carry weather advice, each gets its own `weather_first` alternative. An
+example is bohemian and romantic stated together in Denver snow: bohemian is
+the best bet and romantic the adjacent. Both alternatives received the
+concept id `<fingerprint>-weather-first`. Since `toOutfitSpecs` derives outfit
+and garment ids from the concept id, the two different looks (rugged-utility
+and streetwear) also shared every outfit and garment id. A consumer could not
+reference one of them on its own.
+
+### Root cause
+
+The id was built from the request alone. It didn't include the role being
+followed, which is the dimension the loop in `buildWeatherAlternatives` varies
+over. `weather_ready` ids were already unique, because they derive from each
+concept's id.
+
+### Fix
+
+The concept id is now `<fingerprint>-<role>-weather-first`, for example
+`4178775d-adjacent-weather-first`.
+
+### Regression guard
+
+`tests/unit/weather-alternatives.test.ts`, "weather alternatives for two
+requested looks have distinct ids": concept, outfit and garment ids are each
+unique. It failed before the fix.
+
+### References
+
+Codex review on PR #11. No lesson: a one-off naming slip in new code, caught
+by the review that exists to catch it.

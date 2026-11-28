@@ -12,7 +12,7 @@
 import type { RecommendationContext } from "../baseline/fixtures";
 import type { KnowledgeHit, KnowledgeStore } from "../knowledge/store";
 import { garmentIndex } from "./garments";
-import { validateOutfits } from "./outfit-validate";
+import { validateOutfits, weatherGapsWithin } from "./outfit-validate";
 import { TemplateOutfitWriter, type OutfitWriter, type OutfitWriteRequest } from "./outfit-writer";
 import type { OutfitDraft, OutfitIssue, OutfitSpec, OutfitValidation } from "./outfit-types";
 import type { CollectionDiagnostics, InterpretedContext, StyleConcept, WriterAttempt } from "./types";
@@ -110,12 +110,14 @@ export async function composeOutfits(input: ComposeInput, options: ComposeOption
         const validation = validate(result.drafts);
         if (validation.passed) {
           // Weather advice is for gaps the requested style cannot fill. A model may simply have left out a
-          // piece the style has, so a passing draft with advisories gets the revision too, with their codes;
-          // the version with fewer advisories is kept (BUG-20261128-abfb, LESSON-20261128-d5f0).
-          if (!accepted || validation.advisories.length < accepted.validation.advisories.length) accepted = { drafts: result.drafts, validation };
-          if (accepted.validation.advisories.length === 0) break;
-          attempt.issueCodes = [...new Set(accepted.validation.advisories.map((i) => i.code))];
-          feedback = accepted.validation.advisories;
+          // piece the style has, so a passing draft with advisories gets the revision too, with their codes.
+          // A revision is kept only if it removes advisories and adds none (BUG-20261128-abfb, LESSON-20261128-d5f0).
+          const kept: { drafts: OutfitDraft[]; validation: OutfitValidation } =
+            accepted && !(validation.advisories.length < accepted.validation.advisories.length && weatherGapsWithin(validation, accepted.validation)) ? accepted : { drafts: result.drafts, validation };
+          accepted = kept;
+          if (kept.validation.advisories.length === 0) break;
+          attempt.issueCodes = [...new Set(kept.validation.advisories.map((i) => i.code))];
+          feedback = kept.validation.advisories;
           continue;
         }
         attempt.outcome = "validation_failed";

@@ -189,6 +189,13 @@ safe to return, nothing to fix, and better than or equal to before. Changing
 what feeds it changes all of them, and callers that relied on a different
 meaning break without a type error.
 
+**Reinforced (2026-11-28, Codex review on PR #11).** The first fix compared
+advisory counts, and counts can fall while a look gets worse. Dropping an
+inadequate coat replaced its protection gaps with a single
+`missing_outer_layer`, because without an outer layer its protection checks
+don't run. Compare issues by identity (as a multiset), not by number, and use
+one helper for every decision (`weatherGapsWithin`).
+
 **What to do.** Before reclassifying a check (hard to advice, error to
 warning, issue to note), grep every reader of the result and say, for each,
 which meaning it needs. Give a decision that needs "nothing to fix" its own
@@ -197,7 +204,8 @@ input (here, `advisories`), rather than letting it read the narrowed
 
 **Applies to.** `src/engine/compose.ts` (revision loop), `src/engine/curate.ts`
 (`adopt`, decisions), `src/engine/plan.ts` (concept revision), `recommend.ts`
-(status), the harness, and any future severity split.
+(status), the harness, and any future severity split. The same goes for any
+"is the revision better?" test that counts issues instead of matching them.
 
 **Guard.** `tests/unit/weather-alternatives.test.ts` ("a requested look's
 weather gap that its own style can fill").

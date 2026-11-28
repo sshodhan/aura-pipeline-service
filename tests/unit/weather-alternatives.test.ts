@@ -146,6 +146,51 @@ describe("a requested look's weather gap that its own style can fill", () => {
   });
 });
 
+describe("a revision may remove weather gaps, never trade them", () => {
+  // Without an outer layer the outer-layer protection checks are skipped, so dropping an inadequate coat
+  // swaps its gaps for one missing_outer_layer: fewer or as many gaps by count, but a coat lost.
+  const snow = async () => {
+    const first = toOutfitDrafts((await ask("chicago-work-snow", "romantic", { curate: false })).recommendations.map((r) => r.outfit));
+    const repaired = toOutfitDrafts((await ask("chicago-work-snow", "romantic", { reviseBelow: 4 })).recommendations.map((r) => r.outfit));
+    const noCoat = (ds: typeof first) => ds.map((d) => (d.role !== "best_bet" ? d : { ...d, garments: d.garments.filter((g) => g.layer !== "outer") }));
+    return { first, repaired, noCoat };
+  };
+  const hasCoat = (c: RecommendationCollection) => c.recommendations[0]!.outfit.garments.some((g) => g.layer === "outer");
+
+  it("in curation", async () => {
+    const { first, repaired, noCoat } = await snow();
+    const model = new ScriptedModel([JSON.stringify({ outfits: first }), JSON.stringify({ outfits: noCoat(repaired) })]);
+    const c = await ask("chicago-work-snow", "romantic", { outfitWriter: new ModelOutfitWriter(model, "m"), reviseBelow: 4, sleep: async () => {} });
+    expect(c.diagnostics.curation?.mode).toBe("model_revision");
+    expect(hasCoat(c)).toBe(true);
+    expect(c.validation.outfits?.advisories.map((a) => a.code)).not.toContain("missing_outer_layer");
+  });
+
+  it("in composition", async () => {
+    const { first, noCoat } = await snow();
+    // A coat with neither rain nor cold protection (two gaps); the revision drops it (one gap).
+    const duster = first.map((d) => (d.role !== "best_bet" ? d : { ...d, garments: d.garments.map((g) => (g.layer !== "outer" ? g : { ...g, type: "linen duster", material: "linen", name: g.name.replace(g.type, "linen duster") })) }));
+    const model = new ScriptedModel([JSON.stringify({ outfits: duster }), JSON.stringify({ outfits: noCoat(duster) })]);
+    const c = await ask("chicago-work-snow", "romantic", { outfitWriter: new ModelOutfitWriter(model, "m"), curate: false, sleep: async () => {} });
+    expect(c.diagnostics.outfits?.modelCalls).toBe(2);
+    expect(hasCoat(c)).toBe(true);
+  });
+});
+
+describe("weather alternatives for two requested looks", () => {
+  it("have distinct ids", async () => {
+    // Bohemian and romantic both stated in Denver snow: both looks carry advice, so each gets its own alternatives.
+    const s = scenario("denver-home-snow");
+    const context = { ...s.context, preferences: { ...s.context.preferences, preferredAesthetics: ["bohemian", "romantic"] } };
+    const c = await recommend(context, store, { conceptWriter: new TemplateConceptWriter(), outfitWriter: new TemplateOutfitWriter(), asOf: AS_OF, region: regionForScenario(s) });
+    expect(c.weatherAlternatives.filter((a) => a.kind === "weather_first").map((a) => a.follows)).toEqual(["best_bet", "adjacent"]);
+    const unique = (xs: string[]) => expect(new Set(xs).size, xs.join(", ")).toBe(xs.length);
+    unique(c.weatherAlternatives.filter((a) => a.kind === "weather_first").map((a) => a.concept.id));
+    unique(c.weatherAlternatives.map((a) => a.outfit.id));
+    unique(c.weatherAlternatives.flatMap((a) => a.outfit.garments.map((g) => g.id)));
+  });
+});
+
 describe("a requested style that does not suit the occasion", () => {
   it("is still not shown first (open decision, BUG-20261128-29df)", async () => {
     // Sport-luxe at a formal event: formality, not weather. Today's behavior, pinned until the owner decides.

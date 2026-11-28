@@ -227,11 +227,16 @@ Advice is for gaps the style can't fill, not for a piece the writer left out
 (BUG-20261128-abfb):
 
 - **Model drafts.** A passing model draft whose requested look has advisories
-  gets the stage's revision, with their codes, and the version with fewer is
-  kept. This stays within the stage's 2 calls.
+  gets the stage's revision, with their codes. This stays within the stage's 2
+  calls.
 - **Template drafts** need no revision: the template already picks a
   weather-meeting garment whenever the style has one.
 - **Curation** never keeps a revision that adds an advisory.
+- **One rule for both.** A revision may remove weather gaps, never trade one
+  for another. `weatherGapsWithin(after, before)` matches advisories by
+  identity (role, code, constraint, category), not by count. Dropping an
+  inadequate coat swaps its protection gaps for a single
+  `missing_outer_layer`, so a count check would let it through.
 
 `outfitIssues(outfit, input)` runs every per-outfit check (schema, completeness,
 weather, occasion, colors, names, reasons, fit, evidence, safety) on one outfit.
@@ -269,7 +274,9 @@ appropriate but they never not listen to the customer."
   - **`weather_first`**: the aesthetic that best suits today's weather. It must
     be eligible, fully suit the climate (`climateFit` 1) and not already be one
     of the three looks. It gets a template concept (validated like any concept)
-    and a template outfit. Its concept id is `<fingerprint>-weather-first`.
+    and a template outfit. Its concept id is
+    `<fingerprint>-<role it follows>-weather-first`, so two requested looks
+    with advice get distinct alternatives.
 - Each alternative has `kind`, `follows` (the role of the look it follows),
   `concept`, `outfit`, `note` and `borrowed`.
 

@@ -146,7 +146,8 @@ async function weatherFirst(
       hasContemporaryEvidence: evidence.some((h) => h.evidence.type === "contemporary_observation"),
     }).issues.filter((i) => i.code !== "role_coverage" && (i.role === undefined || i.role === requested.role));
     if (conceptIssues.length > 0) continue;
-    const concept: StyleConcept = { id: `${input.idPrefix}-weather-first`, ...draft, knowledgeVersion: input.store.knowledgeVersion };
+    // One per requested look with advice, so the id names the look it follows.
+    const concept: StyleConcept = { id: `${input.idPrefix}-${requested.role}-weather-first`, ...draft, knowledgeVersion: input.store.knowledgeVersion };
     const written = await new TemplateOutfitWriter().write({ ...input, concepts: [concept], evidence });
     const outfit = toOutfitSpecs(written.drafts!, [concept], input.store.knowledgeVersion)[0]!;
     if (checks(input, concept, evidenceIds, garments, outfit).length > 0) continue;

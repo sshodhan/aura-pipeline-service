@@ -14,8 +14,9 @@ judge) and **keep and flag** an outfit that is still weak after its revision.
   three looks only. Alternatives are built afterwards, from the final looks,
   and must pass every outfit check instead. A requested look's weather gaps
   are `advisories`, not hard checks, so they don't appear in `hardChecks`.
-  A revision is kept only if it adds no advisory, because the rubric doesn't
-  read weather protection (BUG-20261128-abfb).
+  A revision is kept only if every advisory it has was already there, matched
+  by identity rather than count (`weatherGapsWithin`). The rubric doesn't read
+  weather protection (BUG-20261128-abfb).
 - **What it does:**
   - scores every outfit from 1 to 5 on four editorial dimensions, each score
     with its reasons;

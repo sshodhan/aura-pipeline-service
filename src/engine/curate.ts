@@ -18,7 +18,7 @@ import type { RecommendationContext } from "../baseline/fixtures";
 import type { KnowledgeHit, KnowledgeStore } from "../knowledge/store";
 import { toOutfitDrafts, toOutfitSpecs } from "./compose";
 import { garmentIndex } from "./garments";
-import { validateOutfits } from "./outfit-validate";
+import { validateOutfits, weatherGapsWithin } from "./outfit-validate";
 import { TemplateOutfitWriter, type OutfitWriter, type TemplateHint } from "./outfit-writer";
 import type { OutfitDraft, OutfitSpec, OutfitValidation } from "./outfit-types";
 import { EVALUATOR_VERSION, QUALITY_DIMENSIONS, REVISE_BELOW, scoreCollection, totalScore, type QualityDimension, type QualityIssue, type QualityIssueCode, type RubricResult, type RubricScores } from "./quality";
@@ -175,7 +175,7 @@ export async function curateCollection(input: CurateInput, options: CurateOption
       const before = new Map(score(drafts).map((x) => [x.role, totalScore(x.scores)]));
       const after = new Map(score(trial).map((x) => [x.role, totalScore(x.scores)]));
       const improves = after.get(r.role)! > before.get(r.role)! && [...after].every(([role, total]) => role === r.role || total >= before.get(role)!);
-      if (trialValidation.passed && trialValidation.advisories.length <= validation.advisories.length && improves) {
+      if (trialValidation.passed && weatherGapsWithin(trialValidation, validation) && improves) {
         drafts = trial;
         validation = trialValidation;
         revised.push(r.role);

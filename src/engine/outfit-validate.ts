@@ -47,6 +47,24 @@ export const WEATHER_CONSTRAINTS: ReadonlySet<ConstraintCode> = new Set<Constrai
 
 export const isWeatherIssue = (i: OutfitIssue) => i.code === "missing_outer_layer" || (i.code === "missing_constraint" && i.constraint !== undefined && WEATHER_CONSTRAINTS.has(i.constraint));
 
+/**
+ * Whether `after`'s weather advisories are among `before`'s, counted by identity (role, code, constraint,
+ * category): a revision may remove weather gaps, never trade one for another. Counting alone is not
+ * enough: dropping an inadequate coat swaps its protection gaps for a single missing_outer_layer.
+ * Compose and curation both use it (BUG-20261128-abfb).
+ */
+export function weatherGapsWithin(after: OutfitValidation, before: OutfitValidation): boolean {
+  const key = (i: OutfitIssue) => [i.role ?? "", i.code, i.constraint ?? "", i.category ?? ""].join("|");
+  const left = new Map<string, number>();
+  for (const i of before.advisories) left.set(key(i), (left.get(key(i)) ?? 0) + 1);
+  for (const i of after.advisories) {
+    const n = left.get(key(i)) ?? 0;
+    if (n === 0) return false;
+    left.set(key(i), n - 1);
+  }
+  return true;
+}
+
 /** The person stated this outfit's aesthetic: their request wins over the weather. */
 const requested = (o: OutfitDraft, input: OutfitValidationInput) => input.interpreted.signals.preferredAesthetics.includes(o.aesthetic);
 
