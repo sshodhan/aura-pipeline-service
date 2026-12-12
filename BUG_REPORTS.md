@@ -6,7 +6,7 @@ Filed: 2026-11-28
 
 ## Open-Bug Triage Index
 
-**Updated:** 2026-11-28 · **Open:** 3 (of 7 filed)
+**Updated:** 2026-12-12 · **Open:** 4 (of 8 filed)
 
 Aura's promise is a recommendation a person can trust and wear today. AGENTS.md
 puts it as **a compelling stylist before a personalized one**. Open bugs are
@@ -106,6 +106,7 @@ Medium or Low) orders rows within a tier. It never moves a bug across tiers.
 
 | ID | Sev | Bug | Status note |
 |----|-----|-----|-------------|
+| BUG-20261212-7d03 | Medium | The documented Google Cloud deploy fails on `main`: a sync commit overwrote the January deploy fixes | Open: fix before any deploy. Nothing is deployed now (`DEPLOYMENT_GUIDE.md` § Deployment record) |
 
 ---
 
@@ -648,3 +649,66 @@ unique. It failed before the fix.
 
 Codex review on PR #11. No lesson: a one-off naming slip in new code, caught
 by the review that exists to catch it.
+
+## BUG-20261212-7d03: The documented Google Cloud deploy fails on `main`: a sync commit overwrote the January deploy fixes
+
+**Severity:** Medium
+**Status:** Open
+**Component:** `infra/components/cloud-run.ts`, `infra/index.ts`, `infra/components/monitoring.ts`, `DEPLOYMENT_GUIDE.md` (Step 4)
+
+### Description
+
+Found on 2026-12-12 while tracing the January deployment (`DEPLOYMENT_GUIDE.md`
+§ Deployment record). Following `DEPLOYMENT_GUIDE.md` at `main` `ab8c11c`
+would hit the errors the January deploy ran into, most of which it had fixed
+once.
+
+| # | Defect on `main` | Effect | January fix |
+|---|---|---|---|
+| 1 | The API service sets `PORT` (`infra/components/cloud-run.ts:73`) | Cloud Run rejects reserved variable names, so the service isn't created | `a1bcdf3`, since overwritten |
+| 2 | The API service has no `WEATHER_API_KEY` (`cloud-run.ts:71-88`) | `src/utils/config.ts` exits at startup, so the startup probe fails | `bd0a033`, since overwritten |
+| 3 | The pipeline job pulls `pipeline:latest` (`cloud-run.ts:182`), an image nothing builds | The job can't start | `a1bcdf3` (use `api:latest`), since overwritten |
+| 4 | `servicenetworking.googleapis.com` isn't enabled, and Redis doesn't wait for the private connection (`infra/index.ts:17-26, 62`) | Redis creation fails on a fresh project | `260a247`, since overwritten |
+| 5 | The monitoring dashboard (`infra/components/monitoring.ts:221` onward) | The January `pulumi up` ended with a 400 "invalid filter" on the dashboard, per the owner's January session (not re-verified) | Never fixed |
+| 6 | Guide Step 4 creates and pushes to a registry named `aura-pipeline`, but Pulumi creates `aura-pipeline-images` and Cloud Run pulls from it. Step 4 also builds without `--platform linux/amd64` | The first January push went to the wrong registry, and an Apple Silicon build won't run on Cloud Run | Worked around by hand, never written down |
+
+The same sync also put a placeholder project id back into
+`infra/Pulumi.dev.yaml` (fix `3fca703`). That one is harmless, because guide
+Step 3 sets the project.
+
+Nothing is deployed now, so nothing is broken in production. The next deploy
+would be.
+
+### Root cause
+
+Commit `9cd24a0` (2026-01-14, "sync latest infra config from v0
+backend-scaffold") copied the scaffold's older infra files over fixes 1–4, two
+days after they landed. The 2026-01-15 commits (`1080d66`, `efd8d55`,
+`2798719`, `124657e`, `bec26d6`) re-fixed only the compile errors the copy
+introduced. The redeploy that day hit the same errors again
+(LESSON-20261212-5b36).
+
+### Fix (proposed)
+
+Do this before the next deploy (Phase 5, or earlier if the owner asks):
+
+1. Re-apply `a1bcdf3`, `bd0a033` and `260a247`. Branch
+   `claude/wonderful-galileo-fnb7wx` (`7919ca8`) already carries fix 2.
+2. Fix the dashboard filters, or drop the dashboard.
+3. Make guide Step 4 push to the registry Pulumi creates, build with
+   `--platform linux/amd64`, and drop the hand-made registry.
+4. Lock down `POST /pipeline/trigger` first. It is unauthenticated while the
+   service allows `allUsers` (`docs/PHASE_0_BASELINE.md` defect 9; unmerged
+   branch `claude/practical-babbage-uv1uo4`).
+
+### Regression guard
+
+None yet. With the fix, add a unit test that reads `infra/` and pins fixes
+1–4, so a future copy fails `npm test`. Until then,
+`REGRESSION_TESTING_CHECKLIST.md` Part 6.
+
+### References
+
+- `DEPLOYMENT_GUIDE.md` § Deployment record.
+- LESSON-20261212-5b36 (a file-copy sync replaces fixes).
+- LESSON-20261212-2b70 (deployment state is checked, not read).

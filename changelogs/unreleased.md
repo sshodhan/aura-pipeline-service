@@ -1,7 +1,9 @@
 # [Unreleased]
 
-The service isn't deployed yet, so everything below is unreleased. Each entry
-names the guard that protects it. Newest first.
+The service isn't deployed, so everything below is unreleased. A January 2026
+dev deployment of the legacy API ran until 2026-12-12; see
+`DEPLOYMENT_GUIDE.md` § Deployment record. Each entry names the guard that
+protects it. Newest first.
 
 ### Added (engine `recommend-0.3`, knowledge `fashion-2026-11.1`, harness `e2e-0.3`)
 
