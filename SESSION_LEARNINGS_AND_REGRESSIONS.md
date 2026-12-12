@@ -55,6 +55,13 @@ time, and which files share the risk.
   what was compared (LESSON-20261128-c5be).
 - **Import-graph checks skip type-only imports and carry a positive control**
   (LESSON-20261128-e0cd).
+- **Deployment state is checked, not read.** Docs and placeholder config said
+  "never deployed" while a dev stack billed for eleven months. Check git
+  history, image tags and the provider before stating it
+  (LESSON-20261212-2b70, BUG-20261212-7d03).
+- **A file-copy sync replaces fixes; it doesn't merge them.** Read a sync's
+  removed lines against the fix history (LESSON-20261212-5b36,
+  BUG-20261212-7d03).
 
 ---
 
@@ -484,3 +491,69 @@ passing always. A guard that counts erased imports cries wolf.
 isolation checks.
 
 **Guard.** The control assertion in `tests/unit/engine-plan.test.ts`.
+
+## LESSON-20261212-2b70: Deployment state is checked, not read
+
+**Context.** On 2026-12-12 an agent told the owner the service was "not
+deployed anywhere". It cited the changelog header ("The service isn't
+deployed yet"), a consumer doc ("Fully built, never deployed") and the
+placeholder project ids in `infra/Pulumi.*.yaml`. In fact a dev stack had run
+in Google Cloud since 2026-01-13. Redis and a VPC connector alone cost roughly
+$50 a month (an estimate, not read from the bill). The evidence was in reach:
+- eight `fix:` commits in `infra/` on 2026-01-12 and 01-13, and five more on
+  01-15, one of them setting a real project id (`3fca703`);
+- the owner's Docker images, tagged for that project's registry;
+- the owner's earlier session, "AuraStylist-Service-Repo".
+
+A sync commit had put the placeholder id back (BUG-20261212-7d03).
+
+**The pattern.** A doc that says what *exists* (deployed, running, enabled,
+paid for) goes stale silently. Nobody edits it when someone deploys by hand
+from a laptop. A placeholder in config reads as "never configured". Prose was
+weighed over history.
+
+**What to do.** Treat deployment state as unknown until it's checked against
+the world. Before stating it:
+- read `DEPLOYMENT_GUIDE.md` § Deployment record;
+- run `git log --all -- infra/ Dockerfile`, looking for fix commits and real
+  project ids;
+- ask the owner, or read their earlier sessions.
+
+Only the provider's console or CLI makes a claim Verified. Otherwise say
+"unknown" and how to check. Update the record in the same change as every
+deploy or teardown.
+
+**Applies to.** `DEPLOYMENT_GUIDE.md`, `infra/README.md`, the header of
+`changelogs/unreleased.md`, the current-state lines in
+`docs/CONSUMER_INTEGRATION_CONTRACT.md`, and any doc that says what runs
+where.
+
+**Guard.** `REGRESSION_TESTING_CHECKLIST.md` Part 6, before and after any
+deploy or teardown. No test can see a cloud project.
+
+## LESSON-20261212-5b36: A file-copy sync replaces fixes; it doesn't merge them
+
+**Context.** On 2026-01-12 and 01-13, deploy fixes landed in `infra/`
+(`a1bcdf3`, `bd0a033`, `260a247`, `3fca703`). On 2026-01-14, commit `9cd24a0`
+("sync latest infra config from v0 backend-scaffold") copied the scaffold's
+older files over them. Git saw an ordinary edit: no conflict, nothing for a
+review to flag. The next day's redeploy hit the same errors, and the owner
+asked whether the earlier fixes had been saved. The fixes are still missing on
+`main` (BUG-20261212-7d03).
+
+**The pattern.** Copying files in from an upstream template or a sibling repo
+replaces everything that changed downstream since the last copy. It looks
+like a routine update. The lines the diff removes are the fixes.
+
+**What to do.** Never sync by copying files over. Diff upstream against this
+repo and port only the upstream changes. When reviewing a sync commit, read
+its removed lines and check each against `git log -p` for fix commits since
+the last sync. Every fix still needed must survive.
+
+**Applies to.** `infra/` (synced from the v0 backend scaffold),
+`Dockerfile`, `docker-compose.yml`, and anything else copied from another
+repo. Never copy from the consumer repo; it is read-only reference material.
+
+**Guard.** None in code yet. The fix for BUG-20261212-7d03 should add a unit
+test that pins each deploy fix in `infra/`, so a future copy fails
+`npm test`. Until then, `REGRESSION_TESTING_CHECKLIST.md` Part 6.

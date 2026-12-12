@@ -97,6 +97,10 @@ branch and PR. The owner can choose to proceed on the current PR anyway.
 - **Do not start cross-repository API integration** (deploying for the app,
   adding a client in the app, switching the app's traffic) unless a user asks
   for it explicitly.
+- **Deployment state is checked, not read.** `DEPLOYMENT_GUIDE.md`
+  § Deployment record says what runs where. Update it in the same change as
+  any deploy or teardown. Check it against git history and the provider
+  before repeating it (LESSON-20261212-2b70).
 - **Image generation belongs to the consumer.** The service returns
   garment-level specifications detailed enough for a downstream image model. It
   does not render or store look images.

@@ -2,6 +2,11 @@
 
 Pulumi-based infrastructure as code for deploying the AURA Pipeline Service on Google Cloud Platform.
 
+> **Status (2026-12-12).** Nothing from this directory is deployed. The
+> January 2026 dev deployment was taken down, and this code doesn't deploy as
+> written on `main` (BUG-20261212-7d03). See `../DEPLOYMENT_GUIDE.md`
+> § Deployment record before running `pulumi`.
+
 ## Architecture
 
 ```

@@ -83,3 +83,31 @@ weather alternatives (`src/engine/weather-alternatives.ts`).
   be plain and accurate, with no blame on the person's choice.
 - [ ] List anything off-style in the PR; editorial fixes go to the vocabulary,
   not to code.
+
+## Part 6: Before and after any deploy or teardown
+
+**When:** before any `pulumi up`, `pulumi destroy`, image push or console
+change to a deployment of this service, and again after it.
+
+Before:
+
+- [ ] Read `DEPLOYMENT_GUIDE.md` § Deployment record, then check it against
+  the provider's console: Cloud Run, Memorystore, Cloud Scheduler, Serverless
+  VPC access, and Billing → Reports (LESSON-20261212-2b70).
+- [ ] BUG-20261212-7d03 is fixed, or each of its defects is checked in the
+  diff you're about to deploy.
+- [ ] `git log -p -- infra/` since the last deploy: every earlier deploy fix
+  is still present (LESSON-20261212-5b36).
+- [ ] Images are built with `--platform linux/amd64` and pushed to the
+  registry Pulumi creates.
+- [ ] `POST /pipeline/trigger` is authenticated, or the service isn't public
+  (`docs/PHASE_0_BASELINE.md` defect 9).
+- [ ] You're on the intended project and a stack whose state matches it. The
+  two January stacks don't match it; see the record.
+
+After:
+
+- [ ] Update `DEPLOYMENT_GUIDE.md` § Deployment record in the same PR: the
+  date, project, stack, what now exists or was removed, and the evidence for
+  each.
+- [ ] Re-check the console and Billing → Reports a day later.

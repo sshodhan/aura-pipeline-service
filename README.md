@@ -752,6 +752,9 @@ GET /health/detailed
 
 ### GCP Cloud Run
 
+Nothing is deployed now. `DEPLOYMENT_GUIDE.md` § Deployment record has the
+history, and the code on `main` doesn't deploy as written (BUG-20261212-7d03).
+
 See `infra/` for Pulumi infrastructure:
 
 ```bash

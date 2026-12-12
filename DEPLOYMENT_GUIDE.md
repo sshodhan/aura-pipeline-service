@@ -1,5 +1,66 @@
 # AURA Pipeline Service - Deployment Guide
 
+## Deployment record
+
+This section says what runs where. Update it in the same change as any deploy
+or teardown, and check it against the provider before repeating it
+(LESSON-20261212-2b70).
+
+**Now (2026-12-12): nothing from this repo is deployed.**
+- No Cloud Run service or job, scheduler job, Redis instance or VPC connector
+  from this repo is running. This is owner-reported: the owner deleted each
+  one in the console on 2026-12-12, and the Redis deletion was seen in
+  progress in a screenshot. It hasn't been re-checked since.
+- Even a fresh deploy would serve only the legacy pipeline. The new engine
+  (`recommend()`, Phases 2–4) has no HTTP route yet; that's Phase 5.
+
+### History
+
+| When | What happened | Evidence |
+|---|---|---|
+| 2026-01-12 to 01-13 | Pulumi project `aura-pipeline-infra`, stack `dev`, deployed the legacy API to Google Cloud project `gen-lang-client-0108375776` ("AuraStylist"), in `us-central1`. The consumer app shares that project. The deploy created the API service `aura-pipeline-api`, the job `aura-pipeline-pipeline`, Redis `aura-pipeline-cache` (Basic, 1 GB), a VPC and connector, secrets, a registry and two scheduler jobs. `pulumi up` ended with one error, on the monitoring dashboard. The API still answered `/health` and `/cities`. | Eight `fix:` commits in `infra/` (`8ae8405` to `bd0a033`, merged in #1); the owner's January session |
+| 2026-01-13 | Both scheduler jobs were paused at the owner's request, before either ran. No pipeline run on Google Cloud was ever confirmed. | Owner's console, 2026-12-12: both jobs "Paused", "Has not run yet" |
+| 2026-01-14 | Sync commit `9cd24a0` overwrote the deploy fixes and the real project id | BUG-20261212-7d03 |
+| 2026-01-15 to 01-16 | A redeploy into a new Pulumi Cloud stack failed on resources that already existed, and was abandoned | The owner's January session |
+| 2026-12-12 | The owner deleted the two scheduler jobs, the API service, the pipeline job, Redis and the VPC connector | Owner-reported, as above |
+
+### Still in the project (2026-12-12)
+
+None of these bill more than pennies. Delete them, or reuse them on the next
+deploy:
+- **Secret Manager:** `aura-pipeline-gemini-api-key`,
+  `aura-pipeline-weather-api-key`, `aura-pipeline-redis-password`. The owner
+  may delete these.
+- **Artifact Registry:** `aura-pipeline-images`, created by Pulumi, and
+  `aura-pipeline`, created by hand per Step 4 below.
+- **Network:** the VPC `aura-pipeline-vpc`, its subnet, firewall rules, the
+  reserved private range and its service peering.
+- **Other:** the scheduler service account, IAM bindings, alert policies, and
+  the APIs the stack enabled. Don't disable those APIs: the consumer app
+  shares the project.
+
+The Cloud Run service `aura-weather-aware-stylist` (`us-west1`, deployed from
+source on 2026-01-03) is **not** from this repo. Neither repo references it.
+
+### Pulumi state
+
+Two stack records exist, and neither matches the project:
+- the original `dev` stack, in a local file backend on the owner's Mac (its
+  passphrase was lost);
+- a partial `dev` stack in Pulumi Cloud, from 2026-01-15.
+
+Don't run `pulumi up` or `pulumi destroy` against either one. Start a fresh
+stack for the next deploy.
+
+### Before the next deploy
+
+- **Fix BUG-20261212-7d03.** The code on `main` doesn't deploy as written.
+- **Lock down `POST /pipeline/trigger`** (`docs/PHASE_0_BASELINE.md` defect
+  9). The fix is on the unmerged branch `claude/practical-babbage-uv1uo4`.
+- **Run `REGRESSION_TESTING_CHECKLIST.md` Part 6.**
+
+---
+
 ## Quick Start (Local Development)
 
 ### Prerequisites
@@ -36,6 +97,9 @@ curl http://localhost:3000/pipeline/status
 ---
 
 ## GCP Deployment with Pulumi
+
+> **These steps don't work as written on `main`** (BUG-20261212-7d03). Read
+> the Deployment record at the top first.
 
 ### Prerequisites
 

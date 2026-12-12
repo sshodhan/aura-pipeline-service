@@ -29,6 +29,7 @@
 | `changelogs/unreleased.md` | An entry for every behavior or contract change |
 | The phase doc that owns the code | `docs/STYLE_DIRECTIONS.md`, `docs/OUTFIT_COMPOSITION.md`, `docs/QUALITY_CURATION.md`, `docs/FASHION_KNOWLEDGE.md`, `docs/E2E_HARNESS.md` |
 | `docs/CONSUMER_INTEGRATION_CONTRACT.md` | Any request or response shape, status or issue-code change |
+| `DEPLOYMENT_GUIDE.md` | The Deployment record is still true, and §2h when infra, routes or environment variables change |
 
 ### 2b. Changelog entry
 
@@ -113,6 +114,80 @@ Required when the PR fixes a bug or hits a non-obvious gotcha:
   Record the pattern searched, the files checked, and for each file either
   "fixed in this PR" or "filed BUG-…".
 
+### 2h. Deployment, infrastructure and API security (applies when `infra/`, a Dockerfile, `docker-compose.yml`, `src/api/`, `src/utils/config.ts`, environment variables or the deploy docs change, and to any PR that deploys or tears down)
+
+**Why this exists.** In January 2026, a sync commit silently undid the deploy
+fixes. A public route could spend model quota. And the docs said "never
+deployed" while a dev stack billed for eleven months (BUG-20261212-7d03,
+LESSON-20261212-5b36, LESSON-20261212-2b70).
+
+- [ ] **Removed lines in `infra/` are read against the fix history.** Never
+  sync by copying files; every earlier deploy fix must still be present
+  (LESSON-20261212-5b36).
+- [ ] **A new required environment variable reaches every place that runs the
+  code:**
+  - `src/utils/config.ts`;
+  - the Cloud Run service *and* the job (`infra/components/cloud-run.ts`);
+  - `docker-compose.yml`;
+  - the variables table in `DEPLOYMENT_GUIDE.md`.
+
+  In January the API service lacked `WEATHER_API_KEY`, so it never started.
+- [ ] **Every new or changed route states who may call it,** and the PR names
+  the authentication. A route that spends model or weather quota, writes data
+  or starts a run is never public (`docs/PHASE_0_BASELINE.md` defect 9).
+- [ ] **Secrets stay in Secret Manager, the environment, or Pulumi's encrypted
+  config.** Never put one in code, plain config, logs, docs or PR text.
+- [ ] **Cloud Run specifics hold:**
+  - no reserved variable names (`PORT`);
+  - images built for `linux/amd64` and pushed to the registry Pulumi creates;
+  - health probes state what `/health` depends on (it returns 503 without
+    Redis).
+- [ ] **Cost is named.** A new always-on resource (Memorystore, a VPC
+  connector, `minInstances` above 0) has its monthly cost stated in the PR.
+- [ ] **What runs where stays true.** A PR that deploys, tears down or changes
+  what a deploy creates runs `REGRESSION_TESTING_CHECKLIST.md` Part 6, and
+  updates `DEPLOYMENT_GUIDE.md` § Deployment record in the same PR
+  (LESSON-20261212-2b70).
+
+If none of the trigger areas is touched, mark this section N/A in the summary.
+
+### 2i. Logging and observability (applies when a model call, a fallback, an error path, a `diagnostics` field, the logger or an API handler changes)
+
+**What exists today.**
+- **The engine (`src/engine/`) logs nothing.** It reports each model call in
+  the response's diagnostics:
+  - `CollectionDiagnostics` has `attempts[]` (outcome, error, issue codes,
+    tokens, latency), plus `generationMode` and `budgetExhausted`;
+  - `CurationDiagnostics` covers curation.
+- **The legacy pipeline and API** log through pino (`src/utils/logger.ts`).
+- **Nothing collects either yet.** The pipeline that would is
+  BUG-20261212-40e9.
+
+- [ ] **No silent failure path.** Every `catch` must do one of three things:
+  - rethrow;
+  - return a recorded outcome, as the writers do with `provider_error`,
+    `parse_error` and `schema_error`;
+  - log through `src/utils/logger.ts`.
+
+  An empty `catch` is a finding.
+- [ ] **A fallback is visible in `diagnostics`,** not only in a log line. This
+  covers the template writer, an exhausted budget and a dropped revision.
+  Status still comes from the final validation (LESSON-20261128-384d).
+- [ ] **A new or renamed diagnostics field is documented** in the owning phase
+  doc. It's a contract for whatever aggregates it, so renaming one is a §2e
+  change.
+- [ ] **Logs and diagnostics carry no request text or model prose.** Record
+  ids, versions, issue codes, outcomes, counts and timings. Never record the
+  person's free text, prompts or evidence text: they're untrusted, and may be
+  personal.
+- [ ] **Use the component loggers** (`createLogger`), not bare `console.*`, in
+  `src/api/`, `src/pipeline/` and `src/services/`. Keyless code may import
+  `src/utils/logger.ts`, but never `config` (AGENTS.md).
+- [ ] **Measure per unit.** Latency is per call or per request, never summed
+  over a scenario (LESSON-20261128-b3b0).
+
+If none of the trigger areas is touched, mark this section N/A in the summary.
+
 ## 3. Architecture and altitude
 
 - Describe the data flow the change touches: request → interpretation →
@@ -172,6 +247,7 @@ the fixture phrasing.
 - [ ] changelogs/unreleased.md: [entries added]
 - [ ] REGRESSION_TESTING_CHECKLIST.md: [Parts added or triggered, or N/A]
 - [ ] §2c model boundary / §2d knowledge / §2e contract / §2f behavior: [which applied and their results; N/A otherwise]
+- [ ] §2h deployment and security / §2i observability: [which triggers fired and what was checked; N/A otherwise]
 
 **Architecture & altitude (per fix):** [doc read first; existing mechanism; verdict]
 
