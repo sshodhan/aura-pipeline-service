@@ -6,7 +6,7 @@ Filed: 2026-11-28
 
 ## Open-Bug Triage Index
 
-**Updated:** 2026-12-12 · **Open:** 4 (of 8 filed)
+**Updated:** 2026-12-12 · **Open:** 5 (of 9 filed)
 
 Aura's promise is a recommendation a person can trust and wear today. AGENTS.md
 puts it as **a compelling stylist before a personalized one**. Open bugs are
@@ -107,6 +107,7 @@ Medium or Low) orders rows within a tier. It never moves a bug across tiers.
 | ID | Sev | Bug | Status note |
 |----|-----|-----|-------------|
 | BUG-20261212-7d03 | Medium | The documented Google Cloud deploy fails on `main`: a sync commit overwrote the January deploy fixes | Open: fix before any deploy. Nothing is deployed now (`DEPLOYMENT_GUIDE.md` § Deployment record) |
+| BUG-20261212-40e9 | Medium | No observability pipeline: engine diagnostics and service logs are never collected, so fallbacks, errors, cost and latency can't be seen over time | Open: follow-up requested by the owner, 2026-12-12. Build before or with the first deploy of the engine |
 
 ---
 
@@ -674,7 +675,8 @@ once.
 
 The same sync also put a placeholder project id back into
 `infra/Pulumi.dev.yaml` (fix `3fca703`). That one is harmless, because guide
-Step 3 sets the project.
+Step 3 sets the project. Separately, the guide's Quick Start copies
+`.env.example`, which isn't in the repo.
 
 Nothing is deployed now, so nothing is broken in production. The next deploy
 would be.
@@ -712,3 +714,102 @@ None yet. With the fix, add a unit test that reads `infra/` and pins fixes
 - `DEPLOYMENT_GUIDE.md` § Deployment record.
 - LESSON-20261212-5b36 (a file-copy sync replaces fixes).
 - LESSON-20261212-2b70 (deployment state is checked, not read).
+
+## BUG-20261212-40e9: No observability pipeline: engine diagnostics and service logs are never collected
+
+**Severity:** Medium
+**Status:** Open
+**Component:** `src/engine/` (`CollectionDiagnostics`, `CurationDiagnostics`), `src/utils/logger.ts`, `infra/components/monitoring.ts`
+
+### Description
+
+Filed on 2026-12-12 at the owner's request, as a follow-up to the
+observability section added to `.github/claude-review.md` (§2i).
+
+**What exists.**
+- **The engine.** `recommend()` returns per-request diagnostics:
+  - each model call's outcome (`ok`, `provider_error`, `parse_error`,
+    `schema_error`, `validation_failed`), error, issue codes, tokens and
+    latency;
+  - the generation mode and whether the call budget ran out;
+  - curation's mode, model calls and latency.
+
+  The engine itself logs nothing.
+- **The legacy pipeline and API** log JSON through pino
+  (`src/utils/logger.ts`).
+- **The harness and the baseline runners** write files to the git-ignored
+  `baselines/local/`.
+- **`infra/components/monitoring.ts`** defines alert policies and a dashboard
+  for the legacy job and API. The dashboard never deployed
+  (BUG-20261212-7d03, defect 5).
+
+**What's missing.** Nothing collects, stores or aggregates any of it. Once the
+engine serves real requests, there's no way to answer:
+- How often does the model writer fall back to templates, and why?
+- What are the provider error, parse error and schema error rates?
+- What do tokens and cost per request, and per day, come to?
+- What are the p50 and p95 latencies, per stage and per request?
+- How are statuses distributed (`ok`, `constraints_unmet`)? How often do
+  weather advice and alternatives appear? Which issue codes recur? How are
+  rubric scores spread?
+
+There are also no request ids linking the stages of one request, and nothing
+alerts on engine errors.
+
+### Root cause
+
+Not a defect in shipped code. The engine was built offline first, keyless and
+fixture-driven ("keep the service runnable alone", AGENTS.md). It has no HTTP
+route yet (Phase 5), and nothing is deployed, so there is no runtime to
+observe. Diagnostics were designed per response, with no sink behind them.
+
+### Fix (proposed)
+
+An observability pipeline, built before or with the engine's first deploy:
+
+1. **One structured event per `recommend()` call,** built from its
+   diagnostics and curation result. It carries:
+   - the request id;
+   - the engine, knowledge and rubric versions;
+   - the context fingerprint;
+   - status, generation mode and model calls;
+   - per-call outcomes and issue codes;
+   - tokens and per-stage latency;
+   - curation decisions and scores.
+
+   It never carries request free text, prompts or model prose (§2i).
+2. **A sink interface with two sinks:**
+   - a local JSONL sink under `baselines/local/`, so `npm run recommend` and
+     the harness produce events without keys;
+   - a cloud sink: pino JSON to stdout, which Cloud Run ships to Cloud
+     Logging, plus log-based metrics.
+
+   It stays keyless: no import of `config`.
+3. **A request id** threaded through the stages, and through the HTTP route
+   once Phase 5 adds it.
+4. **Dashboards and alerts** for:
+   - fallback rate;
+   - provider error rate;
+   - budget exhaustion;
+   - p95 latency;
+   - `constraints_unmet` rate;
+   - tokens per day.
+
+   These replace the legacy dashboard. **Owner decision:** Cloud Logging and
+   Monitoring only, or an LLM-tracing tool as well.
+5. **A harness section** that validates the event schema and checks that no
+   free text leaks into it.
+
+### Regression guard
+
+With the fix, add a unit test: every `recommend()` result produces exactly one
+event, the event validates against its schema, and it contains none of the
+request's free-text fields. Add the harness section from step 5.
+
+### References
+
+- `.github/claude-review.md` §2i.
+- LESSON-20261128-b3b0 (measure per unit, then aggregate).
+- BUG-20261212-7d03 (defect 5, the dashboard).
+- `docs/QUALITY_CURATION.md`: the rubric's thresholds are uncalibrated, and
+  real-world scores from this pipeline would help calibrate them.
