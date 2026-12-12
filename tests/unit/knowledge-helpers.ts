@@ -70,11 +70,18 @@ export function observedRecord(overrides: Partial<FashionEvidence> = {}): Fashio
     relevantSeasons: ["fall", "winter"],
     provenance: [{ sourceId: "example-pub", sourceUrl: "https://example.com/a", publishedAt: "2026-03-01", accessedAt: "2026-10-09" }],
     sourceCheck: { status: "checked_against_source", checkedAt: "2026-10-09", method: "full_page_read" },
+    sourceCohort: { level: "global", region: "global", signal: "editorial_observation", limitations: ["One publication's editors, not a survey of what people wear."] },
     validFrom: "2026-03-01",
     validUntil: "2027-02-28",
     ...overrides,
   });
 }
+
+/** Editor approval fields, for records generation may use. */
+export const APPROVED = {
+  editorialStatus: "approved",
+  editorialReview: { lastReviewedAt: "2026-10-09", reviewedBy: "test", approvedBy: "test editor", approvedAt: "2026-10-09" },
+} as const satisfies Partial<FashionEvidence>;
 
 /** Writes a corpus to a fresh temp dir; snapshot omitted unless given. */
 export function writeCorpus(

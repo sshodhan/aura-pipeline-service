@@ -16,6 +16,9 @@
 - **Corpus:** 13 timeless principles and 11 aesthetic references, all
   **provisional** Aura editorial judgment.
 - **Contemporary and regional records:** none (see §1).
+- **Eligibility:** generation uses contemporary observations and regional
+  influences only once a human editor approves them. Provisional timeless
+  principles and aesthetic references stay usable (§3).
 - **Runtime:** nothing in the existing pipeline, prompts, Redis or API reads
   the store. The Phase 2 style direction engine
   ([`STYLE_DIRECTIONS.md`](./STYLE_DIRECTIONS.md)) and the Phase 3 outfit
@@ -113,6 +116,31 @@ source. Those are not part of this store.
   Profiles are Aura editorial judgment, provisional like the records they
   sit on. The field is optional, so older records stay valid; the planner
   skips aesthetics without one.
+- `sourceCohort`, added with `fashion-2026-12.1`: whose evidence an external
+  record is. It is required on every sourced `contemporary_observation` and
+  `regional_influence`, forbidden on editorial judgment and on durable
+  records, and absent from every older record. It holds:
+  - `level` (`city`, `national`, `global`) and `region`: the population the
+    source looked at. National regions are two-letter country codes (`us`).
+  - `signal`: what the source reports. One of `search_interest`,
+    `shopping_interest`, `editorial_observation`, `street_style` or
+    `forecast`. Search or shopping interest is not proof of what people wear,
+    and a forecast is not an observation.
+  - `observedFrom` / `observedUntil`: the window the source covers, as it
+    reports it (for example, a year of searches against the year before).
+  - `ageBands`: audience ages **only when the source itself reported them**
+    (for example, Pinterest's generations). They describe the source's
+    audience. They are not a rule about anyone's taste, and nothing selects an
+    aesthetic from them.
+  - `limitations`: one to four plain statements of what the source cannot
+    show (sample, method, scope).
+
+  **A record's `regions` must be exactly `[sourceCohort.region]`.** A record is
+  retrieved only where its source looked, so national age evidence can never
+  sit on a city record, and a city record never reaches another city. A
+  `regional_influence` must have a city-level cohort. There is no fallback
+  from a city to its country yet: national records reach no city query
+  (`knowledge:coverage` lists them separately).
 
 **Integrity checks** (`readKnowledge`):
 
@@ -137,6 +165,24 @@ Freshness has two independent axes (`src/knowledge/freshness.ts`):
 
 Timeless principles and aesthetic references are durable. The schema rejects
 `validUntil` on them, so they can become due for review but never expire.
+
+**Eligibility for generation.** `store.query()` with no `statuses` returns only
+what generation may consume. `DEFAULT_QUERY_STATUSES` in
+`src/knowledge/store.ts` is the single definition:
+
+| Type | Returned by default |
+|---|---|
+| `timeless_principle`, `aesthetic_reference` | approved and provisional (the durable editorial baseline) |
+| `contemporary_observation`, `regional_influence` | **approved only** |
+| any | never historical, expired or not yet valid |
+
+The engine never filters by status itself; it relies on these defaults.
+Editorial tools pass `statuses` explicitly to see pending records, and
+`awaitsApproval(record)` names them. A source check is not approval: a record
+can be checked against its source and still wait for an editor.
+`npm run e2e` (section `evidence-eligibility`) checks this on every scenario.
+It also checks that records awaiting approval change no benchmark output, and
+that age and city never change the selected aesthetics.
 
 ---
 
@@ -213,7 +259,15 @@ reviewed pull requests:
    - set `sourceCheck: {status: "checked_against_source", checkedAt, method: "full_page_read"}`
      only after reading the page itself;
    - for contemporary records, set `validFrom` (the publish date) and a
-     `validUntil` no more than 12 months later.
+     `validUntil` no more than 12 months later;
+   - fill `sourceCohort`: the source's level and region, its signal kind and
+     window, any audience ages it reported, and its limitations. Use the
+     source's own geography: a national report is a national record, even
+     when it mentions a city.
+
+   Research arrives in weekly batches, each with a research pack in
+   `knowledge/research/` that lists every source considered, what was read,
+   and what was rejected and why.
 2. **Check.** Run `npm run knowledge:status`. Fix every content problem.
 3. **Release.** Run
    `npm run knowledge:release -- --version <next> --notes "<what changed>"`,
@@ -231,7 +285,7 @@ reviewed pull requests:
 |---|---|
 | `npm run knowledge:status -- [--as-of D] [--json]` | Version and latest release; counts by type, editorial status and source check; expired records; review-due records; content and release validation. Exits 1 on any problem. Local preview of the Planned `GET /v1/knowledge/status`. |
 | `npm run knowledge:release -- --version V --notes N` | Appends a release (§4). |
-| `npm run knowledge:coverage -- [--as-of D] [--json]` | Knowledge available to each of the 20 benchmark scenarios, by type. No minimums for regional or contemporary evidence; absence is reported as a note. |
+| `npm run knowledge:coverage -- [--as-of D] [--json]` | Knowledge generation may use for each of the 20 benchmark scenarios, by type. No minimums for regional or contemporary evidence; absence is reported as a note. Records awaiting approval are listed per scenario (`awaitingApproval`) but not counted. Records no benchmark city retrieves, such as national evidence, are listed separately with any source age bands. |
 
 **Coverage** (as of 2026-10-14, fall, release `fashion-2026-10.2`):
 
@@ -259,7 +313,7 @@ network or model calls):
 |---|---|
 | Load a validated, released corpus | `loadKnowledge(dir?)` → `KnowledgeStore`. Throws `KnowledgeValidationError` listing every problem. |
 | Current version, for recommendation metadata | `store.knowledgeVersion` and `store.snapshot.releases` |
-| Retrieve evidence for a context | `store.query({types, aesthetics, regions, includeGlobal, season, garmentCategories, statuses, asOf, includeExpired})` returns `KnowledgeHit[]` (`{evidence, freshness}`). Results are ordered approved → provisional, then by type and id. Expired and historical records are excluded unless requested. |
+| Retrieve evidence for a context | `store.query({types, aesthetics, regions, includeGlobal, season, garmentCategories, statuses, asOf, includeExpired})` returns `KnowledgeHit[]` (`{evidence, freshness}`). Results are ordered approved → provisional, then by type and id. Without `statuses`, only records generation may use are returned (§3): no unapproved contemporary or regional records, no historical records. Expired records are excluded unless requested. |
 | The aesthetic vocabulary, for direction planning | `store.aesthetics()` returns the 11 aesthetic slugs. The full definitions are `store.query({types: ["aesthetic_reference"]})`, each with silhouettes, materials and garment categories. |
 | Cite evidence in outputs | `evidence.id` matches the planned `evidenceIds` field on `StyleConcept` and on recommendations. `store.get(id)` and `store.source(id)` resolve it. |
 | Pass evidence to a model safely | `renderEvidenceAsData(hits)` returns `{nonce, text, ids}`. Phase 2 prompts should use this, never interpolate evidence text directly. |
@@ -268,8 +322,9 @@ network or model calls):
 
 **Constraints Phase 2 should respect:**
 
-- The corpus currently gives **no regional or contemporary grounding**, so
-  concepts must not claim city-specific or trend authority.
+- Generation gets regional or contemporary grounding only from **approved**
+  records. Until an editor approves some, concepts must not claim
+  city-specific or trend authority, and the validators enforce that.
 - Every record is provisional editorial judgment until approved.
 - Season is northern-hemisphere by date (an **Assumption**, fine for the
   current benchmark cities).

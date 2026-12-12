@@ -54,6 +54,21 @@ export type SourceKind = (typeof SOURCE_KINDS)[number];
 /** Region slug for evidence that applies everywhere. */
 export const GLOBAL_REGION = "global";
 
+/** Geographic level of the population a source measured or observed. */
+export const COHORT_LEVELS = ["city", "national", "global"] as const;
+export type CohortLevel = (typeof COHORT_LEVELS)[number];
+
+/**
+ * What a source reports. Kept apart so that search or shopping interest is
+ * never read as what people wear, and a forecast is never read as an
+ * observation.
+ */
+export const SOURCE_SIGNALS = ["search_interest", "shopping_interest", "editorial_observation", "street_style", "forecast"] as const;
+export type SourceSignal = (typeof SOURCE_SIGNALS)[number];
+
+/** National region slugs are two-letter country codes ("us"); city slugs are anything longer. */
+export const NATIONAL_REGION_PATTERN = /^[a-z]{2}$/;
+
 /** Contemporary observations must expire within this window. */
 export const MAX_CONTEMPORARY_VALIDITY_DAYS = 366;
 
@@ -164,6 +179,51 @@ export const measurementSchema = z
   })
   .strict();
 
+/** One age band exactly as a source reported it ("gen z", "18-24"). Ages only when the source states them. */
+export const ageBandSchema = z
+  .object({
+    label: term,
+    minAge: z.number().int().min(0).max(120).optional(),
+    maxAge: z.number().int().min(0).max(120).optional(),
+  })
+  .strict()
+  .refine((b) => b.minAge === undefined || b.maxAge === undefined || b.minAge <= b.maxAge, "minAge must not exceed maxAge");
+export type AgeBand = z.infer<typeof ageBandSchema>;
+
+/**
+ * Who, where and when an external source's evidence covers: the population
+ * behind the claim. It records the source's own scope, never Aura's
+ * extrapolation of it.
+ *
+ * - `region` is the population's region and must be the record's only region,
+ *   so a record is retrieved exactly where its source looked. National age
+ *   evidence therefore can never sit on a city record.
+ * - `ageBands` are present only when the source itself reported audience ages.
+ *   They describe the source's audience; they are not a rule about anyone's
+ *   taste, and nothing selects an aesthetic from them.
+ * - `limitations` say what the source cannot show (sample, method, scope).
+ */
+export const sourceCohortSchema = z
+  .object({
+    level: z.enum(COHORT_LEVELS),
+    region: slug,
+    signal: z.enum(SOURCE_SIGNALS),
+    /** The window the source's observation or measurement covers, as it reports it. */
+    observedFrom: isoDate.optional(),
+    observedUntil: isoDate.optional(),
+    ageBands: z.array(ageBandSchema).min(1).max(6).optional(),
+    limitations: z.array(plainText(10, 240)).min(1).max(4),
+  })
+  .strict()
+  .superRefine((c, ctx) => {
+    const issue = (message: string, path: string) => ctx.addIssue({ code: z.ZodIssueCode.custom, message, path: [path] });
+    if (c.observedFrom && c.observedUntil && c.observedFrom > c.observedUntil) issue("observedFrom must not be after observedUntil", "observedUntil");
+    if ((c.level === "global") !== (c.region === GLOBAL_REGION)) issue(`level "global" goes with region "${GLOBAL_REGION}" and only with it`, "region");
+    if (c.level === "national" && !NATIONAL_REGION_PATTERN.test(c.region)) issue("a national cohort's region is a two-letter country code", "region");
+    if (c.level === "city" && NATIONAL_REGION_PATTERN.test(c.region)) issue("a city cohort's region is a city slug, not a country code", "region");
+  });
+export type SourceCohort = z.infer<typeof sourceCohortSchema>;
+
 /** Temperature bands used by aesthetic profiles (bounds in src/engine/context.ts). */
 export const CLIMATE_BANDS = ["cold", "cool", "mild", "warm", "hot"] as const;
 export type ClimateBand = (typeof CLIMATE_BANDS)[number];
@@ -245,6 +305,8 @@ export const evidenceSchema = z
     validFrom: isoDate.optional(),
     validUntil: isoDate.optional(),
     measurement: measurementSchema.optional(),
+    /** The population, place, window and limits of the cited source (fashion-2026-12.1 and later). */
+    sourceCohort: sourceCohortSchema.optional(),
     /** Planning attributes; aesthetic references only. */
     profile: aestheticProfileSchema.optional(),
     /** Release in which this record was added or last changed (see snapshot releases). */
@@ -292,6 +354,21 @@ export const evidenceSchema = z
     if (e.type === "regional_influence" && e.regions.includes(GLOBAL_REGION)) issue("regional influences must name specific regions", "regions");
     if (e.type === "aesthetic_reference" && e.aesthetics.length !== 1) issue("an aesthetic reference defines exactly one aesthetic", "aesthetics");
     if (e.profile && e.type !== "aesthetic_reference") issue("only aesthetic references carry a profile", "profile");
+
+    // Source cohort: every sourced record about a place or a moment says whose
+    // evidence it is, and is retrieved only where its source looked.
+    const placeOrMoment = e.type === "contemporary_observation" || e.type === "regional_influence";
+    if (e.sourceCohort && e.basis === "editorial_judgment") issue("editorial judgment has no source cohort", "sourceCohort");
+    if (placeOrMoment && e.basis !== "editorial_judgment" && !e.sourceCohort) {
+      issue("sourced contemporary and regional records need a sourceCohort (geography, signal, limitations)", "sourceCohort");
+    }
+    if (e.sourceCohort) {
+      if (e.regions.length !== 1 || e.regions[0] !== e.sourceCohort.region) {
+        issue(`regions must be exactly ["${e.sourceCohort.region}"], the source cohort's region`, "regions");
+      }
+      if (e.type === "regional_influence" && e.sourceCohort.level !== "city") issue("a regional influence describes a city; its source cohort must be city-level", "sourceCohort");
+      if (DURABLE_TYPES.includes(e.type)) issue(`${e.type} records are not tied to a source population`, "sourceCohort");
+    }
   });
 export type FashionEvidence = z.infer<typeof evidenceSchema>;
 

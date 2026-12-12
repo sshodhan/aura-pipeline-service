@@ -6,6 +6,8 @@
  *
  *   phase0-baseline      the current pipeline still behaves as PHASE_0_BASELINE.md says
  *   phase1-knowledge     the knowledge corpus and release ledger are valid and honest
+ *   evidence-eligibility generation uses only approved contemporary/regional evidence for its own city;
+ *                        records awaiting approval change nothing; age and city never pick an aesthetic
  *   phase2-concepts      three valid, distinct style directions per scenario
  *   phase3-outfits       three valid, schema-conformant, distinct outfits per scenario
  *   phase4-quality       rubric scores with reasons, hollow-word invariance, curation never worse, budget
@@ -38,6 +40,7 @@ import { assessFreshness } from "../knowledge/freshness";
 import { readKnowledge, type KnowledgeStore } from "../knowledge/store";
 import { PIPELINE_TEXT_MODEL } from "../utils/models";
 import { adapterFeasibility } from "./adapter";
+import { runEligibilityChecks } from "./eligibility";
 import { runAdversarialChecks } from "./adversarial";
 import { contractProblems } from "./contract";
 import { checkExpectations } from "./expectations";
@@ -45,7 +48,7 @@ import { runPreferenceSweep } from "./preferences";
 import { runQualityChecks } from "./quality";
 import { HARNESS_SECTIONS, type CheckStatus, type HarnessCheck, type HarnessReport, type HarnessSection } from "./types";
 
-export const HARNESS_VERSION = "e2e-0.3";
+export const HARNESS_VERSION = "e2e-0.4";
 /** The date PHASE_0_BASELINE.md was measured on; Phase 0 claims are checked at that date. */
 export const PHASE0_DOC_DATE = "2026-10-09";
 
@@ -124,6 +127,15 @@ export async function runHarness(options: HarnessOptions): Promise<HarnessReport
       const gaps = evidence.profile ? garmentCoverageGaps(evidence.profile) : ["no profile"];
       check("phase1-knowledge", `garment-coverage-${evidence.id}`, gaps.length === 0, `${evidence.title} can dress every climate and formality it claims`, gaps.join("; "));
     }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Evidence eligibility: what generation may consume (template writers, probes in memory).
+  // ---------------------------------------------------------------------------
+  {
+    const eligibility = await runEligibilityChecks(scenarios, store, asOf);
+    checks.push(...eligibility.checks);
+    Object.assign(measurements, eligibility.measurements);
   }
 
   // ---------------------------------------------------------------------------

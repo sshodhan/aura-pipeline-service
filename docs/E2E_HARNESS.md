@@ -1,8 +1,9 @@
 # End-to-end validation harness
 
 **Status:** Implemented (`src/harness/`, `npm run e2e`; harness
-`e2e-0.3`). It validates Phases 0–4 together on the 20 benchmark scenarios,
-and sweeps every scenario with every aesthetic stated as the preference.
+`e2e-0.4`). It validates Phases 0–4 together on the 20 benchmark scenarios,
+sweeps every scenario with every aesthetic stated as the preference, and
+checks which evidence generation is allowed to consume.
 
 - **What it is:** one command that checks every phase against its documented
   claims, each fixture's own expectations, hostile input, broken models and
@@ -40,6 +41,7 @@ an outfit stage is broken.
 |---|---|---|
 | `phase0-baseline` | The current pipeline still behaves as [`PHASE_0_BASELINE.md`](./PHASE_0_BASELINE.md) says | Mock baseline and call-volume replay at the document's date. Checks: 18 supported cities; 10 in the matrix (1 exact, 9 fuzzy); 18 placeholder outfits publishable; the brief's NYC example never served; 894 nightly calls; 149 bundle keys; 745 overwrites. A failure means the docs or the pipeline changed. |
 | `phase1-knowledge` | The corpus and ledger are valid and honest | Schema and integrity checks. Content matches the latest release. No external claim lacks a source check. Missing regional and contemporary knowledge is stated per scenario. Every aesthetic meets the garment coverage rule. |
+| `evidence-eligibility` | Generation consumes only the evidence it may use (`DEFAULT_QUERY_STATUSES`, [`FASHION_KNOWLEDGE.md`](./FASHION_KNOWLEDGE.md) §3) | Details below |
 | `phase2-concepts` | Three valid, distinct directions per scenario | Concept checks pass; three distinct aesthetics; adjacent at least 0.45 from the best bet; a stated preference becomes the best bet. |
 | `phase3-outfits` | Three valid outfits per scenario | All checks pass. Each outfit conforms to the published schema, belongs to its concept, and differs from the others in at least 2 core garments. At most 4 model calls for concepts and outfits. Template output, curation included, is identical on a second run. |
 | `phase4-quality` | The rubric and curation ([`QUALITY_CURATION.md`](./QUALITY_CURATION.md)) | Details below |
@@ -49,6 +51,38 @@ an outfit stage is broken.
 | `adversarial` | Hostile input, broken models, the budget | Details below |
 | `consumer-adapter` | How each outfit maps onto the consumer's four garment slots ([`CONSUMER_INTEGRATION_CONTRACT.md`](./CONSUMER_INTEGRATION_CONTRACT.md) §A8.5) | Undisplayable names fail. Looks that hit an open question (§A9: no outer layer, a dress-only look, an accessory with no slot) are listed for a decision. |
 | `live-model` | A real-model run | Skipped without `--writer gemini`. With it, reports calls and fallbacks per stage; reading the outfits is left to a person. |
+
+**Evidence eligibility checks** (`src/harness/eligibility.ts`, e2e-0.4):
+
+- **Pending records are never consumed.** No record awaiting approval (a
+  provisional contemporary observation or regional influence) appears
+  anywhere in a scenario's collection: interpreted context, evidence given to
+  the writers, or cited by a concept, outfit or weather alternative.
+- **Pending records change nothing.** Every scenario's collection is
+  byte-identical (timings aside) with every record awaiting approval removed.
+  So adding a provisional research batch cannot move benchmark outputs. The
+  unit test also adds a provisional batch for every benchmark city and the
+  nation and checks the same.
+- **Probes.** Synthetic records are added in memory, never to `knowledge/`:
+  approved current, provisional, and approved-but-expired records for
+  Seattle, New York, Los Angeles and Portland, plus an approved national
+  (`us`) record with source age bands. For each scenario, only the approved,
+  current record for its own city reaches generation. Pending, expired,
+  other-city and national records reach none. Portland never receives
+  Seattle's record.
+- **Quoted data.** Approved city evidence reaches a model only inside the
+  nonce-tagged data block, as JSON with its id.
+- **Age and city are not taste.** Each scenario is re-planned for 4 cities ×
+  5 age ranges (unstated, 16–17, 25–34, 46–55, 65–74), 400 variants in all,
+  with the probe records present. The three selected aesthetics must not
+  change. A minor still gets the age-appropriate constraint, but not a
+  different aesthetic.
+- **Traceable.** Every evidence id a collection cites resolves to a record
+  whose `knowledgeVersion` is in the release ledger, and the collection
+  carries the store's `knowledgeVersion`.
+
+`tests/unit/knowledge-eligibility.test.ts` also shows the section fails
+against a store that ignores the approval gate.
 
 **Adversarial checks:**
 

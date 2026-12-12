@@ -84,8 +84,18 @@ rule, the validator and the harness's fixture expectations. New protection logic
 - External claims need `sourceCheck: checked_against_source`. Numbers need
   `basis: measured` with a dataset source.
 - Records stay `provisional` until a named person approves them.
+- **What generation may consume is decided in one place:**
+  `DEFAULT_QUERY_STATUSES` (`src/knowledge/store.ts`). Contemporary and regional
+  records need approval; the durable editorial baseline does not. Engine code
+  queries the store **without** `statuses` and never filters by status
+  itself. Only editorial tools (status, coverage) name statuses.
+- Sourced contemporary and regional records carry a `sourceCohort` whose
+  region is the record's only region. Never widen a source's geography (a
+  national report is not a city record), and never record ages the source did
+  not report.
 - A release must not change fixture output unless the PR says so. Show the
-  comparison (§1.8).
+  comparison (§1.8). The harness's `evidence-eligibility` section checks that
+  records awaiting approval change nothing.
 
 ### 1.7 The response contract is published and checked
 

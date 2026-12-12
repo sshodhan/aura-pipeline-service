@@ -10,7 +10,7 @@
 import { getSeason } from "../pipeline/core/trend-defaults";
 import type { Scenario } from "../baseline/fixtures";
 import { EVIDENCE_TYPES, type EvidenceType, type KnowledgeSeason } from "./schema";
-import type { KnowledgeStore } from "./store";
+import { awaitsApproval, type KnowledgeStore } from "./store";
 
 export interface ScenarioCoverage {
   scenarioId: string;
@@ -18,8 +18,11 @@ export interface ScenarioCoverage {
   /** Knowledge region slug: the pipeline cityId, or a slug of the city name. */
   region: string;
   season: KnowledgeSeason;
+  /** Records generation may use for this scenario (DEFAULT_QUERY_STATUSES), by type. */
   counts: Record<EvidenceType, number>;
   ids: Record<EvidenceType, string[]>;
+  /** Current records for this region and season that wait for editor approval; generation does not see them. */
+  awaitingApproval: string[];
   /** Plain statements about what is absent (no thresholds implied). */
   notes: string[];
 }
@@ -52,11 +55,43 @@ export function scenarioCoverage(store: KnowledgeStore, scenarios: Scenario[], a
     const counts = Object.fromEntries(EVIDENCE_TYPES.map((t) => [t, ids[t].length])) as Record<EvidenceType, number>;
 
     const notes: string[] = [];
-    if (counts.regional_influence === 0) notes.push(`no regional evidence curated for ${region}`);
-    if (counts.contemporary_observation === 0) notes.push(`no current contemporary evidence for ${season}`);
+    if (counts.regional_influence === 0) notes.push(`no regional evidence approved for ${region}`);
+    if (counts.contemporary_observation === 0) notes.push(`no current contemporary evidence approved for ${season}`);
     const approved = hits.filter((h) => h.evidence.editorialStatus === "approved").length;
     if (approved === 0) notes.push("all available evidence is provisional (not yet editor-approved)");
+    const awaitingApproval = store
+      .query({ regions: [region], season, asOf, statuses: ["provisional"] })
+      .filter((h) => awaitsApproval(h.evidence))
+      .map((h) => h.evidence.id);
+    if (awaitingApproval.length > 0) notes.push(`${awaitingApproval.length} record(s) await editor approval and are not used: ${awaitingApproval.join(", ")}`);
 
-    return { scenarioId: scenario.id, city: scenario.context.city, region, season, counts, ids, notes };
+    return { scenarioId: scenario.id, city: scenario.context.city, region, season, counts, ids, awaitingApproval, notes };
   });
+}
+
+export interface UnattachedEvidence {
+  id: string;
+  type: EvidenceType;
+  regions: string[];
+  editorialStatus: string;
+  /** Source-reported audience ages, if any (national or global evidence only reaches here). */
+  ageBands: string[];
+}
+
+/**
+ * Records no benchmark scenario can retrieve: their regions name neither a
+ * scenario's region nor "global" (for example national "us" evidence). They are
+ * reported so an editor can see them; no city borrows them.
+ */
+export function unattachedEvidence(store: KnowledgeStore, rows: ScenarioCoverage[]): UnattachedEvidence[] {
+  const regions = new Set([...rows.map((r) => r.region), "global"]);
+  return store.evidence
+    .filter((e) => e.editorialStatus !== "historical" && !e.regions.some((r) => regions.has(r)))
+    .map((e) => ({
+      id: e.id,
+      type: e.type,
+      regions: e.regions,
+      editorialStatus: e.editorialStatus,
+      ageBands: e.sourceCohort?.ageBands?.map((b) => b.label) ?? [],
+    }));
 }

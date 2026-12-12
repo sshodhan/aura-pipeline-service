@@ -108,6 +108,11 @@ branch and PR. The owner can choose to proceed on the current PR anyway.
   through `renderEvidenceAsData` (`src/knowledge/boundary.ts`), never by
   interpolating it into instructions. The schema's instruction-pattern check is
   hygiene, not a boundary.
+- **Generation consumes contemporary and regional evidence only once a human
+  editor approves it.** The rule lives in `DEFAULT_QUERY_STATUSES`
+  (`src/knowledge/store.ts`); engine code queries without `statuses`. A source
+  check is not approval. Age and city are context, never taste: nothing
+  selects an aesthetic from them or from a source's age bands.
 - **Never invent fashion authority.** External or dated claims need a cited
   source that was actually read (`sourceCheck`); numbers need a dataset
   (`basis: measured`). Fewer well-supported records beat more weak ones.

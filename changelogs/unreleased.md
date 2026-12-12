@@ -5,6 +5,50 @@ dev deployment of the legacy API ran until 2026-12-12; see
 `DEPLOYMENT_GUIDE.md` § Deployment record. Each entry names the guard that
 protects it. Newest first.
 
+### Added (knowledge schema `sourceCohort`, harness `e2e-0.4`)
+
+- **Generation uses contemporary and regional evidence only once an editor
+  approves it.**
+  - `store.query()` without `statuses` now returns only what generation may
+    use (`DEFAULT_QUERY_STATUSES`, the single definition). Contemporary
+    observations and regional influences need approval. Provisional timeless
+    principles and aesthetic references stay usable.
+  - Before, a provisional research record would have reached the writers as
+    soon as it was released.
+  - Editorial tools name `statuses` to see pending records.
+  - Doc: `docs/FASHION_KNOWLEDGE.md` §3.
+  - Guards: `tests/unit/knowledge-store.test.ts`, and
+    `tests/unit/knowledge-eligibility.test.ts`, which shows the checks fail
+    against a store that ignores the gate.
+- **`sourceCohort` on evidence** (optional; required on sourced contemporary
+  and regional records). It records the source's own level and region,
+  signal kind (search or shopping interest, editorial observation, street
+  style, forecast), observation window, audience age bands (only when the
+  source reports them) and limitations.
+  - A record's regions must equal its cohort's region, so national age
+    evidence can't sit on a city record and a city's record reaches no other
+    city.
+  - Existing records are unchanged and still valid.
+  - Guard: `tests/unit/knowledge-schema.test.ts`.
+- **Coverage reports what is waiting.** `knowledge:coverage` counts only what
+  generation may use. It lists records awaiting approval per scenario, and
+  national or other unattached records separately, with any source age bands.
+  Its notes now say "no … evidence approved" rather than "curated".
+- **Harness section `evidence-eligibility`** (`e2e-0.4`, 101 checks). It
+  checks that:
+  - pending records are never consumed and change no collection;
+  - an approved, current record reaches only its own city (pending, expired,
+    other-city and national probes reach none);
+  - evidence reaches a model only as quoted data;
+  - cited ids resolve to released records;
+  - the selected aesthetics are the same across 4 cities × 5 age ranges for
+    every scenario.
+
+  Guard: `npm run e2e`.
+- **Research pack** `knowledge/research/2026-w50.md`. It covers the first
+  weekly batch for Seattle, New York and Los Angeles: method, approval rule,
+  candidate sources and gaps.
+
 ### Added (engine `recommend-0.3`, knowledge `fashion-2026-11.1`, harness `e2e-0.3`)
 
 - **A stated style comes first, whatever the weather** (BUG-20261128-d915).

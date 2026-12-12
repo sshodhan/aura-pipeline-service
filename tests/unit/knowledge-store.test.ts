@@ -8,9 +8,11 @@ import {
   prepareRelease,
   readKnowledge,
   KnowledgeStore,
+  awaitsApproval,
 } from "../../src/knowledge/store";
 import { assessFreshness } from "../../src/knowledge/freshness";
 import {
+  APPROVED,
   DATASET,
   EDITORIAL,
   PUBLICATION,
@@ -179,9 +181,10 @@ describe("queries", () => {
         editorialRecord({ id: "tp-old", editorialStatus: "historical" }),
         aestheticRecord("coastal", { relevantSeasons: ["summer"] }),
         aestheticRecord("utility"),
-        editorialRecord({ id: "ri-nyc", type: "regional_influence", regions: ["new-york-ny"] }),
-        observedRecord({ id: "co-expired", validFrom: "2026-01-01", validUntil: "2026-06-30" }),
-        observedRecord({ id: "co-current" }),
+        editorialRecord({ id: "ri-nyc", type: "regional_influence", regions: ["new-york-ny"], ...APPROVED }),
+        observedRecord({ id: "co-expired", validFrom: "2026-01-01", validUntil: "2026-06-30", ...APPROVED }),
+        observedRecord({ id: "co-current", ...APPROVED }),
+        observedRecord({ id: "co-pending" }),
       ],
     })
   );
@@ -201,6 +204,17 @@ describe("queries", () => {
     expect(ids({ regions: ["new-york-ny"], includeGlobal: false })).toEqual(["ri-nyc"]);
     expect(ids({ regions: ["london"] })).not.toContain("ri-nyc");
     expect(ids({ types: ["timeless_principle"], garmentCategories: ["top"] })).toEqual(["tp-any"]);
+  });
+
+  it("never returns unapproved contemporary or regional records unless statuses are named", () => {
+    expect(ids({})).toContain("co-current");
+    expect(ids({})).not.toContain("co-pending");
+    // Editorial tools can still see them by asking.
+    expect(ids({ statuses: ["provisional"], types: ["contemporary_observation"] })).toEqual(["co-pending"]);
+    expect(awaitsApproval(store.get("co-pending")!)).toBe(true);
+    // The provisional durable baseline stays usable.
+    expect(ids({ types: ["timeless_principle"] })).toEqual(["tp-any", "tp-footwear"]);
+    expect(awaitsApproval(store.get("tp-any")!)).toBe(false);
   });
 
   it("returns review-due records with their flag rather than hiding them", () => {
