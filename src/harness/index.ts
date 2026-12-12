@@ -9,6 +9,7 @@
  *   phase2-concepts      three valid, distinct style directions per scenario
  *   phase3-outfits       three valid, schema-conformant, distinct outfits per scenario
  *   phase4-quality       rubric scores with reasons, hollow-word invariance, curation never worse, budget
+ *   preference-sweep     every scenario × stated aesthetic: the stated style first, weather gaps as advice, valid alternatives
  *   input-parity         every input the current pipeline drops reaches the new engine
  *   fixture-expectations each scenario's own expectedConstraints, checked where a rule exists
  *   adversarial          prompt injection, invalid input, broken models, the call budget
@@ -26,7 +27,7 @@ import { computeInputLoss, analyzeCallVolume } from "../baseline/analysis";
 import { MockTextModel } from "../baseline/mock-model";
 import { runBaseline, summarize } from "../baseline/runner";
 import { ADJACENT_MIN_DISTANCE } from "../engine/directions";
-import { garmentCoverageGaps } from "../engine/garments";
+import { garmentCoverageGaps, garmentIndex } from "../engine/garments";
 import { RECOMMEND_ENGINE_VERSION, type RecommendationCollection } from "../engine/outfit-types";
 import { TemplateOutfitWriter, type OutfitWriter } from "../engine/outfit-writer";
 import { recommend } from "../engine/recommend";
@@ -40,10 +41,11 @@ import { adapterFeasibility } from "./adapter";
 import { runAdversarialChecks } from "./adversarial";
 import { contractProblems } from "./contract";
 import { checkExpectations } from "./expectations";
+import { runPreferenceSweep } from "./preferences";
 import { runQualityChecks } from "./quality";
 import { HARNESS_SECTIONS, type CheckStatus, type HarnessCheck, type HarnessReport, type HarnessSection } from "./types";
 
-export const HARNESS_VERSION = "e2e-0.2";
+export const HARNESS_VERSION = "e2e-0.3";
 /** The date PHASE_0_BASELINE.md was measured on; Phase 0 claims are checked at that date. */
 export const PHASE0_DOC_DATE = "2026-10-09";
 
@@ -66,6 +68,7 @@ const noSleep = async () => {};
 export async function runHarness(options: HarnessOptions): Promise<HarnessReport> {
   const startedAt = Date.now();
   const { store, scenarios, asOf } = options;
+  const garments = garmentIndex(store);
   const conceptWriter = options.conceptWriter ?? new TemplateConceptWriter();
   const outfitWriter = options.outfitWriter ?? new TemplateOutfitWriter();
   const live = conceptWriter.mode === "model" || outfitWriter.mode === "model";
@@ -186,7 +189,7 @@ export async function runHarness(options: HarnessOptions): Promise<HarnessReport
     }
 
     // Fixture expectations.
-    for (const r of checkExpectations(scenario, c)) {
+    for (const r of checkExpectations(scenario, c, garments)) {
       checks.push({ section: "fixture-expectations", id: r.rule, scenarioId: id, status: r.status, title: r.expectation, detail: r.status === "pass" ? undefined : r.detail });
     }
 
@@ -224,6 +227,15 @@ export async function runHarness(options: HarnessOptions): Promise<HarnessReport
     const quality = await runQualityChecks(scenarios, collections, store, asOf);
     checks.push(...quality.checks);
     Object.assign(measurements, quality.measurements);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Preference sweep: every scenario × every stated aesthetic (template writers).
+  // ---------------------------------------------------------------------------
+  {
+    const sweep = await runPreferenceSweep(scenarios, store, asOf);
+    checks.push(...sweep.checks);
+    Object.assign(measurements, sweep.measurements);
   }
 
   // ---------------------------------------------------------------------------

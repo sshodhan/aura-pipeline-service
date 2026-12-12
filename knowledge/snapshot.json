@@ -1,5 +1,5 @@
 {
-  "knowledgeVersion": "fashion-2026-10.3",
+  "knowledgeVersion": "fashion-2026-11.1",
   "releases": [
     {
       "version": "fashion-2026-10.1",
@@ -18,6 +18,12 @@
       "contentHash": "76ee0aa69417e0aa67b01c4d6f55abb1e448e7f372cc98fbbb9f616e875f3cf0",
       "releasedAt": "2026-10-18",
       "notes": "Adds garment vocabularies (193 options: category, type, material, fit, layer, climates, formality, weather protection) to the 11 aesthetic profiles for Phase 3 outfit composition. Every aesthetic meets the coverage rule for the climates and formality levels it claims. Aura editorial, provisional."
+    },
+    {
+      "version": "fashion-2026-11.1",
+      "contentHash": "5cf63a84418b04e9555403a1578e263fbff28cafa8210884efcb831c98ada96b",
+      "releasedAt": "2026-11-28",
+      "notes": "Weather protection review (BUG-20261128-386c): the open, unfastened soft wool wrap coat (romantic) and wool blanket coat (bohemian) no longer count as wind-protective; dense wool coats keep their wind tag. Garment tags are now the single definition of protection for vocabulary garments."
     }
   ],
   "counts": {

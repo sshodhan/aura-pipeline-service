@@ -176,12 +176,34 @@ center to the target, and 0.1 lifestyle match.
 
 | Role | Rule |
 |---|---|
-| `best_bet` | The best-fitting stated aesthetic preference, if one is eligible. Otherwise the strongest fit, with ties going to the more versatile (less expressive) aesthetic. |
+| `best_bet` | The best-fitting stated aesthetic preference whose formality suits the occasion, **even when the weather does not suit it** (see below). Otherwise the strongest fit, with ties going to the more versatile (less expressive) aesthetic. |
 | `adjacent` | Fit ≥ 0.6 and distance from the best bet ≥ 0.45. Stated preferences and the lifestyle's aesthetic are favored. Beyond distance 0.6 it is penalized, because it stops being approachable. |
 | `exploration` | Fit ≥ 0.4 and distance ≥ 0.55 from both other directions, then the best fit. Otherwise the most different acceptable fit. |
 
-**Insufficient knowledge.** With fewer than three eligible aesthetics, the
-result is `insufficient_knowledge`. A third direction is never invented.
+**A stated preference comes first, whatever the weather** (since 2026-11-28,
+BUG-20261128-d915).
+
+The rule is the owner's: "just like in a store, the attendee will always first
+show you what you asked and then follow up with something that is more
+appropriate but they never not listen to the customer."
+
+- **The weather never drops a stated preference.** A preference whose formality
+  suits the occasion is the best bet even when its climates are far from
+  today's. Before this change it was dropped with only a note: 9 of 220
+  scenario × preferred-aesthetic combinations.
+- **What happens next.** Its weather gaps become advice on the outfit, and
+  weather-ready alternatives follow it (`docs/OUTFIT_COMPOSITION.md` §5a). The
+  selection note says "kept as the best bet although …".
+- **The occasion still rules a preference out.** A preference whose formality
+  doesn't suit the occasion, such as sport-luxe at a formal event, is still not
+  chosen (23 of 220). Whether to show it first too is an open decision
+  (BUG-20261128-29df).
+- **The other two directions** come only from aesthetics eligible on both
+  formality and climate.
+
+**Insufficient knowledge.** With fewer than three usable aesthetics, the result
+is `insufficient_knowledge`: the best bet plus two eligible others. A third
+direction is never invented.
 
 **Results on the 20 benchmark scenarios** (`npm run concepts`, as of
 2026-10-14). All 20 get three distinct aesthetics:

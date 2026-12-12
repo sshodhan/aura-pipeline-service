@@ -128,7 +128,7 @@ describe("recommendation runner and CLI", () => {
       await runRecommendScenarios(scenarios, { store, conceptWriter: new TemplateConceptWriter(), outfitWriter: new TemplateOutfitWriter(), asOf: AS_OF })
     );
     expect(summary).toMatchObject({ scenarios: 20, validCollections: 20, modelCalls: { total: 0 }, fallbacks: { concepts: 0, outfits: 0 } });
-    const md = renderRecommendSummaryMarkdown(summary, { writer: "template", modelId: null, asOf: AS_OF, knowledgeVersion: store.knowledgeVersion, engineVersion: "recommend-0.2", gitCommit: null });
+    const md = renderRecommendSummaryMarkdown(summary, { writer: "template", modelId: null, asOf: AS_OF, knowledgeVersion: store.knowledgeVersion, engineVersion: "recommend-0.3", gitCommit: null });
     expect(md).toMatch(/not editorial quality/);
     expect(md).toMatch(/\| Scenario \| Status \| Modes \|/);
   });

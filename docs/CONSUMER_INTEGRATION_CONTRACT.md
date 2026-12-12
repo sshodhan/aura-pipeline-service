@@ -521,6 +521,39 @@ consumer; the service does not implement it.
 
 Byte-identical strings on refetch (A8.1) need storage and are Phase 5.
 
+#### A8.6 Weather advice and weather alternatives (Implemented in the service, display consumer-owned)
+
+Since `recommend-0.3` (2026-11-28, BUG-20261128-d915), a style the person asked
+for is always the best bet, even when the weather doesn't suit it.
+
+The collection adds two fields. Both are absent or empty unless a requested
+look misses the weather, which is the case for none of the 20 benchmark
+fixtures. Details are in `docs/OUTFIT_COMPOSITION.md` §5a.
+
+- **`recommendations[i].weatherAdvice`**: `{note, gaps: [{constraint, category,
+  message}]}`. It appears only on a requested look whose garments don't handle
+  the weather. `note` is one plain sentence meant for display, for example "This
+  is the style you asked for. It isn't built for today's rain and cold, so
+  weather-ready options follow it."
+- **`weatherAlternatives[]`**: up to two complete looks per advised look, each
+  `{kind, follows, concept, outfit, note, borrowed}`.
+  - `kind` is `weather_ready` (the same style, with only the weather pieces
+    borrowed) or `weather_first` (the style that best suits the weather).
+  - `follows` is the role of the look it follows.
+  - `outfit` is an `OutfitSpec`, so the A8.5 mapping applies unchanged.
+  - Every alternative passes every outfit check, weather included.
+
+**The advice must be shown.** A requested look whose weather gaps are advice
+has status `ok`, and passes `validation.outfits` (the gaps are in
+`advisories`). An adapter that drops `weatherAdvice` would present it as
+suited to the day, which is a P0 trust-breaker. Show the note with the look,
+every time (`REGRESSION_TESTING_CHECKLIST.md` Part 4).
+
+**Display order** (the owner's store-attendant rule): show the requested look
+first and unchanged, with its advice, then the alternatives. Never put an
+alternative in its place. How the app shows them (a fourth card, a "ready for
+the weather?" row, a toggle) is the consumer's choice and is listed in A9.
+
 ### A9. Open questions (Assumptions to resolve before any integration)
 
 | Question | Current assumption |
@@ -533,4 +566,5 @@ Byte-identical strings on refetch (A8.1) need storage and are Phase 5.
 | How should a look with no outer layer (warm, dry weather) fill `outerwear`? | Undecided. Options: use the mid layer or an accessory, or agree a "no outer layer needed" string. |
 | Where do accessories without a consumer slot go (scarf, beanie, cap)? | Undecided; today they would be dropped by the adapter. |
 | Should the consumer show Phase 4's rubric scores or the `low_confidence` flag ([`QUALITY_CURATION.md`](./QUALITY_CURATION.md))? | No for scores: they are uncalibrated and meant for evaluation. A `low_confidence` outfit is still a valid look and is returned so the collection keeps three; whether the app hides, labels or reorders it is undecided. |
+| How should the app show `weatherAdvice` and `weatherAlternatives` (A8.6)? | Undecided, and consumer-owned. The service fixes only the order: the requested look first and unchanged, then the alternatives. The Aisle's three slots are unaffected; alternatives are extra looks, not replacements. |
 | Are color-energy palettes equivalent across the two repos? | Not compared. Resolve when the knowledge store defines the aesthetic vocabulary. |

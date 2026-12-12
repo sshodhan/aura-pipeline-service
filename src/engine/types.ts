@@ -112,6 +112,10 @@ export interface AestheticCandidate {
   evidenceId: string;
   title: string;
   eligible: boolean;
+  /** The aesthetic's formality meets the occasion (eligibility minus the weather). */
+  formalityFits: boolean;
+  /** 1 suits the weather, 0.45 one climate band away (stretch), 0 unsuited. */
+  climateFit: number;
   /** 0–1 context fit (formality, climate, lifestyle). Not a quality score. */
   fit: number;
   preferred: boolean;

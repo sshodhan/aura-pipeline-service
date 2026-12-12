@@ -17,7 +17,8 @@
 import type { RecommendationContext } from "../baseline/fixtures";
 import type { KnowledgeHit, KnowledgeStore } from "../knowledge/store";
 import { toOutfitDrafts, toOutfitSpecs } from "./compose";
-import { validateOutfits } from "./outfit-validate";
+import { garmentIndex } from "./garments";
+import { validateOutfits, weatherGapsWithin } from "./outfit-validate";
 import { TemplateOutfitWriter, type OutfitWriter, type TemplateHint } from "./outfit-writer";
 import type { OutfitDraft, OutfitSpec, OutfitValidation } from "./outfit-types";
 import { EVALUATOR_VERSION, QUALITY_DIMENSIONS, REVISE_BELOW, scoreCollection, totalScore, type QualityDimension, type QualityIssue, type QualityIssueCode, type RubricResult, type RubricScores } from "./quality";
@@ -134,6 +135,7 @@ export async function curateCollection(input: CurateInput, options: CurateOption
   const reviseBelow = options.reviseBelow ?? REVISE_BELOW;
   const maxModelCalls = options.maxModelCalls ?? DEFAULT_MAX_CURATION_CALLS;
   const providedEvidenceIds = input.evidence.map((h) => h.evidence.id);
+  const garments = garmentIndex(input.store);
   const validate = (drafts: OutfitDraft[]) =>
     validateOutfits(drafts, {
       interpreted: input.interpreted,
@@ -141,6 +143,7 @@ export async function curateCollection(input: CurateInput, options: CurateOption
       providedEvidenceIds,
       hasRegionalEvidence: input.evidence.some((h) => h.evidence.type === "regional_influence"),
       hasContemporaryEvidence: input.evidence.some((h) => h.evidence.type === "contemporary_observation"),
+      garments,
     });
   const score = (drafts: OutfitDraft[]) => scoreCollection({ outfits: drafts, interpreted: input.interpreted, store: input.store });
   const below = (s: RubricScores) => QUALITY_DIMENSIONS.some((d) => s[d] < reviseBelow);
@@ -158,8 +161,10 @@ export async function curateCollection(input: CurateInput, options: CurateOption
 
   /**
    * Swap in the candidate's version of each flagged role, one at a time. A swap is kept only if the
-   * collection still passes its hard checks, the revised outfit scores higher, and no other outfit
-   * scores lower (distinctiveness is relative, so one outfit's revision can move the others).
+   * collection still passes its hard checks, adds no weather advisory (a requested look's weather gaps
+   * are advice, not hard checks, so the rubric alone would let a revision drop a rain coat:
+   * BUG-20261128-abfb), the revised outfit scores higher, and no other outfit scores lower
+   * (distinctiveness is relative, so one outfit's revision can move the others).
    */
   const adopt = (candidate: OutfitDraft[]) => {
     for (const r of toRevise) {
@@ -170,7 +175,7 @@ export async function curateCollection(input: CurateInput, options: CurateOption
       const before = new Map(score(drafts).map((x) => [x.role, totalScore(x.scores)]));
       const after = new Map(score(trial).map((x) => [x.role, totalScore(x.scores)]));
       const improves = after.get(r.role)! > before.get(r.role)! && [...after].every(([role, total]) => role === r.role || total >= before.get(role)!);
-      if (trialValidation.passed && improves) {
+      if (trialValidation.passed && weatherGapsWithin(trialValidation, validation) && improves) {
         drafts = trial;
         validation = trialValidation;
         revised.push(r.role);

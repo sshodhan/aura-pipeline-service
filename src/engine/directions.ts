@@ -76,6 +76,7 @@ function scoreCandidate(p: Profiled, interpreted: InterpretedContext): Aesthetic
 
   // Formality: the aesthetic's range must meet the occasion's band.
   let formality: number;
+  let formalityFits = true;
   const gap = amax < lo ? lo - amax : amin > hi ? amin - hi : 0;
   if (gap === 0) {
     const fromTarget = s.targetFormality < amin ? amin - s.targetFormality : s.targetFormality > amax ? s.targetFormality - amax : 0;
@@ -87,6 +88,7 @@ function scoreCandidate(p: Profiled, interpreted: InterpretedContext): Aesthetic
   } else {
     formality = 0;
     eligible = false;
+    formalityFits = false;
     reasons.push(`formality ${amin}–${amax} does not suit the occasion band ${lo}–${hi}`);
   }
 
@@ -113,7 +115,7 @@ function scoreCandidate(p: Profiled, interpreted: InterpretedContext): Aesthetic
   if (preferred) reasons.push("matches a stated aesthetic preference");
 
   const fit = eligible ? round(0.45 * formality + 0.35 * climate + 0.1 * centerCloseness + 0.1 * (lifestyleMatch ? 1 : 0)) : 0;
-  return { aesthetic: p.aesthetic, evidenceId: p.evidenceId, title: p.title, eligible, fit, preferred, lifestyleMatch, reasons };
+  return { aesthetic: p.aesthetic, evidenceId: p.evidenceId, title: p.title, eligible, formalityFits, climateFit: climate, fit, preferred, lifestyleMatch, reasons };
 }
 
 export function selectDirections(interpreted: InterpretedContext, store: KnowledgeStore, asOf: string): DirectionSelection {
@@ -132,24 +134,33 @@ export function selectDirections(interpreted: InterpretedContext, store: Knowled
   const dist = (a: AestheticCandidate, b: AestheticCandidate) => aestheticDistance(bySlug.get(a.aesthetic)!, bySlug.get(b.aesthetic)!);
   const versatility = (c: AestheticCandidate) => (5 - bySlug.get(c.aesthetic)!.profile.expressiveness) / 4;
 
+  // Best bet: a stated preference always wins when its formality suits the occasion, even when the weather
+  // does not suit it. Like a good store attendant, the engine shows what was asked for first; the weather gaps
+  // become advice and weather-ready alternatives follow it (BUG-20261128-d915, LESSON-20261128-3828).
+  // Otherwise the strongest fit, then the most versatile.
+  const preferredPool = candidates.filter((c) => c.preferred && c.formalityFits);
+  const rankBest = (c: AestheticCandidate) => c.fit + 0.05 * versatility(c);
+  const best = [...(preferredPool.length > 0 ? preferredPool : eligible)].sort((a, b) => rankBest(b) - rankBest(a))[0];
+
   for (const phrase of interpreted.signals.unmatchedPreferences) notes.push(`stated preference "${phrase}" matches no defined aesthetic`);
   for (const slug of interpreted.signals.preferredAesthetics) {
     const c = candidates.find((x) => x.aesthetic === slug);
-    if (c && !c.eligible) notes.push(`stated preference ${slug} does not suit this context: ${c.reasons.filter((r) => /does not|unsuited/.test(r)).join("; ")}`);
+    if (!c || c.eligible) continue;
+    const why = c.reasons.filter((r) => /does not|unsuited/.test(r)).join("; ");
+    notes.push(
+      c === best
+        ? `stated preference ${slug} is kept as the best bet although ${why}; weather-ready alternatives follow it`
+        : `stated preference ${slug} does not suit this context: ${why}`
+    );
   }
 
-  if (eligible.length < 3) {
+  const rest = eligible.filter((c) => c !== best);
+  if (!best || rest.length < 2) {
     notes.push(`only ${eligible.length} aesthetic(s) suit this context; three distinct directions need at least three`);
     return { status: "insufficient_candidates", assignments: [], distances: [], candidates, notes };
   }
 
-  // Best bet: a stated preference wins when it fits; otherwise the strongest fit, then the most versatile.
-  const preferredEligible = eligible.filter((c) => c.preferred);
-  const rankBest = (c: AestheticCandidate) => c.fit + 0.05 * versatility(c);
-  const best = [...(preferredEligible.length > 0 ? preferredEligible : eligible)].sort((a, b) => rankBest(b) - rankBest(a))[0]!;
-
   // Adjacent: strong fit, measurably different, approachable (preferences and lifestyle favored).
-  const rest = eligible.filter((c) => c !== best);
   // Beyond ADJACENT_MAX_DISTANCE a direction stops being approachable, so it is penalized (it suits exploration).
   const adjacentScore = (c: AestheticCandidate) =>
     c.fit + (c.preferred ? 0.25 : 0) + (c.lifestyleMatch ? 0.1 : 0) - Math.max(0, dist(c, best) - ADJACENT_MAX_DISTANCE);
