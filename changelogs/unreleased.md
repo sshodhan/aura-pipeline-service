@@ -5,6 +5,22 @@ dev deployment of the legacy API ran until 2026-12-12; see
 `DEPLOYMENT_GUIDE.md` § Deployment record. Each entry names the guard that
 protects it. Newest first.
 
+### Knowledge (`fashion-2026-12.4`): Los Angeles record
+
+- **Los Angeles searches for ballet flats** (`la-2026-winter-ballet-flat-searches`).
+  - Measured from the owner's Google Trends export: Los Angeles CA metro,
+    five years, weekly. Weeks beginning in November averaged 22 in 2024, 45
+    in 2025 and 76 in 2026. September and October rose by the same amount, so
+    it isn't holiday shopping.
+  - Winter only, valid to 2027-02-28. Provisional, with one source so far.
+  - Flare jeans in the same export are flat, so no record.
+  - A second New York export (plaid coats, leopard coats, slim-straight
+    jeans) produced no record. Plaid coats are seasonal, and the other two
+    rise only at low volume. The data is in `knowledge/research/data/`.
+  - The 20 benchmark collections are unchanged apart from the version stamp.
+  - Guards: `npm run knowledge:status`, and the `evidence-eligibility` section
+    of `npm run e2e` (6 records awaiting approval).
+
 ### Knowledge (`fashion-2026-12.3`): first city record (New York)
 
 - **New York searches for curved bags** (`nyc-2026-winter-curve-bag-searches`).

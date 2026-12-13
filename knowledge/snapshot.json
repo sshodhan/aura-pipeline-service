@@ -1,5 +1,5 @@
 {
-  "knowledgeVersion": "fashion-2026-12.3",
+  "knowledgeVersion": "fashion-2026-12.4",
   "releases": [
     {
       "version": "fashion-2026-10.1",
@@ -42,11 +42,17 @@
       "contentHash": "047be35f8691417a06d5c60dc61e2d6f11994faa11949430fc97a2c8efda79b3",
       "releasedAt": "2026-12-13",
       "notes": "New York curve-bag search record (nyc-2026-winter-curve-bag-searches), measured from the owner's Google Trends export for the New York NY metro over five years; adds sources google-trends and google-search-reports. Provisional: both sources are Google, so it is not yet corroborated by a second publisher."
+    },
+    {
+      "version": "fashion-2026-12.4",
+      "contentHash": "6fc25d17238ae9c03460c717e3435502513ccc21e986c4bdd9465265ef82a3bd",
+      "releasedAt": "2026-12-13",
+      "notes": "Los Angeles ballet-flats search record (la-2026-winter-ballet-flat-searches), measured from the owner's Google Trends export for the Los Angeles CA metro over five years. Provisional: one source so far, so it needs a second, non-Google source before approval."
     }
   ],
   "counts": {
     "timeless_principle": 13,
-    "contemporary_observation": 5,
+    "contemporary_observation": 6,
     "regional_influence": 0,
     "aesthetic_reference": 11
   }

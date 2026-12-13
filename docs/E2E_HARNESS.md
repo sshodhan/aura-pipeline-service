@@ -136,7 +136,7 @@ against a store that ignores the approval gate.
 
 ---
 
-## Results (template writers, as of 2026-12-13, harness `e2e-0.4`, knowledge `fashion-2026-12.3`)
+## Results (template writers, as of 2026-12-13, harness `e2e-0.4`, knowledge `fashion-2026-12.4`)
 
 661 pass, 0 fail, 51 need a person, 1 skipped. Every section except
 `evidence-eligibility` gives the same counts as `e2e-0.3` did on 2026-10-18.
@@ -158,9 +158,10 @@ against a store that ignores the approval gate.
 
 **Evidence eligibility:**
 
-- 5 records await approval: the four Pinterest Predicts 2027 forecasts and
-  the New York curve-bag search record. None reaches generation, and all 20
-  collections are unchanged by them.
+- 6 records await approval: the four Pinterest Predicts 2027 forecasts, the
+  New York curve-bag search record and the Los Angeles ballet-flat search
+  record. None reaches generation, and all 20 collections are unchanged by
+  them.
 - 400 age-and-city variants (20 scenarios × 4 cities × 5 ages, minors
   included) leave every selection unchanged.
 

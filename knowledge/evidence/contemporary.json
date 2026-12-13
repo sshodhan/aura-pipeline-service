@@ -353,5 +353,66 @@
       ]
     },
     "knowledgeVersion": "fashion-2026-12.3"
+  },
+  {
+    "id": "la-2026-winter-ballet-flat-searches",
+    "type": "contemporary_observation",
+    "title": "Los Angeles searches for ballet flats kept climbing into winter 2026",
+    "summary": "In the Los Angeles metro, Google search interest in \"ballet flats\" has risen year after year since 2022. Weeks beginning in November averaged 22 in 2024, 45 in 2025 and 76 in 2026, on a 0-100 scale where 100 is the term's own peak in May 2026. September and October show the same rise, so it is not only holiday shopping.",
+    "basis": "measured",
+    "aesthetics": [],
+    "garmentCategories": [
+      "footwear"
+    ],
+    "silhouettes": [],
+    "materials": [],
+    "regions": [
+      "los-angeles-ca"
+    ],
+    "relevantSeasons": [
+      "winter"
+    ],
+    "provenance": [
+      {
+        "sourceId": "google-trends",
+        "sourceUrl": "https://trends.google.com/trends/explore?date=today%205-y&geo=US-CA-803&q=flare%20jeans,ballet%20flats",
+        "accessedAt": "2026-12-12"
+      }
+    ],
+    "sourceCheck": {
+      "status": "checked_against_source",
+      "checkedAt": "2026-12-13",
+      "method": "dataset_query",
+      "note": "Read from the owner's Google Trends CSV (Los Angeles CA, five years, weekly), with the owner's screenshot of the query settings. The incomplete last week is left out."
+    },
+    "editorialStatus": "provisional",
+    "editorialReview": {
+      "lastReviewedAt": "2026-12-13",
+      "reviewedBy": "claude (draft for human editorial review)"
+    },
+    "validFrom": "2026-12-01",
+    "validUntil": "2027-02-28",
+    "measurement": {
+      "metric": "relative search interest, november 2026",
+      "value": 76,
+      "unit": "index 0-100",
+      "method": "Google Trends interest over time, web search, all categories, Los Angeles CA metro (DMA 803), past 5 years, weekly. Mean of the five weeks beginning in November 2026 (58, 71, 71, 97, 85); 2025 was 44.6.",
+      "sourceId": "google-trends",
+      "measuredAt": "2026-12-12"
+    },
+    "sourceCohort": {
+      "level": "city",
+      "region": "los-angeles-ca",
+      "signal": "search_interest",
+      "observedFrom": "2021-12-12",
+      "observedUntil": "2026-12-12",
+      "limitations": [
+        "Google search interest, not what people in Los Angeles buy or wear.",
+        "Relative weekly values within one export, with no volumes. 100 is the export's highest week, ballet flats in May 2026; Black Friday week peaks every year, so only the same weeks are compared.",
+        "A spring 2026 spike came and went; values since are back on the earlier trend. The query is not broken down, so some searches may be for particular products or brands.",
+        "One source so far. Approval needs a second, non-Google source, such as a Los Angeles shopping or street-style piece that names ballet flats."
+      ]
+    },
+    "knowledgeVersion": "fashion-2026-12.4"
   }
 ]

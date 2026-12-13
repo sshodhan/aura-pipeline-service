@@ -36,15 +36,16 @@
 | `timeless_principle` | 13 | Aura editorial judgment | provisional | n/a |
 | `aesthetic_reference` | 11 | Aura editorial judgment | provisional | n/a |
 | `regional_influence` | **0** | – | – | – |
-| `contemporary_observation` | 5 | 4 external observation (Pinterest Predicts 2027, global forecasts); 1 measured (Google Trends, New York) | provisional | 5 |
+| `contemporary_observation` | 6 | 4 external observation (Pinterest Predicts 2027, global forecasts); 2 measured (Google Trends, New York and Los Angeles) | provisional | 6 |
 
 **Where the researched records come from.** This session's network policy
 blocks the publishers. So the owner saves each source page in a browser and
 uploads it, and the page is read in full from that copy (§6). The first batch
 (`knowledge/research/2026-w50.md`) produced four global Pinterest forecasts
-and one New York record: curved-bag searches, measured from the owner's
-Google Trends export. The export is kept in `knowledge/research/data/`, so
-the numbers can be checked. Seattle and Los Angeles have no records yet.
+and two city records, measured from the owner's Google Trends exports:
+curved-bag searches in New York and ballet-flat searches in Los Angeles. The
+exports are kept in `knowledge/research/data/`, so the numbers can be
+checked. Seattle has no records yet.
 
 Google's spring and fall 2026 search reports, and Who What Wear's February
 New York street-style page, were read but not recorded: their windows had
