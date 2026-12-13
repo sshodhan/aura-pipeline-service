@@ -50,7 +50,7 @@ checked. Seattle has no records yet.
 Google's spring and fall 2026 search reports, and Who What Wear's February
 New York street-style page, were read but not recorded: their windows had
 already passed when they were read. A search summary is never the page, so
-nothing is recorded from search alone (the first batch found two misreported
+nothing is recorded from search alone (the first batch found three misreported
 claims).
 
 **Draft status.** Every record was drafted by Claude
@@ -278,6 +278,23 @@ reviewed pull requests:
      generation is in or entering (`seasonFor`: December–February is winter).
      A source whose window has passed is year-over-year context in the
      research pack, not a record.
+   - **Read search data year over year.** For a Google Trends export:
+     - compare the same weeks or months a year earlier, so a seasonal peak
+       isn't read as a rise;
+     - drop the incomplete last week, and treat an all-zero chart as a failed
+       load;
+     - put an established comparison term in the same export. If it is flat,
+       the rise isn't a general lift;
+     - query a garment ("plaid coat"), not a bare word ("plaid"), which also
+       matches non-clothing searches;
+     - take terms from a page already read, rather than trying terms until
+       one rises;
+     - commit the export under `knowledge/research/data/`, and record one
+       measured value with its method.
+
+     A steady seasonal peak is a staple, not a trend. If a city source says
+     people wear it, it may support a `regional_influence` record, not a
+     contemporary one.
 
    Research arrives in weekly batches, each with a research pack in
    `knowledge/research/` that lists every source considered, what was read,

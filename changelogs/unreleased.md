@@ -17,6 +17,15 @@ protects it. Newest first.
   - A second New York export (plaid coats, leopard coats, slim-straight
     jeans) produced no record. Plaid coats are seasonal, and the other two
     rise only at low volume. The data is in `knowledge/research/data/`.
+  - Later in the batch, with no knowledge release: the Seattle export
+    produced no contemporary record. Rain jackets peak every fall at a steady
+    level, which makes them a staple: a regional record once Seattle Met's
+    rain-gear page is read. "Plaid" alone is too broad a term. Who What
+    Wear's February Los Angeles shopping page was read but is out of season,
+    and it names no flats.
+  - `docs/FASHION_KNOWLEDGE.md` §6 now says how to read search data: year
+    over year, with a comparison term, garment terms chosen from a page
+    already read, and the export committed.
   - The 20 benchmark collections are unchanged apart from the version stamp.
   - Guards: `npm run knowledge:status`, and the `evidence-eligibility` section
     of `npm run e2e` (6 records awaiting approval).
