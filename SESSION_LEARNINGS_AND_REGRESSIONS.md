@@ -62,6 +62,10 @@ time, and which files share the risk.
 - **A file-copy sync replaces fixes; it doesn't merge them.** Read a sync's
   removed lines against the fix history (LESSON-20261212-5b36,
   BUG-20261212-7d03).
+- **A field kept out of the prompt stays out of the prose that goes in.** Ages
+  in `ageBands` leaked back through a summary (LESSON-20261213-1c4f).
+- **Read the source itself, all of it.** A search summary misreported a trend, and
+  a saved page hid its method in collapsed footnotes (LESSON-20261213-87f5).
 
 ---
 
@@ -557,3 +561,64 @@ repo. Never copy from the consumer repo; it is read-only reference material.
 **Guard.** None in code yet. The fix for BUG-20261212-7d03 should add a unit
 test that pins each deploy fix in `infra/`, so a future copy fails
 `npm test`. Until then, `REGRESSION_TESTING_CHECKLIST.md` Part 6.
+
+## LESSON-20261213-87f5: Read the source itself, all of it
+
+**Context.** Research batch 2026-W50 (`knowledge/research/2026-w50.md`) first
+listed its candidates from web search summaries. Two gaps showed up when the
+pages were read:
+- **A summary was wrong.** Search said Pinterest's "Royalberry" trend
+  appeared on scarves and sneakers. The page mentions neither: it names a
+  purple top with a red skirt, a bag, hair, nails and interiors.
+- **The saved page was incomplete.** The owner's first saved copy of the
+  Pinterest page had its footnotes collapsed. They held the whole method:
+  global data, the September 2025–August 2026 window, and the generation age
+  ranges. Without them, the record's `sourceCohort` would have been guessed.
+
+**The pattern.** The text in front of you is not the source: a summary, an
+excerpt, or a page with sections folded away. Each looks complete, and the
+part that is missing is usually the method: the window, the geography, the
+sample. Those are exactly what a record's freshness and cohort rest on.
+
+**What to do.** Write a record only from the page itself, read in full, with
+collapsed sections opened. Check the window and geography against the
+methodology, not the headline. When a field can't be read, leave the record
+out and name the gap in the research pack. Never fill it from a summary.
+
+**Applies to.** Every research batch: `knowledge/research/`,
+`knowledge/evidence/contemporary.json` and `regional.json`, and
+`docs/FASHION_KNOWLEDGE.md` §6.
+
+**Guard.** `REGRESSION_TESTING_CHECKLIST.md` Part 3 (collapsed sections read;
+approval re-read). The schema requires `sourceCohort.limitations` and a
+`sourceCheck`, but no test can tell whether a page was read in full.
+
+## LESSON-20261213-1c4f: A field kept out of the prompt stays out of the prose that goes in
+
+**Context.** The source-cohort design keeps a source's audience ages in
+`sourceCohort.ageBands`. `renderEvidenceAsData` doesn't render that field, so
+no model ever sees "Gen Z" beside a record. Then the first four researched
+records (`fashion-2026-12.1`) said "led by Gen Z and Baby Boomers" in their
+summaries, and summaries *are* rendered. The writer prompt also carries the
+request's age range. Once approved, a writer could have read the two together
+and steered a concept by the person's age. That breaks "age is context, never
+taste". Pre-PR review caught it before merge or approval (fixed in
+`fashion-2026-12.2`).
+
+**The pattern.** A boundary that drops a field protects only that field. The
+same fact restated in a free-text field the boundary does render walks
+straight through. Writing prose from structured data invites restating it.
+
+**What to do.** For every field deliberately kept from a model, find each
+rendered free-text field that could restate it, and check that field. The
+schema does this for ages (`AGE_COHORT_TEXT` plus the record's own band
+labels). Apply the same check before rendering any other withheld fact, such
+as a source's city or a person's demographics.
+
+**Applies to.** `src/knowledge/boundary.ts` (what is rendered),
+`src/knowledge/schema.ts` (title and summary rules),
+`knowledge/evidence/*.json`, and any future field withheld from prompts.
+
+**Guard.** `tests/unit/knowledge-schema.test.ts`, "keeps age cohorts out of
+title and summary, which reach the writers". `npm run knowledge:status`
+rejects such a record.

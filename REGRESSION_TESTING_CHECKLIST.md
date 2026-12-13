@@ -52,6 +52,13 @@ done.
   they're relied on.
 - [ ] `npm run knowledge:coverage` gaps are read. A gap that is stated beats a
   claim that is filled in.
+- [ ] Collapsed sections of each source (footnotes, methodology) were opened
+  and read. The record's window, geography and ages come from them, not from
+  a search summary.
+- [ ] When approving a contemporary or regional record: release, then run
+  `npm run e2e` and `npm run recommend`. `eligibility.awaitingApproval` drops
+  by the number approved. Read the collections that changed (Part 2). A
+  `global` record changes every city.
 
 ## Part 4: Before any consumer integration
 

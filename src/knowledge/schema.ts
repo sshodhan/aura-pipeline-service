@@ -90,6 +90,9 @@ const INSTRUCTION_PATTERNS: RegExp[] = [
   /```/,
 ];
 
+/** Generation and age-group wording that must stay out of rendered evidence text (see evidenceSchema). */
+export const AGE_COHORT_TEXT = /\b(gen(eration)?[ -]?(z|x|alpha)|millennials?|(baby )?boomers?|teens?|teenagers?|aged \d)\b/i;
+
 export function findInstructionLikeText(text: string): string | null {
   const hit = INSTRUCTION_PATTERNS.find((p) => p.test(text));
   return hit ? hit.source : null;
@@ -368,6 +371,15 @@ export const evidenceSchema = z
       }
       if (e.type === "regional_influence" && e.sourceCohort.level !== "city") issue("a regional influence describes a city; its source cohort must be city-level", "sourceCohort");
       if (DURABLE_TYPES.includes(e.type)) issue(`${e.type} records are not tied to a source population`, "sourceCohort");
+    }
+
+    // Age is context, never taste. Title and summary reach the writers
+    // (renderEvidenceAsData) next to the request's age range; sourceCohort does
+    // not. So an age cohort is recorded in sourceCohort.ageBands only.
+    const prose = `${e.title} ${e.summary}`;
+    const ownBands = (e.sourceCohort?.ageBands ?? []).map((b) => b.label.toLowerCase());
+    if (AGE_COHORT_TEXT.test(prose) || ownBands.some((label) => prose.toLowerCase().includes(label))) {
+      issue("age cohorts belong in sourceCohort.ageBands, not in title or summary (that text reaches the writers)", "summary");
     }
   });
 export type FashionEvidence = z.infer<typeof evidenceSchema>;

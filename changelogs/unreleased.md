@@ -5,6 +5,20 @@ dev deployment of the legacy API ran until 2026-12-12; see
 `DEPLOYMENT_GUIDE.md` § Deployment record. Each entry names the guard that
 protects it. Newest first.
 
+### Knowledge (`fashion-2026-12.2`): age cohorts stay out of rendered text
+
+- **The four Pinterest summaries no longer name generations.**
+  - A record's title and summary reach the writers beside the request's age
+    range. So "led by Gen Z" there could let a model tie age to taste once the
+    record was approved.
+  - Pinterest's generations stay in `sourceCohort.ageBands`, which the
+    evidence boundary never renders.
+  - New schema rule: title and summary may not contain generation or
+    age-group wording, or the record's own band labels (`AGE_COHORT_TEXT`).
+  - Found in pre-PR review, before merge or approval.
+  - Guard: `tests/unit/knowledge-schema.test.ts` ("keeps age cohorts out of
+    title and summary").
+
 ### Knowledge (`fashion-2026-12.1`)
 
 - **First researched records: four Pinterest Predicts 2027 forecasts** (plaid,

@@ -136,14 +136,16 @@ against a store that ignores the approval gate.
 
 ---
 
-## Results (template writers, as of 2026-10-18, harness `e2e-0.3`)
+## Results (template writers, as of 2026-12-13, harness `e2e-0.4`, knowledge `fashion-2026-12.1`)
 
-560 pass, 0 fail, 51 need a person, 1 skipped.
+661 pass, 0 fail, 51 need a person, 1 skipped. Every section except
+`evidence-eligibility` gives the same counts as `e2e-0.3` did on 2026-10-18.
 
 | Section | Pass | Fail | Needs a person | Skipped |
 |---|---|---|---|---|
 | phase0-baseline | 10 | 0 | 0 | 0 |
 | phase1-knowledge | 17 | 0 | 0 | 0 |
+| evidence-eligibility | 101 | 0 | 0 | 0 |
 | phase2-concepts | 65 | 0 | 0 | 0 |
 | phase3-outfits | 100 | 0 | 0 | 0 |
 | phase4-quality | 143 | 0 | 0 | 0 |
@@ -153,6 +155,13 @@ against a store that ignores the approval gate.
 | adversarial | 32 | 0 | 0 | 0 |
 | consumer-adapter | 40 | 0 | 20 | 0 |
 | live-model | 0 | 0 | 0 | 1 |
+
+**Evidence eligibility:**
+
+- 4 records await approval (the Pinterest Predicts 2027 batch). None reaches
+  generation, and all 20 collections are unchanged by them.
+- 400 age-and-city variants (20 scenarios × 4 cities × 5 ages, minors
+  included) leave every selection unchanged.
 
 **Preference sweep, 220 requests:**
 

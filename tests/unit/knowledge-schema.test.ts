@@ -140,6 +140,18 @@ describe("evidence schema: source cohort (fashion-2026-12.1)", () => {
     expect(errors(editorialRecord({ type: "regional_influence", regions: ["seattle-wa"], sourceCohort: seattle }))).toContain("editorial judgment has no source cohort");
   });
 
+  it("keeps age cohorts out of title and summary, which reach the writers", () => {
+    const message = "age cohorts belong in sourceCohort.ageBands, not in title or summary (that text reaches the writers)";
+    expect(errors(observedRecord({ regions: ["us"], sourceCohort: national, summary: "Bold plaid, led by Gen Z searchers, across outerwear and accessories." }))).toContain(message);
+    expect(errors(observedRecord({ regions: ["seattle-wa"], sourceCohort: seattle, title: "Rain shells popular with teenagers" }))).toContain(message);
+    expect(errors(editorialRecord({ summary: "Proportion matters most for millennials buying tailoring." }))).toContain(message);
+    // The record's own band label counts too, whatever the generation is called.
+    const custom = { ...national, ageBands: [{ label: "young professionals", minAge: 25, maxAge: 34 }] };
+    expect(errors(observedRecord({ regions: ["us"], sourceCohort: custom, summary: "Young professionals favour soft tailoring and loafers this season." }))).toContain(message);
+    // The same record with the cohort only in ageBands is fine.
+    expect(errors(observedRecord({ regions: ["us"], sourceCohort: national }))).toEqual([]);
+  });
+
   it("needs at least one limitation, an ordered window and sane ages", () => {
     expect(errors(observedRecord({ regions: ["seattle-wa"], sourceCohort: { ...seattle, limitations: [] } })).length).toBeGreaterThan(0);
     expect(errors(observedRecord({ regions: ["seattle-wa"], sourceCohort: { ...seattle, observedFrom: "2026-11-01", observedUntil: "2026-10-01" } }))).toContain(

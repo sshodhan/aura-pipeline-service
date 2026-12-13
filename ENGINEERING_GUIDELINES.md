@@ -92,7 +92,9 @@ rule, the validator and the harness's fixture expectations. New protection logic
 - Sourced contemporary and regional records carry a `sourceCohort` whose
   region is the record's only region. Never widen a source's geography (a
   national report is not a city record), and never record ages the source did
-  not report.
+  not report. Ages live only in `sourceCohort.ageBands`. Rendered text (title,
+  summary) never names an age group, because the writers see it beside the
+  request's age.
 - A release must not change fixture output unless the PR says so. Show the
   comparison (§1.8). The harness's `evidence-eligibility` section checks that
   records awaiting approval change nothing.

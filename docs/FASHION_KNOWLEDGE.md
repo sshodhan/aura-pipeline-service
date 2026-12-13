@@ -36,22 +36,18 @@
 | `timeless_principle` | 13 | Aura editorial judgment | provisional | n/a |
 | `aesthetic_reference` | 11 | Aura editorial judgment | provisional | n/a |
 | `regional_influence` | **0** | – | – | – |
-| `contemporary_observation` | **0** | – | – | – |
+| `contemporary_observation` | 4 | external observation (Pinterest Predicts 2027, global forecasts) | provisional | 4 |
 
-**Why there are no regional or contemporary records.** The plan was to
-research and cite them. The session's network policy blocked every source page
-tried:
+**Where the researched records come from.** This session's network policy
+blocks the publishers. So the owner saves each source page in a browser and
+uploads it, and the page is read in full from that copy (§6). The first batch
+(`knowledge/research/2026-w50.md`) produced four global Pinterest forecasts.
+Seattle, New York and Los Angeles have no records yet.
 
-- fashion publications: net-a-porter.com, fashionunited.com, theimpression.com,
-  trendalytics.co;
-- reference and climate sources: weather.gov, metoffice.gov.uk, wikipedia.org.
-
-Web search summaries were available, but a search summary is not the page, so
-no claim could be confirmed against its source. Per the rule "fewer
-well-supported records over weak claims", none were added.
-
-To add them, an editor allows the source domains in the environment's network
-settings and follows §6.
+Google's spring and fall 2026 search reports were read but not recorded:
+their windows had already passed when they were read. A search summary is
+never the page, so nothing is recorded from search alone (the first batch
+found one misreported claim).
 
 **Draft status.** Every record was drafted by Claude
 (`reviewedBy: "claude (draft for human editorial review)"`) and waits for a
@@ -131,7 +127,11 @@ source. Those are not part of this store.
   - `ageBands`: audience ages **only when the source itself reported them**
     (for example, Pinterest's generations). They describe the source's
     audience. They are not a rule about anyone's taste, and nothing selects an
-    aesthetic from them.
+    aesthetic from them. **Ages stay here, never in `title` or `summary`.**
+    Those two reach the writers next to the request's age range;
+    `sourceCohort` never does (§5). The schema rejects generation or age-group
+    wording in either field (`AGE_COHORT_TEXT`), and also the record's own
+    band labels.
   - `limitations`: one to four plain statements of what the source cannot
     show (sample, method, scope).
 
@@ -264,6 +264,16 @@ reviewed pull requests:
      window, any audience ages it reported, and its limitations. Use the
      source's own geography: a national report is a national record, even
      when it mentions a city.
+
+   - **Read the whole page.** Expand collapsed sections (footnotes,
+     methodology, "read more") before saving or reading. A forecast's window,
+     geography and age definitions often live there. When the session can't
+     reach a publisher, the owner saves the page as a PDF with headers and
+     footers, and the `sourceCheck.note` says it was read from that copy.
+   - **Check the season before writing.** A record must cover the season
+     generation is in or entering (`seasonFor`: December–February is winter).
+     A source whose window has passed is year-over-year context in the
+     research pack, not a record.
 
    Research arrives in weekly batches, each with a research pack in
    `knowledge/research/` that lists every source considered, what was read,

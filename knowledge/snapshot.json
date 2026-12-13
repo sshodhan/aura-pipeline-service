@@ -1,5 +1,5 @@
 {
-  "knowledgeVersion": "fashion-2026-12.1",
+  "knowledgeVersion": "fashion-2026-12.2",
   "releases": [
     {
       "version": "fashion-2026-10.1",
@@ -30,6 +30,12 @@
       "contentHash": "f38331a9bccafb32460e992aef11dbee4490052151df906c272015afae34ab4a",
       "releasedAt": "2026-12-13",
       "notes": "Research batch 2026-W50, part 1: four Pinterest Predicts 2027 forecasts (plaid, 2010s blogger dressing, preppy trekking layers, purple with red) as global contemporary records with Pinterest's generation bands. Source-checked against the page; provisional, so generation does not use them until an editor approves."
+    },
+    {
+      "version": "fashion-2026-12.2",
+      "contentHash": "e14dac7b7b3ea9d62005887fc3eb2318328950154fe7bf627101c4c7d42d9f09",
+      "releasedAt": "2026-12-13",
+      "notes": "Moves age cohorts out of the four Pinterest records' summaries. Summaries reach the writers alongside the request's age range, so naming a generation there could tie age to taste. The cohorts stay in sourceCohort.ageBands, which the evidence boundary never renders. A new schema rule enforces this."
     }
   ],
   "counts": {
