@@ -5,6 +5,26 @@ dev deployment of the legacy API ran until 2026-12-12; see
 `DEPLOYMENT_GUIDE.md` § Deployment record. Each entry names the guard that
 protects it. Newest first.
 
+### Knowledge (`fashion-2026-12.3`): first city record (New York)
+
+- **New York searches for curved bags** (`nyc-2026-winter-curve-bag-searches`).
+  - Measured from the owner's Google Trends export: New York NY metro, five
+    years, monthly. "Curve bag" went from 2 in November 2025 to 19 in
+    November 2026, on a scale shared with two comparison terms.
+  - The export is kept in `knowledge/research/data/`, so anyone can check
+    the numbers.
+  - New sources: `google-trends` (dataset) and `google-search-reports`
+    (Google's own reports, which named the curved bag New York's September
+    breakout).
+  - Winter only, valid to 2027-02-28. Provisional: both sources are Google,
+    so it still needs a second publisher before approval.
+  - Silk scarves and wide-leg jeans were in the same export. Both are flat
+    year over year (seasonal or established, not rising), so neither got a
+    record.
+  - The 20 benchmark collections are unchanged apart from the version stamp.
+  - Guards: `npm run knowledge:status`, and the `evidence-eligibility` section
+    of `npm run e2e` (5 records awaiting approval).
+
 ### Knowledge (`fashion-2026-12.2`): age cohorts stay out of rendered text
 
 - **The four Pinterest summaries no longer name generations.**

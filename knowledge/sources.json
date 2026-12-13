@@ -11,5 +11,19 @@
     "kind": "brand",
     "url": "https://newsroom.pinterest.com/",
     "usageNote": "Pinterest's own trend forecast, built from its global search, save and click data. Paraphrase only; no images. Its percentages come from data Aura does not hold, so records carry none. The accuracy figure is Pinterest's own claim."
+  },
+  {
+    "id": "google-trends",
+    "name": "Google Trends (owner exports)",
+    "kind": "dataset",
+    "url": "https://trends.google.com/",
+    "usageNote": "Relative Google search interest (0-100, scaled to the highest point in one export), downloaded by the owner and kept in knowledge/research/data/. Compare terms and times only within one export; it gives no volumes and is not what people wear."
+  },
+  {
+    "id": "google-search-reports",
+    "name": "Google Search trend reports (The Keyword)",
+    "kind": "brand",
+    "url": "https://blog.google/products-and-platforms/products/search/",
+    "usageNote": "Google's own reports of search trends. Paraphrase only. Search interest, not what people wear. Read in full from copies the owner saved."
   }
 ]

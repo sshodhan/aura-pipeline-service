@@ -36,18 +36,21 @@
 | `timeless_principle` | 13 | Aura editorial judgment | provisional | n/a |
 | `aesthetic_reference` | 11 | Aura editorial judgment | provisional | n/a |
 | `regional_influence` | **0** | – | – | – |
-| `contemporary_observation` | 4 | external observation (Pinterest Predicts 2027, global forecasts) | provisional | 4 |
+| `contemporary_observation` | 5 | 4 external observation (Pinterest Predicts 2027, global forecasts); 1 measured (Google Trends, New York) | provisional | 5 |
 
 **Where the researched records come from.** This session's network policy
 blocks the publishers. So the owner saves each source page in a browser and
 uploads it, and the page is read in full from that copy (§6). The first batch
-(`knowledge/research/2026-w50.md`) produced four global Pinterest forecasts.
-Seattle, New York and Los Angeles have no records yet.
+(`knowledge/research/2026-w50.md`) produced four global Pinterest forecasts
+and one New York record: curved-bag searches, measured from the owner's
+Google Trends export. The export is kept in `knowledge/research/data/`, so
+the numbers can be checked. Seattle and Los Angeles have no records yet.
 
-Google's spring and fall 2026 search reports were read but not recorded:
-their windows had already passed when they were read. A search summary is
-never the page, so nothing is recorded from search alone (the first batch
-found one misreported claim).
+Google's spring and fall 2026 search reports, and Who What Wear's February
+New York street-style page, were read but not recorded: their windows had
+already passed when they were read. A search summary is never the page, so
+nothing is recorded from search alone (the first batch found two misreported
+claims).
 
 **Draft status.** Every record was drafted by Claude
 (`reviewedBy: "claude (draft for human editorial review)"`) and waits for a

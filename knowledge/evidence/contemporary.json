@@ -285,5 +285,73 @@
       ]
     },
     "knowledgeVersion": "fashion-2026-12.2"
+  },
+  {
+    "id": "nyc-2026-winter-curve-bag-searches",
+    "type": "contemporary_observation",
+    "title": "New York searches for curved bags rose sharply into winter 2026",
+    "summary": "In the New York metro, Google search interest in \"curve bag\" was near zero until late 2025. It rose from 2 in November 2025 to 19 in November 2026, and to 27 in the first 12 days of December, on a 0-100 scale shared with \"silk scarf\" and \"wide leg jeans\". Google's Fall 2026 Fashion Capitals Report had already named the curved bag New York's top accessory breakout in September, and read it as a move from rigid rectangular totes to curved shapes.",
+    "basis": "measured",
+    "aesthetics": [],
+    "garmentCategories": [
+      "accessory"
+    ],
+    "silhouettes": [
+      "curved"
+    ],
+    "materials": [],
+    "regions": [
+      "new-york-ny"
+    ],
+    "relevantSeasons": [
+      "winter"
+    ],
+    "provenance": [
+      {
+        "sourceId": "google-trends",
+        "sourceUrl": "https://trends.google.com/trends/explore?date=today%205-y&geo=US-NY-501&q=silk%20scarf,wide%20leg%20jeans,curve%20bag",
+        "accessedAt": "2026-12-12"
+      },
+      {
+        "sourceId": "google-search-reports",
+        "sourceUrl": "https://blog.google/products-and-platforms/products/search/fashion-capital-style-searches/",
+        "accessedAt": "2026-12-12"
+      }
+    ],
+    "sourceCheck": {
+      "status": "checked_against_source",
+      "checkedAt": "2026-12-13",
+      "method": "dataset_query",
+      "note": "Read from the owner's Google Trends CSV (New York NY, five years, monthly). The supporting Google report was read in full from the PDF the owner downloaded from Google's 2026-10-19 post."
+    },
+    "editorialStatus": "provisional",
+    "editorialReview": {
+      "lastReviewedAt": "2026-12-13",
+      "reviewedBy": "claude (draft for human editorial review)"
+    },
+    "validFrom": "2026-12-01",
+    "validUntil": "2027-02-28",
+    "measurement": {
+      "metric": "relative search interest, november 2026",
+      "value": 19,
+      "unit": "index 0-100",
+      "method": "Google Trends interest over time, web search, all categories, New York NY metro (DMA 501), past 5 years, monthly; November 2025 was 2. Owner's export of 2026-12-12, kept in knowledge/research/data/.",
+      "sourceId": "google-trends",
+      "measuredAt": "2026-12-12"
+    },
+    "sourceCohort": {
+      "level": "city",
+      "region": "new-york-ny",
+      "signal": "search_interest",
+      "observedFrom": "2021-12-01",
+      "observedUntil": "2026-12-12",
+      "limitations": [
+        "Google search interest, not what New Yorkers buy or wear.",
+        "Relative values within one export, with no volumes. The term was near zero before late 2025, so a small base makes the rise look larger.",
+        "December 2026 covers only its first 12 days, and the query is not broken down, so some searches may be for particular products or brands.",
+        "Both sources are Google, so this is not yet the two-publisher corroboration that approval needs."
+      ]
+    },
+    "knowledgeVersion": "fashion-2026-12.3"
   }
 ]
