@@ -292,6 +292,23 @@ reviewed pull requests:
      - commit the export under `knowledge/research/data/`, and record one
        measured value with its method.
 
+     **The bar for a contemporary record from search data.** Compare the last
+     three complete months with the same months a year earlier. All three
+     must hold:
+     - the term is up at least 50% in at least two of the months, and not
+       lower in the third;
+     - the export's comparison term moves less than 20% in each month;
+     - the term reads zero in at most 5 of the last 52 weeks (weekly export)
+       or in none of the last 12 months (monthly export).
+
+     Below the bar, the export goes in the research pack and is checked again
+     next batch. Meeting the bar makes a record possible, not approvable:
+     approval still needs a second, independent source. The bar was written
+     after batch 2026-W50 and reproduces its calls: curved bags and ballet
+     flats in; leopard coats, plaid coats and slim-straight jeans out. It is
+     uncalibrated, like the Phase 4 thresholds. Change it only before a batch,
+     with a note in that batch's research pack.
+
      A steady seasonal peak is a staple, not a trend. If a city source says
      people wear it, it may support a `regional_influence` record, not a
      contemporary one.

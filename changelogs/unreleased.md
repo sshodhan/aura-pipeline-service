@@ -26,6 +26,11 @@ protects it. Newest first.
   - `docs/FASHION_KNOWLEDGE.md` §6 now says how to read search data: year
     over year, with a comparison term, garment terms chosen from a page
     already read, and the export committed.
+  - §6 also sets the bar for a contemporary record from search data: up at
+    least 50% on the same months last year in two of the last three, a
+    comparison term within 20%, and few zero readings. It was written after
+    this batch and reproduces its calls. The research pack ends with a
+    retrospective (§7), and LESSON-20261213-012c records the pattern.
   - The 20 benchmark collections are unchanged apart from the version stamp.
   - Guards: `npm run knowledge:status`, and the `evidence-eligibility` section
     of `npm run e2e` (6 records awaiting approval).

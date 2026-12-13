@@ -64,8 +64,12 @@ time, and which files share the risk.
   BUG-20261212-7d03).
 - **A field kept out of the prompt stays out of the prose that goes in.** Ages
   in `ageBands` leaked back through a summary (LESSON-20261213-1c4f).
-- **Read the source itself, all of it.** A search summary misreported a trend, and
-  a saved page hid its method in collapsed footnotes (LESSON-20261213-87f5).
+- **Read the source itself, all of it.** Three search summaries misreported their
+  pages, and a saved page hid its method in collapsed footnotes
+  (LESSON-20261213-87f5).
+- **Set the bar and screen the sources before asking for evidence.** Two
+  out-of-season pages, a too-broad query, and a bar chosen after the data
+  (LESSON-20261213-012c).
 
 ---
 
@@ -574,6 +578,9 @@ pages were read:
   Pinterest page had its footnotes collapsed. They held the whole method:
   global data, the September 2025–August 2026 window, and the generation age
   ranges. Without them, the record's `sourceCohort` would have been guessed.
+- **Two more summaries were wrong** later in the batch. The New York
+  street-style page has no band jackets or lace. The Los Angeles shopping page
+  names no flat shoes.
 
 **The pattern.** The text in front of you is not the source: a summary, an
 excerpt, or a page with sections folded away. Each looks complete, and the
@@ -622,3 +629,38 @@ as a source's city or a person's demographics.
 **Guard.** `tests/unit/knowledge-schema.test.ts`, "keeps age cohorts out of
 title and summary, which reach the writers". `npm run knowledge:status`
 rejects such a record.
+
+## LESSON-20261213-012c: Set the bar and screen the sources before asking for evidence
+
+**Context.** In research batch 2026-W50 the owner fetched every source by
+hand, because this session's network blocks the publishers and Google Trends.
+Three things were decided too late:
+- **Two pages were last winter's.** Who What Wear's February New York
+  street-style page and its Los Angeles shopping page were requested, though
+  the candidate table already dated the first to February.
+- **One query was too broad.** The bare word "plaid" also matches fabric,
+  décor and a company name, so its rise couldn't be read as clothing.
+- **The bar came after the data.** Which search rises earned a record was
+  decided case by case as exports arrived. Curved bags and ballet flats got
+  records; leopard coats didn't. Each call was defensible, but a bar chosen
+  after seeing the data can bend to fit it.
+
+**The pattern.** When evidence is expensive to get, the free checks must come
+before the request: is the source's window current, does the query mean what
+we want, and what result would count. Done afterwards, they either waste the
+fetch or quietly adjust to whatever came back.
+
+**What to do.** Before asking anyone to fetch:
+- check each candidate's date and season against `seasonFor`;
+- write each query as a garment taken from a page already read, with an
+  established comparison term;
+- apply the written bar in `docs/FASHION_KNOWLEDGE.md` §6.
+
+Change the bar only before a batch, with a note in its research pack.
+
+**Applies to.** Every batch's candidate list and export requests
+(`knowledge/research/`), `docs/FASHION_KNOWLEDGE.md` §6, and any future
+threshold applied to evidence, such as Phase 4 calibration.
+
+**Guard.** `REGRESSION_TESTING_CHECKLIST.md` Part 3 (sources screened and the
+§6 bar applied). No test can see what was asked of a person.

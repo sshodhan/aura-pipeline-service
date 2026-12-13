@@ -55,6 +55,9 @@ done.
 - [ ] Collapsed sections of each source (footnotes, methodology) were opened
   and read. The record's window, geography and ages come from them, not from
   a search summary.
+- [ ] Before sources were requested, each candidate's date and season were
+  checked. Search records meet the bar in `docs/FASHION_KNOWLEDGE.md` §6:
+  garment terms from a page already read, and a flat comparison term.
 - [ ] When approving a contemporary or regional record: release, then run
   `npm run e2e` and `npm run recommend`. `eligibility.awaitingApproval` drops
   by the number approved. Read the collections that changed (Part 2). A
