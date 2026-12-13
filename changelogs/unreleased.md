@@ -5,6 +5,23 @@ dev deployment of the legacy API ran until 2026-12-12; see
 `DEPLOYMENT_GUIDE.md` § Deployment record. Each entry names the guard that
 protects it. Newest first.
 
+### Knowledge (`fashion-2026-12.1`)
+
+- **First researched records: four Pinterest Predicts 2027 forecasts** (plaid,
+  2010s blogger-style dressing up, preppy trekking layers, purple worn with
+  red).
+  - Global contemporary records with signal `forecast`.
+  - They carry Pinterest's generation bands as `ageBands` and no
+    percentages.
+  - They were checked against the page, read in full from the owner's saved
+    copy.
+  - Provisional, so generation doesn't use them. The 20 benchmark
+    collections are identical with and without them, apart from the version
+    stamp.
+  - Research notes: `knowledge/research/2026-w50.md`.
+  - Guards: `npm run knowledge:status`, and the `evidence-eligibility` section
+    of `npm run e2e` (`pending-not-consumed`, `unchanged-by-pending`).
+
 ### Added (knowledge schema `sourceCohort`, harness `e2e-0.4`)
 
 - **Generation uses contemporary and regional evidence only once an editor

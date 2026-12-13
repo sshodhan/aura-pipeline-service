@@ -1,5 +1,5 @@
 {
-  "knowledgeVersion": "fashion-2026-11.1",
+  "knowledgeVersion": "fashion-2026-12.1",
   "releases": [
     {
       "version": "fashion-2026-10.1",
@@ -24,11 +24,17 @@
       "contentHash": "5cf63a84418b04e9555403a1578e263fbff28cafa8210884efcb831c98ada96b",
       "releasedAt": "2026-11-28",
       "notes": "Weather protection review (BUG-20261128-386c): the open, unfastened soft wool wrap coat (romantic) and wool blanket coat (bohemian) no longer count as wind-protective; dense wool coats keep their wind tag. Garment tags are now the single definition of protection for vocabulary garments."
+    },
+    {
+      "version": "fashion-2026-12.1",
+      "contentHash": "f38331a9bccafb32460e992aef11dbee4490052151df906c272015afae34ab4a",
+      "releasedAt": "2026-12-13",
+      "notes": "Research batch 2026-W50, part 1: four Pinterest Predicts 2027 forecasts (plaid, 2010s blogger dressing, preppy trekking layers, purple with red) as global contemporary records with Pinterest's generation bands. Source-checked against the page; provisional, so generation does not use them until an editor approves."
     }
   ],
   "counts": {
     "timeless_principle": 13,
-    "contemporary_observation": 0,
+    "contemporary_observation": 4,
     "regional_influence": 0,
     "aesthetic_reference": 11
   }

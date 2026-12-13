@@ -27,9 +27,10 @@ describe("evidence eligibility: generation consumes only approved contemporary a
 
   it("adding a provisional batch for every benchmark city and the nation changes no benchmark collection", async () => {
     const batch = pendingBatch();
+    const corpusAwaiting = (await runEligibilityChecks(scenarios, store, AS_OF)).measurements["eligibility.awaitingApproval"]!;
     const report = await runEligibilityChecks(scenarios, withEvidence(store, batch), AS_OF);
     expect(failures(report)).toEqual([]);
-    expect(report.measurements["eligibility.awaitingApproval"]).toBe(batch.length);
+    expect(report.measurements["eligibility.awaitingApproval"]).toBe(corpusAwaiting + batch.length);
     expect(report.checks.filter((c) => c.id === "unchanged-by-pending" && c.status === "pass")).toHaveLength(scenarios.length);
   });
 
