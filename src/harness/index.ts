@@ -35,7 +35,7 @@ import { TemplateOutfitWriter, type OutfitWriter } from "../engine/outfit-writer
 import { recommend } from "../engine/recommend";
 import { ENGINE_VERSION } from "../engine/types";
 import { TemplateConceptWriter, type ConceptWriter } from "../engine/writer";
-import { regionForScenario, scenarioCoverage } from "../knowledge/coverage";
+import { scenarioCoverage } from "../knowledge/coverage";
 import { assessFreshness } from "../knowledge/freshness";
 import { readKnowledge, type KnowledgeStore } from "../knowledge/store";
 import { PIPELINE_TEXT_MODEL } from "../utils/models";
@@ -151,7 +151,7 @@ export async function runHarness(options: HarnessOptions): Promise<HarnessReport
   let outfitFallbacks = 0;
   for (const scenario of scenarios) {
     const id = scenario.id;
-    const c = await recommend(scenario.context, store, { conceptWriter, outfitWriter, asOf, region: regionForScenario(scenario), sleep: options.sleep });
+    const c = await recommend(scenario.context, store, { conceptWriter, outfitWriter, asOf, sleep: options.sleep });
     collections.set(id, c);
     options.onCollection?.(id, c);
     modelCalls += c.diagnostics.totalModelCalls;
@@ -179,7 +179,7 @@ export async function runHarness(options: HarnessOptions): Promise<HarnessReport
     const stageCalls = c.diagnostics.concepts.modelCalls + (c.diagnostics.outfits?.modelCalls ?? 0);
     check("phase3-outfits", "budget", stageCalls <= 4, "At most 4 model calls for concepts and outfits", `${stageCalls} calls`, id);
     if (!live) {
-      const again = await recommend(scenario.context, store, { conceptWriter, outfitWriter, asOf, region: regionForScenario(scenario) });
+      const again = await recommend(scenario.context, store, { conceptWriter, outfitWriter, asOf });
       const strip = (x: RecommendationCollection) => JSON.stringify({ ...x, diagnostics: null });
       check("phase3-outfits", "deterministic", strip(again) === strip(c), "Template output is identical on a second run", undefined, id);
     }

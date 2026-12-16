@@ -5,6 +5,36 @@ dev deployment of the legacy API ran until 2026-12-12; see
 `DEPLOYMENT_GUIDE.md` § Deployment record. Each entry names the guard that
 protects it. Newest first.
 
+### Fixed (BUG-20261216-5876): a request that names only its city reaches that city's records
+
+- **What was wrong.** The engine turned a request's city into a knowledge
+  region by slugging the name. "Seattle" became `seattle`, but records use
+  `seattle-wa`. Once a city record was approved, a real request for Seattle,
+  New York or Los Angeles would never have used it.
+  - Tests and the harness passed because they handed the engine the right
+    region themselves.
+  - Found by exploratory testing on 2026-12-16. No output changed: nothing is
+    approved yet.
+- **Fix.** `regionForCity` (`src/knowledge/regions.ts`) is now the one
+  mapping from a city as people write it ("Seattle", "Seattle, WA", "NYC",
+  "Portland, ME") to a region slug.
+  - The engine's default, coverage and the harness all use it.
+  - Runners and harness sections no longer pass a region, so they test what
+    a caller gets.
+- **Unchanged:** the 20 benchmark collections, calibration sheets and every
+  e2e measurement are identical before and after. Engine versions stay
+  `concepts-0.1` / `recommend-0.3`.
+- **Guards:**
+  - `tests/unit/knowledge-regions.test.ts`, where 9 of 16 cases failed before
+    the fix;
+  - the harness's new `probe-city-name` checks. `evidence-eligibility` now has
+    105 checks, and e2e totals 665 pass, 0 fail.
+- **Four more bugs from the same testing are logged, not fixed:**
+  BUG-20261216-bdf0 (black tie gets day clothes), BUG-20261216-7e52 (an
+  unrecognized occasion follows the lifestyle), BUG-20261216-3f6f (the ML
+  service's scikit-learn pin doesn't exist), and BUG-20261216-f765 (two test
+  scripts find no tests).
+
 ### Knowledge (`fashion-2026-12.4`): Los Angeles record
 
 - **Los Angeles searches for ballet flats** (`la-2026-winter-ballet-flat-searches`).
@@ -115,7 +145,7 @@ protects it. Newest first.
   generation may use. It lists records awaiting approval per scenario, and
   national or other unattached records separately, with any source age bands.
   Its notes now say "no … evidence approved" rather than "curated".
-- **Harness section `evidence-eligibility`** (`e2e-0.4`, 101 checks). It
+- **Harness section `evidence-eligibility`** (`e2e-0.4`, 101 checks; 105 with the city-name checks added by BUG-20261216-5876). It
   checks that:
   - pending records are never consumed and change no collection;
   - an approved, current record reaches only its own city (pending, expired,

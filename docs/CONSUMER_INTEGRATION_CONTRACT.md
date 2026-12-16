@@ -24,7 +24,7 @@ Request must support city/location, normalized weather in Celsius, occasion, lif
 
 Response: `schemaVersion`, stable `collectionId`, `knowledgeVersion`, `engineVersion`, context fingerprint, up to three `recommendations` with roles `best_bet` / `adjacent` / `exploration`, style concept, complete garment specification, rationale, fashion evidence IDs, validity status, and diagnostics. A consumer adapter (future, owned by consumer) should convert this response to its existing `OutfitSuggestion` without another garment recommendation call. Preserve the ten core fields the Aisle snapshot requires; `*Why` fields strongly recommended.
 
-**Compatibility rules:** The service must not import consumer TS types or React code. Use JSON fixtures and contract tests. Normalize temperature at the boundary, preserve stable identities across requests and retries, represent unsupported cities without pretending supported, and version any schema-breaking change.
+**Compatibility rules:** The service must not import consumer TS types or React code. Use JSON fixtures and contract tests. Normalize temperature at the boundary, preserve stable identities across requests and retries, represent unsupported cities without pretending supported, and version any schema-breaking change. **Verified (engine, 2026-12-16):** `city` is free text. The engine maps it to a knowledge region with `regionForCity` (`src/knowledge/regions.ts`): "Seattle", "Seattle, WA" and "NYC" style forms resolve to the same region as the knowledge records. A city with no records gets a `knowledgeGaps` note, not borrowed evidence.
 
 ## Non-goals
 This document does not authorize coupling, consumer code changes, deployment, or replacement of the existing image generation path.

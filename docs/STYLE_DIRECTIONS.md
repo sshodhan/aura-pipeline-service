@@ -111,7 +111,10 @@ an aesthetic. A test changes them and checks that the selection is identical.
 
 - Gender expression reaches the writer as context.
 - Age only triggers `minor_safe`.
-- City only selects the knowledge region.
+- City only selects the knowledge region, through `regionForCity`
+  (`src/knowledge/regions.ts`). "Seattle", "Seattle, WA" and "seattle" all
+  reach the same records. An unknown city gets its own region and no city
+  evidence, and `knowledgeGaps` says so.
 
 **Unknowns** stay unknown: gender expression, age range, colors, fit and
 aesthetic preference are listed when absent, never defaulted.
@@ -361,7 +364,7 @@ All of the following is **Implemented**:
 
 | Use | API |
 |---|---|
-| Plan three directions for a context | `planStyleDirections(context, store, {writer, asOf, region?, maxModelCalls?})` → `ConceptCollection` |
+| Plan three directions for a context | `planStyleDirections(context, store, {writer, asOf, region?, maxModelCalls?})` → `ConceptCollection`. `region` defaults to `regionForCity(context.city)`; pass it only to override |
 | Per-concept direction for garment composition | `concept.silhouetteDirection`, `proportionDirection`, `paletteDirection`, `materialDirection`, `definingDetails`, `aesthetic`, `evidenceIds` |
 | Constraints every outfit must meet | `collection.interpreted.constraints` (codes and text), `signals.avoidedColors`, `signals.formalityBand`, `signals.minor` |
 | Re-check composed outfits | `validateCollection` patterns are reusable per code (`missing_constraint`, `avoided_color`, `minor_safety`, `unsupported_claim`) |

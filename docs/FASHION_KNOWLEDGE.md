@@ -146,6 +146,22 @@ source. Those are not part of this store.
   from a city to its country yet: national records reach no city query
   (`knowledge:coverage` lists them separately).
 
+  **How a request finds its city's records.** A request names its city as a
+  person writes it. `regionForCity` (`src/knowledge/regions.ts`) is the one
+  place that turns that into a region slug:
+  - "Seattle", "seattle", "Seattle, WA" → `seattle-wa`;
+  - "New York", "New York City", "NYC", "New York, NY" → `new-york-ny`;
+  - "Los Angeles", "LA" → `los-angeles-ca`;
+  - "Portland" → `portland-or` (the benchmark's Portland), while
+    "Portland, ME" → `portland-me`;
+  - "Paris, France" → `paris`, and an unknown city → a slug of its name, which
+    has no records until an editor adds some under that slug.
+
+  A record for a new city uses the slug `regionForCity` gives that city. Add a
+  short form to `KNOWN_CITIES` when requests use one. The engine, coverage and
+  the harness all derive the region this way, and runners never pass a region
+  of their own (BUG-20261216-5876).
+
 **Integrity checks** (`readKnowledge`):
 
 - ids are unique and every source resolves;
@@ -366,7 +382,8 @@ network or model calls):
 | Cite evidence in outputs | `evidence.id` matches the planned `evidenceIds` field on `StyleConcept` and on recommendations. `store.get(id)` and `store.source(id)` resolve it. |
 | Pass evidence to a model safely | `renderEvidenceAsData(hits)` returns `{nonce, text, ids}`. Phase 2 prompts should use this, never interpolate evidence text directly. |
 | Qualify claims | Each hit carries `editorialStatus`, `basis`, `sourceCheck` and freshness (`validity`, `review`). Phase 2 should say "provisional" or "editorial" where relevant. |
-| Per-scenario context | `regionForScenario(scenario)`, `seasonFor(date)` and `scenarioCoverage(store, scenarios, asOf)` |
+| Region for a request's city | `regionForCity(city)` (`src/knowledge/regions.ts`): the slug the engine retrieves by default |
+| Per-scenario context | `regionForScenario(scenario)` (= `regionForCity(scenario.context.city)`), `seasonFor(date)` and `scenarioCoverage(store, scenarios, asOf)` |
 
 **Constraints Phase 2 should respect:**
 

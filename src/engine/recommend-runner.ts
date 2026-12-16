@@ -11,7 +11,6 @@
 import { createHash } from "node:crypto";
 
 import type { Scenario } from "../baseline/fixtures";
-import { regionForScenario } from "../knowledge/coverage";
 import type { KnowledgeStore } from "../knowledge/store";
 import { recommend, type RecommendOptions } from "./recommend";
 import type { RecommendationCollection } from "./outfit-types";
@@ -35,7 +34,6 @@ export async function runRecommendScenarios(scenarios: Scenario[], options: Reco
   for (const scenario of scenarios) {
     const collection = await recommend(scenario.context, store, {
       ...rest,
-      region: regionForScenario(scenario),
       onPrompt: onPrompt ? (stage, prompt, call) => onPrompt(scenario.id, stage, prompt, call) : undefined,
     });
     results.push({ scenarioId: scenario.id, collection });

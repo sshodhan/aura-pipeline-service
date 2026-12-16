@@ -138,7 +138,7 @@ export async function runEligibilityChecks(scenarios: Scenario[], store: Knowled
 
   // --- The corpus as released: pending records are invisible to generation. ---
   for (const s of scenarios) {
-    const options = { ...writers(), asOf, region: regionForScenario(s) };
+    const options = { ...writers(), asOf };
     const c = await recommend(s.context, store, options);
     const ids = collectionEvidenceIds(c);
     const leaked = [...ids].filter((id) => pendingIds.has(id));
@@ -169,7 +169,7 @@ export async function runEligibilityChecks(scenarios: Scenario[], store: Knowled
   const probeIds = new Set(probes.map((p) => p.id));
   for (const s of scenarios) {
     const region = regionForScenario(s);
-    const interpreted = interpretContext(s.context, probed, { asOf, region });
+    const interpreted = interpretContext(s.context, probed, { asOf });
     const selection = selectDirections(interpreted, probed, asOf);
     const used = new Set([
       ...interpreted.relevantEvidenceIds,
@@ -186,11 +186,29 @@ export async function runEligibilityChecks(scenarios: Scenario[], store: Knowled
     );
   }
 
+  // A request names its city as a person writes it, with no region option. The engine's
+  // default region must find that city's approved record. PROBE_CITIES is the oracle here,
+  // not regionForCity, so a wrong mapping fails (BUG-20261216-5876).
+  const sample = scenarios[0];
+  if (sample) {
+    for (const { city, region } of PROBE_CITIES) {
+      const interpreted = interpretContext({ ...sample.context, city }, probed, { asOf });
+      const reached = interpreted.relevantEvidenceIds.filter((id) => probeIds.has(id)).sort();
+      check(
+        "probe-city-name",
+        JSON.stringify(reached) === JSON.stringify([`probe-approved-${region}`]),
+        `A request that names only "${city}" reaches that city's approved record`,
+        `reached [${reached.join(", ")}], expected [probe-approved-${region}]`,
+        `city:${city}`
+      );
+    }
+  }
+
   // Evidence reaches a model only as quoted data, with its id intact.
   {
     const s = scenarios.find((x) => regionForScenario(x) === "seattle-wa");
     if (s) {
-      const interpreted = interpretContext(s.context, probed, { asOf, region: "seattle-wa" });
+      const interpreted = interpretContext(s.context, probed, { asOf });
       const selection = selectDirections(interpreted, probed, asOf);
       const hits = selection.status === "ok" ? evidenceForWriter(probed, interpreted, selection.assignments.map((a) => a.evidenceId), asOf) : [];
       const block = renderEvidenceAsData(hits, "probe-nonce-0000");
@@ -219,12 +237,12 @@ export async function runEligibilityChecks(scenarios: Scenario[], store: Knowled
   let variants = 0;
   for (const s of scenarios) {
     const signatures = new Map<string, string[]>();
-    for (const { city, region } of PROBE_CITIES) {
+    for (const { city } of PROBE_CITIES) {
       for (const ageRange of PROBE_AGES) {
         const demographics = { ...s.context.demographics, ageRange };
         if (ageRange === undefined) delete demographics.ageRange;
         const context = { ...s.context, city, demographics };
-        const interpreted = interpretContext(context, probed, { asOf, region });
+        const interpreted = interpretContext(context, probed, { asOf });
         const selection = selectDirections(interpreted, probed, asOf);
         const signature = selection.status === "ok" ? selection.assignments.map((a) => `${a.role}:${a.aesthetic}`).join(" ") : selection.status;
         signatures.set(signature, [...(signatures.get(signature) ?? []), `${city}/${ageRange ?? "unstated"}`]);

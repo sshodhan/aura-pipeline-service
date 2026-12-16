@@ -95,6 +95,10 @@ rule, the validator and the harness's fixture expectations. New protection logic
   not report. Ages live only in `sourceCohort.ageBands`. Rendered text (title,
   summary) never names an age group, because the writers see it beside the
   request's age.
+- **A request's city becomes a region in one place:** `regionForCity`
+  (`src/knowledge/regions.ts`). Never slug a city yourself. Runners, tests and
+  the harness call the engine without `region`, so they get the region a real
+  caller gets (BUG-20261216-5876).
 - A release must not change fixture output unless the PR says so. Show the
   comparison (§1.8). The harness's `evidence-eligibility` section checks that
   records awaiting approval change nothing.

@@ -10,12 +10,13 @@
 import { getSeason } from "../pipeline/core/trend-defaults";
 import type { Scenario } from "../baseline/fixtures";
 import { EVIDENCE_TYPES, type EvidenceType, type KnowledgeSeason } from "./schema";
+import { regionForCity } from "./regions";
 import { awaitsApproval, type KnowledgeStore } from "./store";
 
 export interface ScenarioCoverage {
   scenarioId: string;
   city: string;
-  /** Knowledge region slug: the pipeline cityId, or a slug of the city name. */
+  /** Knowledge region slug: `regionForCity(context.city)`, the region a request for this city retrieves. */
   region: string;
   season: KnowledgeSeason;
   /** Records generation may use for this scenario (DEFAULT_QUERY_STATUSES), by type. */
@@ -27,16 +28,9 @@ export interface ScenarioCoverage {
   notes: string[];
 }
 
+/** The region a request for this scenario's city retrieves (the engine's default, never the fixture's legacy cityId). */
 export function regionForScenario(scenario: Scenario): string {
-  return (
-    scenario.baselineMapping.cityId ??
-    scenario.context.city
-      .toLowerCase()
-      .normalize("NFD")
-      .replace(/[̀-ͯ]/g, "")
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-|-$/g, "")
-  );
+  return regionForCity(scenario.context.city);
 }
 
 /** Northern-hemisphere season for a date; all benchmark cities are northern. */

@@ -70,6 +70,12 @@ an outfit stage is broken.
   current record for its own city reaches generation. Pending, expired,
   other-city and national records reach none. Portland never receives
   Seattle's record.
+- **City names** (`probe-city-name`, 4 checks). A request that names only its
+  city ("Seattle", "New York City", "Los Angeles", "Portland"), with no
+  region option, reaches that city's approved record. The expected regions
+  are the harness's own list, not `regionForCity`, so a wrong mapping fails.
+  No runner or harness section passes a region of its own: every check uses
+  the region a real caller gets (BUG-20261216-5876).
 - **Quoted data.** Approved city evidence reaches a model only inside the
   nonce-tagged data block, as JSON with its id.
 - **Age and city are not taste.** Each scenario is re-planned for 4 cities ×
@@ -138,14 +144,14 @@ against a store that ignores the approval gate.
 
 ## Results (template writers, as of 2026-12-13, harness `e2e-0.4`, knowledge `fashion-2026-12.4`)
 
-661 pass, 0 fail, 51 need a person, 1 skipped. Every section except
+665 pass, 0 fail, 51 need a person, 1 skipped. Every section except
 `evidence-eligibility` gives the same counts as `e2e-0.3` did on 2026-10-18.
 
 | Section | Pass | Fail | Needs a person | Skipped |
 |---|---|---|---|---|
 | phase0-baseline | 10 | 0 | 0 | 0 |
 | phase1-knowledge | 17 | 0 | 0 | 0 |
-| evidence-eligibility | 101 | 0 | 0 | 0 |
+| evidence-eligibility | 105 | 0 | 0 | 0 |
 | phase2-concepts | 65 | 0 | 0 | 0 |
 | phase3-outfits | 100 | 0 | 0 | 0 |
 | phase4-quality | 143 | 0 | 0 | 0 |

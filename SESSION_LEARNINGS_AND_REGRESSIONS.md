@@ -36,7 +36,8 @@ time, and which files share the risk.
 - **Text built from upstream text is held to the downstream schema at the
   boundary.** "Validated" must imply "conforms" (LESSON-20261128-4cad).
 - **Test the contract's literal vocabulary**, not only realistic phrasings of
-  it (LESSON-20261128-61fe).
+  it, and never hand the code under test a value it should derive
+  (LESSON-20261128-61fe, BUG-20261216-5876).
 - **Validate meaning, not shape.** A well-formed string can still be an
   impossible value (LESSON-20261128-6e2d).
 - **Never treat "unreadable" as "absent" before a write**
@@ -282,6 +283,13 @@ home"), so these became `unrecognized`, and `active` lost its performance
 constraint. The fixtures used realistic phrases, so no test saw the literal
 values. Codex found this on PR #7; it was fixed in `d204efe`.
 
+**Second incident (BUG-20261216-5876).** A caller sends `city: "Seattle"`;
+knowledge records use the region `seattle-wa`. The engine slugged the name to
+`seattle` and found nothing. Every runner, test and harness check passed
+`region: "seattle-wa"` itself, taken from the fixture's legacy id, so the
+derivation a real caller depends on never ran. Exploratory testing with plain
+city names found it before any city record was approved.
+
 **The pattern.** Fixtures written as natural sentences prove the phrasing
 works. They don't prove the documented enum values work, and those are what
 an integration actually sends.
@@ -291,12 +299,19 @@ small set of values, add a test that maps every listed value. Match literal
 values as the whole value, so they don't capture longer phrases ("dinner at
 a friend's home").
 
+Call the code the way a caller does. If production derives a value (a region
+from a city, a season from a date), tests and harnesses must not pass that
+value in. And check the derivation against an independent list, not against
+the same function the code uses.
+
 **Applies to.** `src/engine/context.ts` (`OCCASION_RULES`,
-`LIFESTYLE_FORMALITY`, fit and color recognition), and any future request
-field listed in `docs/CONSUMER_INTEGRATION_CONTRACT.md`.
+`LIFESTYLE_FORMALITY`, fit and color recognition), `src/knowledge/regions.ts`
+(city to region), every runner and harness section that calls the engine, and
+any future request field listed in `docs/CONSUMER_INTEGRATION_CONTRACT.md`.
 
 **Guard.** `tests/unit/engine-context.test.ts`, "recognizes every consumer
-occasion value…".
+occasion value…"; `tests/unit/knowledge-regions.test.ts` and the harness's
+`probe-city-name` checks.
 
 ## LESSON-20261128-6e2d: Validate meaning, not shape
 
