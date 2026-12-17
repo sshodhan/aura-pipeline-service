@@ -33,7 +33,7 @@ export interface RecommendOptions {
   outfitWriter: OutfitWriter;
   /** YYYY-MM-DD; defaults to today. */
   asOf?: string;
-  /** Knowledge region slug; defaults to a slug of the city. */
+  /** Knowledge region slug; defaults to `regionForCity(context.city)`. Pass it only to override. */
   region?: string;
   /** Model calls allowed per stage (concepts, outfits). */
   maxModelCallsPerStage?: number;

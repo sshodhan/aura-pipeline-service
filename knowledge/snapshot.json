@@ -1,5 +1,5 @@
 {
-  "knowledgeVersion": "fashion-2026-11.1",
+  "knowledgeVersion": "fashion-2026-12.4",
   "releases": [
     {
       "version": "fashion-2026-10.1",
@@ -24,11 +24,35 @@
       "contentHash": "5cf63a84418b04e9555403a1578e263fbff28cafa8210884efcb831c98ada96b",
       "releasedAt": "2026-11-28",
       "notes": "Weather protection review (BUG-20261128-386c): the open, unfastened soft wool wrap coat (romantic) and wool blanket coat (bohemian) no longer count as wind-protective; dense wool coats keep their wind tag. Garment tags are now the single definition of protection for vocabulary garments."
+    },
+    {
+      "version": "fashion-2026-12.1",
+      "contentHash": "f38331a9bccafb32460e992aef11dbee4490052151df906c272015afae34ab4a",
+      "releasedAt": "2026-12-13",
+      "notes": "Research batch 2026-W50, part 1: four Pinterest Predicts 2027 forecasts (plaid, 2010s blogger dressing, preppy trekking layers, purple with red) as global contemporary records with Pinterest's generation bands. Source-checked against the page; provisional, so generation does not use them until an editor approves."
+    },
+    {
+      "version": "fashion-2026-12.2",
+      "contentHash": "e14dac7b7b3ea9d62005887fc3eb2318328950154fe7bf627101c4c7d42d9f09",
+      "releasedAt": "2026-12-13",
+      "notes": "Moves age cohorts out of the four Pinterest records' summaries. Summaries reach the writers alongside the request's age range, so naming a generation there could tie age to taste. The cohorts stay in sourceCohort.ageBands, which the evidence boundary never renders. A new schema rule enforces this."
+    },
+    {
+      "version": "fashion-2026-12.3",
+      "contentHash": "047be35f8691417a06d5c60dc61e2d6f11994faa11949430fc97a2c8efda79b3",
+      "releasedAt": "2026-12-13",
+      "notes": "New York curve-bag search record (nyc-2026-winter-curve-bag-searches), measured from the owner's Google Trends export for the New York NY metro over five years; adds sources google-trends and google-search-reports. Provisional: both sources are Google, so it is not yet corroborated by a second publisher."
+    },
+    {
+      "version": "fashion-2026-12.4",
+      "contentHash": "6fc25d17238ae9c03460c717e3435502513ccc21e986c4bdd9465265ef82a3bd",
+      "releasedAt": "2026-12-13",
+      "notes": "Los Angeles ballet-flats search record (la-2026-winter-ballet-flat-searches), measured from the owner's Google Trends export for the Los Angeles CA metro over five years. Provisional: one source so far, so it needs a second, non-Google source before approval."
     }
   ],
   "counts": {
     "timeless_principle": 13,
-    "contemporary_observation": 0,
+    "contemporary_observation": 6,
     "regional_influence": 0,
     "aesthetic_reference": 11
   }

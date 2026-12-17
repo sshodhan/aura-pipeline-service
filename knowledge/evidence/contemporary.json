@@ -1,1 +1,418 @@
-[]
+[
+  {
+    "id": "pinterest-2027-plaidstruck",
+    "type": "contemporary_observation",
+    "title": "Pinterest forecasts bold, mixed plaid for 2027",
+    "summary": "Pinterest's 2027 forecast (Plaidstruck) predicts loud plaid worn boldly. Its clothing examples are a plaid bomber jacket, plaid workwear and a plaid headband; the rest of the trend is nails, hair and upholstery. Based on Pinterest's global search growth from September 2025 to August 2026 against the year before.",
+    "basis": "external_observation",
+    "aesthetics": [],
+    "garmentCategories": [
+      "outerwear",
+      "accessory"
+    ],
+    "silhouettes": [],
+    "materials": [],
+    "regions": [
+      "global"
+    ],
+    "relevantSeasons": [
+      "spring",
+      "summer",
+      "fall",
+      "winter"
+    ],
+    "provenance": [
+      {
+        "sourceId": "pinterest-newsroom",
+        "sourceUrl": "https://newsroom.pinterest.com/news/pinterest-predicts-2027/",
+        "publishedAt": "2026-12-08",
+        "accessedAt": "2026-12-12"
+      }
+    ],
+    "sourceCheck": {
+      "status": "checked_against_source",
+      "checkedAt": "2026-12-13",
+      "method": "full_page_read",
+      "note": "Read in full from a PDF of the page the owner saved on 2026-12-12. The page's collapsed footnotes (method, window, generation ages) were pasted by the owner on 2026-12-13."
+    },
+    "editorialStatus": "provisional",
+    "editorialReview": {
+      "lastReviewedAt": "2026-12-13",
+      "reviewedBy": "claude (draft for human editorial review)"
+    },
+    "validFrom": "2026-12-08",
+    "validUntil": "2027-12-07",
+    "sourceCohort": {
+      "level": "global",
+      "region": "global",
+      "signal": "forecast",
+      "observedFrom": "2025-09-01",
+      "observedUntil": "2026-08-31",
+      "ageBands": [
+        {
+          "label": "gen z",
+          "minAge": 18,
+          "maxAge": 27
+        },
+        {
+          "label": "baby boomers",
+          "minAge": 60
+        }
+      ],
+      "limitations": [
+        "A forecast from activity on one platform, not an observation of what people wear.",
+        "Global data with no country or city breakdown. The named generations contribute most to growth relative to average; they are not the only adopters.",
+        "Pinterest reports percentage changes without volumes, and its 90% accuracy figure is self-reported.",
+        "The page names no season and no time frame for when the trend should peak."
+      ]
+    },
+    "knowledgeVersion": "fashion-2026-12.2"
+  },
+  {
+    "id": "pinterest-2027-extradressed",
+    "type": "contemporary_observation",
+    "title": "Pinterest forecasts 2010s blogger-style dressing up",
+    "summary": "Pinterest's 2027 forecast (Extradressed) predicts dressed-up, accessory-heavy outfits inspired by 2010s blogger street style. Examples on the page: a beaded clutch, stacked chunky rings and layered necklaces, a going-out top with a sequin skirt, mixed prints, a maxi slip skirt, and kitten heels with tights. Based on Pinterest's global search growth from September 2025 to August 2026 against the year before.",
+    "basis": "external_observation",
+    "aesthetics": [],
+    "garmentCategories": [
+      "top",
+      "bottom",
+      "footwear",
+      "accessory"
+    ],
+    "silhouettes": [
+      "maxi"
+    ],
+    "materials": [],
+    "regions": [
+      "global"
+    ],
+    "relevantSeasons": [
+      "spring",
+      "summer",
+      "fall",
+      "winter"
+    ],
+    "provenance": [
+      {
+        "sourceId": "pinterest-newsroom",
+        "sourceUrl": "https://newsroom.pinterest.com/news/pinterest-predicts-2027/",
+        "publishedAt": "2026-12-08",
+        "accessedAt": "2026-12-12"
+      }
+    ],
+    "sourceCheck": {
+      "status": "checked_against_source",
+      "checkedAt": "2026-12-13",
+      "method": "full_page_read",
+      "note": "Read in full from a PDF of the page the owner saved on 2026-12-12. The page's collapsed footnotes (method, window, generation ages) were pasted by the owner on 2026-12-13."
+    },
+    "editorialStatus": "provisional",
+    "editorialReview": {
+      "lastReviewedAt": "2026-12-13",
+      "reviewedBy": "claude (draft for human editorial review)"
+    },
+    "validFrom": "2026-12-08",
+    "validUntil": "2027-12-07",
+    "sourceCohort": {
+      "level": "global",
+      "region": "global",
+      "signal": "forecast",
+      "observedFrom": "2025-09-01",
+      "observedUntil": "2026-08-31",
+      "ageBands": [
+        {
+          "label": "millennials",
+          "minAge": 28,
+          "maxAge": 43
+        },
+        {
+          "label": "gen z",
+          "minAge": 18,
+          "maxAge": 27
+        }
+      ],
+      "limitations": [
+        "A forecast from activity on one platform, not an observation of what people wear.",
+        "Global data with no country or city breakdown. The named generations contribute most to growth relative to average; they are not the only adopters.",
+        "Pinterest reports percentage changes without volumes, and its 90% accuracy figure is self-reported.",
+        "The page names no season and no time frame for when the trend should peak."
+      ]
+    },
+    "knowledgeVersion": "fashion-2026-12.2"
+  },
+  {
+    "id": "pinterest-2027-preppy-trekker",
+    "type": "contemporary_observation",
+    "title": "Pinterest forecasts hiking layers with preppy details",
+    "summary": "Pinterest's 2027 forecast (Preppy Trekker) predicts outdoor layers mixed with preppy details. Examples on the page: a striped long-sleeve or rugby shirt under a Fair Isle vest, gorpcore shoes, alpine-inspired outfits and a monogrammed duffle bag. Based on Pinterest's global search growth from September 2025 to August 2026 against the year before.",
+    "basis": "external_observation",
+    "aesthetics": [],
+    "garmentCategories": [
+      "top",
+      "footwear",
+      "accessory"
+    ],
+    "silhouettes": [
+      "layered"
+    ],
+    "materials": [],
+    "regions": [
+      "global"
+    ],
+    "relevantSeasons": [
+      "spring",
+      "summer",
+      "fall",
+      "winter"
+    ],
+    "provenance": [
+      {
+        "sourceId": "pinterest-newsroom",
+        "sourceUrl": "https://newsroom.pinterest.com/news/pinterest-predicts-2027/",
+        "publishedAt": "2026-12-08",
+        "accessedAt": "2026-12-12"
+      }
+    ],
+    "sourceCheck": {
+      "status": "checked_against_source",
+      "checkedAt": "2026-12-13",
+      "method": "full_page_read",
+      "note": "Read in full from a PDF of the page the owner saved on 2026-12-12. The page's collapsed footnotes (method, window, generation ages) were pasted by the owner on 2026-12-13."
+    },
+    "editorialStatus": "provisional",
+    "editorialReview": {
+      "lastReviewedAt": "2026-12-13",
+      "reviewedBy": "claude (draft for human editorial review)"
+    },
+    "validFrom": "2026-12-08",
+    "validUntil": "2027-12-07",
+    "sourceCohort": {
+      "level": "global",
+      "region": "global",
+      "signal": "forecast",
+      "observedFrom": "2025-09-01",
+      "observedUntil": "2026-08-31",
+      "ageBands": [
+        {
+          "label": "gen z",
+          "minAge": 18,
+          "maxAge": 27
+        },
+        {
+          "label": "millennials",
+          "minAge": 28,
+          "maxAge": 43
+        }
+      ],
+      "limitations": [
+        "A forecast from activity on one platform, not an observation of what people wear.",
+        "Global data with no country or city breakdown. The named generations contribute most to growth relative to average; they are not the only adopters.",
+        "Pinterest reports percentage changes without volumes, and its 90% accuracy figure is self-reported.",
+        "No season is named, and one line of this trend did not render in the saved copy of the page."
+      ]
+    },
+    "knowledgeVersion": "fashion-2026-12.2"
+  },
+  {
+    "id": "pinterest-2027-royalberry",
+    "type": "contemporary_observation",
+    "title": "Pinterest forecasts deep purple worn with red",
+    "summary": "Pinterest's 2027 forecast (Royalberry) predicts a two-colour pairing of deep purple with ripe red. Its clothing examples are a purple top with a red skirt, a purple-red bag and red-and-purple outfits; the rest of the trend is hair, makeup, nails and interiors. Based on Pinterest's global search growth from September 2025 to August 2026 against the year before.",
+    "basis": "external_observation",
+    "aesthetics": [],
+    "garmentCategories": [
+      "top",
+      "bottom",
+      "accessory"
+    ],
+    "silhouettes": [],
+    "materials": [],
+    "regions": [
+      "global"
+    ],
+    "relevantSeasons": [
+      "spring",
+      "summer",
+      "fall",
+      "winter"
+    ],
+    "provenance": [
+      {
+        "sourceId": "pinterest-newsroom",
+        "sourceUrl": "https://newsroom.pinterest.com/news/pinterest-predicts-2027/",
+        "publishedAt": "2026-12-08",
+        "accessedAt": "2026-12-12"
+      }
+    ],
+    "sourceCheck": {
+      "status": "checked_against_source",
+      "checkedAt": "2026-12-13",
+      "method": "full_page_read",
+      "note": "Read in full from a PDF of the page the owner saved on 2026-12-12. The page's collapsed footnotes (method, window, generation ages) were pasted by the owner on 2026-12-13."
+    },
+    "editorialStatus": "provisional",
+    "editorialReview": {
+      "lastReviewedAt": "2026-12-13",
+      "reviewedBy": "claude (draft for human editorial review)"
+    },
+    "validFrom": "2026-12-08",
+    "validUntil": "2027-12-07",
+    "sourceCohort": {
+      "level": "global",
+      "region": "global",
+      "signal": "forecast",
+      "observedFrom": "2025-09-01",
+      "observedUntil": "2026-08-31",
+      "ageBands": [
+        {
+          "label": "millennials",
+          "minAge": 28,
+          "maxAge": 43
+        },
+        {
+          "label": "gen z",
+          "minAge": 18,
+          "maxAge": 27
+        }
+      ],
+      "limitations": [
+        "A forecast from activity on one platform, not an observation of what people wear.",
+        "Global data with no country or city breakdown. The named generations contribute most to growth relative to average; they are not the only adopters.",
+        "Pinterest reports percentage changes without volumes, and its 90% accuracy figure is self-reported.",
+        "The page names no season and no time frame for when the trend should peak."
+      ]
+    },
+    "knowledgeVersion": "fashion-2026-12.2"
+  },
+  {
+    "id": "nyc-2026-winter-curve-bag-searches",
+    "type": "contemporary_observation",
+    "title": "New York searches for curved bags rose sharply into winter 2026",
+    "summary": "In the New York metro, Google search interest in \"curve bag\" was near zero until late 2025. It rose from 2 in November 2025 to 19 in November 2026, and to 27 in the first 12 days of December, on a 0-100 scale shared with \"silk scarf\" and \"wide leg jeans\". Google's Fall 2026 Fashion Capitals Report had already named the curved bag New York's top accessory breakout in September, and read it as a move from rigid rectangular totes to curved shapes.",
+    "basis": "measured",
+    "aesthetics": [],
+    "garmentCategories": [
+      "accessory"
+    ],
+    "silhouettes": [
+      "curved"
+    ],
+    "materials": [],
+    "regions": [
+      "new-york-ny"
+    ],
+    "relevantSeasons": [
+      "winter"
+    ],
+    "provenance": [
+      {
+        "sourceId": "google-trends",
+        "sourceUrl": "https://trends.google.com/trends/explore?date=today%205-y&geo=US-NY-501&q=silk%20scarf,wide%20leg%20jeans,curve%20bag",
+        "accessedAt": "2026-12-12"
+      },
+      {
+        "sourceId": "google-search-reports",
+        "sourceUrl": "https://blog.google/products-and-platforms/products/search/fashion-capital-style-searches/",
+        "accessedAt": "2026-12-12"
+      }
+    ],
+    "sourceCheck": {
+      "status": "checked_against_source",
+      "checkedAt": "2026-12-13",
+      "method": "dataset_query",
+      "note": "Read from the owner's Google Trends CSV (New York NY, five years, monthly). The supporting Google report was read in full from the PDF the owner downloaded from Google's 2026-10-19 post."
+    },
+    "editorialStatus": "provisional",
+    "editorialReview": {
+      "lastReviewedAt": "2026-12-13",
+      "reviewedBy": "claude (draft for human editorial review)"
+    },
+    "validFrom": "2026-12-01",
+    "validUntil": "2027-02-28",
+    "measurement": {
+      "metric": "relative search interest, november 2026",
+      "value": 19,
+      "unit": "index 0-100",
+      "method": "Google Trends interest over time, web search, all categories, New York NY metro (DMA 501), past 5 years, monthly; November 2025 was 2. Owner's export of 2026-12-12, kept in knowledge/research/data/.",
+      "sourceId": "google-trends",
+      "measuredAt": "2026-12-12"
+    },
+    "sourceCohort": {
+      "level": "city",
+      "region": "new-york-ny",
+      "signal": "search_interest",
+      "observedFrom": "2021-12-01",
+      "observedUntil": "2026-12-12",
+      "limitations": [
+        "Google search interest, not what New Yorkers buy or wear.",
+        "Relative values within one export, with no volumes. The term was near zero before late 2025, so a small base makes the rise look larger.",
+        "December 2026 covers only its first 12 days, and the query is not broken down, so some searches may be for particular products or brands.",
+        "Both sources are Google, so this is not yet the two-publisher corroboration that approval needs."
+      ]
+    },
+    "knowledgeVersion": "fashion-2026-12.3"
+  },
+  {
+    "id": "la-2026-winter-ballet-flat-searches",
+    "type": "contemporary_observation",
+    "title": "Los Angeles searches for ballet flats kept climbing into winter 2026",
+    "summary": "In the Los Angeles metro, Google search interest in \"ballet flats\" has risen year after year since 2022. Weeks beginning in November averaged 22 in 2024, 45 in 2025 and 76 in 2026, on a 0-100 scale where 100 is the term's own peak in May 2026. September and October show the same rise, so it is not only holiday shopping.",
+    "basis": "measured",
+    "aesthetics": [],
+    "garmentCategories": [
+      "footwear"
+    ],
+    "silhouettes": [],
+    "materials": [],
+    "regions": [
+      "los-angeles-ca"
+    ],
+    "relevantSeasons": [
+      "winter"
+    ],
+    "provenance": [
+      {
+        "sourceId": "google-trends",
+        "sourceUrl": "https://trends.google.com/trends/explore?date=today%205-y&geo=US-CA-803&q=flare%20jeans,ballet%20flats",
+        "accessedAt": "2026-12-12"
+      }
+    ],
+    "sourceCheck": {
+      "status": "checked_against_source",
+      "checkedAt": "2026-12-13",
+      "method": "dataset_query",
+      "note": "Read from the owner's Google Trends CSV (Los Angeles CA, five years, weekly), with the owner's screenshot of the query settings. The incomplete last week is left out."
+    },
+    "editorialStatus": "provisional",
+    "editorialReview": {
+      "lastReviewedAt": "2026-12-13",
+      "reviewedBy": "claude (draft for human editorial review)"
+    },
+    "validFrom": "2026-12-01",
+    "validUntil": "2027-02-28",
+    "measurement": {
+      "metric": "relative search interest, november 2026",
+      "value": 76,
+      "unit": "index 0-100",
+      "method": "Google Trends interest over time, web search, all categories, Los Angeles CA metro (DMA 803), past 5 years, weekly. Mean of the five weeks beginning in November 2026 (58, 71, 71, 97, 85); 2025 was 44.6.",
+      "sourceId": "google-trends",
+      "measuredAt": "2026-12-12"
+    },
+    "sourceCohort": {
+      "level": "city",
+      "region": "los-angeles-ca",
+      "signal": "search_interest",
+      "observedFrom": "2021-12-12",
+      "observedUntil": "2026-12-12",
+      "limitations": [
+        "Google search interest, not what people in Los Angeles buy or wear.",
+        "Relative weekly values within one export, with no volumes. 100 is the export's highest week, ballet flats in May 2026; Black Friday week peaks every year, so only the same weeks are compared.",
+        "A spring 2026 spike came and went; values since are back on the earlier trend. The query is not broken down, so some searches may be for particular products or brands.",
+        "One source so far. Approval needs a second, non-Google source, such as a Los Angeles shopping or street-style piece that names ballet flats."
+      ]
+    },
+    "knowledgeVersion": "fashion-2026-12.4"
+  }
+]

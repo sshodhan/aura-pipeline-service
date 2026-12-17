@@ -36,7 +36,8 @@ time, and which files share the risk.
 - **Text built from upstream text is held to the downstream schema at the
   boundary.** "Validated" must imply "conforms" (LESSON-20261128-4cad).
 - **Test the contract's literal vocabulary**, not only realistic phrasings of
-  it (LESSON-20261128-61fe).
+  it, and never hand the code under test a value it should derive
+  (LESSON-20261128-61fe, BUG-20261216-5876).
 - **Validate meaning, not shape.** A well-formed string can still be an
   impossible value (LESSON-20261128-6e2d).
 - **Never treat "unreadable" as "absent" before a write**
@@ -62,6 +63,14 @@ time, and which files share the risk.
 - **A file-copy sync replaces fixes; it doesn't merge them.** Read a sync's
   removed lines against the fix history (LESSON-20261212-5b36,
   BUG-20261212-7d03).
+- **A field kept out of the prompt stays out of the prose that goes in.** Ages
+  in `ageBands` leaked back through a summary (LESSON-20261213-1c4f).
+- **Read the source itself, all of it.** Three search summaries misreported their
+  pages, and a saved page hid its method in collapsed footnotes
+  (LESSON-20261213-87f5).
+- **Set the bar and screen the sources before asking for evidence.** Two
+  out-of-season pages, a too-broad query, and a bar chosen after the data
+  (LESSON-20261213-012c).
 
 ---
 
@@ -274,6 +283,13 @@ home"), so these became `unrecognized`, and `active` lost its performance
 constraint. The fixtures used realistic phrases, so no test saw the literal
 values. Codex found this on PR #7; it was fixed in `d204efe`.
 
+**Second incident (BUG-20261216-5876).** A caller sends `city: "Seattle"`;
+knowledge records use the region `seattle-wa`. The engine slugged the name to
+`seattle` and found nothing. Every runner, test and harness check passed
+`region: "seattle-wa"` itself, taken from the fixture's legacy id, so the
+derivation a real caller depends on never ran. Exploratory testing with plain
+city names found it before any city record was approved.
+
 **The pattern.** Fixtures written as natural sentences prove the phrasing
 works. They don't prove the documented enum values work, and those are what
 an integration actually sends.
@@ -283,12 +299,19 @@ small set of values, add a test that maps every listed value. Match literal
 values as the whole value, so they don't capture longer phrases ("dinner at
 a friend's home").
 
+Call the code the way a caller does. If production derives a value (a region
+from a city, a season from a date), tests and harnesses must not pass that
+value in. And check the derivation against an independent list, not against
+the same function the code uses.
+
 **Applies to.** `src/engine/context.ts` (`OCCASION_RULES`,
-`LIFESTYLE_FORMALITY`, fit and color recognition), and any future request
-field listed in `docs/CONSUMER_INTEGRATION_CONTRACT.md`.
+`LIFESTYLE_FORMALITY`, fit and color recognition), `src/knowledge/regions.ts`
+(city to region), every runner and harness section that calls the engine, and
+any future request field listed in `docs/CONSUMER_INTEGRATION_CONTRACT.md`.
 
 **Guard.** `tests/unit/engine-context.test.ts`, "recognizes every consumer
-occasion value…".
+occasion value…"; `tests/unit/knowledge-regions.test.ts` and the harness's
+`probe-city-name` checks.
 
 ## LESSON-20261128-6e2d: Validate meaning, not shape
 
@@ -557,3 +580,102 @@ repo. Never copy from the consumer repo; it is read-only reference material.
 **Guard.** None in code yet. The fix for BUG-20261212-7d03 should add a unit
 test that pins each deploy fix in `infra/`, so a future copy fails
 `npm test`. Until then, `REGRESSION_TESTING_CHECKLIST.md` Part 6.
+
+## LESSON-20261213-87f5: Read the source itself, all of it
+
+**Context.** Research batch 2026-W50 (`knowledge/research/2026-w50.md`) first
+listed its candidates from web search summaries. Two gaps showed up when the
+pages were read:
+- **A summary was wrong.** Search said Pinterest's "Royalberry" trend
+  appeared on scarves and sneakers. The page mentions neither: it names a
+  purple top with a red skirt, a bag, hair, nails and interiors.
+- **The saved page was incomplete.** The owner's first saved copy of the
+  Pinterest page had its footnotes collapsed. They held the whole method:
+  global data, the September 2025–August 2026 window, and the generation age
+  ranges. Without them, the record's `sourceCohort` would have been guessed.
+- **Two more summaries were wrong** later in the batch. The New York
+  street-style page has no band jackets or lace. The Los Angeles shopping page
+  names no flat shoes.
+
+**The pattern.** The text in front of you is not the source: a summary, an
+excerpt, or a page with sections folded away. Each looks complete, and the
+part that is missing is usually the method: the window, the geography, the
+sample. Those are exactly what a record's freshness and cohort rest on.
+
+**What to do.** Write a record only from the page itself, read in full, with
+collapsed sections opened. Check the window and geography against the
+methodology, not the headline. When a field can't be read, leave the record
+out and name the gap in the research pack. Never fill it from a summary.
+
+**Applies to.** Every research batch: `knowledge/research/`,
+`knowledge/evidence/contemporary.json` and `regional.json`, and
+`docs/FASHION_KNOWLEDGE.md` §6.
+
+**Guard.** `REGRESSION_TESTING_CHECKLIST.md` Part 3 (collapsed sections read;
+approval re-read). The schema requires `sourceCohort.limitations` and a
+`sourceCheck`, but no test can tell whether a page was read in full.
+
+## LESSON-20261213-1c4f: A field kept out of the prompt stays out of the prose that goes in
+
+**Context.** The source-cohort design keeps a source's audience ages in
+`sourceCohort.ageBands`. `renderEvidenceAsData` doesn't render that field, so
+no model ever sees "Gen Z" beside a record. Then the first four researched
+records (`fashion-2026-12.1`) said "led by Gen Z and Baby Boomers" in their
+summaries, and summaries *are* rendered. The writer prompt also carries the
+request's age range. Once approved, a writer could have read the two together
+and steered a concept by the person's age. That breaks "age is context, never
+taste". Pre-PR review caught it before merge or approval (fixed in
+`fashion-2026-12.2`).
+
+**The pattern.** A boundary that drops a field protects only that field. The
+same fact restated in a free-text field the boundary does render walks
+straight through. Writing prose from structured data invites restating it.
+
+**What to do.** For every field deliberately kept from a model, find each
+rendered free-text field that could restate it, and check that field. The
+schema does this for ages (`AGE_COHORT_TEXT` plus the record's own band
+labels). Apply the same check before rendering any other withheld fact, such
+as a source's city or a person's demographics.
+
+**Applies to.** `src/knowledge/boundary.ts` (what is rendered),
+`src/knowledge/schema.ts` (title and summary rules),
+`knowledge/evidence/*.json`, and any future field withheld from prompts.
+
+**Guard.** `tests/unit/knowledge-schema.test.ts`, "keeps age cohorts out of
+title and summary, which reach the writers". `npm run knowledge:status`
+rejects such a record.
+
+## LESSON-20261213-012c: Set the bar and screen the sources before asking for evidence
+
+**Context.** In research batch 2026-W50 the owner fetched every source by
+hand, because this session's network blocks the publishers and Google Trends.
+Three things were decided too late:
+- **Two pages were last winter's.** Who What Wear's February New York
+  street-style page and its Los Angeles shopping page were requested, though
+  the candidate table already dated the first to February.
+- **One query was too broad.** The bare word "plaid" also matches fabric,
+  décor and a company name, so its rise couldn't be read as clothing.
+- **The bar came after the data.** Which search rises earned a record was
+  decided case by case as exports arrived. Curved bags and ballet flats got
+  records; leopard coats didn't. Each call was defensible, but a bar chosen
+  after seeing the data can bend to fit it.
+
+**The pattern.** When evidence is expensive to get, the free checks must come
+before the request: is the source's window current, does the query mean what
+we want, and what result would count. Done afterwards, they either waste the
+fetch or quietly adjust to whatever came back.
+
+**What to do.** Before asking anyone to fetch:
+- check each candidate's date and season against `seasonFor`;
+- write each query as a garment taken from a page already read, with an
+  established comparison term;
+- apply the written bar in `docs/FASHION_KNOWLEDGE.md` §6.
+
+Change the bar only before a batch, with a note in its research pack.
+
+**Applies to.** Every batch's candidate list and export requests
+(`knowledge/research/`), `docs/FASHION_KNOWLEDGE.md` §6, and any future
+threshold applied to evidence, such as Phase 4 calibration.
+
+**Guard.** `REGRESSION_TESTING_CHECKLIST.md` Part 3 (sources screened and the
+§6 bar applied). No test can see what was asked of a person.

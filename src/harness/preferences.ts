@@ -22,7 +22,6 @@ import { TemplateOutfitWriter } from "../engine/outfit-writer";
 import { evidenceForWriter } from "../engine/plan";
 import { recommend } from "../engine/recommend";
 import { TemplateConceptWriter } from "../engine/writer";
-import { regionForScenario } from "../knowledge/coverage";
 import type { KnowledgeStore } from "../knowledge/store";
 import { contractProblems } from "./contract";
 import type { HarnessCheck, HarnessReport } from "./types";
@@ -52,7 +51,7 @@ export async function runPreferenceSweep(
     for (const aesthetic of aesthetics) {
       requests++;
       const context = { ...scenario.context, preferences: { ...scenario.context.preferences, preferredAesthetics: [aesthetic] } };
-      const c = await recommend(context, store, { conceptWriter: new TemplateConceptWriter(), outfitWriter: new TemplateOutfitWriter(), asOf, region: regionForScenario(scenario) });
+      const c = await recommend(context, store, { conceptWriter: new TemplateConceptWriter(), outfitWriter: new TemplateOutfitWriter(), asOf });
       const first = c.recommendations[0]?.concept.aesthetic === aesthetic;
       if (!first) {
         // The occasion's formality rules it out: today's behavior, pending the owner's decision.

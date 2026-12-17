@@ -12,6 +12,7 @@ import type { TextGenerationModel } from "../pipeline/core/generate-outfits";
 export const HARNESS_SECTIONS = [
   "phase0-baseline",
   "phase1-knowledge",
+  "evidence-eligibility",
   "phase2-concepts",
   "phase3-outfits",
   "phase4-quality",

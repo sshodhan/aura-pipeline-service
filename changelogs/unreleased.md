@@ -5,6 +5,161 @@ dev deployment of the legacy API ran until 2026-12-12; see
 `DEPLOYMENT_GUIDE.md` § Deployment record. Each entry names the guard that
 protects it. Newest first.
 
+### Fixed (BUG-20261216-5876): a request that names only its city reaches that city's records
+
+- **What was wrong.** The engine turned a request's city into a knowledge
+  region by slugging the name. "Seattle" became `seattle`, but records use
+  `seattle-wa`. Once a city record was approved, a real request for Seattle,
+  New York or Los Angeles would never have used it.
+  - Tests and the harness passed because they handed the engine the right
+    region themselves.
+  - Found by exploratory testing on 2026-12-16. No output changed: nothing is
+    approved yet.
+- **Fix.** `regionForCity` (`src/knowledge/regions.ts`) is now the one
+  mapping from a city as people write it ("Seattle", "Seattle, WA", "NYC",
+  "Portland, ME") to a region slug.
+  - The engine's default, coverage and the harness all use it.
+  - Runners and harness sections no longer pass a region, so they test what
+    a caller gets.
+- **Unchanged:** the 20 benchmark collections, calibration sheets and every
+  e2e measurement are identical before and after. Engine versions stay
+  `concepts-0.1` / `recommend-0.3`.
+- **Guards:**
+  - `tests/unit/knowledge-regions.test.ts`, where 9 of 16 cases failed before
+    the fix;
+  - the harness's new `probe-city-name` checks. `evidence-eligibility` now has
+    105 checks, and e2e totals 665 pass, 0 fail.
+- **Four more bugs from the same testing are logged, not fixed:**
+  BUG-20261216-bdf0 (black tie gets day clothes), BUG-20261216-7e52 (an
+  unrecognized occasion follows the lifestyle), BUG-20261216-3f6f (the ML
+  service's scikit-learn pin doesn't exist), and BUG-20261216-f765 (two test
+  scripts find no tests).
+
+### Knowledge (`fashion-2026-12.4`): Los Angeles record
+
+- **Los Angeles searches for ballet flats** (`la-2026-winter-ballet-flat-searches`).
+  - Measured from the owner's Google Trends export: Los Angeles CA metro,
+    five years, weekly. Weeks beginning in November averaged 22 in 2024, 45
+    in 2025 and 76 in 2026. September and October rose by the same amount, so
+    it isn't holiday shopping.
+  - Winter only, valid to 2027-02-28. Provisional, with one source so far.
+  - Flare jeans in the same export are flat, so no record.
+  - A second New York export (plaid coats, leopard coats, slim-straight
+    jeans) produced no record. Plaid coats are seasonal, and the other two
+    rise only at low volume. The data is in `knowledge/research/data/`.
+  - Later in the batch, with no knowledge release: the Seattle export
+    produced no contemporary record. Rain jackets peak every fall at a steady
+    level, which makes them a staple: a regional record once Seattle Met's
+    rain-gear page is read. "Plaid" alone is too broad a term. Who What
+    Wear's February Los Angeles shopping page was read but is out of season,
+    and it names no flats.
+  - `docs/FASHION_KNOWLEDGE.md` §6 now says how to read search data: year
+    over year, with a comparison term, garment terms chosen from a page
+    already read, and the export committed.
+  - §6 also sets the bar for a contemporary record from search data: up at
+    least 50% on the same months last year in two of the last three, a
+    comparison term within 20%, and few zero readings. It was written after
+    this batch and reproduces its calls. The research pack ends with a
+    retrospective (§7), and LESSON-20261213-012c records the pattern.
+  - The 20 benchmark collections are unchanged apart from the version stamp.
+  - Guards: `npm run knowledge:status`, and the `evidence-eligibility` section
+    of `npm run e2e` (6 records awaiting approval).
+
+### Knowledge (`fashion-2026-12.3`): first city record (New York)
+
+- **New York searches for curved bags** (`nyc-2026-winter-curve-bag-searches`).
+  - Measured from the owner's Google Trends export: New York NY metro, five
+    years, monthly. "Curve bag" went from 2 in November 2025 to 19 in
+    November 2026, on a scale shared with two comparison terms.
+  - The export is kept in `knowledge/research/data/`, so anyone can check
+    the numbers.
+  - New sources: `google-trends` (dataset) and `google-search-reports`
+    (Google's own reports, which named the curved bag New York's September
+    breakout).
+  - Winter only, valid to 2027-02-28. Provisional: both sources are Google,
+    so it still needs a second publisher before approval.
+  - Silk scarves and wide-leg jeans were in the same export. Both are flat
+    year over year (seasonal or established, not rising), so neither got a
+    record.
+  - The 20 benchmark collections are unchanged apart from the version stamp.
+  - Guards: `npm run knowledge:status`, and the `evidence-eligibility` section
+    of `npm run e2e` (5 records awaiting approval).
+
+### Knowledge (`fashion-2026-12.2`): age cohorts stay out of rendered text
+
+- **The four Pinterest summaries no longer name generations.**
+  - A record's title and summary reach the writers beside the request's age
+    range. So "led by Gen Z" there could let a model tie age to taste once the
+    record was approved.
+  - Pinterest's generations stay in `sourceCohort.ageBands`, which the
+    evidence boundary never renders.
+  - New schema rule: title and summary may not contain generation or
+    age-group wording, or the record's own band labels (`AGE_COHORT_TEXT`).
+  - Found in pre-PR review, before merge or approval.
+  - Guard: `tests/unit/knowledge-schema.test.ts` ("keeps age cohorts out of
+    title and summary").
+
+### Knowledge (`fashion-2026-12.1`)
+
+- **First researched records: four Pinterest Predicts 2027 forecasts** (plaid,
+  2010s blogger-style dressing up, preppy trekking layers, purple worn with
+  red).
+  - Global contemporary records with signal `forecast`.
+  - They carry Pinterest's generation bands as `ageBands` and no
+    percentages.
+  - They were checked against the page, read in full from the owner's saved
+    copy.
+  - Provisional, so generation doesn't use them. The 20 benchmark
+    collections are identical with and without them, apart from the version
+    stamp.
+  - Research notes: `knowledge/research/2026-w50.md`.
+  - Guards: `npm run knowledge:status`, and the `evidence-eligibility` section
+    of `npm run e2e` (`pending-not-consumed`, `unchanged-by-pending`).
+
+### Added (knowledge schema `sourceCohort`, harness `e2e-0.4`)
+
+- **Generation uses contemporary and regional evidence only once an editor
+  approves it.**
+  - `store.query()` without `statuses` now returns only what generation may
+    use (`DEFAULT_QUERY_STATUSES`, the single definition). Contemporary
+    observations and regional influences need approval. Provisional timeless
+    principles and aesthetic references stay usable.
+  - Before, a provisional research record would have reached the writers as
+    soon as it was released.
+  - Editorial tools name `statuses` to see pending records.
+  - Doc: `docs/FASHION_KNOWLEDGE.md` §3.
+  - Guards: `tests/unit/knowledge-store.test.ts`, and
+    `tests/unit/knowledge-eligibility.test.ts`, which shows the checks fail
+    against a store that ignores the gate.
+- **`sourceCohort` on evidence** (optional; required on sourced contemporary
+  and regional records). It records the source's own level and region,
+  signal kind (search or shopping interest, editorial observation, street
+  style, forecast), observation window, audience age bands (only when the
+  source reports them) and limitations.
+  - A record's regions must equal its cohort's region, so national age
+    evidence can't sit on a city record and a city's record reaches no other
+    city.
+  - Existing records are unchanged and still valid.
+  - Guard: `tests/unit/knowledge-schema.test.ts`.
+- **Coverage reports what is waiting.** `knowledge:coverage` counts only what
+  generation may use. It lists records awaiting approval per scenario, and
+  national or other unattached records separately, with any source age bands.
+  Its notes now say "no … evidence approved" rather than "curated".
+- **Harness section `evidence-eligibility`** (`e2e-0.4`, 101 checks; 105 with the city-name checks added by BUG-20261216-5876). It
+  checks that:
+  - pending records are never consumed and change no collection;
+  - an approved, current record reaches only its own city (pending, expired,
+    other-city and national probes reach none);
+  - evidence reaches a model only as quoted data;
+  - cited ids resolve to released records;
+  - the selected aesthetics are the same across 4 cities × 5 age ranges for
+    every scenario.
+
+  Guard: `npm run e2e`.
+- **Research pack** `knowledge/research/2026-w50.md`. It covers the first
+  weekly batch for Seattle, New York and Los Angeles: method, approval rule,
+  candidate sources and gaps.
+
 ### Added (engine `recommend-0.3`, knowledge `fashion-2026-11.1`, harness `e2e-0.3`)
 
 - **A stated style comes first, whatever the weather** (BUG-20261128-d915).

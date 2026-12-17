@@ -16,6 +16,9 @@
 - **Corpus:** 13 timeless principles and 11 aesthetic references, all
   **provisional** Aura editorial judgment.
 - **Contemporary and regional records:** none (see §1).
+- **Eligibility:** generation uses contemporary observations and regional
+  influences only once a human editor approves them. Provisional timeless
+  principles and aesthetic references stay usable (§3).
 - **Runtime:** nothing in the existing pipeline, prompts, Redis or API reads
   the store. The Phase 2 style direction engine
   ([`STYLE_DIRECTIONS.md`](./STYLE_DIRECTIONS.md)) and the Phase 3 outfit
@@ -33,22 +36,22 @@
 | `timeless_principle` | 13 | Aura editorial judgment | provisional | n/a |
 | `aesthetic_reference` | 11 | Aura editorial judgment | provisional | n/a |
 | `regional_influence` | **0** | – | – | – |
-| `contemporary_observation` | **0** | – | – | – |
+| `contemporary_observation` | 6 | 4 external observation (Pinterest Predicts 2027, global forecasts); 2 measured (Google Trends, New York and Los Angeles) | provisional | 6 |
 
-**Why there are no regional or contemporary records.** The plan was to
-research and cite them. The session's network policy blocked every source page
-tried:
+**Where the researched records come from.** This session's network policy
+blocks the publishers. So the owner saves each source page in a browser and
+uploads it, and the page is read in full from that copy (§6). The first batch
+(`knowledge/research/2026-w50.md`) produced four global Pinterest forecasts
+and two city records, measured from the owner's Google Trends exports:
+curved-bag searches in New York and ballet-flat searches in Los Angeles. The
+exports are kept in `knowledge/research/data/`, so the numbers can be
+checked. Seattle has no records yet.
 
-- fashion publications: net-a-porter.com, fashionunited.com, theimpression.com,
-  trendalytics.co;
-- reference and climate sources: weather.gov, metoffice.gov.uk, wikipedia.org.
-
-Web search summaries were available, but a search summary is not the page, so
-no claim could be confirmed against its source. Per the rule "fewer
-well-supported records over weak claims", none were added.
-
-To add them, an editor allows the source domains in the environment's network
-settings and follows §6.
+Google's spring and fall 2026 search reports, and Who What Wear's February
+New York street-style page, were read but not recorded: their windows had
+already passed when they were read. A search summary is never the page, so
+nothing is recorded from search alone (the first batch found three misreported
+claims).
 
 **Draft status.** Every record was drafted by Claude
 (`reviewedBy: "claude (draft for human editorial review)"`) and waits for a
@@ -113,6 +116,51 @@ source. Those are not part of this store.
   Profiles are Aura editorial judgment, provisional like the records they
   sit on. The field is optional, so older records stay valid; the planner
   skips aesthetics without one.
+- `sourceCohort`, added with `fashion-2026-12.1`: whose evidence an external
+  record is. It is required on every sourced `contemporary_observation` and
+  `regional_influence`, forbidden on editorial judgment and on durable
+  records, and absent from every older record. It holds:
+  - `level` (`city`, `national`, `global`) and `region`: the population the
+    source looked at. National regions are two-letter country codes (`us`).
+  - `signal`: what the source reports. One of `search_interest`,
+    `shopping_interest`, `editorial_observation`, `street_style` or
+    `forecast`. Search or shopping interest is not proof of what people wear,
+    and a forecast is not an observation.
+  - `observedFrom` / `observedUntil`: the window the source covers, as it
+    reports it (for example, a year of searches against the year before).
+  - `ageBands`: audience ages **only when the source itself reported them**
+    (for example, Pinterest's generations). They describe the source's
+    audience. They are not a rule about anyone's taste, and nothing selects an
+    aesthetic from them. **Ages stay here, never in `title` or `summary`.**
+    Those two reach the writers next to the request's age range;
+    `sourceCohort` never does (§5). The schema rejects generation or age-group
+    wording in either field (`AGE_COHORT_TEXT`), and also the record's own
+    band labels.
+  - `limitations`: one to four plain statements of what the source cannot
+    show (sample, method, scope).
+
+  **A record's `regions` must be exactly `[sourceCohort.region]`.** A record is
+  retrieved only where its source looked, so national age evidence can never
+  sit on a city record, and a city record never reaches another city. A
+  `regional_influence` must have a city-level cohort. There is no fallback
+  from a city to its country yet: national records reach no city query
+  (`knowledge:coverage` lists them separately).
+
+  **How a request finds its city's records.** A request names its city as a
+  person writes it. `regionForCity` (`src/knowledge/regions.ts`) is the one
+  place that turns that into a region slug:
+  - "Seattle", "seattle", "Seattle, WA" → `seattle-wa`;
+  - "New York", "New York City", "NYC", "New York, NY" → `new-york-ny`;
+  - "Los Angeles", "LA" → `los-angeles-ca`;
+  - "Portland" → `portland-or` (the benchmark's Portland), while
+    "Portland, ME" → `portland-me`;
+  - "Paris, France" → `paris`, and an unknown city → a slug of its name, which
+    has no records until an editor adds some under that slug.
+
+  A record for a new city uses the slug `regionForCity` gives that city. Add a
+  short form to `KNOWN_CITIES` when requests use one. The engine, coverage and
+  the harness all derive the region this way, and runners never pass a region
+  of their own (BUG-20261216-5876).
 
 **Integrity checks** (`readKnowledge`):
 
@@ -137,6 +185,24 @@ Freshness has two independent axes (`src/knowledge/freshness.ts`):
 
 Timeless principles and aesthetic references are durable. The schema rejects
 `validUntil` on them, so they can become due for review but never expire.
+
+**Eligibility for generation.** `store.query()` with no `statuses` returns only
+what generation may consume. `DEFAULT_QUERY_STATUSES` in
+`src/knowledge/store.ts` is the single definition:
+
+| Type | Returned by default |
+|---|---|
+| `timeless_principle`, `aesthetic_reference` | approved and provisional (the durable editorial baseline) |
+| `contemporary_observation`, `regional_influence` | **approved only** |
+| any | never historical, expired or not yet valid |
+
+The engine never filters by status itself; it relies on these defaults.
+Editorial tools pass `statuses` explicitly to see pending records, and
+`awaitsApproval(record)` names them. A source check is not approval: a record
+can be checked against its source and still wait for an editor.
+`npm run e2e` (section `evidence-eligibility`) checks this on every scenario.
+It also checks that records awaiting approval change no benchmark output, and
+that age and city never change the selected aesthetics.
 
 ---
 
@@ -213,7 +279,59 @@ reviewed pull requests:
    - set `sourceCheck: {status: "checked_against_source", checkedAt, method: "full_page_read"}`
      only after reading the page itself;
    - for contemporary records, set `validFrom` (the publish date) and a
-     `validUntil` no more than 12 months later.
+     `validUntil` no more than 12 months later;
+   - fill `sourceCohort`: the source's level and region, its signal kind and
+     window, any audience ages it reported, and its limitations. Use the
+     source's own geography: a national report is a national record, even
+     when it mentions a city.
+
+   - **Read the whole page.** Expand collapsed sections (footnotes,
+     methodology, "read more") before saving or reading. A forecast's window,
+     geography and age definitions often live there. When the session can't
+     reach a publisher, the owner saves the page as a PDF with headers and
+     footers, and the `sourceCheck.note` says it was read from that copy.
+   - **Check the season before writing.** A record must cover the season
+     generation is in or entering (`seasonFor`: December–February is winter).
+     A source whose window has passed is year-over-year context in the
+     research pack, not a record.
+   - **Read search data year over year.** For a Google Trends export:
+     - compare the same weeks or months a year earlier, so a seasonal peak
+       isn't read as a rise;
+     - drop the incomplete last week, and treat an all-zero chart as a failed
+       load;
+     - put an established comparison term in the same export. If it is flat,
+       the rise isn't a general lift;
+     - query a garment ("plaid coat"), not a bare word ("plaid"), which also
+       matches non-clothing searches;
+     - take terms from a page already read, rather than trying terms until
+       one rises;
+     - commit the export under `knowledge/research/data/`, and record one
+       measured value with its method.
+
+     **The bar for a contemporary record from search data.** Compare the last
+     three complete months with the same months a year earlier. All three
+     must hold:
+     - the term is up at least 50% in at least two of the months, and not
+       lower in the third;
+     - the export's comparison term moves less than 20% in each month;
+     - the term reads zero in at most 5 of the last 52 weeks (weekly export)
+       or in none of the last 12 months (monthly export).
+
+     Below the bar, the export goes in the research pack and is checked again
+     next batch. Meeting the bar makes a record possible, not approvable:
+     approval still needs a second, independent source. The bar was written
+     after batch 2026-W50 and reproduces its calls: curved bags and ballet
+     flats in; leopard coats, plaid coats and slim-straight jeans out. It is
+     uncalibrated, like the Phase 4 thresholds. Change it only before a batch,
+     with a note in that batch's research pack.
+
+     A steady seasonal peak is a staple, not a trend. If a city source says
+     people wear it, it may support a `regional_influence` record, not a
+     contemporary one.
+
+   Research arrives in weekly batches, each with a research pack in
+   `knowledge/research/` that lists every source considered, what was read,
+   and what was rejected and why.
 2. **Check.** Run `npm run knowledge:status`. Fix every content problem.
 3. **Release.** Run
    `npm run knowledge:release -- --version <next> --notes "<what changed>"`,
@@ -231,7 +349,7 @@ reviewed pull requests:
 |---|---|
 | `npm run knowledge:status -- [--as-of D] [--json]` | Version and latest release; counts by type, editorial status and source check; expired records; review-due records; content and release validation. Exits 1 on any problem. Local preview of the Planned `GET /v1/knowledge/status`. |
 | `npm run knowledge:release -- --version V --notes N` | Appends a release (§4). |
-| `npm run knowledge:coverage -- [--as-of D] [--json]` | Knowledge available to each of the 20 benchmark scenarios, by type. No minimums for regional or contemporary evidence; absence is reported as a note. |
+| `npm run knowledge:coverage -- [--as-of D] [--json]` | Knowledge generation may use for each of the 20 benchmark scenarios, by type. No minimums for regional or contemporary evidence; absence is reported as a note. Records awaiting approval are listed per scenario (`awaitingApproval`) but not counted. Records no benchmark city retrieves, such as national evidence, are listed separately with any source age bands. |
 
 **Coverage** (as of 2026-10-14, fall, release `fashion-2026-10.2`):
 
@@ -259,17 +377,19 @@ network or model calls):
 |---|---|
 | Load a validated, released corpus | `loadKnowledge(dir?)` → `KnowledgeStore`. Throws `KnowledgeValidationError` listing every problem. |
 | Current version, for recommendation metadata | `store.knowledgeVersion` and `store.snapshot.releases` |
-| Retrieve evidence for a context | `store.query({types, aesthetics, regions, includeGlobal, season, garmentCategories, statuses, asOf, includeExpired})` returns `KnowledgeHit[]` (`{evidence, freshness}`). Results are ordered approved → provisional, then by type and id. Expired and historical records are excluded unless requested. |
+| Retrieve evidence for a context | `store.query({types, aesthetics, regions, includeGlobal, season, garmentCategories, statuses, asOf, includeExpired})` returns `KnowledgeHit[]` (`{evidence, freshness}`). Results are ordered approved → provisional, then by type and id. Without `statuses`, only records generation may use are returned (§3): no unapproved contemporary or regional records, no historical records. Expired records are excluded unless requested. |
 | The aesthetic vocabulary, for direction planning | `store.aesthetics()` returns the 11 aesthetic slugs. The full definitions are `store.query({types: ["aesthetic_reference"]})`, each with silhouettes, materials and garment categories. |
 | Cite evidence in outputs | `evidence.id` matches the planned `evidenceIds` field on `StyleConcept` and on recommendations. `store.get(id)` and `store.source(id)` resolve it. |
 | Pass evidence to a model safely | `renderEvidenceAsData(hits)` returns `{nonce, text, ids}`. Phase 2 prompts should use this, never interpolate evidence text directly. |
 | Qualify claims | Each hit carries `editorialStatus`, `basis`, `sourceCheck` and freshness (`validity`, `review`). Phase 2 should say "provisional" or "editorial" where relevant. |
-| Per-scenario context | `regionForScenario(scenario)`, `seasonFor(date)` and `scenarioCoverage(store, scenarios, asOf)` |
+| Region for a request's city | `regionForCity(city)` (`src/knowledge/regions.ts`): the slug the engine retrieves by default |
+| Per-scenario context | `regionForScenario(scenario)` (= `regionForCity(scenario.context.city)`), `seasonFor(date)` and `scenarioCoverage(store, scenarios, asOf)` |
 
 **Constraints Phase 2 should respect:**
 
-- The corpus currently gives **no regional or contemporary grounding**, so
-  concepts must not claim city-specific or trend authority.
+- Generation gets regional or contemporary grounding only from **approved**
+  records. Until an editor approves some, concepts must not claim
+  city-specific or trend authority, and the validators enforce that.
 - Every record is provisional editorial judgment until approved.
 - Season is northern-hemisphere by date (an **Assumption**, fine for the
   current benchmark cities).

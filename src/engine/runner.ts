@@ -8,7 +8,6 @@
  */
 
 import type { Scenario } from "../baseline/fixtures";
-import { regionForScenario } from "../knowledge/coverage";
 import type { KnowledgeStore } from "../knowledge/store";
 import { planStyleDirections, type PlanOptions } from "./plan";
 import type { ConceptCollection, ConceptRole } from "./types";
@@ -35,7 +34,6 @@ export async function runConceptScenarios(scenarios: Scenario[], options: Concep
     const collection = await planStyleDirections(scenario.context, options.store, {
       writer: options.writer,
       asOf: options.asOf,
-      region: regionForScenario(scenario),
       maxModelCalls: options.maxModelCalls,
       sleep: options.sleep,
       onPrompt: options.onPrompt ? (prompt, call) => options.onPrompt!(scenario.id, prompt, call) : undefined,

@@ -279,7 +279,11 @@ export interface KnowledgeQuery {
   season?: KnowledgeSeason;
   /** Match records about any of these categories, plus records not tied to a category. */
   garmentCategories?: FashionEvidence["garmentCategories"];
-  /** Default: approved and provisional. Historical records are opt-in. */
+  /**
+   * Editorial statuses to return. Default: DEFAULT_QUERY_STATUSES for each
+   * record's type, which is what generation may use. Editorial tools pass
+   * statuses explicitly to see pending or historical records.
+   */
   statuses?: EditorialStatus[];
   /** Date for freshness checks (YYYY-MM-DD); defaults to today. */
   asOf?: string;
@@ -293,6 +297,30 @@ export interface KnowledgeHit {
 }
 
 const STATUS_RANK: Record<EditorialStatus, number> = { approved: 0, provisional: 1, historical: 2 };
+
+/**
+ * What a query returns when it names no statuses: the records generation may
+ * consume. This is the one definition of that rule; the engine never filters
+ * by status itself.
+ *
+ * - Contemporary observations and regional influences are claims about a
+ *   moment or a place. They reach generation only after a human editor
+ *   approves them. A source check is not approval (docs/FASHION_KNOWLEDGE.md §2).
+ * - Timeless principles and aesthetic references are the durable editorial
+ *   baseline every recommendation is built on, and stay usable while
+ *   provisional.
+ * - Historical records are never returned unless asked for.
+ */
+export const DEFAULT_QUERY_STATUSES: Readonly<Record<EvidenceType, readonly EditorialStatus[]>> = {
+  timeless_principle: ["approved", "provisional"],
+  aesthetic_reference: ["approved", "provisional"],
+  regional_influence: ["approved"],
+  contemporary_observation: ["approved"],
+};
+
+/** True when a record awaits approval before generation may use it. */
+export const awaitsApproval = (e: FashionEvidence): boolean =>
+  e.editorialStatus !== "historical" && !DEFAULT_QUERY_STATUSES[e.type].includes(e.editorialStatus);
 
 export class KnowledgeStore {
   private readonly byId: Map<string, FashionEvidence>;
@@ -324,12 +352,11 @@ export class KnowledgeStore {
 
   query(q: KnowledgeQuery = {}): KnowledgeHit[] {
     const asOf = q.asOf ?? today();
-    const statuses = q.statuses ?? ["approved", "provisional"];
     const includeGlobal = q.includeGlobal ?? true;
 
     return this.evidence
       .filter((e) => !q.types || q.types.includes(e.type))
-      .filter((e) => statuses.includes(e.editorialStatus))
+      .filter((e) => (q.statuses ?? DEFAULT_QUERY_STATUSES[e.type]).includes(e.editorialStatus))
       .filter((e) => !q.aesthetics || e.aesthetics.some((a) => q.aesthetics!.includes(a)))
       .filter(
         (e) =>

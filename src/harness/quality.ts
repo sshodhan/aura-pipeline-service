@@ -22,7 +22,6 @@ import type { OutfitDraft, RecommendationCollection } from "../engine/outfit-typ
 import { EVALUATOR_VERSION, QUALITY_DIMENSIONS, scoreCollection, totalScore } from "../engine/quality";
 import { recommend } from "../engine/recommend";
 import { TemplateConceptWriter } from "../engine/writer";
-import { regionForScenario } from "../knowledge/coverage";
 import type { KnowledgeStore } from "../knowledge/store";
 import { contractProblems } from "./contract";
 import { ScriptedModel, type HarnessCheck, type HarnessReport } from "./types";
@@ -154,8 +153,7 @@ export async function runQualityChecks(
   const strictProblems: string[] = [];
   let repaired: { scenario: Scenario; first: OutfitDraft[]; better: OutfitDraft[] } | null = null;
   for (const scenario of scenarios) {
-    const region = regionForScenario(scenario);
-    const c = await recommend(scenario.context, store, { ...template, region, reviseBelow: STRICT_REVISE_BELOW });
+    const c = await recommend(scenario.context, store, { ...template, reviseBelow: STRICT_REVISE_BELOW });
     const problems = [...contractProblems(c), ...neverWorse(c).map((a) => `${a.role} scored worse`)];
     if (c.diagnostics.totalModelCalls !== 0 || (c.quality && c.quality.revisedRoles.length + c.quality.lowConfidence.length > 0 && c.diagnostics.curation?.mode !== "template_repair")) {
       problems.push(`mode ${c.diagnostics.curation?.mode}, ${c.diagnostics.totalModelCalls} calls`);
@@ -164,7 +162,7 @@ export async function runQualityChecks(
     strictRevised += c.quality?.revisedRoles.length ?? 0;
     strictLow += c.quality?.lowConfidence.length ?? 0;
     if (!repaired && (c.quality?.revisedRoles.length ?? 0) > 0) {
-      const first = await recommend(scenario.context, store, { ...template, region, curate: false });
+      const first = await recommend(scenario.context, store, { ...template, curate: false });
       repaired = { scenario, first: toOutfitDrafts(first.recommendations.map((r) => r.outfit)), better: toOutfitDrafts(c.recommendations.map((r) => r.outfit)) };
     }
   }
@@ -180,14 +178,12 @@ export async function runQualityChecks(
   // Model revision: one call, issue codes only; the better version is kept, a failed revision is not.
   if (repaired) {
     const { scenario, first, better } = repaired;
-    const region = regionForScenario(scenario);
     const firstWithMarker = first.map((d) => ({ ...d, proTip: `${d.proTip} ${MARKER}`.slice(0, 300) }));
     const good = new ScriptedModel([JSON.stringify({ outfits: firstWithMarker }), JSON.stringify({ outfits: better })]);
     const c = await recommend(scenario.context, store, {
       conceptWriter: new TemplateConceptWriter(),
       outfitWriter: new ModelOutfitWriter(good, "scripted"),
       asOf,
-      region,
       reviseBelow: STRICT_REVISE_BELOW,
       sleep: noSleep,
     });
@@ -211,7 +207,6 @@ export async function runQualityChecks(
       conceptWriter: new TemplateConceptWriter(),
       outfitWriter: new ModelOutfitWriter(broken, "scripted"),
       asOf,
-      region,
       reviseBelow: STRICT_REVISE_BELOW,
       sleep: noSleep,
     });

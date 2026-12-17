@@ -38,7 +38,7 @@ export interface PlanOptions {
   writer: ConceptWriter;
   /** YYYY-MM-DD; defaults to today. */
   asOf?: string;
-  /** Knowledge region slug; defaults to a slug of the city. */
+  /** Knowledge region slug; defaults to `regionForCity(context.city)`. Pass it only to override. */
   region?: string;
   maxModelCalls?: number;
   /** Wait before retrying after a provider error; injectable for tests. */

@@ -17,6 +17,7 @@
 import { createHash } from "node:crypto";
 
 import { recommendationContextSchema, type RecommendationContext } from "../baseline/fixtures";
+import { regionForCity } from "../knowledge/regions";
 import { seasonFor } from "../knowledge/coverage";
 import type { ClimateBand } from "../knowledge/schema";
 import type { KnowledgeStore } from "../knowledge/store";
@@ -150,13 +151,6 @@ export function matchAesthetics(phrase: string, store: KnowledgeStore): string[]
     .map((h) => h.evidence.aesthetics[0]!);
 }
 
-const slugify = (city: string) =>
-  city
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
 
 // =============================================================================
 // Interpreter
@@ -165,7 +159,7 @@ const slugify = (city: string) =>
 export interface InterpretOptions {
   /** YYYY-MM-DD; selects season and evidence freshness. */
   asOf: string;
-  /** Knowledge region slug; defaults to a slug of the city. */
+  /** Knowledge region slug; defaults to `regionForCity(context.city)`. Pass it only to override. */
   region?: string;
 }
 
@@ -174,7 +168,7 @@ export function interpretContext(context: RecommendationContext, store: Knowledg
   const occasion = normalize(context.occasion);
   const lifestyle = normalize(context.lifestyle);
   const season = seasonFor(options.asOf);
-  const region = options.region ?? slugify(context.city);
+  const region = options.region ?? regionForCity(context.city);
 
   const rule = OCCASION_RULES.find((r) => r.pattern.test(occasion));
   const band: [number, number] = rule?.band ?? [2, 4];

@@ -20,7 +20,7 @@ import { join, resolve } from "node:path";
 import { EDITORIAL_STATUSES, EVIDENCE_TYPES } from "../knowledge/schema";
 import { assessFreshness } from "../knowledge/freshness";
 import { DEFAULT_KNOWLEDGE_DIR, loadKnowledge, prepareRelease, readKnowledge } from "../knowledge/store";
-import { scenarioCoverage } from "../knowledge/coverage";
+import { scenarioCoverage, unattachedEvidence } from "../knowledge/coverage";
 import { loadScenarios } from "../baseline/fixtures";
 
 interface Args {
@@ -121,8 +121,9 @@ function release(args: Args): number {
 function coverage(args: Args): number {
   const store = loadKnowledge(args.dir);
   const rows = scenarioCoverage(store, loadScenarios(args.files), args.asOf);
+  const unattached = unattachedEvidence(store, rows);
   if (args.json) {
-    console.log(JSON.stringify({ knowledgeVersion: store.knowledgeVersion, asOf: args.asOf, scenarios: rows }, null, 2));
+    console.log(JSON.stringify({ knowledgeVersion: store.knowledgeVersion, asOf: args.asOf, scenarios: rows, unattached }, null, 2));
     return 0;
   }
   console.log(`Knowledge coverage · ${store.knowledgeVersion} · as of ${args.asOf} (${rows[0]?.season ?? "-"})`);
@@ -134,6 +135,15 @@ function coverage(args: Args): number {
       `| ${r.scenarioId} | ${r.region} | ${r.counts.timeless_principle} | ${r.counts.aesthetic_reference} | ` +
         `${r.counts.regional_influence} | ${r.counts.contemporary_observation} | ${r.notes.join("; ") || "–"} |`
     );
+  }
+  console.log("");
+  console.log("Counts are records generation may use. Contemporary and regional records reach generation only once approved.");
+  if (unattached.length > 0) {
+    console.log("");
+    console.log("Evidence no benchmark city retrieves (national or other regions; no city borrows it):");
+    for (const u of unattached) {
+      console.log(`- ${u.id} (${u.type}, ${u.regions.join(", ")}, ${u.editorialStatus}${u.ageBands.length ? `; source age bands: ${u.ageBands.join(", ")}` : ""})`);
+    }
   }
   return 0;
 }

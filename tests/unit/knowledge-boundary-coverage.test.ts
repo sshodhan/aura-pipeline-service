@@ -4,10 +4,10 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { renderEvidenceAsData } from "../../src/knowledge/boundary";
-import { scenarioCoverage, regionForScenario } from "../../src/knowledge/coverage";
+import { scenarioCoverage, regionForScenario, unattachedEvidence } from "../../src/knowledge/coverage";
 import { loadKnowledge, prepareRelease, readKnowledge } from "../../src/knowledge/store";
 import { loadScenarios } from "../../src/baseline/fixtures";
-import { VERSION, aestheticRecord, editorialRecord, writeCorpus } from "./knowledge-helpers";
+import { APPROVED, VERSION, aestheticRecord, editorialRecord, observedRecord, writeCorpus } from "./knowledge-helpers";
 
 describe("untrusted-data boundary", () => {
   const store = loadKnowledge();
@@ -51,8 +51,8 @@ describe("scenario knowledge coverage", () => {
       expect(row.counts.timeless_principle).toBeGreaterThan(0);
       expect(row.counts.aesthetic_reference).toBeGreaterThan(0);
       // Nothing is invented to fill regional or contemporary slots; absence is stated.
-      if (row.counts.regional_influence === 0) expect(row.notes).toContain(`no regional evidence curated for ${row.region}`);
-      if (row.counts.contemporary_observation === 0) expect(row.notes).toContain("no current contemporary evidence for fall");
+      if (row.counts.regional_influence === 0) expect(row.notes).toContain(`no regional evidence approved for ${row.region}`);
+      if (row.counts.contemporary_observation === 0) expect(row.notes).toContain("no current contemporary evidence approved for fall");
     }
   });
 
@@ -64,14 +64,32 @@ describe("scenario knowledge coverage", () => {
       "x.json": [
         editorialRecord(),
         aestheticRecord("utility"),
-        editorialRecord({ id: "ri-nyc", type: "regional_influence", regions: ["new-york-ny"], summary: "A New York regional note used only in tests." }),
+        editorialRecord({ id: "ri-nyc", type: "regional_influence", regions: ["new-york-ny"], summary: "A New York regional note used only in tests.", ...APPROVED }),
+        observedRecord({
+          id: "co-seattle-pending",
+          regions: ["seattle-wa"],
+          sourceCohort: { level: "city", region: "seattle-wa", signal: "editorial_observation", limitations: ["One local magazine's editors."] },
+        }),
+        observedRecord({
+          id: "co-us-pending",
+          regions: ["us"],
+          sourceCohort: { level: "national", region: "us", signal: "forecast", ageBands: [{ label: "gen z" }], limitations: ["Platform users, not the population."] },
+        }),
       ],
     });
     writeFileSync(join(dir, "snapshot.json"), JSON.stringify(prepareRelease(readKnowledge(dir), VERSION, "2026-10-09", "t")));
-    const rows = scenarioCoverage(loadKnowledge(dir), scenarios, "2026-10-09");
+    const store = loadKnowledge(dir);
+    const rows = scenarioCoverage(store, scenarios, "2026-10-09");
     for (const row of rows) {
       expect(row.counts.regional_influence).toBe(row.region === "new-york-ny" ? 1 : 0);
+      // A pending Seattle record is reported to editors for Seattle only, and never counted as usable.
+      expect(row.counts.contemporary_observation).toBe(0);
+      expect(row.awaitingApproval).toEqual(row.region === "seattle-wa" ? ["co-seattle-pending"] : []);
     }
+    // National evidence is never attached to a city; it is listed separately, with its source's age bands.
+    expect(unattachedEvidence(store, rows)).toEqual([
+      { id: "co-us-pending", type: "contemporary_observation", regions: ["us"], editorialStatus: "provisional", ageBands: ["gen z"] },
+    ]);
   });
 });
 

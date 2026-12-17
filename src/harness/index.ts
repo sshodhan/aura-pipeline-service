@@ -6,6 +6,8 @@
  *
  *   phase0-baseline      the current pipeline still behaves as PHASE_0_BASELINE.md says
  *   phase1-knowledge     the knowledge corpus and release ledger are valid and honest
+ *   evidence-eligibility generation uses only approved contemporary/regional evidence for its own city;
+ *                        records awaiting approval change nothing; age and city never pick an aesthetic
  *   phase2-concepts      three valid, distinct style directions per scenario
  *   phase3-outfits       three valid, schema-conformant, distinct outfits per scenario
  *   phase4-quality       rubric scores with reasons, hollow-word invariance, curation never worse, budget
@@ -33,11 +35,12 @@ import { TemplateOutfitWriter, type OutfitWriter } from "../engine/outfit-writer
 import { recommend } from "../engine/recommend";
 import { ENGINE_VERSION } from "../engine/types";
 import { TemplateConceptWriter, type ConceptWriter } from "../engine/writer";
-import { regionForScenario, scenarioCoverage } from "../knowledge/coverage";
+import { scenarioCoverage } from "../knowledge/coverage";
 import { assessFreshness } from "../knowledge/freshness";
 import { readKnowledge, type KnowledgeStore } from "../knowledge/store";
 import { PIPELINE_TEXT_MODEL } from "../utils/models";
 import { adapterFeasibility } from "./adapter";
+import { runEligibilityChecks } from "./eligibility";
 import { runAdversarialChecks } from "./adversarial";
 import { contractProblems } from "./contract";
 import { checkExpectations } from "./expectations";
@@ -45,7 +48,7 @@ import { runPreferenceSweep } from "./preferences";
 import { runQualityChecks } from "./quality";
 import { HARNESS_SECTIONS, type CheckStatus, type HarnessCheck, type HarnessReport, type HarnessSection } from "./types";
 
-export const HARNESS_VERSION = "e2e-0.3";
+export const HARNESS_VERSION = "e2e-0.4";
 /** The date PHASE_0_BASELINE.md was measured on; Phase 0 claims are checked at that date. */
 export const PHASE0_DOC_DATE = "2026-10-09";
 
@@ -127,6 +130,15 @@ export async function runHarness(options: HarnessOptions): Promise<HarnessReport
   }
 
   // ---------------------------------------------------------------------------
+  // Evidence eligibility: what generation may consume (template writers, probes in memory).
+  // ---------------------------------------------------------------------------
+  {
+    const eligibility = await runEligibilityChecks(scenarios, store, asOf);
+    checks.push(...eligibility.checks);
+    Object.assign(measurements, eligibility.measurements);
+  }
+
+  // ---------------------------------------------------------------------------
   // Phases 2–4 and everything that reads their output: one recommend() per scenario.
   // ---------------------------------------------------------------------------
   const collections = new Map<string, RecommendationCollection>();
@@ -139,7 +151,7 @@ export async function runHarness(options: HarnessOptions): Promise<HarnessReport
   let outfitFallbacks = 0;
   for (const scenario of scenarios) {
     const id = scenario.id;
-    const c = await recommend(scenario.context, store, { conceptWriter, outfitWriter, asOf, region: regionForScenario(scenario), sleep: options.sleep });
+    const c = await recommend(scenario.context, store, { conceptWriter, outfitWriter, asOf, sleep: options.sleep });
     collections.set(id, c);
     options.onCollection?.(id, c);
     modelCalls += c.diagnostics.totalModelCalls;
@@ -167,7 +179,7 @@ export async function runHarness(options: HarnessOptions): Promise<HarnessReport
     const stageCalls = c.diagnostics.concepts.modelCalls + (c.diagnostics.outfits?.modelCalls ?? 0);
     check("phase3-outfits", "budget", stageCalls <= 4, "At most 4 model calls for concepts and outfits", `${stageCalls} calls`, id);
     if (!live) {
-      const again = await recommend(scenario.context, store, { conceptWriter, outfitWriter, asOf, region: regionForScenario(scenario) });
+      const again = await recommend(scenario.context, store, { conceptWriter, outfitWriter, asOf });
       const strip = (x: RecommendationCollection) => JSON.stringify({ ...x, diagnostics: null });
       check("phase3-outfits", "deterministic", strip(again) === strip(c), "Template output is identical on a second run", undefined, id);
     }
