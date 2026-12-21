@@ -89,6 +89,26 @@ contradictions, so rejecting them costs the app nothing.
 A valid fixture's optional `context` block holds the request fields it must be
 sent with, such as a stated avoided color or a teen age range.
 
+## How the engine uses a profile (S2)
+
+A request carries the profile as its optional `taste` field. The engine is
+stateless and stores nothing.
+
+- **Confirmed leanings** steer the best bet.
+- **Tentative leanings** hint at the exploration look.
+- **Passes** are a soft avoid for every look.
+- **Unknown axes** are unknowns, and exploration varies the first garment axis
+  listed.
+- **What wins.** Stated preferences, the weather and `minor_safe` always win.
+  What was set aside, and why, is in `interpreted.signals.taste.overridden`.
+- **Fingerprint.** The request's `contextFingerprint` covers the whole
+  profile, timestamps included. So a re-synced profile is a new request
+  identity, which is right for any future cache. A request without taste keeps
+  its old fingerprint.
+- **Where it's described:** `docs/STYLE_DIRECTIONS.md` §3–4 and
+  `docs/OUTFIT_COMPOSITION.md` §4. The translation from a service garment to
+  the app's field, family and silhouette is `src/engine/traits.ts`.
+
 ## Versioning and sync with the app
 
 | When | What the service does |

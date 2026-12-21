@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { climateBand, contextFingerprint, includesMinor, interpretContext, parseContext } from "../../src/engine/context";
 import { selectDirections } from "../../src/engine/directions";
 import { AS_OF, interpret, scenario, store } from "./engine-helpers";
+import { leaning, profile, tasteFixture, withTaste } from "./taste-helpers";
 
 const codes = (id: string) => interpret(scenario(id)).constraints.map((c) => c.code);
 
@@ -157,5 +158,99 @@ describe("stated fit and colors are recognized, not passed through", () => {
     const i = interpretContext({ ...base, preferences: { preferredColors: ["#ff0000"] } }, store, { asOf: AS_OF });
     expect(i.signals.preferredColors).toEqual([]);
     expect(i.explicitPreferences.join("\n")).toMatch(/Preferred colors not used as color names: #ff0000/);
+  });
+});
+
+// =============================================================================
+// Learned taste (Phase 5, taste loop S2; docs/TASTE_LOOP_SERVICE_PLAN.md)
+// =============================================================================
+
+describe("context interpreter: learned taste", () => {
+  const base = scenario("seattle-errands-rain").context;
+  const read = (context: Parameters<typeof interpretContext>[0]) => interpretContext(context, store, { asOf: AS_OF });
+  const keys = (list: { axis: string; value: string }[] | undefined) => (list ?? []).map((l) => `${l.axis}=${l.value}`);
+
+  it("leaves a request without taste unchanged: same interpretation, same fingerprint, no taste signals", () => {
+    expect(read({ ...base, taste: undefined })).toEqual(read(base));
+    expect(contextFingerprint({ ...base, taste: undefined })).toBe(contextFingerprint(base));
+    expect(read(base).signals).not.toHaveProperty("taste");
+  });
+
+  it("reads a cold-start profile exactly like no profile; only the fingerprint changes", () => {
+    const warm = withTaste(base, "cold-start");
+    expect(read(warm)).toEqual(read(base));
+    expect(contextFingerprint(warm)).not.toBe(contextFingerprint(base));
+  });
+
+  it("maps confirmed leanings to marked opportunities, tentative to an exploration hint, passes to soft avoids and unknown axes to unknowns", () => {
+    const cold = read(base);
+    const i = read(withTaste(base, "confirmed"));
+    expect(keys(i.signals.taste?.confirmed)).toEqual(["outerwear.family=trench", "lowerBody.silhouette=wide", "footwear.family=loafers"]);
+    expect(keys(i.signals.taste?.tentative)).toEqual(["baseLayer.family=knit"]);
+    expect(keys(i.signals.taste?.passes)).toEqual(["footwear.family=sneakers"]);
+    expect(i.signals.taste?.varyAxis).toBe("baseLayer.silhouette");
+    expect(i.inferredOpportunities).toContain("Learned taste (confirmed, 5 picks): outerwear family trench; the best bet leans this way");
+    expect(i.inferredOpportunities).toContain("Learned hint (tentative, 2 picks): base layer family knit; for the exploration look only");
+    expect(i.inferredOpportunities).toContain("Learned pass (3 picks): footwear family sneakers; avoided unless a constraint needs it");
+    expect(i.unknowns).toContain("No learned taste yet for base layer silhouette; the exploration look varies it");
+    // Passes and leanings never become hard constraints.
+    expect(i.constraints).toEqual(cold.constraints);
+    expect(i.hardConstraints).toEqual(cold.hardConstraints);
+    expect(i.explicitPreferences).toEqual(cold.explicitPreferences);
+  });
+
+  it("lets a stated avoided color beat a learned palette leaning", () => {
+    const i = read(withTaste(base, "palette-avoid-conflict"));
+    expect(i.constraints.map((c) => c.code)).toContain("avoid_colors");
+    expect(keys(i.signals.taste?.confirmed)).toEqual(["outerwear.family=coat"]);
+    expect(i.signals.taste?.overridden).toEqual([{ kind: "leaning", axis: "palette", value: "black", reason: "stated_avoided_color" }]);
+    expect(i.inferredOpportunities).toContain("Learned leaning not used: palette black; the stated avoided color wins");
+  });
+
+  it("lets stated preferred colors beat a learned palette, and drops a learned pass on a stated color", () => {
+    const taste = profile([leaning("palette", "navy")], [leaning("palette", "red")]);
+    const i = read({ ...base, preferences: { preferredColors: ["red"] }, taste });
+    expect(i.signals.taste?.confirmed).toEqual([]);
+    expect(i.signals.taste?.passes).toEqual([]);
+    expect(i.signals.taste?.overridden.map((o) => `${o.kind}:${o.value}:${o.reason}`)).toEqual(["leaning:navy:stated_preferred_color", "pass:red:stated_preferred_color"]);
+  });
+
+  it("lets a stated fit beat a contradicting learned shape, and keeps a compatible one", () => {
+    const taste = profile([leaning("lowerBody.silhouette", "wide"), leaning("baseLayer.silhouette", "crew")], [leaning("lowerBody.silhouette", "fitted")]);
+    const i = read({ ...base, preferences: { fit: "slim" }, taste });
+    expect(keys(i.signals.taste?.confirmed)).toEqual(["baseLayer.silhouette=crew"]);
+    expect(i.signals.taste?.overridden.map((o) => `${o.kind}:${o.axis}=${o.value}:${o.reason}`)).toEqual([
+      "leaning:lowerBody.silhouette=wide:stated_fit",
+      "pass:lowerBody.silhouette=fitted:stated_fit",
+    ]);
+  });
+
+  it("lets minor_safe beat a learned bodysuit leaning for someone who may be under 18, and keeps the relaxed fit", () => {
+    const i = read(withTaste(base, "teen"));
+    expect(i.signals.minor).toBe(true);
+    expect(i.constraints.map((c) => c.code)).toContain("minor_safe");
+    expect(keys(i.signals.taste?.confirmed)).toEqual(["baseLayer.silhouette=relaxed"]);
+    expect(i.signals.taste?.overridden).toEqual([{ kind: "leaning", axis: "baseLayer.family", value: "bodysuit", reason: "minor_safe" }]);
+    // The same leaning for an adult applies.
+    const adult = read({ ...base, taste: tasteFixture("teen").taste });
+    expect(keys(adult.signals.taste?.confirmed)).toContain("baseLayer.family=bodysuit");
+  });
+
+  it("lists unknown axes as unknowns and varies the first garment axis", () => {
+    const i = read(withTaste(base, "unknown-axes-only"));
+    expect(i.signals.taste?.confirmed).toEqual([]);
+    expect(i.signals.taste?.varyAxis).toBe("outerwear.family");
+    expect(i.unknowns.filter((u) => u.startsWith("No learned taste yet"))).toHaveLength(4);
+    // Palette is provisional, so exploration doesn't vary it even when it comes first.
+    expect(read({ ...base, taste: profile([], [], ["palette", "footwear.family"]) }).signals.taste?.varyAxis).toBe("footwear.family");
+  });
+
+  it("rejects an invalid taste block as an invalid request without quoting the bad value", () => {
+    const parsed = parseContext({ ...base, taste: { ...profile([leaning("footwear.family", "loafers")]), leanings: [{ ...leaning("baseLayer.family", "tee"), value: "something comfy" }] } });
+    expect(parsed.ok).toBe(false);
+    if (!parsed.ok) {
+      expect(parsed.errors.join(" ")).toContain("taste.leanings.0.value");
+      expect(parsed.errors.join(" ")).not.toContain("something comfy");
+    }
   });
 });

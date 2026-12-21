@@ -21,6 +21,7 @@ import { regionForCity } from "../knowledge/regions";
 import { seasonFor } from "../knowledge/coverage";
 import type { ClimateBand } from "../knowledge/schema";
 import type { KnowledgeStore } from "../knowledge/store";
+import { describeTaste, interpretTaste } from "./taste-signals";
 import type { ContextSignals, HardConstraint, InterpretedContext, OccasionKind } from "./types";
 
 // =============================================================================
@@ -227,6 +228,11 @@ export function interpretContext(context: RecommendationContext, store: Knowledg
     unmatchedPreferences,
     lifestyleAesthetics,
   };
+  // Learned taste: only when sent and only when there's something to act on, so a cold request is unchanged.
+  const taste = context.taste
+    ? interpretTaste(context.taste, { avoidedColors, preferredColors, fit: signals.fit, minor })
+    : undefined;
+  if (taste) signals.taste = taste;
 
   // --- Hard constraints -------------------------------------------------------
   const constraints: HardConstraint[] = [];
@@ -268,6 +274,8 @@ export function interpretContext(context: RecommendationContext, store: Knowledg
   if (lifestyleAesthetics.length > 0) inferredOpportunities.push(`Lifestyle points toward: ${lifestyleAesthetics.join(", ")}`);
   if (climate === "cool" || climate === "mild" || climate === "cold") inferredOpportunities.push("Layering can add texture contrast as well as warmth");
   if (signals.occasionKind === "home") inferredOpportunities.push("Working or staying home: comfortable layers with a presentable top");
+  const learned = taste ? describeTaste(taste) : null;
+  if (learned) inferredOpportunities.push(...learned.inferredOpportunities);
 
   const unknowns: string[] = [];
   if (!signals.genderExpression) unknowns.push("Gender expression not stated: keep every direction open to any expression");
@@ -278,6 +286,7 @@ export function interpretContext(context: RecommendationContext, store: Knowledg
   if ((preferences?.preferredAesthetics ?? []).length === 0) unknowns.push("No aesthetic preference stated");
   if (!rule) unknowns.push(`Occasion not recognized: assuming formality ${band[0]}–${band[1]}`);
   if (lifestyleFormality === undefined) unknowns.push("Lifestyle formality not recognized");
+  if (learned) unknowns.push(...learned.unknowns);
 
   // --- Evidence -----------------------------------------------------------------
   const hits = store.query({ asOf: options.asOf, regions: [region], season });

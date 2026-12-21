@@ -189,6 +189,34 @@ field or category names. Revision feedback is issue codes only (for example
 delimiter or an injected instruction inside a concept never escapes its
 block.
 
+**Learned taste in the template writer (Phase 5, taste loop S2).** Taste only
+reorders garments that already qualify: weather needs stay a hard filter, so a
+pass never removes the piece a constraint needs.
+- **Best bet:** each confirmed leaning a garment matches is +3
+  (`TASTE_LEANING_WEIGHT`, about one weather protection). The best bet's colors
+  follow a confirmed learned palette when no colors were stated.
+- **Exploration:** each tentative hint a garment matches is +2. A garment that
+  differs from the best bet on the varied unknown axis is +3
+  (`TASTE_VARY_WEIGHT`).
+- **Every look:** each pass a garment matches is −3. A passed color leaves the
+  palette when at least three colors remain.
+- **Adjacent:** follows no leanings.
+- **Saying so:** a garment the best bet picked for a leaning says it in its own
+  `why` ("It follows your 6 picks of loafers").
+
+What a garment *is* in the app's terms (its field, family and silhouette) has
+one definition, `src/engine/traits.ts`. The writer, the planner, the harness
+adapter and the taste evaluation all use it. Every vocabulary garment
+classifies to a family. There's no ballet flat, heel or mule in the vocabulary,
+so leanings toward them can't be honored yet; that's a knowledge gap, not a
+code one.
+
+On the 20 benchmark scenarios with the `confirmed` fixture, the best bet
+follows 35 of the 60 possible confirmed leanings, against 17 without taste.
+Passed sneakers drop from 14 looks to 9. The rest are styles whose own
+footwear is all sneakers, or athletic activity that needs them. No scenario's
+status or validation changes.
+
 ---
 
 ## 5. Validation (`src/engine/outfit-validate.ts`)

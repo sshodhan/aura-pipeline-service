@@ -267,7 +267,7 @@ Linear was not connected in the session that wrote this brief. File S1 to S7 as
 | Item | State | Where |
 |---|---|---|
 | S1 | Done (2026-12-21) | `docs/TASTE_PROFILE_CONTRACT.md`, `src/engine/taste.ts`, `tests/fixtures/taste/`, `tests/unit/taste-contract.test.ts` |
-| S2 | Not started | |
+| S2 | Done (2026-12-21) | `src/engine/taste-signals.ts`, `src/engine/traits.ts`, `context.ts`, `directions.ts`, `outfit-writer.ts`, prompts; tests in `engine-context`, `engine-directions`, `engine-plan`, `taste-outfits` |
 | S3 | Not started | |
 | S4 | Not started | |
 | S5 | Not started | |

@@ -20,6 +20,7 @@ import {
 } from "../models/signals";
 import type { WeatherContext, WeatherPeriod } from "../models/outfit";
 import { buildStylingImplications } from "../pipeline/core/weather-styling";
+import { tasteProfileSchema } from "../engine/taste";
 
 // =============================================================================
 // Schema
@@ -56,6 +57,8 @@ export const recommendationContextSchema = z
       })
       .strict()
       .optional(),
+    /** The app's learned TasteProfile v1 (src/engine/taste.ts). Optional; absent means a cold request, unchanged. */
+    taste: tasteProfileSchema.optional(),
   })
   .strict();
 

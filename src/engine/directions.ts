@@ -18,6 +18,8 @@
 
 import { CLIMATE_BANDS, type AestheticProfile } from "../knowledge/schema";
 import type { KnowledgeStore } from "../knowledge/store";
+import type { TasteLeaning } from "./taste";
+import { axisValueOf } from "./traits";
 import type { AestheticCandidate, ConceptRole, DirectionAssignment, DirectionSelection, InterpretedContext } from "./types";
 
 /** Adjacent must be at least this far (0–1) from the best bet. */
@@ -29,6 +31,11 @@ export const EXPLORATION_MIN_DISTANCE = 0.55;
 /** Minimum fit for adjacent ("strong") and exploration ("acceptable"). */
 export const STRONG_FIT = 0.6;
 export const ACCEPTABLE_FIT = 0.4;
+/**
+ * Best-bet bonus per confirmed learned leaning an aesthetic's garments can honor (Phase 5, taste loop S2),
+ * capped at three. Small on purpose: it settles close calls between suitable directions, never suitability.
+ */
+export const TASTE_LEANING_BONUS = 0.03;
 
 interface Profiled {
   aesthetic: string;
@@ -118,6 +125,12 @@ function scoreCandidate(p: Profiled, interpreted: InterpretedContext): Aesthetic
   return { aesthetic: p.aesthetic, evidenceId: p.evidenceId, title: p.title, eligible, formalityFits, climateFit: climate, fit, preferred, lifestyleMatch, reasons };
 }
 
+/** The confirmed garment leanings ("outerwear.family=trench") an aesthetic's garment vocabulary can honor. */
+function honorableLeanings(p: Profiled, confirmed: TasteLeaning[]): string[] {
+  const garments = p.profile.garments ?? [];
+  return confirmed.filter((l) => l.axis !== "palette" && garments.some((g) => axisValueOf(g, l.axis) === l.value)).map((l) => `${l.axis}=${l.value}`);
+}
+
 export function selectDirections(interpreted: InterpretedContext, store: KnowledgeStore, asOf: string): DirectionSelection {
   const notes: string[] = [];
   const profiled: Profiled[] = [];
@@ -139,8 +152,12 @@ export function selectDirections(interpreted: InterpretedContext, store: Knowled
   // become advice and weather-ready alternatives follow it (BUG-20261128-d915, LESSON-20261128-3828).
   // Otherwise the strongest fit, then the most versatile.
   const preferredPool = candidates.filter((c) => c.preferred && c.formalityFits);
-  const rankBest = (c: AestheticCandidate) => c.fit + 0.05 * versatility(c);
+  // Learned taste steers the best bet only when nothing was stated: a stated aesthetic always wins.
+  const confirmed = preferredPool.length === 0 ? (interpreted.signals.taste?.confirmed ?? []) : [];
+  const honored = new Map(eligible.map((c) => [c.aesthetic, honorableLeanings(bySlug.get(c.aesthetic)!, confirmed)]));
+  const rankBest = (c: AestheticCandidate) => c.fit + 0.05 * versatility(c) + TASTE_LEANING_BONUS * Math.min(3, honored.get(c.aesthetic)?.length ?? 0);
   const best = [...(preferredPool.length > 0 ? preferredPool : eligible)].sort((a, b) => rankBest(b) - rankBest(a))[0];
+  const bestHonors = best ? (honored.get(best.aesthetic) ?? []) : [];
 
   for (const phrase of interpreted.signals.unmatchedPreferences) notes.push(`stated preference "${phrase}" matches no defined aesthetic`);
   for (const slug of interpreted.signals.preferredAesthetics) {
@@ -199,8 +216,9 @@ export function selectDirections(interpreted: InterpretedContext, store: Knowled
     fit: c.fit,
     reasons: [why, ...c.reasons],
   });
+  const bestWhy = best.preferred ? "the stated aesthetic preference that best fits the context" : "the strongest fit for the context";
   const assignments = [
-    assign("best_bet", best, best.preferred ? "the stated aesthetic preference that best fits the context" : "the strongest fit for the context"),
+    assign("best_bet", best, bestHonors.length > 0 ? `${bestWhy}; its garments can follow ${bestHonors.length} learned leaning(s): ${bestHonors.join(", ")}` : bestWhy),
     assign(
       "adjacent",
       adjacent,

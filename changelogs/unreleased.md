@@ -5,6 +5,52 @@ dev deployment of the legacy API ran until 2026-12-12; see
 `DEPLOYMENT_GUIDE.md` § Deployment record. Each entry names the guard that
 protects it. Newest first.
 
+### Added (Phase 5, taste loop S2): the engine accepts an optional learned `taste` block
+
+- **Request.** `recommendationContextSchema` accepts an optional `taste` field,
+  the app's `TasteProfile` v1.
+  - **Without it**, the request, its interpretation, its fingerprint, every
+    prompt and all 20 benchmark collections are byte-identical to before.
+  - **An empty cold-start profile** interprets the same way. Only the
+    fingerprint differs.
+- **Interpretation** (`src/engine/taste-signals.ts`):
+  - confirmed leanings become marked opportunities that steer the best bet;
+  - tentative leanings are hints for the exploration look only;
+  - passes are a soft avoid for every look, never a hard constraint;
+  - unknown axes are unknowns, and exploration varies the first one.
+- **What wins.** Stated preferences, the weather and `minor_safe` always win:
+  - a learned palette yields to a stated avoided or preferred color;
+  - a learned shape yields to a contradicting stated fit;
+  - for someone who may be under 18, a `bodysuit` leaning is set aside. That
+    list is an editorial assumption, waiting on the owner's confirmation;
+  - what was set aside is in `signals.taste.overridden`.
+- **Selection.** With no stated aesthetic, the best bet gets a small, capped
+  bonus (`TASTE_LEANING_BONUS`) for each confirmed leaning its garments can
+  honor. Adjacent and exploration are chosen as before.
+- **Template writer.** The best bet favors garments that match confirmed
+  leanings, and exploration favors tentative hints and differs from the best
+  bet on the varied axis. Every look avoids passes. Weather needs stay a hard
+  filter, so a pass never removes a needed piece. A garment chosen for a
+  leaning says so in its `why`.
+- **Model writers.** The model gets `interpreted.learnedTaste` and one rule,
+  only when taste is present. It never sees the raw profile. Taste adds no
+  model calls.
+- **One definition** of a garment's field, family and silhouette in the app's
+  terms: `src/engine/traits.ts`. The harness adapter now uses it, and its
+  numbers are unchanged. The avoided-color test is one shared helper,
+  `colorAvoided`.
+- **Measured** on the 20 benchmark scenarios with the `confirmed` fixture:
+  - the best bet follows 35 of 60 possible confirmed leanings, against 17
+    without taste;
+  - passed sneakers drop from 14 looks to 9;
+  - no status or validation changes across all 20 scenarios and all 6 taste
+    fixtures.
+- **Engine versions are unchanged.** Requests without taste produce identical
+  output. Requests with taste are new inputs, which the old engine rejected and
+  the fingerprint distinguishes.
+- **Guards:** learned-taste tests in `engine-context`, `engine-directions` and
+  `engine-plan`, plus `tests/unit/taste-outfits.test.ts`.
+
 ### Added (Phase 5, taste loop S1): the `TasteProfile` v1 contract, mirrored as a draft
 
 - **Phase 5 is approved (2026-12-21) and extended with the taste loop**

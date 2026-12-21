@@ -138,6 +138,33 @@ aesthetic preference are listed when absent, never defaulted.
   harness found this: free text in these fields used to flow straight into
   garment names.
 
+**Learned taste (Phase 5, taste loop S2).** A request may carry the app's
+`TasteProfile` v1 (`docs/TASTE_PROFILE_CONTRACT.md`).
+`interpretTaste` (`src/engine/taste-signals.ts`) reads it into
+`signals.taste`:
+
+| Profile | Engine |
+|---|---|
+| Confirmed leanings | `inferredOpportunities`, marked "Learned taste (confirmed, N picks)"; they steer the best bet only |
+| Tentative leanings | A hint for the exploration look only |
+| Passes | A soft avoid for every look. Never `hardConstraints` or a constraint code |
+| `unknownAxes` | `unknowns`; exploration varies the first garment axis listed |
+
+- **What wins over a leaning.** Stated preferences, the weather and
+  `minor_safe` always win. A learned palette yields to a stated avoided or
+  preferred color. A learned shape yields to a contradicting stated fit. A
+  learned pass on a stated color or fit is dropped. For someone who may be
+  under 18, a `bodysuit` leaning is set aside. That list is an editorial
+  assumption, waiting on the owner's confirmation.
+- **Visible in the response.** What was set aside, and why, is in
+  `signals.taste.overridden` and in an opportunities line.
+- **Cold requests.** A request without taste, or with an empty cold-start
+  profile, is interpreted byte-for-byte as before. Only the fingerprint tells
+  a cold-start profile apart.
+- **Prompts.** The model never sees the raw profile. It gets
+  `interpreted.learnedTaste` and one rule (`LEARNED_TASTE_RULE`), and only when
+  taste is present, so cold prompts are unchanged.
+
 ---
 
 ## 4. Direction selection (`src/engine/directions.ts`)
@@ -229,6 +256,19 @@ collections, though, the wildcard is predictable. The fix is more aesthetic
 references with high expressiveness at different formality levels (a
 knowledge change), not special cases in code. Phase 4 curation and Phase 6
 evaluation should judge whether this matters to people.
+
+**Learned taste in selection (S2).**
+- **Best bet.** When no aesthetic is stated, each confirmed garment leaning
+  the aesthetic's vocabulary can honor adds `TASTE_LEANING_BONUS` (0.03,
+  counting at most three leanings) to the best-bet ranking. It settles close
+  calls between suitable directions and never makes an unsuitable one
+  eligible. The assignment's reason names the leanings it can follow.
+- **Adjacent and exploration** are chosen as before. When taste changes the
+  best bet, the context's strongest direction usually becomes the adjacent
+  look (Chicago's windy hangout: rugged utility moves from best bet to
+  adjacent).
+- **Not used here:** tentative leanings, passes and unknown axes don't affect
+  selection.
 
 ---
 

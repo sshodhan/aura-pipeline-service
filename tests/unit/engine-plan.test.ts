@@ -5,12 +5,13 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
 import { planStyleDirections } from "../../src/engine/plan";
-import { buildConceptPrompt } from "../../src/engine/prompt";
+import { LEARNED_TASTE_RULE, buildConceptPrompt } from "../../src/engine/prompt";
 import { renderConceptSummaryMarkdown, runConceptScenarios, summarizeConceptRun } from "../../src/engine/runner";
 import { selectDirections } from "../../src/engine/directions";
 import { ModelConceptWriter, TemplateConceptWriter } from "../../src/engine/writer";
 import { regionForScenario } from "../../src/knowledge/coverage";
 import { AS_OF, ScriptedModel, interpret, scenario, scenarios, store, templateDraftJson } from "./engine-helpers";
+import { withTaste } from "./taste-helpers";
 
 const noSleep = async () => {};
 const plan = (id: string, model: ScriptedModel, maxModelCalls?: number) =>
@@ -186,5 +187,50 @@ describe("key-free engine", () => {
     }
     // Control: the walker does see the pipeline stage that needs keys.
     expect([...importGraph("src/pipeline/stages/4-outfit-generation.ts")]).toContain("src/utils/config.ts");
+  });
+});
+
+// =============================================================================
+// Learned taste (Phase 5, taste loop S2)
+// =============================================================================
+
+describe("planner: learned taste", () => {
+  const s = scenario("london-work-drizzle");
+  const warm = withTaste(s.context, "confirmed");
+  const planWith = (context: Parameters<typeof planStyleDirections>[0], model: ScriptedModel) =>
+    planStyleDirections(context, store, { writer: new ModelConceptWriter(model, "scripted-model"), asOf: AS_OF, sleep: async () => {} });
+
+  it("adds no model calls: the same draft is accepted in one call with or without taste", async () => {
+    const draft = await templateDraftJson(s);
+    const cold = await planWith(s.context, new ScriptedModel([draft]));
+    const tasted = await planWith(warm, new ScriptedModel([draft]));
+    expect(tasted.status).toBe("ok");
+    expect(tasted.diagnostics.modelCalls).toBe(cold.diagnostics.modelCalls);
+    expect(tasted.diagnostics.modelCalls).toBe(1);
+  });
+
+  it("gives the model the engine's reading of taste and the rule that stated input wins, never the raw profile", async () => {
+    const model = new ScriptedModel([await templateDraftJson(s)]);
+    await planWith(warm, model);
+    const prompt = model.prompts[0]!;
+    expect(prompt).toContain(LEARNED_TASTE_RULE);
+    expect(prompt).toContain('"bestBetLeansToward":["outerwear.family=trench","lowerBody.silhouette=wide","footwear.family=loafers"]');
+    expect(prompt).toContain('"avoidUnlessAConstraintNeedsIt":["footwear.family=sneakers"]');
+    for (const raw of ["lastSeen", "evidenceCount", "updatedAt", '"taste"']) expect(prompt).not.toContain(raw);
+  });
+
+  it("leaves a cold request's prompt without any learned-taste text", async () => {
+    const model = new ScriptedModel([await templateDraftJson(s)]);
+    await planWith(s.context, model);
+    expect(model.prompts[0]).not.toContain("learnedTaste");
+    expect(model.prompts[0]).not.toContain(LEARNED_TASTE_RULE);
+  });
+
+  it("writes the same concepts for a cold-start profile as for no profile (ids aside)", async () => {
+    const strip = (c: Awaited<ReturnType<typeof planStyleDirections>>) => c.concepts.map(({ id: _id, ...rest }) => rest);
+    const cold = await planStyleDirections(s.context, store, { writer: new TemplateConceptWriter(), asOf: AS_OF });
+    const start = await planStyleDirections(withTaste(s.context, "cold-start"), store, { writer: new TemplateConceptWriter(), asOf: AS_OF });
+    expect(strip(start)).toEqual(strip(cold));
+    expect(start.interpreted).toEqual(cold.interpreted);
   });
 });
