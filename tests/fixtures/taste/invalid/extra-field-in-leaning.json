@@ -1,0 +1,22 @@
+{
+  "name": "extra-field-in-leaning",
+  "description": "A leaning with an extra free-text field.",
+  "expectPath": "leanings.0",
+  "taste": {
+    "version": 1,
+    "updatedAt": "2026-12-20T18:00:00Z",
+    "leanings": [
+      {
+        "axis": "footwear.family",
+        "value": "loafers",
+        "strength": "confirmed",
+        "evidence": 2,
+        "lastSeen": "2026-12-20T18:00:00Z",
+        "note": "she loves these"
+      }
+    ],
+    "passes": [],
+    "unknownAxes": [],
+    "evidenceCount": 5
+  }
+}

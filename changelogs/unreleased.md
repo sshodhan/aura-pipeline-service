@@ -5,6 +5,27 @@ dev deployment of the legacy API ran until 2026-12-12; see
 `DEPLOYMENT_GUIDE.md` § Deployment record. Each entry names the guard that
 protects it. Newest first.
 
+### Added (Phase 5, taste loop S1): the `TasteProfile` v1 contract, mirrored as a draft
+
+- **Phase 5 is approved (2026-12-21) and extended with the taste loop**
+  (`docs/TASTE_LOOP_SERVICE_PLAN.md`): S1–S4 as code, S5–S7 as design
+  documents. Nothing is deployed, no user data is stored, and taste adds no model
+  calls.
+- **S1:** `tasteProfileSchema` (`src/engine/taste.ts`) mirrors the app's draft
+  `TasteProfile` v1.
+  - Leanings, passes and unknown axes use the app's four garment fields, their
+    families and silhouettes, and a provisional `palette` axis (pending the
+    app's decision 4).
+  - Every value is a closed enum, every object is strict, and the profile is
+    rejected if it contradicts itself. Error messages never quote a rejected
+    value.
+  - The contract is documented in `docs/TASTE_PROFILE_CONTRACT.md` and marked
+    draft until the app's phase B freezes it.
+- **No behavior change yet:** the engine doesn't read a profile until S2.
+- **Guard:** `tests/unit/taste-contract.test.ts` checks 6 valid fixtures, 16
+  invalid ones, and the app's value tables pinned exactly
+  (`tests/fixtures/taste/`).
+
 ### Fixed (BUG-20261216-5876): a request that names only its city reaches that city's records
 
 - **What was wrong.** The engine turned a request's city into a knowledge

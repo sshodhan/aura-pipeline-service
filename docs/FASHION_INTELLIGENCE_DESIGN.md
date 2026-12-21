@@ -56,10 +56,13 @@ Compare direct Gemini (A), existing pipeline (B) and redesigned service (C) on e
 2. **Style direction:** three expressive context-grounded concepts.
 3. **Outfit composition:** structured garment details and coherent styling.
 4. **Curation and quality:** constraint validation, rubric, collection ranking, bounded revision.
-5. **Independent API/storage:** versioned routes, optional cache, standalone runner, batch.
+5. **Independent API/storage:** versioned routes, optional cache, standalone runner, batch. **Approved 2026-12-21 and extended with the taste loop** ([`TASTE_LOOP_SERVICE_PLAN.md`](./TASTE_LOOP_SERVICE_PLAN.md)):
+   - code with tests: S1, the `TasteProfile` v1 contract mirrored from the app; S2, an optional `taste` block in the engine request; S3, grounded rationales (`rubric-0.2`); S4, an offline evaluation on the app's six scenarios;
+   - design documents only: S5, the route with taste; S6, feedback contract v2 with an unapplied migration; S7, a re-ranker on garment traits;
+   - nothing is deployed, no user data is stored, and taste adds no model calls.
 6. **Evaluation/release:** blind comparisons, latency and budget gates, explicit promotion.
 
-**Phase 0 only is authorized for implementation by this design.** No consumer app edits.
+**Authorization.** This design first authorized Phase 0 only. The owner later approved Phases 1–4, which are built, and Phase 5 as extended above (2026-12-21). Phase 6 needs its own approval. No consumer app edits.
 
 ## Review-informed amendments
 - The existing pipeline lacks gender, age and detailed personal preferences, so 'same input' comparisons are NOT valid until input parity exists; report dropped fields explicitly.

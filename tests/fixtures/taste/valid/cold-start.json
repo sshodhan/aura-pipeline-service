@@ -1,0 +1,12 @@
+{
+  "name": "cold-start",
+  "description": "No picks yet: no leanings, passes or unknown axes. The engine must behave as if no taste were sent, apart from the fingerprint.",
+  "taste": {
+    "version": 1,
+    "updatedAt": "2026-12-20T18:00:00Z",
+    "leanings": [],
+    "passes": [],
+    "unknownAxes": [],
+    "evidenceCount": 0
+  }
+}

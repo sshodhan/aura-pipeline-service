@@ -1,0 +1,21 @@
+{
+  "name": "bad-strength",
+  "description": "A strength that isn't tentative or confirmed.",
+  "expectPath": "leanings.0.strength",
+  "taste": {
+    "version": 1,
+    "updatedAt": "2026-12-20T18:00:00Z",
+    "leanings": [
+      {
+        "axis": "footwear.family",
+        "value": "loafers",
+        "strength": "strong",
+        "evidence": 2,
+        "lastSeen": "2026-12-20T18:00:00Z"
+      }
+    ],
+    "passes": [],
+    "unknownAxes": [],
+    "evidenceCount": 5
+  }
+}

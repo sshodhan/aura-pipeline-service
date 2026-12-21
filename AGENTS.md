@@ -39,6 +39,11 @@ caching or API shapes:
     (Phase 4): the deterministic rubric and what it does not judge, decisions and
     thresholds (uncalibrated), bounded revision, the 5-call budget and the
     calibration sheets.
+11. [`docs/TASTE_LOOP_SERVICE_PLAN.md`](docs/TASTE_LOOP_SERVICE_PLAN.md) and
+    [`docs/TASTE_PROFILE_CONTRACT.md`](docs/TASTE_PROFILE_CONTRACT.md): the taste
+    loop (Phase 5, approved 2026-12-21). The app's learned taste profile, how
+    the engine accepts it, and the rule that stated preferences, weather and
+    `minor_safe` always win over what was learned.
 
 Core principle: **Aura should be a compelling stylist before it becomes a
 personalized stylist.** Optimize for first-session recommendation quality, not

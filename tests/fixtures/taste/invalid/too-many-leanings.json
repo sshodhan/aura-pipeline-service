@@ -1,0 +1,63 @@
+{
+  "name": "too-many-leanings",
+  "description": "Seven leanings; the limit is six.",
+  "expectPath": "leanings",
+  "taste": {
+    "version": 1,
+    "updatedAt": "2026-12-20T18:00:00Z",
+    "leanings": [
+      {
+        "axis": "footwear.family",
+        "value": "boots",
+        "strength": "confirmed",
+        "evidence": 1,
+        "lastSeen": "2026-12-20T18:00:00Z"
+      },
+      {
+        "axis": "footwear.family",
+        "value": "loafers",
+        "strength": "confirmed",
+        "evidence": 1,
+        "lastSeen": "2026-12-20T18:00:00Z"
+      },
+      {
+        "axis": "footwear.family",
+        "value": "flats",
+        "strength": "confirmed",
+        "evidence": 1,
+        "lastSeen": "2026-12-20T18:00:00Z"
+      },
+      {
+        "axis": "footwear.family",
+        "value": "sandals",
+        "strength": "confirmed",
+        "evidence": 1,
+        "lastSeen": "2026-12-20T18:00:00Z"
+      },
+      {
+        "axis": "footwear.family",
+        "value": "mules",
+        "strength": "confirmed",
+        "evidence": 1,
+        "lastSeen": "2026-12-20T18:00:00Z"
+      },
+      {
+        "axis": "footwear.family",
+        "value": "heels",
+        "strength": "confirmed",
+        "evidence": 1,
+        "lastSeen": "2026-12-20T18:00:00Z"
+      },
+      {
+        "axis": "footwear.family",
+        "value": "sneakers",
+        "strength": "confirmed",
+        "evidence": 1,
+        "lastSeen": "2026-12-20T18:00:00Z"
+      }
+    ],
+    "passes": [],
+    "unknownAxes": [],
+    "evidenceCount": 9
+  }
+}

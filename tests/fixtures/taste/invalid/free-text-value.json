@@ -1,0 +1,21 @@
+{
+  "name": "free-text-value",
+  "description": "A leaning value that is free text, not an enum value.",
+  "expectPath": "leanings.0.value",
+  "taste": {
+    "version": 1,
+    "updatedAt": "2026-12-20T18:00:00Z",
+    "leanings": [
+      {
+        "axis": "baseLayer.family",
+        "value": "something comfy and soft",
+        "strength": "confirmed",
+        "evidence": 3,
+        "lastSeen": "2026-12-20T18:00:00Z"
+      }
+    ],
+    "passes": [],
+    "unknownAxes": [],
+    "evidenceCount": 5
+  }
+}
