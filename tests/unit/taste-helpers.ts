@@ -4,29 +4,22 @@ import { join } from "node:path";
 import type { RecommendationContext } from "../../src/baseline/fixtures";
 import type { TasteLeaning, TasteProfile } from "../../src/engine/taste";
 
-/** A valid taste fixture: the profile, and the request fields it must be sent with (tests/fixtures/taste/valid). */
+/** A valid taste fixture (tests/fixtures/taste/valid): the profile, and the app scenario a conflict fixture pairs with. */
 export interface TasteFixture {
   name: string;
   description: string;
-  context?: { demographics?: { ageRange?: string }; preferences?: { avoidedColors?: string[] } };
+  scenario?: string;
   taste: TasteProfile;
 }
 
-export const TASTE_FIXTURES = ["cold-start", "confirmed", "one-tentative", "palette-avoid-conflict", "teen", "unknown-axes-only"] as const;
+export const TASTE_FIXTURES = ["cold", "lean", "conflict-seattle-comfort", "conflict-london-work", "conflict-dubai-hot-errands"] as const;
+export type TasteFixtureName = (typeof TASTE_FIXTURES)[number];
 
-export const tasteFixture = (name: (typeof TASTE_FIXTURES)[number]): TasteFixture =>
+export const tasteFixture = (name: TasteFixtureName): TasteFixture =>
   JSON.parse(readFileSync(join(__dirname, "../fixtures/taste/valid", `${name}.json`), "utf8")) as TasteFixture;
 
-/** A request with a taste fixture and the request fields that fixture must be sent with. */
-export function withTaste(context: RecommendationContext, name: (typeof TASTE_FIXTURES)[number]): RecommendationContext {
-  const f = tasteFixture(name);
-  return {
-    ...context,
-    ...(f.context?.demographics && { demographics: { ...context.demographics, ...f.context.demographics } }),
-    ...(f.context?.preferences && { preferences: { ...context.preferences, ...f.context.preferences } }),
-    taste: f.taste,
-  };
-}
+/** A request with a taste fixture's profile. */
+export const withTaste = (context: RecommendationContext, name: TasteFixtureName): RecommendationContext => ({ ...context, taste: tasteFixture(name).taste });
 
 const T = "2026-12-20T18:00:00Z";
 

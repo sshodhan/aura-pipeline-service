@@ -21,8 +21,8 @@ import { GARMENT_PATTERNS as P, climateDistance, protectsAgainst, templateUsable
 import { CLIMATE_BANDS } from "../knowledge/schema";
 import { OCCASION_LABEL, capitalize, colorAvoided, composePalette, list } from "./palette";
 import { aestheticDistance } from "./directions";
-import type { TasteAxis } from "./taste";
-import { axisValueOf, outfitAxisValues } from "./traits";
+import { garmentConflict, isPassed, type TasteContext } from "./taste-signals";
+import { garmentAxisValue, hasTrait, outfitAxisValue, type GarmentLike } from "./traits";
 import { buildOutfitPrompt, parseOutfitResponse } from "./outfit-prompt";
 import { classifyColor } from "./colors";
 import { garmentDraftSchema, outfitDraftSchema, type GarmentDraft, type OutfitDraft } from "./outfit-types";
@@ -111,16 +111,18 @@ function fitToSchema(draft: OutfitDraft): OutfitDraft {
 
 type Slot = "top" | "mid" | "outer" | "bottom" | "footwear" | "accessory";
 
-/** Learned-taste weights in the template's garment score (a weather need is +3, a repeat across outfits is −5). */
+/**
+ * Learned-taste weights in the template's garment score (a weather need is +3, a repeat across outfits is −5).
+ * They only apply to a garment that suits the request on its own (`garmentConflict` is null).
+ */
 export const TASTE_LEANING_WEIGHT = 3;
 export const TASTE_HINT_WEIGHT = 2;
 /** Exploration's push to differ from the best bet on the one unknown axis it varies. */
 export const TASTE_VARY_WEIGHT = 3;
-export const TASTE_PASS_PENALTY = 3;
 
-/** Carried across the three outfits of one write: the best bet's value on each garment axis. */
+/** Carried across the three outfits of one write: the best bet's garments, for the exploration look to vary from. */
 interface TasteState {
-  bestAxes?: Partial<Record<TasteAxis, string>>;
+  bestGarments?: GarmentLike[];
 }
 
 const ROLE_NOTE: Record<ConceptRole, string> = {
@@ -163,10 +165,10 @@ export class TemplateOutfitWriter implements OutfitWriter {
   async write(request: OutfitWriteRequest): Promise<OutfitWriteResult> {
     const startedAt = Date.now();
     const used = new Map<string, Set<string>>(); // category → garment types used by earlier outfits
-    const taste: TasteState = {}; // the best bet's garment axis values, for the exploration look to vary
+    const taste: TasteState = {};
     const drafts = request.concepts.map((c) => {
       const draft = fitToSchema(this.outfit(c, request, used, taste));
-      if (c.role === "best_bet") taste.bestAxes = outfitAxisValues(draft.garments);
+      if (c.role === "best_bet") taste.bestGarments = draft.garments;
       return draft;
     });
     return { drafts, outcome: "ok", latencyMs: Date.now() - startedAt };
@@ -191,20 +193,20 @@ export class TemplateOutfitWriter implements OutfitWriter {
     const needOuter = rain || cold || codes.has("wind_protection") || codes.has("warm_layer");
     const outerNeeds: GarmentProtection[] = [...(rain ? ["rain" as const] : []), ...(cold ? ["cold" as const] : []), ...(codes.has("wind_protection") ? ["wind" as const] : [])];
 
-    // Learned taste (Phase 5, taste loop S2) only reorders garments that already qualify: weather needs stay a hard
-    // filter in pick(), so a pass never removes the piece a constraint needs. Confirmed leanings steer the best bet;
-    // tentative hints and the varied unknown axis steer exploration; adjacent keeps its lifestyle direction.
+    // Learned taste (Phase 5, taste loop S2) only reorders garments that already qualify and that suit the request on
+    // their own. Confirmed leanings steer the best bet; tentative hints and the one varied unknown axis steer
+    // exploration; adjacent keeps its lifestyle direction. Passes are handled after the pick (avoidPasses below).
     const learned = s.taste;
+    const tasteCtx: TasteContext = { signals: s, codes };
+    const varyFrom = concept.role === "exploration" && learned?.varyAxis && taste.bestGarments ? outfitAxisValue(taste.bestGarments, learned.varyAxis) : null;
     const tasteBias = (g: GarmentOption): number => {
-      if (!learned) return 0;
+      if (!learned || garmentConflict(g, tasteCtx) !== null) return 0;
       let v = 0;
-      for (const p of learned.passes) if (axisValueOf(g, p.axis) === p.value) v -= TASTE_PASS_PENALTY;
-      if (concept.role === "best_bet") for (const l of learned.confirmed) if (axisValueOf(g, l.axis) === l.value) v += TASTE_LEANING_WEIGHT;
+      if (concept.role === "best_bet") for (const l of learned.confirmed) if (hasTrait(g, l.axis, l.value)) v += TASTE_LEANING_WEIGHT;
       if (concept.role === "exploration") {
-        for (const l of learned.tentative) if (axisValueOf(g, l.axis) === l.value) v += TASTE_HINT_WEIGHT;
-        const mine = learned.varyAxis ? axisValueOf(g, learned.varyAxis) : null;
-        const theirs = learned.varyAxis ? taste.bestAxes?.[learned.varyAxis] : undefined;
-        if (mine !== null && theirs !== undefined && mine !== theirs) v += TASTE_VARY_WEIGHT;
+        for (const l of learned.tentative) if (hasTrait(g, l.axis, l.value)) v += TASTE_HINT_WEIGHT;
+        const mine = varyFrom !== null ? garmentAxisValue(g, learned.varyAxis!) : null;
+        if (mine !== null && mine !== varyFrom) v += TASTE_VARY_WEIGHT;
       }
       return v;
     };
@@ -244,13 +246,25 @@ export class TemplateOutfitWriter implements OutfitWriter {
       return !P.heavy.test(t) && (g.layer === "mid" || g.layer === "outer" || P.breathable.test(t));
     };
     const borrowPool = hint?.borrowWeatherPieces ? borrowable(store, concept.aesthetic) : [];
-    const best = (pred: (g: GarmentOption) => boolean, needs: GarmentProtection[] = []): GarmentOption | null => {
+    const chooseForWeather = (pred: (g: GarmentOption) => boolean, needs: GarmentProtection[]): GarmentOption | null => {
       const own = pick(options, pred, needs, relaxClimate);
       if (borrowPool.length === 0 || meetsWeather(own, needs)) return own;
       // Weather-ready: the closest aesthetic's piece that meets the weather (never relaxed).
       const borrowed = pick(borrowPool.filter((b) => meetsWeather(b.g, needs)).map((b) => b.g), pred, needs, false, (g) => -4 * (borrowPool.find((b) => b.g === g)?.distance ?? 1));
       return borrowed ?? own;
     };
+    // A pass is a soft avoid: a passed garment gives way to one that does the same job, from this aesthetic first and
+    // then from the closest one. It stays when nothing else gives the protections it gives, because the weather wins.
+    const avoidPasses = (g: GarmentOption | null, pred: (g: GarmentOption) => boolean, needs: GarmentProtection[]): GarmentOption | null => {
+      if (!g || !learned || !isPassed(g, learned.passes)) return g;
+      const standsIn = (x: GarmentOption) =>
+        !isPassed(x, learned.passes) && garmentConflict(x, tasteCtx, "alternative") === null && needs.every((n) => protectsAgainst(x, n) || !protectsAgainst(g, n));
+      const own = pick(options.filter(standsIn), pred, needs, false);
+      if (own) return own;
+      const pool = borrowable(store, concept.aesthetic).filter((b) => standsIn(b.g));
+      return pick(pool.map((b) => b.g), pred, needs, false, (x) => -4 * (pool.find((b) => b.g === x)?.distance ?? 1)) ?? g;
+    };
+    const best = (pred: (g: GarmentOption) => boolean, needs: GarmentProtection[] = []) => avoidPasses(chooseForWeather(pred, needs), pred, needs);
 
     // Slots: base top, bottom and footwear always; layers and accessories as the weather asks.
     const picks: { slot: Slot; option: GarmentOption }[] = [];
@@ -281,15 +295,9 @@ export class TemplateOutfitWriter implements OutfitWriter {
     }
 
     // Colors: palette base minus avoided colors; a stated preference becomes the top's color.
-    const learnedPalette = concept.role === "best_bet" && s.preferredColors.length === 0 ? (learned?.confirmed.filter((l) => l.axis === "palette").map((l) => l.value) ?? []) : [];
-    const palette = composePalette(profile, learnedPalette.length > 0 ? { avoidedColors: s.avoidedColors, preferredColors: learnedPalette } : s);
+    const palette = composePalette(profile, s);
     const notAvoided = (c: string) => !colorAvoided(c, s.avoidedColors);
     let base = palette.base.length > 0 ? palette.base : FALLBACK_NEUTRALS.filter(notAvoided);
-    const passedColors = learned?.passes.filter((l) => l.axis === "palette").map((l) => l.value) ?? [];
-    if (passedColors.length > 0) {
-      const kept = base.filter((c) => !colorAvoided(c, passedColors));
-      if (kept.length >= 3) base = kept;
-    }
     if (hint?.neutralTemperature) {
       const oneTemperature = base.filter((c) => classifyColor(c).role !== "neutral" || classifyColor(c).temperature === hint.neutralTemperature);
       if (oneTemperature.filter((c) => classifyColor(c).role === "neutral").length >= 2) base = oneTemperature;
@@ -366,7 +374,7 @@ export class TemplateOutfitWriter implements OutfitWriter {
   private why(c: Choice, concept: StyleConcept, request: OutfitWriteRequest): string {
     const reason = this.slotWhy(c, concept, request);
     const s = request.interpreted.signals;
-    const followed = concept.role === "best_bet" ? s.taste?.confirmed.find((l) => axisValueOf(c.option, l.axis) === l.value) : undefined;
+    const followed = concept.role === "best_bet" ? s.taste?.confirmed.find((l) => hasTrait(c.option, l.axis, l.value)) : undefined;
     const what = followed?.axis.endsWith(".silhouette") ? `${followed.value} shapes` : followed?.value;
     return followed ? within(reason, ` It follows your ${followed.evidence} picks of ${what}.`, maxLength(garmentDraftSchema.shape.why)) : reason;
   }

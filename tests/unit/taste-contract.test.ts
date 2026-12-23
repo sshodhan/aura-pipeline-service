@@ -5,15 +5,18 @@ import { describe, expect, it } from "vitest";
 
 import {
   FAMILIES,
-  PALETTE_VALUES,
+  MAX_VALUE_LENGTH,
   SILHOUETTES,
   TASTE_AXES,
+  TASTE_CONTRACT_ID,
   TASTE_CONTRACT_STATUS,
   TASTE_FIELDS,
   UNSPECIFIED,
   axisValues,
+  tasteHash,
   tasteProfileSchema,
 } from "../../src/engine/taste";
+import { TASTE_FIXTURES, leaning as leaningOf, profile, tasteFixture } from "./taste-helpers";
 
 const DIR = join(__dirname, "../fixtures/taste");
 const load = (kind: "valid" | "invalid") =>
@@ -25,13 +28,15 @@ const load = (kind: "valid" | "invalid") =>
 const valid = load("valid");
 const invalid = load("invalid");
 
-describe("TasteProfile v1 contract (draft mirror of the app's)", () => {
-  it("is marked draft until the app's phase B freezes it", () => {
+describe("TasteProfile v1 contract, taste-1 (draft mirror of the app's)", () => {
+  it("is taste-1, marked draft until the app freezes it", () => {
+    expect(TASTE_CONTRACT_ID).toBe("taste-1");
     expect(TASTE_CONTRACT_STATUS).toBe("draft");
   });
 
-  it("has the six fixtures the plan names", () => {
-    expect(valid.map((f) => f.name).sort()).toEqual(["cold-start", "confirmed", "one-tentative", "palette-avoid-conflict", "teen", "unknown-axes-only"]);
+  it("has the cold, lean and conflict fixtures the brief names, and the three invalid cases it asks for", () => {
+    expect(valid.map((f) => f.name).sort()).toEqual([...TASTE_FIXTURES].sort());
+    expect(invalid.map((f) => f.name)).toEqual(expect.arrayContaining(["free-text-value", "unknown-value", "seven-leanings"]));
   });
 
   it.each(valid.map((f) => [f.name, f.taste] as const))("accepts the %s fixture", (_name, taste) => {
@@ -50,7 +55,7 @@ describe("TasteProfile v1 contract (draft mirror of the app's)", () => {
       const parsed = tasteProfileSchema.safeParse(f.taste);
       if (parsed.success) continue;
       const messages = parsed.error.issues.map((i) => i.message).join(" | ");
-      for (const leaked of ["something comfy", "crocs", "hat.family", "accessory.family", "she loves", "prefers bold", "yesterday", "strong"]) {
+      for (const leaked of ["something comfy", "crocs", "hat.family", "accessory.family", "she loves", "prefers bold", "yesterday", "strong", "navy", "heavyweight"]) {
         expect(messages, f.name).not.toContain(leaked);
       }
     }
@@ -65,10 +70,12 @@ describe("TasteProfile v1 contract (draft mirror of the app's)", () => {
     expect(SILHOUETTES).toEqual(["fitted", "relaxed", "oversized", "wide", "straight", "flared", "tapered", "crew", "vneck", "turtleneck", "single", "double"]);
   });
 
-  it("gives every field a family and a silhouette axis, plus the provisional palette axis, each accepting unspecified", () => {
-    expect(TASTE_AXES).toEqual([...TASTE_FIELDS.flatMap((f) => [`${f}.family`, `${f}.silhouette`]), "palette"]);
-    for (const axis of TASTE_AXES) expect(axisValues(axis)).toContain(UNSPECIFIED);
-    expect(axisValues("palette")).toEqual([...PALETTE_VALUES, UNSPECIFIED]);
+  it("gives every field a family and a silhouette axis, each accepting unspecified, and no palette axis yet", () => {
+    expect(TASTE_AXES).toEqual(TASTE_FIELDS.flatMap((f) => [`${f}.family`, `${f}.silhouette`]));
+    for (const axis of TASTE_AXES) {
+      expect(axisValues(axis)).toContain(UNSPECIFIED);
+      for (const v of axisValues(axis)) expect(v.length).toBeLessThanOrEqual(MAX_VALUE_LENGTH);
+    }
   });
 
   it("accepts every listed value on its own axis and nowhere else it isn't listed", () => {
@@ -85,5 +92,35 @@ describe("TasteProfile v1 contract (draft mirror of the app's)", () => {
     }
     expect(tasteProfileSchema.safeParse(leaning("footwear.family", "trench")).success).toBe(false);
     expect(tasteProfileSchema.safeParse(leaning("outerwear.silhouette", "loafers")).success).toBe(false);
+  });
+});
+
+describe("tasteHash: a profile's identity", () => {
+  const lean = tasteFixture("lean").taste;
+
+  it("ignores the order of leanings, passes and axes", () => {
+    const shuffled = { ...lean, leanings: [...lean.leanings].reverse(), unknownAxes: [...lean.unknownAxes].reverse() };
+    expect(tasteHash(shuffled)).toBe(tasteHash(lean));
+    expect(tasteHash(lean)).toMatch(/^[0-9a-f]{16}$/);
+  });
+
+  it("changes with any content: value, strength, evidence, timestamps, passes, axes and counts", () => {
+    const first = lean.leanings[0]!;
+    const withFirst = (patch: Partial<typeof first>) => ({ ...lean, leanings: [{ ...first, ...patch }, ...lean.leanings.slice(1)] });
+    const variants = [
+      withFirst({ value: "jeans" }),
+      withFirst({ strength: "tentative" }),
+      withFirst({ evidence: 5 }),
+      withFirst({ lastSeen: "2026-12-21T18:00:00Z" }),
+      { ...lean, updatedAt: "2026-12-21T18:00:00Z" },
+      { ...lean, passes: [] },
+      { ...lean, unknownAxes: lean.unknownAxes.slice(1) },
+      { ...lean, evidenceCount: 14 },
+    ];
+    const hashes = [lean, ...variants].map(tasteHash);
+    expect(new Set(hashes).size).toBe(hashes.length);
+    // A leaning and a pass on the same value are different contents.
+    const l = leaningOf("footwear.family", "boots");
+    expect(tasteHash(profile([l]))).not.toBe(tasteHash(profile([], [l])));
   });
 });

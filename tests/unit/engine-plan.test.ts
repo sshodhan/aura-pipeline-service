@@ -1,16 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, readdirSync } from "node:fs";
+import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 
 import { planStyleDirections } from "../../src/engine/plan";
 import { LEARNED_TASTE_RULE, buildConceptPrompt } from "../../src/engine/prompt";
 import { renderConceptSummaryMarkdown, runConceptScenarios, summarizeConceptRun } from "../../src/engine/runner";
 import { selectDirections } from "../../src/engine/directions";
 import { ModelConceptWriter, TemplateConceptWriter } from "../../src/engine/writer";
+import { loadAppScenarios } from "../../src/harness/app-scenarios";
 import { regionForScenario } from "../../src/knowledge/coverage";
 import { AS_OF, ScriptedModel, interpret, scenario, scenarios, store, templateDraftJson } from "./engine-helpers";
+import { importGraph, tsFilesIn } from "./import-graph";
 import { withTaste } from "./taste-helpers";
 
 const noSleep = async () => {};
@@ -162,25 +164,8 @@ describe("concept runner", () => {
 });
 
 describe("key-free engine", () => {
-  /** Follows relative runtime imports from a file (`import type` is erased at compile time and skipped). */
-  function importGraph(entry: string): Set<string> {
-    const seen = new Set<string>();
-    const visit = (file: string) => {
-      if (seen.has(file)) return;
-      seen.add(file);
-      const source = readFileSync(file, "utf8");
-      for (const [, typeOnly, spec] of source.matchAll(/^(?:import|export)\s+(type\s+)?[^;]*?from\s+"(\.{1,2}\/[^"]+)"/gm)) {
-        if (typeOnly) continue;
-        const base = join(dirname(file), spec!);
-        visit(existsSync(`${base}.ts`) ? `${base}.ts` : join(base, "index.ts"));
-      }
-    };
-    visit(entry);
-    return seen;
-  }
-
   it("never reaches src/utils/config or src/services from the engine or its CLI", () => {
-    const files = [...readdirSync("src/engine").map((f) => join("src/engine", f)), "src/scripts/run-concepts.ts", "src/scripts/run-recommend.ts"];
+    const files = [...tsFilesIn("src/engine"), "src/scripts/run-concepts.ts", "src/scripts/run-recommend.ts"];
     for (const entry of files) {
       const reached = [...importGraph(entry)];
       expect(reached.filter((f) => /src\/utils\/config\.ts$|src\/services\//.test(f)), entry).toEqual([]);
@@ -196,7 +181,7 @@ describe("key-free engine", () => {
 
 describe("planner: learned taste", () => {
   const s = scenario("london-work-drizzle");
-  const warm = withTaste(s.context, "confirmed");
+  const warm = withTaste(s.context, "lean");
   const planWith = (context: Parameters<typeof planStyleDirections>[0], model: ScriptedModel) =>
     planStyleDirections(context, store, { writer: new ModelConceptWriter(model, "scripted-model"), asOf: AS_OF, sleep: async () => {} });
 
@@ -204,7 +189,6 @@ describe("planner: learned taste", () => {
     const draft = await templateDraftJson(s);
     const cold = await planWith(s.context, new ScriptedModel([draft]));
     const tasted = await planWith(warm, new ScriptedModel([draft]));
-    expect(tasted.status).toBe("ok");
     expect(tasted.diagnostics.modelCalls).toBe(cold.diagnostics.modelCalls);
     expect(tasted.diagnostics.modelCalls).toBe(1);
   });
@@ -214,9 +198,18 @@ describe("planner: learned taste", () => {
     await planWith(warm, model);
     const prompt = model.prompts[0]!;
     expect(prompt).toContain(LEARNED_TASTE_RULE);
-    expect(prompt).toContain('"bestBetLeansToward":["outerwear.family=trench","lowerBody.silhouette=wide","footwear.family=loafers"]');
-    expect(prompt).toContain('"avoidUnlessAConstraintNeedsIt":["footwear.family=sneakers"]');
+    expect(prompt).toContain('"bestBetLeansToward":["lowerBody.family=trousers","lowerBody.silhouette=wide"]');
+    expect(prompt).toContain('"explorationHints":["outerwear.family=trench"]');
+    expect(prompt).toContain('"explorationVaries":"baseLayer.family"');
+    expect(prompt).toContain('"avoidUnlessAConstraintNeedsIt":["footwear.family=heels"]');
     for (const raw of ["lastSeen", "evidenceCount", "updatedAt", '"taste"']) expect(prompt).not.toContain(raw);
+  });
+
+  it("never gives the model a leaning the request overrides", async () => {
+    const model = new ScriptedModel([await templateDraftJson(s)]);
+    await planWith(withTaste(loadAppScenarios().find((x) => x.id === "london-work")!.context, "conflict-london-work"), model);
+    expect(model.prompts[0]).toContain('"bestBetLeansToward":[]');
+    expect(model.prompts[0]).not.toContain("lowerBody.family=joggers");
   });
 
   it("leaves a cold request's prompt without any learned-taste text", async () => {
@@ -229,7 +222,7 @@ describe("planner: learned taste", () => {
   it("writes the same concepts for a cold-start profile as for no profile (ids aside)", async () => {
     const strip = (c: Awaited<ReturnType<typeof planStyleDirections>>) => c.concepts.map(({ id: _id, ...rest }) => rest);
     const cold = await planStyleDirections(s.context, store, { writer: new TemplateConceptWriter(), asOf: AS_OF });
-    const start = await planStyleDirections(withTaste(s.context, "cold-start"), store, { writer: new TemplateConceptWriter(), asOf: AS_OF });
+    const start = await planStyleDirections(withTaste(s.context, "cold"), store, { writer: new TemplateConceptWriter(), asOf: AS_OF });
     expect(strip(start)).toEqual(strip(cold));
     expect(start.interpreted).toEqual(cold.interpreted);
   });

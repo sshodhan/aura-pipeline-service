@@ -11,66 +11,77 @@ protects it. Newest first.
   the app's `TasteProfile` v1.
   - **Without it**, the request, its interpretation, its fingerprint, every
     prompt and all 20 benchmark collections are byte-identical to before.
-  - **An empty cold-start profile** interprets the same way. Only the
+  - **With it**, the fingerprint includes `tasteHash`, a stable hash of the
+    profile's sorted contents.
+  - **An empty cold-start profile** interprets the same way as none. Only the
     fingerprint differs.
 - **Interpretation** (`src/engine/taste-signals.ts`):
   - confirmed leanings become marked opportunities that steer the best bet;
   - tentative leanings are hints for the exploration look only;
   - passes are a soft avoid for every look, never a hard constraint;
-  - unknown axes are unknowns, and exploration varies the first one.
-- **What wins.** Stated preferences, the weather and `minor_safe` always win:
-  - a learned palette yields to a stated avoided or preferred color;
-  - a learned shape yields to a contradicting stated fit;
-  - for someone who may be under 18, a `bodysuit` leaning is set aside. That
-    list is an editorial assumption, waiting on the owner's confirmation;
-  - what was set aside is in `signals.taste.overridden`.
+  - unknown axes are unknowns, and exploration varies the first in contract
+    order.
+- **Learned taste always loses.** Stated preferences, the weather, the
+  occasion's formality and `minor_safe` win. `garmentConflicts` is the one test
+  of whether a garment conflicts with the request; the planner, the template
+  writer and the diagnostics share it. For someone who may be under 18, a
+  `bodysuit` leaning is set aside. That list is an editorial assumption, waiting
+  on the owner's confirmation.
 - **Selection.** With no stated aesthetic, the best bet gets a small, capped
   bonus (`TASTE_LEANING_BONUS`) for each confirmed leaning its garments can
-  honor. Adjacent and exploration are chosen as before.
+  follow. When that moves the best bet, the context's own best becomes the
+  adjacent look, so taste never hides it.
 - **Template writer.** The best bet favors garments that match confirmed
-  leanings, and exploration favors tentative hints and differs from the best
-  bet on the varied axis. Every look avoids passes. Weather needs stay a hard
-  filter, so a pass never removes a needed piece. A garment chosen for a
-  leaning says so in its `why`.
+  leanings. Exploration favors tentative hints and differs from the best bet on
+  the varied axis. A passed garment gives way to one that gives the same
+  protections, and stays when there is none. A garment chosen for a leaning says
+  so in its `why`.
+- **Diagnostics.** `diagnostics.tasteApplied` lists each leaning and pass as
+  `honored`, `overridden:<constraint or stated preference>`, `not_applicable` or
+  `not_honored`, read from the finished looks.
 - **Model writers.** The model gets `interpreted.learnedTaste` and one rule,
   only when taste is present. It never sees the raw profile. Taste adds no
   model calls.
-- **One definition** of a garment's field, family and silhouette in the app's
-  terms: `src/engine/traits.ts`. The harness adapter now uses it, and its
-  numbers are unchanged. The avoided-color test is one shared helper,
-  `colorAvoided`.
-- **Measured** on the 20 benchmark scenarios with the `confirmed` fixture:
-  - the best bet follows 35 of 60 possible confirmed leanings, against 17
-    without taste;
-  - passed sneakers drop from 14 looks to 9;
-  - no status or validation changes across all 20 scenarios and all 6 taste
-    fixtures.
+- **Measured** on the 20 benchmark scenarios:
+  - with the `lean` fixture, the best bet follows 32 of 40 possible confirmed
+    leanings, against 19 without taste;
+  - with a pass on boots, looks with boots drop from 25 of 60 to the 6 that snow
+    requires;
+  - no status or validation changes with any of the five taste fixtures.
 - **Engine versions are unchanged.** Requests without taste produce identical
   output. Requests with taste are new inputs, which the old engine rejected and
   the fingerprint distinguishes.
-- **Guards:** learned-taste tests in `engine-context`, `engine-directions` and
-  `engine-plan`, plus `tests/unit/taste-outfits.test.ts`.
+- **Guards:** learned-taste tests in `engine-context` (with cold fingerprints
+  pinned from before this change), `engine-directions` and `engine-plan`, plus
+  `tests/unit/taste-outfits.test.ts`.
 
-### Added (Phase 5, taste loop S1): the `TasteProfile` v1 contract, mirrored as a draft
+### Added (Phase 5, taste loop S1): the `TasteProfile` v1 contract and the garment classifier, mirrored as drafts
 
 - **Phase 5 is approved (2026-12-21) and extended with the taste loop**
   (`docs/TASTE_LOOP_SERVICE_PLAN.md`): S1–S4 as code, S5–S7 as design
   documents. Nothing is deployed, no user data is stored, and taste adds no model
   calls.
-- **S1:** `tasteProfileSchema` (`src/engine/taste.ts`) mirrors the app's draft
-  `TasteProfile` v1.
+- **Contract `taste-1`:** `tasteProfileSchema` (`src/engine/taste.ts`) mirrors
+  the app's draft `TasteProfile` v1.
   - Leanings, passes and unknown axes use the app's four garment fields, their
-    families and silhouettes, and a provisional `palette` axis (pending the
-    app's decision 4).
-  - Every value is a closed enum, every object is strict, and the profile is
-    rejected if it contradicts itself. Error messages never quote a rejected
-    value.
-  - The contract is documented in `docs/TASTE_PROFILE_CONTRACT.md` and marked
-    draft until the app's phase B freezes it.
-- **No behavior change yet:** the engine doesn't read a profile until S2.
-- **Guard:** `tests/unit/taste-contract.test.ts` checks 6 valid fixtures, 16
-  invalid ones, and the app's value tables pinned exactly
-  (`tests/fixtures/taste/`).
+    families and silhouettes. There is no palette axis until the app decides on
+    one.
+  - Every value is a closed enum of at most 40 characters, every object is
+    strict, and the profile is rejected if it contradicts itself. Error messages
+    never quote a rejected value.
+- **Classifier `garment-families-1`**
+  (`src/engine/data/garment-families-1.json`, read by `src/engine/traits.ts`):
+  the app's exact word lists as versioned data. The harness adapter now uses it,
+  and its numbers are unchanged. 17 of 161 vocabulary garments get no family,
+  because the app's lists don't name them (a question for the app).
+- **The app's six evaluation scenarios** are service fixtures in
+  `fixtures/app-scenarios/`, ready for S4.
+- Both are documented in `docs/TASTE_PROFILE_CONTRACT.md` and marked draft until
+  the app freezes them.
+- **Guards:** `tests/unit/taste-contract.test.ts` (5 valid and 18 invalid
+  fixtures in `tests/fixtures/taste/`, and the app's value tables pinned) and
+  `tests/unit/garment-families.test.ts` (table-driven, every family and
+  silhouette).
 
 ### Fixed (BUG-20261216-5876): a request that names only its city reaches that city's records
 

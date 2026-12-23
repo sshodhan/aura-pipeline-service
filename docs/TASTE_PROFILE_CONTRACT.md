@@ -1,14 +1,17 @@
-# TasteProfile v1: the service's mirror of the app's contract
+# TasteProfile v1 (`taste-1`): the service's mirror of the app's contract
 
 - **Status:** **DRAFT.** It mirrors the app's 2026-12-21 draft and stays draft
-  until the app's phase B freezes the schema. Then the fixtures are updated, this
-  label and `TASTE_CONTRACT_STATUS` are dropped, and the contract tests are rerun.
+  until the app freezes the schema. Then the fixtures are updated, this label and
+  `TASTE_CONTRACT_STATUS` are dropped, and the contract tests are rerun.
 - **Owner:** the app (`sshodhan/v0-aura-stylist-agent`). It learns taste on the
-  device and owns this contract. The service mirrors it: it never imports app
+  device and owns this contract. The service mirrors it and never imports app
   code (`CONSUMER_INTEGRATION_CONTRACT.md`, "Compatibility rules").
-- **Code:** `src/engine/taste.ts` (`tasteProfileSchema`).
+- **Code:** `src/engine/taste.ts` (`tasteProfileSchema`, `tasteHash`); the
+  classifier's data is `src/engine/data/garment-families-1.json`, read by
+  `src/engine/traits.ts`.
 - **Fixtures:** `tests/fixtures/taste/`.
-- **Tests:** `tests/unit/taste-contract.test.ts`.
+- **Tests:** `tests/unit/taste-contract.test.ts` and
+  `tests/unit/garment-families.test.ts`.
 - **Plan:** [`TASTE_LOOP_SERVICE_PLAN.md`](./TASTE_LOOP_SERVICE_PLAN.md), item
   S1. How the engine uses a profile is item S2.
 
@@ -25,7 +28,7 @@ taste = {
 }
 Leaning = {
   axis: Axis,
-  value: one of the axis's values,
+  value: one of the axis's values, at most 40 characters,
   strength: "tentative" | "confirmed",
   evidence: int >= 1,            // events behind this leaning
   lastSeen: ISO datetime,
@@ -40,9 +43,10 @@ garments someone keeps picking.
 ## Axes and values
 
 An axis is `<field>.family` or `<field>.silhouette` for each of the app's four
-garment fields, plus `palette`.
+garment fields: eight axes. There is no palette axis yet; it waits on the app's
+decision, and a profile that sends one is rejected.
 
-| Field | Families |
+| Field | Families, in matching order |
 |---|---|
 | `baseLayer` | dress, bodysuit, hoodie, sweatshirt, polo, tee, cardigan, vest, shirt, tank, knit, top |
 | `lowerBody` | shorts, skirt, leggings, joggers, jeans, chinos, trousers, dress, jumpsuit |
@@ -52,11 +56,40 @@ garment fields, plus `palette`.
 - **Silhouettes,** shared by every field: fitted, relaxed, oversized, wide,
   straight, flared, tapered, crew, vneck, turtleneck, single, double.
 - **`unspecified`:** any axis also accepts it.
-- **`palette` (provisional):** the axis waits on the app's decision 4. Until
-  then the service accepts a provisional set of basic color words its color
-  handling already knows: black, white, grey, charcoal, navy, blue, green, olive,
-  brown, camel, beige, cream, red, burgundy, pink, purple, yellow, orange, rust.
-  When the app decides, the axis name and values follow the app.
+
+## The classifier: `garment-families-1`
+
+A leaning only means something if both sides sort a garment into the same family.
+So the service carries the app's word lists as versioned data, copied from
+`lib/aisleInspiration.ts` (`GARMENT_FAMILIES`, `SILHOUETTES`) at the commit named
+in the file's `source`.
+
+- **Whole words, any case.** "stopwatch" isn't a top.
+- **The first family in order wins.** A "hooded puffer jacket" is a puffer, not a
+  jacket. A "dress shirt" is a shirt: `dress` lists it as a phrase it must not
+  match.
+- **`unspecified`** is everything the lists don't name. The service doesn't
+  guess.
+- **Silhouettes** come in four groups (fit, leg, neckline, closure). A garment
+  gets at most one from each, so "relaxed wide-leg trousers" is relaxed and wide.
+- **A word change is a new version,** `garment-families-2`, made when the app
+  changes its lists.
+
+**Verified (2026-12-23):** on 46,927 generated and vocabulary strings, the
+service's classifier gave the same family and silhouettes as the app's own
+regular expressions at `18386df`. That comparison was a one-off, because this
+repository can't depend on the app's. The standing guard is the table-driven
+test.
+
+**Known gap (a question for the app).** 17 of the 161 garments in the service's
+vocabulary that fill one of the four fields are `unspecified`, because the app's
+lists don't name them. A leaning can never land on them:
+
+- base layer (6 of 38): a henley, two crewnecks, a bias-cut gown, a merino base
+  layer, a technical long-sleeve;
+- outerwear (5 of 54): a duster, two anoraks, a mac, a half-zip;
+- footwear (6 of 34): "derby shoes" (the lists have only "derbies"), boat shoes,
+  espadrilles, deck shoes, trail runners, high-tops.
 
 ## Integrity rules
 
@@ -71,23 +104,33 @@ Error messages name the field and the rule. They never quote the rejected value:
 request text is untrusted, and errors go back to the caller.
 
 These rules are the service's reading of the app's draft. **Assumption,** to
-confirm when phase B freezes the contract: the app's ledger never produces such
+confirm when the app freezes the contract: its ledger never produces such
 contradictions, so rejecting them costs the app nothing.
+
+## Identity: `tasteHash`
+
+The request's `contextFingerprint` includes `tasteHash`, a SHA-256 of the
+profile's sorted contents. Two profiles that differ only in the order of their
+lists are the same request and are read the same way. Any change in content is a
+new request, timestamps included. A request without `taste` keeps the fingerprint
+it always had.
+
+**Question for the app:** a re-synced profile whose only change is a timestamp
+gets a new fingerprint. That is safe, but it would miss a future cache.
 
 ## Fixtures
 
 | Fixture | What it exercises |
 |---|---|
-| `valid/cold-start.json` | No picks yet. The engine must behave as if no taste were sent, apart from the fingerprint |
-| `valid/one-tentative.json` | One tentative leaning (loafers) and one unknown axis |
-| `valid/confirmed.json` | Confirmed trench, wide trousers and loafers; a tentative knit; a pass on sneakers |
-| `valid/palette-avoid-conflict.json` | A learned black palette sent with a stated avoided color of black: the stated avoid must win |
-| `valid/teen.json` | A confirmed bodysuit leaning for someone aged 15–18: `minor_safe` must win |
-| `valid/unknown-axes-only.json` | Some picks, no leanings, four unknown axes |
-| `invalid/*.json` | Free text, unknown axes and values, too many items, extra fields, a wrong version, zero or excess evidence, contradictions, bad datetimes |
+| `valid/cold.json` | No picks yet. The engine must behave as if no taste were sent, apart from the fingerprint |
+| `valid/lean.json` | Confirmed trousers and wide shapes, a tentative trench, a pass on heels, two unknown axes |
+| `valid/conflict-seattle-comfort.json` | Learned sandals and a fitted shape against Seattle's rain and a stated relaxed fit |
+| `valid/conflict-london-work.json` | Learned joggers against a professional work day |
+| `valid/conflict-dubai-hot-errands.json` | A learned parka against 36°C |
+| `invalid/*.json` (18) | Free text, unknown axes and values, a palette axis, a value over 40 characters, seven leanings and other lists that are too long, extra fields, a wrong version, zero or excess evidence, contradictions, bad datetimes |
 
-A valid fixture's optional `context` block holds the request fields it must be
-sent with, such as a stated avoided color or a teen age range.
+A conflict fixture's `scenario` names the app scenario it is sent with
+(`fixtures/app-scenarios/`).
 
 ## How the engine uses a profile (S2)
 
@@ -97,26 +140,30 @@ stateless and stores nothing.
 - **Confirmed leanings** steer the best bet.
 - **Tentative leanings** hint at the exploration look.
 - **Passes** are a soft avoid for every look.
-- **Unknown axes** are unknowns, and exploration varies the first garment axis
-  listed.
-- **What wins.** Stated preferences, the weather and `minor_safe` always win.
-  What was set aside, and why, is in `interpreted.signals.taste.overridden`.
-- **Fingerprint.** The request's `contextFingerprint` covers the whole
-  profile, timestamps included. So a re-synced profile is a new request
-  identity, which is right for any future cache. A request without taste keeps
-  its old fingerprint.
+- **Unknown axes** are unknowns, and exploration varies the first one in contract
+  order.
+- **What wins.** Stated preferences, the weather, the occasion's formality and
+  `minor_safe` always win.
+- **What happened** to each leaning and pass is in `diagnostics.tasteApplied`:
+
+| Outcome | Meaning |
+|---|---|
+| `honored` | Its look carries it: the best bet for a confirmed leaning, exploration for a tentative one. For a pass, no look carries it |
+| `overridden:<reason>` | The request won. The reason is a constraint code (such as `rain_protection`), `formality`, `stated_fit`, `stated_aesthetic` or `minor_safe` |
+| `not_applicable` | Nothing beat the leaning, but its look doesn't carry it: usually the chosen style has no such garment |
+| `not_honored` | Passes only: a look carries the passed garment although another garment would have done. The brief's list doesn't have this one; the service adds it so a writer that ignores a pass isn't reported as following it |
+
 - **Where it's described:** `docs/STYLE_DIRECTIONS.md` §3–4 and
-  `docs/OUTFIT_COMPOSITION.md` §4. The translation from a service garment to
-  the app's field, family and silhouette is `src/engine/traits.ts`.
+  `docs/OUTFIT_COMPOSITION.md` §4.
 
 ## Versioning and sync with the app
 
 | When | What the service does |
 |---|---|
-| The app's phase B freezes the schema | Update the fixtures, drop "draft", rerun the contract tests |
-| The app decides on palette (decision 4) | Replace the provisional `palette` values with the app's |
-| The app adds a family or silhouette | Add it here and to the fixtures in the same change. `taste-contract.test.ts` pins the tables, so a drift fails loudly |
+| The app freezes the schema | Update the fixtures, drop "draft", rerun the contract tests |
+| The app decides on palette | Add the `palette` axis and its values |
+| The app adds a family, a silhouette or a word | Release the next `garment-families` version and update the fixtures in the same change. `garment-families.test.ts` pins every family, so a drift fails loudly |
 
 A breaking change, such as a renamed field or a removed value, is `version: 2`
-and a new schema. Version 1 requests keep validating until the app stops sending
-them.
+(`taste-2`) and a new schema. Version 1 requests keep validating until the app
+stops sending them.

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "nyc-unknown-taste",
+  "title": "New York, unknown taste",
+  "source": "sshodhan/v0-aura-stylist-agent docs/evaluation/prompt-comparison-manifest.json, restated as RecommendationContext fields in the owner's taste-loop brief (2026-12-21)",
+  "note": "Demographics are left out on purpose: the case tests a person the app knows nothing about.",
+  "context": {
+    "requestId": "nyc-unknown-taste",
+    "city": "New York, NY",
+    "occasion": "hangout",
+    "lifestyle": "casual",
+    "weather": {
+      "temperatureC": 18,
+      "condition": "Clear"
+    }
+  }
+}

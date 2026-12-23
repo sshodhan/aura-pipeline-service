@@ -21,7 +21,8 @@ import { regionForCity } from "../knowledge/regions";
 import { seasonFor } from "../knowledge/coverage";
 import type { ClimateBand } from "../knowledge/schema";
 import type { KnowledgeStore } from "../knowledge/store";
-import { describeTaste, interpretTaste } from "./taste-signals";
+import { tasteHash } from "./taste";
+import { describeTaste, interpretTaste, vocabulary } from "./taste-signals";
 import type { ContextSignals, HardConstraint, InterpretedContext, OccasionKind } from "./types";
 
 // =============================================================================
@@ -53,9 +54,13 @@ export function parseContext(input: unknown): ParsedContext {
   return errors.length > 0 ? { ok: false, errors } : { ok: true, context: parsed.data };
 }
 
-/** Stable identity of the request content (requestId excluded). */
+/**
+ * Stable identity of the request content (requestId excluded). Learned taste is covered by its own order-free
+ * hash; a request without taste keeps the fingerprint it had before taste existed.
+ */
 export function contextFingerprint(context: RecommendationContext): string {
-  const { requestId: _ignored, ...rest } = context;
+  const { requestId: _ignored, taste, ...request } = context;
+  const rest = taste ? { ...request, taste: tasteHash(taste) } : request;
   const canonical = (v: unknown): unknown =>
     Array.isArray(v)
       ? v.map(canonical)
@@ -228,11 +233,6 @@ export function interpretContext(context: RecommendationContext, store: Knowledg
     unmatchedPreferences,
     lifestyleAesthetics,
   };
-  // Learned taste: only when sent and only when there's something to act on, so a cold request is unchanged.
-  const taste = context.taste
-    ? interpretTaste(context.taste, { avoidedColors, preferredColors, fit: signals.fit, minor })
-    : undefined;
-  if (taste) signals.taste = taste;
 
   // --- Hard constraints -------------------------------------------------------
   const constraints: HardConstraint[] = [];
@@ -250,6 +250,13 @@ export function interpretContext(context: RecommendationContext, store: Knowledg
   if (signals.occasionKind === "athletic") add("performance", "Athletic activity: technical, moisture-wicking garments and performance footwear");
   if (avoidedColors.length > 0) add("avoid_colors", `Avoid these colors entirely: ${avoidedColors.join(", ")}`);
   if (minor) add("minor_safe", "Wearer may be under 18: age-appropriate styling, no revealing or sexualized framing");
+
+  // Learned taste, read last because every constraint above beats it. Only when sent and only when there's
+  // something to act on, so a cold request is unchanged.
+  const taste = context.taste
+    ? interpretTaste(context.taste, { signals, codes: new Set(constraints.map((c) => c.code)) }, vocabulary(store))
+    : undefined;
+  if (taste) signals.taste = taste;
 
   // --- Explicit preferences ---------------------------------------------------
   const explicitPreferences: string[] = [`Lifestyle: ${lifestyle}`];

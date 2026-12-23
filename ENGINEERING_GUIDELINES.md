@@ -150,14 +150,20 @@ The weather case is the worked example: `advisories`, `weatherAdvice` and
 `weatherAlternatives` (`docs/OUTFIT_COMPOSITION.md` §5a). Only the gap the
 request causes becomes advice. Every other hard check stays hard.
 
-### 1.11 Learned taste ranks below everything stated
+### 1.11 Learned taste always loses
 
 Phase 5, taste loop (`docs/TASTE_LOOP_SERVICE_PLAN.md`). A learned leaning or
 pass is a soft score, never a hard constraint, a constraint code or a filter:
-- stated preferences, the weather and `minor_safe` always win over it;
-- what was set aside is reported in `signals.taste.overridden`;
+- stated preferences, the weather, the occasion's formality and `minor_safe`
+  always win over it;
+- whether a garment conflicts with the request, for taste, is decided only by
+  `garmentConflicts` (`src/engine/taste-signals.ts`). Don't re-test formality or
+  weather for taste elsewhere;
+- what was set aside is reported in `signals.taste.overridden`, and what the
+  finished looks did in `diagnostics.tasteApplied`;
 - what a garment *is* in the app's terms comes only from
-  `src/engine/traits.ts`;
+  `src/engine/traits.ts` and `garment-families-1`. Its word lists mirror the
+  app's: don't add words the app doesn't have;
 - taste adds no model calls;
 - a request without taste behaves byte-for-byte as before.
 

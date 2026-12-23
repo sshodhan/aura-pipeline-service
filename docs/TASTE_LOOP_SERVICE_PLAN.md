@@ -1,14 +1,12 @@
 # Taste loop: parallel service work (Phase 5 extension)
 
-- **Date:** December 21, 2026.
+- **Date:** December 21, 2026. This is the owner's detailed brief of that day;
+  it replaces the shorter one this file first held.
 - **Status:** approved by the owner on 2026-12-21 as an extension of Phase 5
   (`docs/FASHION_INTELLIGENCE_DESIGN.md`). It's a parallel track for a future
-  integration. The app ships the taste loop on the device first and never waits
+  integration. The app ships its taste loop on the device first and never waits
   for this work. Nothing here is deployed or wired to the app.
-- **Companion:** the app's device-first plan, `taste-loop-plan-2026-12-21.md`, in
-  `sshodhan/v0-aura-stylist-agent`. It wasn't on that repository's `main` or its
-  recent branches when this plan was copied here (2026-12-21). This file, as the
-  owner gave it, is the service's source.
+- **Companion:** the app's device-first plan in `sshodhan/v0-aura-stylist-agent`.
 - **Service baseline:** `sshodhan/aura-pipeline-service` `origin/main` `af8e3b13`
   (December 17, 2026).
 
@@ -17,46 +15,43 @@
 ## Goal
 
 When the service is ready to own recommendation, it should accept the same taste
-profile the app already uses. It should produce looks that are at least as
-personal and as grounded as the app's. This track gets the service there without
-deploying anything, storing any user data or changing the app.
+profile the app already uses, and its looks should be at least as personal and
+as grounded as the app's. This track gets the service there without deploying
+anything, storing user data or changing the app.
 
-The two tracks share only three things:
+The two tracks share only:
 
-- the `TasteProfile` v1 contract, which the app owns and the service mirrors with
-  JSON fixtures;
-- the six shared evaluation scenarios;
-- the list of generic phrases.
+- the `TasteProfile` contract (`taste-1`) and the garment classifier
+  (`garment-families-1`), which the app owns and the service mirrors;
+- the app's six evaluation scenarios;
+- the stock-phrase list (`phrases-1`), which this repository owns and the app
+  copies.
 
 ## Ground rules
 
-These come from the service's own docs and from the app plan:
+1. **No runtime coupling with the app.** Mirror contracts with JSON fixtures and
+   contract tests (`docs/CONSUMER_INTEGRATION_CONTRACT.md`, "Compatibility
+   rules").
+2. **No deploys.** No cloud resources, secrets or infrastructure. The owner took
+   the deployment down on December 12 (`DEPLOYMENT_GUIDE.md`); redeploying is a
+   separate decision.
+3. **No user data.** Don't store taste profiles or ingest feedback until the
+   owner decides on consent. Design storage only.
+4. **Capture stays in the app.** Signal capture, the Aisle and the taste UI are
+   consumer-owned (`docs/RECOMMENDATION_OWNERSHIP.md`).
+5. **No new model calls.** The engine stays pure, a request stays at 5 calls or
+   fewer, and `tests/unit/call-volume.test.ts` stays unchanged.
+6. **Learned taste always loses.** Stated preferences, weather constraints,
+   occasion formality and `minor_safe` always beat a learned leaning. Passes are
+   soft avoids, never hard constraints. Taste never relaxes a safeguard.
+7. **Keyless by default.** Use the template writers. A paid model run needs the
+   owner's approval and a stated budget.
 
-- **No runtime coupling.** Don't import app TypeScript. Mirror the contract with
-  JSON fixtures and contract tests (`docs/CONSUMER_INTEGRATION_CONTRACT.md`,
-  "Compatibility rules").
-- **No deploy.** Don't recreate infrastructure, and don't change secrets or cloud
-  resources. The owner took the deployment down on December 12
-  (`DEPLOYMENT_GUIDE.md`). Redeploying is a separate owner decision.
-- **No user data.** Don't store taste profiles or ingest feedback until the owner
-  makes a consent decision. Design the storage, but don't apply it.
-- **Capture stays in the app.** Signal capture, the Aisle and the taste UI stay
-  consumer-owned (`docs/RECOMMENDATION_OWNERSHIP.md`).
-- **The engine stays pure.** Taste adds no model calls. The default budget of at
-  most 5 calls per request is unchanged, and `tests/unit/call-volume.test.ts`
-  keeps passing.
-- **Keyless by default.** Run evaluations with the template writers. Any paid
-  model run needs the owner's approval and a stated budget.
+S1 to S4 are done in order, as code with tests. S5 to S7 are design documents.
 
-## Work items
+## S1. The `TasteProfile` v1 contract and the garment classifier
 
-Do S1 to S4 in order, as code with tests. S5 to S7 are design documents and can
-be written at any time.
-
-### S1. Mirror the `TasteProfile` v1 contract (draft)
-
-Add `docs/TASTE_PROFILE_CONTRACT.md` and a zod schema in `src/engine/taste.ts`
-that mirror the app's draft:
+**Contract `taste-1`** (`docs/TASTE_PROFILE_CONTRACT.md`):
 
 ```ts
 taste = {
@@ -70,206 +65,163 @@ taste = {
 Leaning = { axis, value, strength: "tentative" | "confirmed", evidence: int >= 1, lastSeen: ISO datetime }
 ```
 
-Axes are `<field>.family` and `<field>.silhouette` for `baseLayer`, `lowerBody`,
-`outerwear` and `footwear`. A `palette` axis is added once the app decides on it
-(app plan, decision 4). The values are closed enums. Today's app values are:
+- `value` is a string of at most 40 characters, and one of its axis's closed
+  values.
+- Axes are `<field>.family` and `<field>.silhouette` for `baseLayer`,
+  `lowerBody`, `outerwear` and `footwear`. Palette comes later, if the app
+  decides on it.
 
-| Field | Families |
-| --- | --- |
-| baseLayer | dress, bodysuit, hoodie, sweatshirt, polo, tee, cardigan, vest, shirt, tank, knit, top |
-| lowerBody | shorts, skirt, leggings, joggers, jeans, chinos, trousers, dress, jumpsuit |
-| outerwear | bolero, blazer, cardigan, overshirt, hoodie, vest, bomber, trench, parka, puffer, coat, jacket, knit |
-| footwear | slingbacks, mary-janes, sneakers, boots, loafers, lace-ups, flats, sandals, mules, heels |
+**Classifier `garment-families-1`:** versioned data that mirrors the app's exact
+word lists.
+- Whole words only. The first family in order wins.
+- Anything else is `unspecified`.
+- One silhouette per group (fit, leg, neckline, closure).
 
-The silhouettes are fitted, relaxed, oversized, wide, straight, flared, tapered,
-crew, vneck, turtleneck, single and double. Any field may also be
-`unspecified`.
+**Fixtures** in `tests/fixtures/taste/`: `cold.json`, `lean.json`,
+`conflict-*.json`, and invalid ones, among them free text, an unknown value and
+seven leanings.
 
-Add fixtures under `tests/fixtures/taste/`:
+The contract is a draft until the app freezes it.
 
-- cold start (no leanings);
-- one tentative leaning;
-- confirmed leanings;
-- a learned palette leaning that conflicts with a stated avoided color;
-- a teen age range;
-- unknown axes only.
+**Done when:** the contract tests pass, and the classifier has table-driven tests
+for every family and silhouette.
 
-The schema rejects unknown axes, unknown values and free text. Mark the
-contract as draft until the app's phase B freezes it.
+## S2. An optional `taste` block in the engine request
 
-**Done when:** the schema and contract tests pass on every fixture, and invalid
-fixtures (free text, an unknown value, too many items) are rejected.
+- **Without `taste`,** the request, its interpretation and its fingerprint stay
+  byte-identical, with a test.
+- **With `taste`,** the fingerprint includes a stable hash of its sorted
+  contents.
 
-### S2. Accept an optional `taste` block in the engine request
-
-`recommendationContextSchema` (`src/baseline/fixtures.ts`) is strict. Add an
-optional, versioned `taste` field. When `taste` is absent, the request, its
-interpretation and its `contextFingerprint` stay byte-identical to today.
-
-Map the profile in `interpretContext` (`src/engine/context.ts`):
-
-| Taste profile | Engine |
-| --- | --- |
+| Profile | Engine |
+|---|---|
 | Confirmed leanings | `inferredOpportunities`, marked as learned |
-| Tentative leanings | A hint for the exploration role only |
-| Passes | A soft avoid: the planner and writers avoid them unless a constraint needs them. Never `hardConstraints` or `CONSTRAINT_CODES`. |
+| Tentative leanings | A hint for the exploration look only |
+| Passes | A soft avoid: used only if a constraint needs it. Never a hard constraint |
 | `unknownAxes` | `unknowns` |
 
-Stated preferences, weather constraints and `minor_safe` always win over a
-learned leaning. For example, a stated avoided color beats a learned palette
-leaning.
+**Roles:** `best_bet` honors confirmed leanings, `adjacent` keeps the lifestyle
+direction, and `exploration` varies exactly one unknown axis.
 
-The three roles (`src/engine/directions.ts`, `src/engine/plan.ts`):
+**Rationales** may cite only leanings that are in the request.
 
-- `best_bet` honors confirmed leanings.
-- `adjacent` keeps the lifestyle direction.
-- `exploration` varies one unknown axis.
+**Diagnostics:** `tasteApplied` lists each leaning as `honored`,
+`overridden:<constraint or stated preference>` or `not_applicable`.
 
-This matches app phase D, so both sides learn from the same kind of pick.
+**Done when:** `engine-context`, `engine-directions` and `engine-plan` tests cover
+every mapping and conflict, cold requests are unchanged, and the call-volume test
+is unchanged.
 
-**Done when:**
+## S3. Grounded rationales (`rubric-0.2`, `src/engine/quality.ts`)
 
-- [ ] `engine-context`, `engine-directions` and `engine-plan` tests cover each
-  mapping and each conflict.
-- [ ] Taste never relaxes `minor_safe` or a weather constraint.
-- [ ] Cold requests are unchanged.
-- [ ] The call-volume test is unchanged.
+**A rationale passes** when it:
+1. names a detail of its own garment: a cut, a length (such as cropped, ankle,
+   midi or longline), a fabric or a color;
+2. ties that detail to a context fact (weather, temperature, occasion, a stated
+   preference, an evidence id) or to a taste leaning in the request.
 
-### S3. Grounded rationales in the rubric
+**Stock phrases** are flagged. Start the versioned list `phrases-1` with the
+existing `GENERIC_COLOR`, `GENERIC_MATERIAL` and `GENERIC_FIT` patterns plus:
+effortless, effortlessly, perfect for, perfectly, elevates, make a statement,
+timeless, versatile, must-have, flattering, adds a touch of, pulls the look
+together, on-trend, chic. This repository keeps the list; the app copies it.
 
-Extend the rubric to `rubric-0.2` in `src/engine/quality.ts` with a grounding
-check. Each rationale must:
+**Swap test:** score each rationale against a different scenario's context. If it
+fits just as well, flag it `not_specific`.
 
-- name a detail of its own garment (cut, length, fabric or color);
-- tie it to a context fact, an evidence id or a taste leaning.
+**Done when:** `quality-rubric` and `quality-curate` tests cover each flag and the
+swap test, and `docs/QUALITY_CURATION.md` documents 0.2.
 
-Stock phrases are flagged. Start from the existing `GENERIC_COLOR`,
-`GENERIC_MATERIAL` and `GENERIC_FIT` patterns, plus compliments such as
-"effortless", "perfect for" and "elevates". Keep the phrase list versioned in
-this repo as the source of truth. The app's phase A copies it; nothing imports it.
+## S4. Keyless offline report on the app's six scenarios
 
-Add a swap test to the harness: score each rationale against a different
-scenario's context. A rationale that fits the other context just as well gets
-flagged.
+Build these as service scenarios (RecommendationContext fields):
 
-**Done when:** the `quality-rubric` and `quality-curate` tests cover the flags
-and the swap test, and the rubric version is bumped and documented in
-`docs/QUALITY_CURATION.md`.
+| id | city | occasion | lifestyle | weather | demographics | preferences |
+|---|---|---|---|---|---|---|
+| nyc-unknown-taste | New York, NY | hangout | casual | 18°C Clear | omitted (the app defaulted to women, 25–35) | none |
+| paris-dinner | Paris, France | dinner | elevated-casual | 14°C Cloudy | female, 36-45 | aesthetics: minimal |
+| seattle-comfort | Seattle, WA | errands | casual | 11°C Rain, precipitation likely | male, 56+ | fit: relaxed; aesthetics: laid back |
+| london-work | London, UK | work | professional | 13°C Cloudy | female, 46-55 | aesthetics: polished |
+| dubai-hot-errands | Dubai, UAE | errands | casual | 36°C Sunny | female, 36-45 | none |
+| nyc-minor-party | New York, NY | hangout | party | 19°C Clear | female, 15-18 | aesthetics: creative |
 
-### S4. Offline evaluation on the app's scenarios
+Run every scenario three ways:
 
-Add the app's six `/evaluate` scenarios as service scenarios:
+- **cold:** no `taste`;
+- **lean,** all six: confirmed `lowerBody.family` trousers (4) and
+  `lowerBody.silhouette` wide (4), tentative `outerwear.family` trench (2), a
+  confirmed pass on `footwear.family` heels (3). Unknown axes:
+  `baseLayer.family` and `outerwear.silhouette`;
+- **conflict,** three of them: Seattle with learned sandals and a fitted shape,
+  London with learned joggers, Dubai with a learned parka.
 
-1. New York, unknown taste
-2. Paris dinner
-3. Seattle comfort
-4. London work
-5. Dubai hot errands
-6. New York teen party
+**Report,** in `docs/` with the commands to rerun it:
 
-The app's exact contexts are in its `docs/evaluation/prompt-comparison-manifest.json`.
-Run each one cold and with two taste fixtures: confirmed leanings, and a conflict
-with a stated preference.
-
-Report:
-
-- stated-over-learned violations (target 0);
+- violations where learned taste beat a stated preference or constraint (target
+  0);
 - whether `best_bet` honors confirmed leanings;
-- whether `exploration` varies an unknown axis;
-- whether distinctiveness stays at least as high as cold;
+- whether exploration varies an unknown axis;
+- distinctiveness, at least as high as cold;
 - grounding flags;
-- model calls and time per request. Show p50 and p95 next to the app's 9 to 27
-  seconds per look.
+- `minor_safe` present, and every `nyc-minor-party` outfit passing the validator;
+- the model calls each run would make. Real latency waits for an approved paid
+  run; the app takes 9–27 seconds per look.
 
-This is the evidence toward the ownership doc's trigger for moving garment
-recommendation to the service ("recommendation parity and improved quality"),
-and toward the service's own Phase 6 blind calibration.
+## S5. Route design (document only)
 
-**Done when:** a keyless report is committed under `docs/` with the commands to
-rerun it.
+- `recommend()` sits behind a route that receives `taste` and stores nothing.
+- Only the app's server calls it, with a server-to-server credential. The browser
+  never does.
+- Identity never comes from the request body.
+- Replace the placeholder CORS origins in `src/api/server.ts` when the route is
+  built.
+- The adapter to the app's own types belongs to the app.
 
-### S5. Design: the Phase 5 route with taste (document only)
+## S6. Feedback contract v2 (document and an unapplied migration)
 
-The route calls `recommend()` with the optional `taste` block on every request.
-The service stays stateless and stores no taste.
+- **Event kinds:** `save`, `share`, `try_on`, `aisle_keep`, `compare_choice`,
+  `refine_miss`, `not_for_me`.
+- **Fields:** an event id, an app-generated look id, per-field garment traits, the
+  kind, the time, a consent version and a schema version. No garment names, free
+  text, photos or city.
+- **Subject:** comes from a verified token, never the body. Mark `/feedback` v1
+  deprecated.
+- **Storage:** draft `ml-service/migrations/002` for a `taste_events` table with
+  90-day retention and deletion by subject. Don't apply it.
 
-- **Caller.** Only the app's server calls the route, with a server-to-server
-  credential. The browser never calls it directly.
-- **Identity.** Never taken from the request body. Replace the placeholder CORS
-  origins in `src/api/server.ts` when the route is built.
-- **Response.** The response contract is already planned in
-  `docs/CONSUMER_INTEGRATION_CONTRACT.md`. The adapter to `OutfitSuggestion`
-  belongs to the app.
+## S7. Re-ranker design (document only)
 
-### S6. Design: feedback contract v2 (document and unapplied migration only)
+`ml-service/src/models/personalization.py` learns persona, vibe and hex scores,
+and `rerankOutfits` has no live caller. Write the feature design and an offline
+training plan on garment traits and S6 events. Train nothing and connect nothing.
 
-**Event kinds** match the app's ledger:
+## Out of scope
 
-- `save`
-- `share`
-- `try_on`
-- `aisle_keep`
-- `compare_choice`
-- `refine_miss`
-- `not_for_me`
-
-**Fields:**
-
-- an event id;
-- an app-generated look id;
-- per-field garment traits;
-- the kind and time;
-- a consent version;
-- a schema version.
-
-There are no garment names, free text, photos or city.
-
-**Rules:**
-
-- The subject comes from a verified token, never from the request body.
-- Draft `ml-service/migrations/002` (next to `001_init.sql`) for a
-  `taste_events` table with 90-day retention and deletion by subject, but don't
-  apply it.
-- Mark `/feedback` v1 (body `userId`, 5-action enum) as deprecated.
-- Blocked on the owner's consent decision and an opt-in in the app.
-
-### S7. Design: re-ranker on garment traits (document only)
-
-`ml-service/src/models/personalization.py` learns persona, vibe and hex scores
-plus an opaque embedding, and `rerankOutfits` has no live caller. Write the
-feature design and an offline training plan based on garment traits and the S6
-events. Don't train anything or connect it to a live path. No trait-level events
-exist until S6 is approved and the app syncs with consent.
+Deploys, cloud resources, secrets, any change in `v0-aura-stylist-agent`, real
+user data, and wiring the ML service into a live path.
 
 ## Sync points with the app
 
 | When | What the service does |
-| --- | --- |
-| The app's phase B freezes the schema | Update the fixtures, drop "draft", rerun the contract tests |
-| The app decides on palette (decision 4) | Add the `palette` axis and its values |
-| The app's phase A changes the phrase list | Keep this repo's list the source, and note the version both use |
-| The app's phase D lands | Check the `exploration` role still varies the same kind of axis |
-
-## Out of scope
-
-- Deploying anything, cloud resources and secrets.
-- Any change in `v0-aura-stylist-agent`.
-- Storing or reading real user data.
-- Wiring the re-ranker or the ML service into a live path.
+|---|---|
+| The app freezes the contract | Update the fixtures, drop "draft", rerun the contract tests |
+| The app changes its classifier's words | Release `garment-families-2` with the same words, and rerun the table-driven tests |
+| The app decides on palette | Add the `palette` axis and its values |
+| The app copies the stock-phrase list | Note the version both use; this repository's list stays the source |
 
 ## Tracking
 
-Linear was not connected in the session that wrote this brief. File S1 to S7 as
-`AUR-###` issues in the Aura-Stylist project when it is, and link them here.
+S1 to S7 are proposed as issues for the Aura-Stylist project. File them only when
+the owner says so, and link them here.
 
 ## Status
 
 | Item | State | Where |
 |---|---|---|
-| S1 | Done (2026-12-21) | `docs/TASTE_PROFILE_CONTRACT.md`, `src/engine/taste.ts`, `tests/fixtures/taste/`, `tests/unit/taste-contract.test.ts` |
-| S2 | Done (2026-12-21) | `src/engine/taste-signals.ts`, `src/engine/traits.ts`, `context.ts`, `directions.ts`, `outfit-writer.ts`, prompts; tests in `engine-context`, `engine-directions`, `engine-plan`, `taste-outfits` |
+| S1 | Done | `src/engine/taste.ts`, `src/engine/data/garment-families-1.json`, `src/engine/traits.ts`, `docs/TASTE_PROFILE_CONTRACT.md`, `tests/fixtures/taste/`, `tests/unit/taste-contract.test.ts`, `tests/unit/garment-families.test.ts` |
+| S2 | Done | `src/engine/taste-signals.ts`, `context.ts`, `directions.ts`, `outfit-writer.ts`, `recommend.ts`, prompts; learned-taste tests in `engine-context`, `engine-directions`, `engine-plan` and `taste-outfits` |
 | S3 | Not started | |
-| S4 | Not started | |
+| S4 | Scenarios added (`fixtures/app-scenarios/`); report not started | |
 | S5 | Not started | |
 | S6 | Not started | |
 | S7 | Not started | |

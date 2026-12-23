@@ -1,0 +1,28 @@
+{
+  "name": "conflict-seattle-comfort",
+  "description": "Learned sandals and a fitted shape, sent with Seattle in the rain and a stated relaxed fit: the rain and the stated fit must win.",
+  "scenario": "seattle-comfort",
+  "taste": {
+    "version": 1,
+    "updatedAt": "2026-12-20T18:00:00Z",
+    "leanings": [
+      {
+        "axis": "footwear.family",
+        "value": "sandals",
+        "strength": "confirmed",
+        "evidence": 4,
+        "lastSeen": "2026-12-20T18:00:00Z"
+      },
+      {
+        "axis": "baseLayer.silhouette",
+        "value": "fitted",
+        "strength": "confirmed",
+        "evidence": 3,
+        "lastSeen": "2026-12-20T18:00:00Z"
+      }
+    ],
+    "passes": [],
+    "unknownAxes": [],
+    "evidenceCount": 7
+  }
+}

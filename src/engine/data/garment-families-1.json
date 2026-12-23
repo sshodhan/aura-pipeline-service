@@ -1,0 +1,95 @@
+{
+  "id": "garment-families-1",
+  "status": "draft",
+  "contract": "taste-1",
+  "source": "The app's garment classifier: lib/aisleInspiration.ts in sshodhan/v0-aura-stylist-agent (GARMENT_FAMILIES and SILHOUETTES), as of main 18386df (2026-12-21). The app owns these lists; this file mirrors them word for word. Do not add words here first: raise them with the app.",
+  "matching": "Case-insensitive whole words and phrases: no letter or digit directly before or after. For a field, the first family in this order wins, after its notWords phrases are removed. Anything else is unspecified. Silhouettes: at most one per group, the first value in order.",
+  "families": {
+    "baseLayer": [
+      { "family": "dress", "words": ["dress"], "notWords": ["dress shirt", "dress-shirt"] },
+      { "family": "bodysuit", "words": ["bodysuit", "body suit", "body-suit"] },
+      { "family": "hoodie", "words": ["hoodie", "hooded sweatshirt"] },
+      { "family": "sweatshirt", "words": ["sweatshirt"] },
+      { "family": "polo", "words": ["polo"] },
+      { "family": "tee", "words": ["tshirt", "t shirt", "t-shirt", "tee"] },
+      { "family": "cardigan", "words": ["cardigan"] },
+      { "family": "vest", "words": ["vest", "waistcoat"] },
+      { "family": "shirt", "words": ["shirt", "blouse", "buttonup", "button up", "button-up", "buttondown", "button down", "button-down"] },
+      { "family": "tank", "words": ["tank", "camisole", "cami"] },
+      { "family": "knit", "words": ["sweater", "jumper", "pullover", "knit", "turtleneck", "rollneck", "roll neck", "roll-neck"] },
+      { "family": "top", "words": ["top"] }
+    ],
+    "lowerBody": [
+      { "family": "shorts", "words": ["shorts"] },
+      { "family": "skirt", "words": ["skirt"] },
+      { "family": "leggings", "words": ["leggings", "tights"] },
+      { "family": "joggers", "words": ["joggers", "sweatpants", "track pants"] },
+      { "family": "jeans", "words": ["jeans"] },
+      { "family": "chinos", "words": ["chinos"] },
+      { "family": "trousers", "words": ["trousers", "pants", "slacks", "culottes", "palazzo", "palazzos"] },
+      { "family": "dress", "words": ["dress"] },
+      { "family": "jumpsuit", "words": ["jumpsuit", "overalls", "dungarees"] }
+    ],
+    "outerwear": [
+      { "family": "bolero", "words": ["bolero"] },
+      { "family": "blazer", "words": ["blazer", "suit jacket"] },
+      { "family": "cardigan", "words": ["cardigan"] },
+      { "family": "overshirt", "words": ["overshirt", "shacket"] },
+      { "family": "hoodie", "words": ["hoodie"] },
+      { "family": "vest", "words": ["vest", "gilet", "waistcoat"] },
+      { "family": "bomber", "words": ["bomber"] },
+      { "family": "trench", "words": ["trench"] },
+      { "family": "parka", "words": ["parka"] },
+      { "family": "puffer", "words": ["puffer", "down jacket"] },
+      { "family": "coat", "words": ["coat", "overcoat", "peacoat"] },
+      { "family": "jacket", "words": ["jacket", "shell", "windbreaker"] },
+      { "family": "knit", "words": ["sweater", "jumper", "pullover"] }
+    ],
+    "footwear": [
+      { "family": "slingbacks", "words": ["slingback", "sling back", "sling-back", "slingbacks", "sling backs", "sling-backs"] },
+      { "family": "mary-janes", "words": ["maryjane", "mary jane", "mary-jane", "maryjanes", "mary janes", "mary-janes"] },
+      { "family": "sneakers", "words": ["sneakers", "trainers", "running shoes", "athletic shoes"] },
+      { "family": "boots", "words": ["boots"] },
+      { "family": "loafers", "words": ["loafers", "moccasins"] },
+      { "family": "lace-ups", "words": ["oxfords", "derbies", "brogues", "dress shoes"] },
+      { "family": "flats", "words": ["flats", "ballerinas"] },
+      { "family": "sandals", "words": ["sandals", "slides"] },
+      { "family": "mules", "words": ["mules"] },
+      { "family": "heels", "words": ["heel", "heels", "pumps", "stilettos"] }
+    ]
+  },
+  "silhouetteGroups": [
+    {
+      "group": "fit",
+      "values": [
+        { "value": "fitted", "words": ["slim", "skinny", "fitted"] },
+        { "value": "relaxed", "words": ["relaxed", "loose"] },
+        { "value": "oversized", "words": ["oversized"] }
+      ]
+    },
+    {
+      "group": "leg",
+      "values": [
+        { "value": "wide", "words": ["wideleg", "wide leg", "wide-leg", "palazzo", "palazzos"] },
+        { "value": "straight", "words": ["straight", "straightleg"] },
+        { "value": "flared", "words": ["flare", "flared", "flares", "bootcut"] },
+        { "value": "tapered", "words": ["tapered"] }
+      ]
+    },
+    {
+      "group": "neckline",
+      "values": [
+        { "value": "crew", "words": ["crewneck", "crew neck", "crew-neck", "roundneck", "round neck", "round-neck"] },
+        { "value": "vneck", "words": ["vneck", "v neck", "v-neck"] },
+        { "value": "turtleneck", "words": ["turtleneck", "turtle neck", "turtle-neck", "rollneck", "roll neck", "roll-neck"] }
+      ]
+    },
+    {
+      "group": "closure",
+      "values": [
+        { "value": "single", "words": ["singlebreasted", "single breasted", "single-breasted"] },
+        { "value": "double", "words": ["doublebreasted", "double breasted", "double-breasted"] }
+      ]
+    }
+  ]
+}

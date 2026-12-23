@@ -147,17 +147,29 @@ aesthetic preference are listed when absent, never defaulted.
 |---|---|
 | Confirmed leanings | `inferredOpportunities`, marked "Learned taste (confirmed, N picks)"; they steer the best bet only |
 | Tentative leanings | A hint for the exploration look only |
-| Passes | A soft avoid for every look. Never `hardConstraints` or a constraint code |
-| `unknownAxes` | `unknowns`; exploration varies the first garment axis listed |
+| Passes | A soft avoid for every look, used only when a constraint needs it. Never `hardConstraints` or a constraint code |
+| `unknownAxes` | `unknowns`; exploration varies exactly one, the first in contract order |
 
-- **What wins over a leaning.** Stated preferences, the weather and
-  `minor_safe` always win. A learned palette yields to a stated avoided or
-  preferred color. A learned shape yields to a contradicting stated fit. A
-  learned pass on a stated color or fit is dropped. For someone who may be
-  under 18, a `bodysuit` leaning is set aside. That list is an editorial
-  assumption, waiting on the owner's confirmation.
+- **Learned taste always loses.** Stated preferences, the weather, the
+  occasion's formality and `minor_safe` win.
+  - **Weather and formality:** a leaning is set aside when every garment that
+    could follow it conflicts with the request. Learned sandals lose to
+    Seattle's rain, joggers to a professional work day, a parka to Dubai's heat.
+  - **Stated fit:** a learned shape yields to a contradicting stated fit. A
+    learned pass on the stated fit is dropped.
+  - **Under 18:** a `bodysuit` leaning is set aside. That list is an editorial
+    assumption, waiting on the owner's confirmation.
+- **One definition of a conflict:** `garmentConflicts`
+  (`src/engine/taste-signals.ts`). The planner, the template writer and the
+  diagnostics share it.
+  - To be picked *because of* taste, a garment must cover the target formality
+    and the exact climate.
+  - To stand in for a passed garment, it needs only the writer's usual bar: the
+    formality band, and at most one climate band away.
 - **Visible in the response.** What was set aside, and why, is in
-  `signals.taste.overridden` and in an opportunities line.
+  `signals.taste.overridden` and in an opportunities line. What the finished
+  looks did with each leaning is in `diagnostics.tasteApplied`
+  (`docs/OUTFIT_COMPOSITION.md` §4).
 - **Cold requests.** A request without taste, or with an empty cold-start
   profile, is interpreted byte-for-byte as before. Only the fingerprint tells
   a cold-start profile apart.
@@ -258,15 +270,18 @@ knowledge change), not special cases in code. Phase 4 curation and Phase 6
 evaluation should judge whether this matters to people.
 
 **Learned taste in selection (S2).**
-- **Best bet.** When no aesthetic is stated, each confirmed garment leaning
-  the aesthetic's vocabulary can honor adds `TASTE_LEANING_BONUS` (0.03,
-  counting at most three leanings) to the best-bet ranking. It settles close
-  calls between suitable directions and never makes an unsuitable one
-  eligible. The assignment's reason names the leanings it can follow.
-- **Adjacent and exploration** are chosen as before. When taste changes the
-  best bet, the context's strongest direction usually becomes the adjacent
-  look (Chicago's windy hangout: rugged utility moves from best bet to
-  adjacent).
+- **Best bet.** When no aesthetic is stated, each confirmed leaning that one of
+  the aesthetic's garments can follow without conflicting with the request adds
+  `TASTE_LEANING_BONUS` (0.03, counting at most three leanings) to the best-bet
+  ranking. It settles close calls between suitable directions and never makes an
+  unsuitable one eligible. The assignment's reason names the leanings it can
+  follow.
+- **Adjacent** keeps the context's own direction. When taste moves the best bet,
+  the direction the context alone would have chosen becomes the adjacent look, as
+  long as it is at least `ADJACENT_MIN_DISTANCE` away. So taste adds a direction
+  and never hides the strongest one. With the `lean` fixture this happens in 4 of
+  the 20 benchmark scenarios. When the best bet doesn't move, adjacent and
+  exploration are chosen as before.
 - **Not used here:** tentative leanings, passes and unknown axes don't affect
   selection.
 

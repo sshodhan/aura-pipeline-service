@@ -1,22 +1,29 @@
 /**
- * TasteProfile v1 (Phase 5, taste loop S1): the service's mirror of the app's draft contract
+ * TasteProfile v1, contract `taste-1` (Phase 5, taste loop S1): the service's mirror of the app's draft
  *
  * The app learns a person's taste on the device and owns this contract. The
  * service mirrors it with this schema and JSON fixtures (tests/fixtures/taste/),
  * never by importing app code (docs/TASTE_PROFILE_CONTRACT.md). Every value is a
  * closed enum, so a profile carries no free text: it can't smuggle instructions
  * to a model, and it names garments only by the app's own families and shapes.
+ * Those come from the versioned classifier data (data/garment-families-1.json),
+ * so the contract and the classifier can't list different values.
  *
- * Status: DRAFT until the app's phase B freezes the schema. The `palette` axis is
- * provisional until the app's decision 4.
+ * Status: DRAFT until the app freezes the contract. There is no palette axis yet;
+ * it waits on the app's decision.
  *
  * Pure and key-free.
  */
 
+import { createHash } from "node:crypto";
+
 import { z } from "zod";
 
+import GARMENT_FAMILIES from "./data/garment-families-1.json";
+
+export const TASTE_CONTRACT_ID = "taste-1" as const;
 export const TASTE_PROFILE_VERSION = 1 as const;
-/** "draft" until the app's phase B freezes the contract; then the fixtures are updated and this is dropped. */
+/** "draft" until the app freezes the contract; then the fixtures are updated and this is dropped. */
 export const TASTE_CONTRACT_STATUS = "draft" as const;
 
 /** The app's four garment fields (its consumer slots). */
@@ -26,27 +33,15 @@ export type TasteField = (typeof TASTE_FIELDS)[number];
 /** Any field's family or silhouette may be unspecified. */
 export const UNSPECIFIED = "unspecified" as const;
 
-/** The app's garment families per field, as of its 2026-12-21 draft. */
-export const FAMILIES = {
-  baseLayer: ["dress", "bodysuit", "hoodie", "sweatshirt", "polo", "tee", "cardigan", "vest", "shirt", "tank", "knit", "top"],
-  lowerBody: ["shorts", "skirt", "leggings", "joggers", "jeans", "chinos", "trousers", "dress", "jumpsuit"],
-  outerwear: ["bolero", "blazer", "cardigan", "overshirt", "hoodie", "vest", "bomber", "trench", "parka", "puffer", "coat", "jacket", "knit"],
-  footwear: ["slingbacks", "mary-janes", "sneakers", "boots", "loafers", "lace-ups", "flats", "sandals", "mules", "heels"],
-} as const satisfies Record<TasteField, readonly string[]>;
+/** The app's garment families per field, in classifier order. */
+export const FAMILIES = Object.fromEntries(
+  TASTE_FIELDS.map((field) => [field, GARMENT_FAMILIES.families[field].map((f) => f.family)])
+) as unknown as Record<TasteField, readonly string[]>;
 
-/** The app's silhouettes, shared by every field. */
-export const SILHOUETTES = ["fitted", "relaxed", "oversized", "wide", "straight", "flared", "tapered", "crew", "vneck", "turtleneck", "single", "double"] as const;
+/** The app's silhouettes, shared by every field, in group order (fit, leg, neckline, closure). */
+export const SILHOUETTES: readonly string[] = GARMENT_FAMILIES.silhouetteGroups.flatMap((g) => g.values.map((v) => v.value));
 
-/**
- * PROVISIONAL palette values, until the app's decision 4. Basic color words the
- * engine's color handling already knows (src/engine/colors.ts), so a stated
- * avoided color can be compared with a learned palette leaning.
- */
-export const PALETTE_VALUES = [
-  "black", "white", "grey", "charcoal", "navy", "blue", "green", "olive", "brown", "camel",
-  "beige", "cream", "red", "burgundy", "pink", "purple", "yellow", "orange", "rust",
-] as const;
-
+/** Contract order. Where order matters (which unknown axis to vary), this one decides, not the request's. */
 export const TASTE_AXES = [
   "baseLayer.family",
   "baseLayer.silhouette",
@@ -56,28 +51,21 @@ export const TASTE_AXES = [
   "outerwear.silhouette",
   "footwear.family",
   "footwear.silhouette",
-  "palette",
 ] as const;
 export type TasteAxis = (typeof TASTE_AXES)[number];
 
-/** Axes whose name or values may still change with the app's decisions. */
-export const PROVISIONAL_AXES: readonly TasteAxis[] = ["palette"];
+/** The field an axis describes. */
+export const axisField = (axis: TasteAxis): TasteField => axis.split(".")[0] as TasteField;
 
 /** The closed set of values an axis accepts, `unspecified` included. */
 export function axisValues(axis: TasteAxis): readonly string[] {
-  if (axis === "palette") return [...PALETTE_VALUES, UNSPECIFIED];
-  const [field, kind] = axis.split(".") as [TasteField, "family" | "silhouette"];
-  return [...(kind === "family" ? FAMILIES[field] : SILHOUETTES), UNSPECIFIED];
-}
-
-/** The field an axis describes, or null for palette (which spans the outfit). */
-export function axisField(axis: TasteAxis): TasteField | null {
-  return axis === "palette" ? null : (axis.split(".")[0] as TasteField);
+  return [...(axis.endsWith(".family") ? FAMILIES[axisField(axis)] : SILHOUETTES), UNSPECIFIED];
 }
 
 export const MAX_LEANINGS = 6;
 export const MAX_PASSES = 6;
 export const MAX_UNKNOWN_AXES = 4;
+export const MAX_VALUE_LENGTH = 40;
 
 // Messages never quote the rejected value: request text is untrusted and errors are returned to the caller.
 const axisSchema = z.enum(TASTE_AXES, { errorMap: () => ({ message: "not a known taste axis" }) });
@@ -86,7 +74,7 @@ const isoDateTime = z.string().datetime({ offset: true, message: "not an ISO 860
 export const tasteLeaningSchema = z
   .object({
     axis: axisSchema,
-    value: z.string().min(1).max(20),
+    value: z.string().min(1).max(MAX_VALUE_LENGTH),
     strength: z.enum(["tentative", "confirmed"], { errorMap: () => ({ message: "must be tentative or confirmed" }) }),
     evidence: z.number().int().min(1),
     lastSeen: isoDateTime,
@@ -98,6 +86,8 @@ export const tasteLeaningSchema = z
     }
   });
 export type TasteLeaning = z.infer<typeof tasteLeaningSchema>;
+
+const leaningKey = (l: Pick<TasteLeaning, "axis" | "value">) => `${l.axis}=${l.value}`;
 
 export const tasteProfileSchema = z
   .object({
@@ -111,20 +101,19 @@ export const tasteProfileSchema = z
   .strict()
   .superRefine((t, ctx) => {
     const issue = (path: (string | number)[], message: string) => ctx.addIssue({ code: z.ZodIssueCode.custom, path, message });
-    const key = (l: TasteLeaning) => `${l.axis}=${l.value}`;
     const check = (list: TasteLeaning[], name: "leanings" | "passes") => {
       const seen = new Set<string>();
       list.forEach((l, i) => {
-        if (seen.has(key(l))) issue([name, i], "repeats an axis and value already listed");
-        seen.add(key(l));
+        if (seen.has(leaningKey(l))) issue([name, i], "repeats an axis and value already listed");
+        seen.add(leaningKey(l));
         if (l.evidence > t.evidenceCount) issue([name, i, "evidence"], "exceeds the profile's evidenceCount");
       });
     };
     check(t.leanings, "leanings");
     check(t.passes, "passes");
-    const leaned = new Set(t.leanings.map(key));
+    const leaned = new Set(t.leanings.map(leaningKey));
     t.passes.forEach((p, i) => {
-      if (leaned.has(key(p))) issue(["passes", i], "is also a leaning: an axis and value can't be both chosen and ruled out");
+      if (leaned.has(leaningKey(p))) issue(["passes", i], "is also a leaning: an axis and value can't be both chosen and ruled out");
     });
     const withEvidence = new Set([...t.leanings, ...t.passes].map((l) => l.axis));
     const unknown = new Set<string>();
@@ -135,3 +124,24 @@ export const tasteProfileSchema = z
     });
   });
 export type TasteProfile = z.infer<typeof tasteProfileSchema>;
+
+/** Contract order for leanings and passes: by axis, then value. */
+export const compareLeanings = (a: Pick<TasteLeaning, "axis" | "value">, b: Pick<TasteLeaning, "axis" | "value">): number =>
+  TASTE_AXES.indexOf(a.axis) - TASTE_AXES.indexOf(b.axis) || (a.value < b.value ? -1 : a.value > b.value ? 1 : 0);
+
+/**
+ * Stable identity of a profile's contents: the same leanings, passes and axes in any order hash the same.
+ * Everything is covered, timestamps included, so a re-synced profile is a new identity.
+ */
+export function tasteHash(t: TasteProfile): string {
+  const leaning = (l: TasteLeaning) => [l.axis, l.value, l.strength, l.evidence, l.lastSeen];
+  const canonical = [
+    t.version,
+    t.updatedAt,
+    [...t.leanings].sort(compareLeanings).map(leaning),
+    [...t.passes].sort(compareLeanings).map(leaning),
+    [...t.unknownAxes].sort((a, b) => TASTE_AXES.indexOf(a) - TASTE_AXES.indexOf(b)),
+    t.evidenceCount,
+  ];
+  return createHash("sha256").update(JSON.stringify(canonical)).digest("hex").slice(0, 16);
+}

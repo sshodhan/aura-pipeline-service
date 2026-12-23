@@ -1,15 +1,15 @@
 {
-  "name": "confirmed",
-  "description": "Confirmed leanings toward trench coats, wide trousers and loafers; a tentative knit; a pass on sneakers; nothing known about base-layer shape.",
+  "name": "lean",
+  "description": "The S4 lean profile, sent with all six app scenarios: confirmed trousers and wide shapes, a tentative trench, a pass on heels, and no evidence yet on base-layer family or outerwear shape.",
   "taste": {
     "version": 1,
     "updatedAt": "2026-12-20T18:00:00Z",
     "leanings": [
       {
-        "axis": "outerwear.family",
-        "value": "trench",
+        "axis": "lowerBody.family",
+        "value": "trousers",
         "strength": "confirmed",
-        "evidence": 5,
+        "evidence": 4,
         "lastSeen": "2026-12-20T18:00:00Z"
       },
       {
@@ -20,15 +20,8 @@
         "lastSeen": "2026-12-20T18:00:00Z"
       },
       {
-        "axis": "footwear.family",
-        "value": "loafers",
-        "strength": "confirmed",
-        "evidence": 6,
-        "lastSeen": "2026-12-20T18:00:00Z"
-      },
-      {
-        "axis": "baseLayer.family",
-        "value": "knit",
+        "axis": "outerwear.family",
+        "value": "trench",
         "strength": "tentative",
         "evidence": 2,
         "lastSeen": "2026-12-20T18:00:00Z"
@@ -37,15 +30,16 @@
     "passes": [
       {
         "axis": "footwear.family",
-        "value": "sneakers",
+        "value": "heels",
         "strength": "confirmed",
         "evidence": 3,
         "lastSeen": "2026-12-20T18:00:00Z"
       }
     ],
     "unknownAxes": [
-      "baseLayer.silhouette"
+      "baseLayer.family",
+      "outerwear.silhouette"
     ],
-    "evidenceCount": 14
+    "evidenceCount": 13
   }
 }

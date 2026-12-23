@@ -1,0 +1,238 @@
+import { describe, expect, it } from "vitest";
+
+import GARMENT_FAMILIES from "../../src/engine/data/garment-families-1.json";
+import { FAMILIES, SILHOUETTES, TASTE_CONTRACT_ID, UNSPECIFIED, type TasteField } from "../../src/engine/taste";
+import { vocabulary } from "../../src/engine/taste-signals";
+import {
+  GARMENT_FAMILIES_ID,
+  classifyFamily,
+  classifySilhouettes,
+  consumerSlots,
+  fieldOf,
+  garmentAxisValue,
+  hasTrait,
+  outfitAxisValue,
+  outfitHas,
+  traitsOf,
+  type GarmentLike,
+} from "../../src/engine/traits";
+import { store } from "./engine-helpers";
+
+// Phase 5, taste loop S1: garment-families-1 mirrors the app's classifier (docs/TASTE_PROFILE_CONTRACT.md).
+// The expected families are written out by hand, so a changed word list fails here instead of agreeing with itself.
+
+const FAMILY_CASES: Record<TasteField, [text: string, family: string][]> = {
+  baseLayer: [
+    ["Black slip dress", "dress"],
+    ["White dress shirt", "shirt"],
+    ["White dress-shirt", "shirt"],
+    ["Black bodysuit", "bodysuit"],
+    ["Ribbed body suit", "bodysuit"],
+    ["Grey zip hoodie", "hoodie"],
+    ["Grey hooded sweatshirt", "hoodie"],
+    ["Navy sweatshirt", "sweatshirt"],
+    ["Knit polo", "polo"],
+    ["White t-shirt", "tee"],
+    ["White T shirt", "tee"],
+    ["Boxy cotton tee", "tee"],
+    ["Merino cardigan", "cardigan"],
+    ["Knit vest", "vest"],
+    ["Linen waistcoat", "vest"],
+    ["Oxford cotton shirt", "shirt"],
+    ["Silk blouse", "shirt"],
+    ["Chambray button-down", "shirt"],
+    ["Poplin button up", "shirt"],
+    ["Ribbed tank", "tank"],
+    ["Silk camisole", "tank"],
+    ["Lace cami", "tank"],
+    ["Merino crewneck sweater", "knit"],
+    ["Wool jumper", "knit"],
+    ["Cashmere pullover", "knit"],
+    ["Fine merino turtleneck", "knit"],
+    ["Black roll-neck", "knit"],
+    ["Fine knit", "knit"],
+    ["Satin top", "top"],
+  ],
+  lowerBody: [
+    ["Linen shorts", "shorts"],
+    ["Pleated midi skirt", "skirt"],
+    ["Black leggings", "leggings"],
+    ["Running tights", "leggings"],
+    ["Cotton joggers", "joggers"],
+    ["Grey sweatpants", "joggers"],
+    ["Knit track pants", "joggers"],
+    ["Dark straight jeans", "jeans"],
+    ["Cotton chinos", "chinos"],
+    ["Wide-leg wool trousers", "trousers"],
+    ["Cream wide-leg pants", "trousers"],
+    ["Wool slacks", "trousers"],
+    ["Linen culottes", "trousers"],
+    ["Silk palazzos", "trousers"],
+    ["Knit dress", "dress"],
+    ["Utility jumpsuit", "jumpsuit"],
+    ["Denim overalls", "jumpsuit"],
+    ["Canvas dungarees", "jumpsuit"],
+  ],
+  outerwear: [
+    ["Cropped bolero", "bolero"],
+    ["Linen-silk blazer", "blazer"],
+    ["Navy suit jacket", "blazer"],
+    ["Chunky cardigan", "cardigan"],
+    ["Flannel overshirt", "overshirt"],
+    ["Wool shacket", "overshirt"],
+    ["Zip hoodie", "hoodie"],
+    ["Quilted vest", "vest"],
+    ["Down gilet", "vest"],
+    ["Nylon bomber jacket", "bomber"],
+    ["Cotton gabardine trench coat", "trench"],
+    ["Hooded parka", "parka"],
+    ["Hooded puffer jacket", "puffer"],
+    ["Light down jacket", "puffer"],
+    ["Camel wool coat", "coat"],
+    ["Wool overcoat", "coat"],
+    ["Navy peacoat", "coat"],
+    ["Waxed field jacket", "jacket"],
+    ["Technical shell", "jacket"],
+    ["Nylon windbreaker", "jacket"],
+    ["Merino v-neck sweater", "knit"],
+  ],
+  footwear: [
+    ["Leather slingbacks", "slingbacks"],
+    ["Black sling-back heels", "slingbacks"],
+    ["Patent Mary Janes", "mary-janes"],
+    ["Velvet mary-jane flats", "mary-janes"],
+    ["Clean leather sneakers", "sneakers"],
+    ["White trainers", "sneakers"],
+    ["Knit running shoes", "sneakers"],
+    ["Athletic shoes", "sneakers"],
+    ["Chelsea boots", "boots"],
+    ["Suede loafers", "loafers"],
+    ["Suede moccasins", "loafers"],
+    ["Leather oxfords", "lace-ups"],
+    ["Suede derbies", "lace-ups"],
+    ["Leather brogues", "lace-ups"],
+    ["Black dress shoes", "lace-ups"],
+    ["Ballet flats", "flats"],
+    ["Satin ballerinas", "flats"],
+    ["Leather sandals", "sandals"],
+    ["Rubber slides", "sandals"],
+    ["Suede mules", "mules"],
+    ["Block heels", "heels"],
+    ["Kitten heel", "heels"],
+    ["Black pumps", "heels"],
+    ["Satin stilettos", "heels"],
+  ],
+};
+
+const SILHOUETTE_CASES: [text: string, silhouettes: string[]][] = [
+  ["Slim cotton shirt", ["fitted"]],
+  ["Skinny jeans", ["fitted"]],
+  ["Fitted tee", ["fitted"]],
+  ["Relaxed linen shirt", ["relaxed"]],
+  ["Loose knit", ["relaxed"]],
+  ["Oversized hoodie", ["oversized"]],
+  ["Wide-leg trousers", ["wide"]],
+  ["Wide leg pants", ["wide"]],
+  ["Silk palazzo pants", ["wide"]],
+  ["Straight jeans", ["straight"]],
+  ["Straight-leg chinos", ["straight"]],
+  ["Flared jeans", ["flared"]],
+  ["Bootcut denim jeans", ["flared"]],
+  ["Tapered joggers", ["tapered"]],
+  ["Crewneck sweater", ["crew"]],
+  ["Crew-neck tee", ["crew"]],
+  ["Round neck top", ["crew"]],
+  ["Merino v-neck sweater", ["vneck"]],
+  ["Fine merino turtleneck", ["turtleneck"]],
+  ["Black roll neck", ["turtleneck"]],
+  ["Single-breasted blazer", ["single"]],
+  ["Double breasted coat", ["double"]],
+  ["Boxy cotton shirt", []],
+  ["Wide belt", []],
+];
+
+describe("garment-families-1: families (table-driven, every family)", () => {
+  for (const [field, cases] of Object.entries(FAMILY_CASES) as [TasteField, [string, string][]][]) {
+    it.each(cases)(`${field}: %s → %s`, (text, family) => expect(classifyFamily(text, field)).toBe(family));
+  }
+
+  it("covers every family the contract lists", () => {
+    for (const field of Object.keys(FAMILIES) as TasteField[]) {
+      expect(new Set(FAMILY_CASES[field].map(([, f]) => f)), field).toEqual(new Set(FAMILIES[field]));
+    }
+  });
+
+  it("matches whole words only, in any case", () => {
+    expect(classifyFamily("SUEDE LOAFERS", "footwear")).toBe("loafers");
+    expect(classifyFamily("steel-toe shoe", "footwear")).toBe(UNSPECIFIED);
+    expect(classifyFamily("teeth-print", "baseLayer")).toBe(UNSPECIFIED);
+    expect(classifyFamily("stopwatch", "baseLayer")).toBe(UNSPECIFIED);
+  });
+
+  it("leaves anything the app doesn't name unspecified, instead of guessing", () => {
+    for (const [text, field] of [["Canvas high-tops", "footwear"], ["Leather derby shoes", "footwear"], ["Cotton mac", "outerwear"], ["Cotton henley", "baseLayer"], ["", "lowerBody"]] as const) {
+      expect(classifyFamily(text, field), text).toBe(UNSPECIFIED);
+    }
+  });
+});
+
+describe("garment-families-1: silhouettes (table-driven, every value)", () => {
+  it.each(SILHOUETTE_CASES)("%s → %j", (text, silhouettes) => expect(classifySilhouettes(text)).toEqual(silhouettes));
+
+  it("covers every silhouette the contract lists", () => {
+    expect(new Set(SILHOUETTE_CASES.flatMap(([, s]) => s))).toEqual(new Set(SILHOUETTES));
+  });
+
+  it("gives at most one value per group, and one from each group that matches", () => {
+    expect(classifySilhouettes("Slim relaxed straight tapered crewneck v-neck double-breasted")).toEqual(["fitted", "straight", "crew", "double"]);
+  });
+});
+
+describe("garment-families-1: the data file", () => {
+  it("is versioned, draft and tied to the taste contract", () => {
+    expect(GARMENT_FAMILIES_ID).toBe("garment-families-1");
+    expect(GARMENT_FAMILIES).toMatchObject({ status: "draft", contract: TASTE_CONTRACT_ID });
+  });
+});
+
+describe("service garments in the app's terms", () => {
+  const g = (category: GarmentLike["category"], type: string, extra: Partial<GarmentLike> = {}): GarmentLike => ({ category, type, ...extra });
+
+  it("maps each category and layer to the app's field; accessories fill none", () => {
+    expect(fieldOf(g("top", "tee", { layer: "base" }))).toBe("baseLayer");
+    expect(fieldOf(g("top", "sweater", { layer: "mid" }))).toBe("outerwear");
+    expect(fieldOf(g("dress", "knit dress"))).toBe("baseLayer");
+    expect(fieldOf(g("bottom", "jeans"))).toBe("lowerBody");
+    expect(fieldOf(g("outerwear", "coat", { layer: "outer" }))).toBe("outerwear");
+    expect(fieldOf(g("footwear", "boots"))).toBe("footwear");
+    expect(fieldOf(g("accessory", "wool scarf"))).toBeNull();
+  });
+
+  it("reads the fit and silhouette fields along with the type", () => {
+    const trousers = g("bottom", "wool trousers", { fit: "relaxed", silhouette: "wide-leg" });
+    expect(traitsOf(trousers, "lowerBody")).toEqual({ family: "trousers", silhouettes: ["relaxed", "wide"] });
+    expect(garmentAxisValue(trousers, "lowerBody.silhouette")).toBe("relaxed+wide");
+    expect(hasTrait(trousers, "lowerBody.silhouette", "wide")).toBe(true);
+    expect(hasTrait(trousers, "lowerBody.silhouette", UNSPECIFIED)).toBe(false);
+    expect(hasTrait(trousers, "footwear.family", "trousers")).toBe(false);
+  });
+
+  it("fills the lower body with a dress when there is no bottom, and outerwear with the mid layer when there is no outer one", () => {
+    const dress = [g("dress", "knit dress"), g("outerwear", "cardigan", { layer: "mid" }), g("footwear", "boots")];
+    expect(consumerSlots(dress).lowerBody?.type).toBe("knit dress");
+    expect(outfitHas(dress, "lowerBody.family", "dress")).toBe(true);
+    expect(outfitAxisValue(dress, "outerwear.family")).toBe("cardigan");
+    const layered = [...dress, g("outerwear", "wool coat", { layer: "outer" })];
+    expect(outfitAxisValue(layered, "outerwear.family")).toBe("coat");
+    expect(outfitAxisValue([g("bottom", "jeans")], "footwear.family")).toBeNull();
+  });
+
+  it("measures the vocabulary the app's words can't name (a contract question, not a code gap)", () => {
+    const unspecified = vocabulary(store)
+      .filter((x) => fieldOf(x) && traitsOf(x, fieldOf(x)!).family === UNSPECIFIED)
+      .map((x) => x.type);
+    expect(unspecified).toHaveLength(17);
+    expect(unspecified).toEqual(expect.arrayContaining(["leather derby shoes", "canvas high-tops", "cashmere crewneck", "water-repellent cotton mac"]));
+    expect(unspecified.filter((t) => /jeans|trousers|chinos|shorts/.test(t))).toEqual([]);
+  });
+});

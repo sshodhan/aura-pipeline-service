@@ -5,22 +5,20 @@ import type { RecommendationCollection } from "../../src/engine/outfit-types";
 import { recommend } from "../../src/engine/recommend";
 import { TemplateOutfitWriter } from "../../src/engine/outfit-writer";
 import { TemplateConceptWriter } from "../../src/engine/writer";
-import { outfitAxisValues } from "../../src/engine/traits";
+import { outfitAxisValue, outfitHas } from "../../src/engine/traits";
+import { loadAppScenarios } from "../../src/harness/app-scenarios";
 import { AS_OF, scenario, scenarios, store } from "./engine-helpers";
-import { TASTE_FIXTURES, leaning, profile, tasteFixture, withTaste } from "./taste-helpers";
+import { TASTE_FIXTURES, leaning, profile, withTaste } from "./taste-helpers";
 
 // Phase 5, taste loop S2 (docs/TASTE_LOOP_SERVICE_PLAN.md): what learned taste does to the outfits, with the
-// template writers. Stated preferences, the weather and minor_safe always win.
+// template writers. Stated preferences, weather, formality and minor_safe always win.
 
 const run = (context: RecommendationContext) =>
   recommend(context, store, { conceptWriter: new TemplateConceptWriter(), outfitWriter: new TemplateOutfitWriter(), asOf: AS_OF });
 const look = (c: RecommendationCollection, role: string) => c.recommendations.find((r) => r.role === role)!.outfit;
-const issueCodes = (c: RecommendationCollection) => [...(c.validation?.outfits.issues ?? []), ...(c.validation?.concepts.issues ?? [])].map((i) => i.code).sort();
-const confirmed = tasteFixture("confirmed").taste.leanings.filter((l) => l.strength === "confirmed");
-const followed = (c: RecommendationCollection) => {
-  const v = outfitAxisValues(look(c, "best_bet").garments);
-  return confirmed.filter((l) => v[l.axis] === l.value).length;
-};
+const issueCodes = (c: RecommendationCollection) => [...(c.validation.outfits?.issues ?? []), ...(c.validation.concepts?.issues ?? [])].map((i) => i.code).sort();
+const app = (id: string) => loadAppScenarios().find((s) => s.id === id)!.context;
+const outcomes = (c: RecommendationCollection) => Object.fromEntries((c.diagnostics.tasteApplied ?? []).map((e) => [`${e.kind}:${e.value}`, e.outcome]));
 
 describe("learned taste in the outfits (template writers)", () => {
   it("never breaks a hard promise: every scenario keeps its status and its validation with every taste fixture", async () => {
@@ -28,76 +26,89 @@ describe("learned taste in the outfits (template writers)", () => {
       const cold = await run(s.context);
       for (const name of TASTE_FIXTURES) {
         const warm = await run(withTaste(s.context, name));
-        // A fixture can add a stated avoid or a teen age range; those may add constraints, never relax one.
-        if (!tasteFixture(name).context) {
-          expect(warm.status, `${s.id} + ${name}`).toBe(cold.status);
-          expect(issueCodes(warm), `${s.id} + ${name}`).toEqual(issueCodes(cold));
-        } else {
-          expect(warm.validation?.outfits.passed, `${s.id} + ${name}`).toBe(true);
-        }
+        expect(warm.status, `${s.id} + ${name}`).toBe(cold.status);
+        expect(issueCodes(warm), `${s.id} + ${name}`).toEqual(issueCodes(cold));
       }
     }
   });
 
-  it("has the best bet follow more confirmed leanings than without taste, all three where its garments allow", async () => {
+  it("has the best bet honor confirmed leanings more often than without taste", async () => {
     let cold = 0;
     let warm = 0;
+    const honors = (c: RecommendationCollection) => [["lowerBody.family", "trousers"], ["lowerBody.silhouette", "wide"]].filter(([a, v]) => outfitHas(look(c, "best_bet").garments, a as never, v!)).length;
     for (const s of scenarios) {
-      cold += followed(await run(s.context));
-      warm += followed(await run(withTaste(s.context, "confirmed")));
+      cold += honors(await run(s.context));
+      warm += honors(await run(withTaste(s.context, "lean")));
     }
     expect(warm).toBeGreaterThan(cold);
-    expect(followed(await run(withTaste(scenario("paris-dinner-mild").context, "confirmed")))).toBe(3);
   });
 
-  it("treats a pass as a soft avoid: gone where there's a choice, kept where a constraint needs it", async () => {
-    const sneakers = (c: RecommendationCollection) =>
-      c.recommendations.filter((r) => outfitAxisValues(r.outfit.garments)["footwear.family"] === "sneakers").length;
-    expect(sneakers(await run(withTaste(scenario("paris-dinner-mild").context, "confirmed")))).toBe(0);
-    // Athletic activity needs running footwear, so the pass yields.
-    const active = await run(withTaste(scenario("seattle-active-cool").context, "confirmed"));
-    expect(active.status).toBe("ok");
-    expect(sneakers(active)).toBeGreaterThan(0);
+  it("treats a pass as a soft avoid: gone where another garment does the job, kept where a constraint needs it", async () => {
+    const passBoots = profile([], [leaning("footwear.family", "boots", "confirmed", 6)]);
+    const boots = (c: RecommendationCollection) => c.recommendations.filter((r) => outfitHas(r.outfit.garments, "footwear.family", "boots")).length;
+    const mild = app("paris-dinner");
+    expect(boots(await run(mild))).toBeGreaterThan(0);
+    const avoided = await run({ ...mild, taste: passBoots });
+    expect(boots(avoided)).toBe(0);
+    expect(outcomes(avoided)["pass:boots"]).toBe("honored");
+    // Snow needs boots, so the pass yields and the diagnostics say what beat it.
+    const snow = await run({ ...scenario("chicago-work-snow").context, taste: passBoots });
+    expect(snow.status).toBe("ok");
+    expect(boots(snow)).toBe(3);
+    expect(outcomes(snow)["pass:boots"]).toBe("overridden:snow_protection");
   });
 
-  it("varies the unknown axis in the exploration look more often than without taste", async () => {
-    const differs = (c: RecommendationCollection) =>
-      outfitAxisValues(look(c, "best_bet").garments)["lowerBody.silhouette"] !== outfitAxisValues(look(c, "exploration").garments)["lowerBody.silhouette"];
+  it("varies the one chosen unknown axis in the exploration look at least as often as without taste", async () => {
+    const axis = "lowerBody.silhouette" as const;
+    const differs = (c: RecommendationCollection) => outfitAxisValue(look(c, "best_bet").garments, axis) !== outfitAxisValue(look(c, "exploration").garments, axis);
     let cold = 0;
     let warm = 0;
     for (const s of scenarios) {
       if (differs(await run(s.context))) cold++;
-      if (differs(await run({ ...s.context, taste: profile([], [], ["lowerBody.silhouette"]) }))) warm++;
+      if (differs(await run({ ...s.context, taste: profile([], [], [axis]) }))) warm++;
     }
     expect(warm).toBeGreaterThan(cold);
   });
 
-  it("lets the weather win over a learned leaning: sandals in the rain stay off", async () => {
-    const c = await run({ ...scenario("seattle-errands-rain").context, taste: profile([leaning("footwear.family", "sandals", "confirmed", 6)]) });
-    expect(c.status).toBe("ok");
-    expect(c.validation?.outfits.passed).toBe(true);
-    for (const r of c.recommendations) expect(outfitAxisValues(r.outfit.garments)["footwear.family"], r.role).not.toBe("sandals");
-  });
-
-  it("lets a stated avoided color win over a learned palette: no black anywhere", async () => {
-    for (const s of scenarios) {
-      const c = await run(withTaste(s.context, "palette-avoid-conflict"));
-      for (const r of c.recommendations) for (const g of r.outfit.garments) expect(g.color.toLowerCase(), `${s.id} ${r.role}`).not.toContain("black");
+  it("reports every conflict and changes nothing when the request wins", async () => {
+    const cases = [
+      ["seattle-comfort", { "leaning:sandals": "overridden:rain_protection", "leaning:fitted": "overridden:stated_fit" }],
+      ["london-work", { "leaning:joggers": "overridden:formality" }],
+      ["dubai-hot-errands", { "leaning:parka": "overridden:breathable" }],
+    ] as const;
+    const garments = (c: RecommendationCollection) => c.recommendations.map((r) => [r.role, r.concept.aesthetic, r.outfit.garments.map((g) => [g.name, g.fit, g.why])]);
+    for (const [id, expected] of cases) {
+      const conflicted = await run(withTaste(app(id), `conflict-${id}`));
+      expect(outcomes(conflicted), id).toEqual(expected);
+      expect(garments(conflicted), id).toEqual(garments(await run(app(id))));
     }
   });
 
-  it("lets minor_safe win over a learned bodysuit leaning", async () => {
-    const c = await run(withTaste(scenario("austin-teen-hangout-hot").context, "teen"));
-    expect(c.status).toBe("ok");
-    expect(issueCodes(c)).not.toContain("minor_safety");
-    expect(c.interpreted?.signals.taste?.overridden.map((o) => o.reason)).toEqual(["minor_safe"]);
-    for (const r of c.recommendations) expect(outfitAxisValues(r.outfit.garments)["baseLayer.family"]).not.toBe("bodysuit");
+  it("reports a stated aesthetic that beat a learned shape, and a leaning nothing here can follow", async () => {
+    expect(outcomes(await run(withTaste(app("london-work"), "lean")))).toEqual({
+      "leaning:trousers": "honored",
+      "leaning:wide": "overridden:stated_aesthetic",
+      "leaning:trench": "honored",
+      "pass:heels": "honored",
+    });
+    expect(outcomes(await run(withTaste(app("dubai-hot-errands"), "lean")))["leaning:wide"]).toBe("not_applicable");
   });
 
-  it("says when a garment follows a learned leaning, in the garment's own why", async () => {
-    const best = look(await run(withTaste(scenario("paris-dinner-mild").context, "confirmed")), "best_bet");
-    const whys = best.garments.map((g) => g.why).join(" ");
-    expect(whys).toContain("It follows your 6 picks of loafers.");
-    expect(whys).toContain("It follows your 4 picks of wide shapes.");
+  it("lets minor_safe win over a learned bodysuit", async () => {
+    const c = await run({ ...scenario("austin-teen-hangout-hot").context, taste: profile([leaning("baseLayer.family", "bodysuit")]) });
+    expect(c.status).toBe("ok");
+    expect(issueCodes(c)).not.toContain("minor_safety");
+    expect(outcomes(c)["leaning:bodysuit"]).toBe("overridden:minor_safe");
+    for (const r of c.recommendations) expect(outfitHas(r.outfit.garments, "baseLayer.family", "bodysuit"), r.role).toBe(false);
+  });
+
+  it("cites only leanings that are in the request, in the garment's own why, and nothing on a cold request", async () => {
+    const warm = await run(withTaste(app("nyc-unknown-taste"), "lean"));
+    const whys = (c: RecommendationCollection, role: string) => look(c, role).garments.map((g) => g.why).join(" ");
+    expect(whys(warm, "best_bet")).toContain("It follows your 4 picks of trousers.");
+    for (const role of ["adjacent", "exploration"]) expect(whys(warm, role)).not.toContain("your 4 picks");
+    const cold = await run(app("nyc-unknown-taste"));
+    expect(whys(cold, "best_bet")).not.toMatch(/picks? of/);
+    expect(cold.diagnostics).not.toHaveProperty("tasteApplied");
   });
 });

@@ -13,6 +13,7 @@ import { z } from "zod";
 
 import { GARMENT_CATEGORIES, GARMENT_LAYERS } from "../knowledge/schema";
 import type { CollectionQuality, CurationDiagnostics, QualityAssessment } from "./curate";
+import type { TasteApplied } from "./taste-signals";
 import type { CollectionDiagnostics, CollectionValidation, ConceptRole, ConstraintCode, DirectionSelection, InterpretedContext, StyleConcept } from "./types";
 import { ROLES } from "./types";
 
@@ -201,5 +202,10 @@ export interface RecommendationCollection {
     curation: CurationDiagnostics | null;
     totalModelCalls: number;
     latencyMs: number;
+    /**
+     * Learned taste (Phase 5, taste loop S2): one entry per leaning and pass in the request, as `honored`,
+     * `overridden:<constraint or stated preference>`, `not_applicable` or `not_honored`. Absent on a cold request.
+     */
+    tasteApplied?: TasteApplied[];
   };
 }

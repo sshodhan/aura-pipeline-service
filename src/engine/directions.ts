@@ -19,7 +19,8 @@
 import { CLIMATE_BANDS, type AestheticProfile } from "../knowledge/schema";
 import type { KnowledgeStore } from "../knowledge/store";
 import type { TasteLeaning } from "./taste";
-import { axisValueOf } from "./traits";
+import { garmentConflict, type TasteContext } from "./taste-signals";
+import { hasTrait } from "./traits";
 import type { AestheticCandidate, ConceptRole, DirectionAssignment, DirectionSelection, InterpretedContext } from "./types";
 
 /** Adjacent must be at least this far (0–1) from the best bet. */
@@ -125,10 +126,10 @@ function scoreCandidate(p: Profiled, interpreted: InterpretedContext): Aesthetic
   return { aesthetic: p.aesthetic, evidenceId: p.evidenceId, title: p.title, eligible, formalityFits, climateFit: climate, fit, preferred, lifestyleMatch, reasons };
 }
 
-/** The confirmed garment leanings ("outerwear.family=trench") an aesthetic's garment vocabulary can honor. */
-function honorableLeanings(p: Profiled, confirmed: TasteLeaning[]): string[] {
+/** The confirmed leanings ("outerwear.family=trench") an aesthetic can honor with a garment that suits the request. */
+function honorableLeanings(p: Profiled, confirmed: TasteLeaning[], ctx: TasteContext): string[] {
   const garments = p.profile.garments ?? [];
-  return confirmed.filter((l) => l.axis !== "palette" && garments.some((g) => axisValueOf(g, l.axis) === l.value)).map((l) => `${l.axis}=${l.value}`);
+  return confirmed.filter((l) => garments.some((g) => hasTrait(g, l.axis, l.value) && garmentConflict(g, ctx) === null)).map((l) => `${l.axis}=${l.value}`);
 }
 
 export function selectDirections(interpreted: InterpretedContext, store: KnowledgeStore, asOf: string): DirectionSelection {
@@ -154,10 +155,15 @@ export function selectDirections(interpreted: InterpretedContext, store: Knowled
   const preferredPool = candidates.filter((c) => c.preferred && c.formalityFits);
   // Learned taste steers the best bet only when nothing was stated: a stated aesthetic always wins.
   const confirmed = preferredPool.length === 0 ? (interpreted.signals.taste?.confirmed ?? []) : [];
-  const honored = new Map(eligible.map((c) => [c.aesthetic, honorableLeanings(bySlug.get(c.aesthetic)!, confirmed)]));
-  const rankBest = (c: AestheticCandidate) => c.fit + 0.05 * versatility(c) + TASTE_LEANING_BONUS * Math.min(3, honored.get(c.aesthetic)?.length ?? 0);
-  const best = [...(preferredPool.length > 0 ? preferredPool : eligible)].sort((a, b) => rankBest(b) - rankBest(a))[0];
+  const tasteCtx: TasteContext = { signals: interpreted.signals, codes: new Set(interpreted.constraints.map((c) => c.code)) };
+  const honored = new Map(eligible.map((c) => [c.aesthetic, honorableLeanings(bySlug.get(c.aesthetic)!, confirmed, tasteCtx)]));
+  const rankContext = (c: AestheticCandidate) => c.fit + 0.05 * versatility(c);
+  const rankBest = (c: AestheticCandidate) => rankContext(c) + TASTE_LEANING_BONUS * Math.min(3, honored.get(c.aesthetic)?.length ?? 0);
+  const bestPool = preferredPool.length > 0 ? preferredPool : eligible;
+  const best = [...bestPool].sort((a, b) => rankBest(b) - rankBest(a))[0];
   const bestHonors = best ? (honored.get(best.aesthetic) ?? []) : [];
+  /** What the best bet would have been without learned taste. */
+  const contextBest = [...bestPool].sort((a, b) => rankContext(b) - rankContext(a))[0];
 
   for (const phrase of interpreted.signals.unmatchedPreferences) notes.push(`stated preference "${phrase}" matches no defined aesthetic`);
   for (const slug of interpreted.signals.preferredAesthetics) {
@@ -181,7 +187,10 @@ export function selectDirections(interpreted: InterpretedContext, store: Knowled
   // Beyond ADJACENT_MAX_DISTANCE a direction stops being approachable, so it is penalized (it suits exploration).
   const adjacentScore = (c: AestheticCandidate) =>
     c.fit + (c.preferred ? 0.25 : 0) + (c.lifestyleMatch ? 0.1 : 0) - Math.max(0, dist(c, best) - ADJACENT_MAX_DISTANCE);
-  let adjacentPool = rest.filter((c) => c.fit >= STRONG_FIT && dist(c, best) >= ADJACENT_MIN_DISTANCE);
+  // When learned taste moved the best bet, the context's own best stays in the collection as the adjacent look:
+  // taste adds a direction, it never hides the strongest one.
+  const keepsContext = contextBest !== undefined && contextBest !== best && dist(contextBest, best) >= ADJACENT_MIN_DISTANCE;
+  let adjacentPool = keepsContext ? [contextBest] : rest.filter((c) => c.fit >= STRONG_FIT && dist(c, best) >= ADJACENT_MIN_DISTANCE);
   const adjacentRelaxed = adjacentPool.length === 0;
   if (adjacentRelaxed) {
     adjacentPool = rest;
@@ -216,15 +225,21 @@ export function selectDirections(interpreted: InterpretedContext, store: Knowled
     fit: c.fit,
     reasons: [why, ...c.reasons],
   });
-  const bestWhy = best.preferred ? "the stated aesthetic preference that best fits the context" : "the strongest fit for the context";
+  const bestWhy = best.preferred
+    ? "the stated aesthetic preference that best fits the context"
+    : best === contextBest
+      ? "the strongest fit for the context"
+      : "a close fit for the context that learned taste favors";
   const assignments = [
     assign("best_bet", best, bestHonors.length > 0 ? `${bestWhy}; its garments can follow ${bestHonors.length} learned leaning(s): ${bestHonors.join(", ")}` : bestWhy),
     assign(
       "adjacent",
       adjacent,
-      adjacentRelaxed
-        ? `the best remaining fit (distance ${dist(adjacent, best)} from the best bet)`
-        : `a strong fit that differs measurably from the best bet (distance ${dist(adjacent, best)})`
+      keepsContext
+        ? `the context's own strongest direction, kept because learned taste moved the best bet (distance ${dist(adjacent, best)})`
+        : adjacentRelaxed
+          ? `the best remaining fit (distance ${dist(adjacent, best)} from the best bet)`
+          : `a strong fit that differs measurably from the best bet (distance ${dist(adjacent, best)})`
     ),
     assign(
       "exploration",

@@ -1,121 +1,83 @@
 /**
- * Garment traits in the app's terms (Phase 5, taste loop S2)
+ * Garment traits in the app's terms (Phase 5, taste loop S1)
  *
  * The service names garments in its own vocabulary ("cotton gabardine trench",
  * "rubber-soled leather derbies"). The app's taste profile speaks in its four
  * garment fields and their families and silhouettes (src/engine/taste.ts). This
  * module is the one translation between the two. The planner, the template
- * writer, the harness adapter and the taste evaluation all use it, so they
- * can't disagree about what a garment is.
+ * writer, the harness adapter and the taste report all use it, so they can't
+ * disagree about what a garment is.
  *
- * Classification is by ordered word patterns over the garment's type and fit:
- * the first match wins, and a garment no pattern matches is `unspecified`.
- * That's a deliberate gap, not a guess.
+ * The rules are versioned data, `garment-families-1`
+ * (data/garment-families-1.json), copied from the app's own classifier: whole
+ * words, the first family in order wins, at most one silhouette per group, and
+ * anything else is `unspecified`. That's a deliberate gap, not a guess.
  *
  * Pure and key-free.
  */
 
 import type { GARMENT_CATEGORIES, GARMENT_LAYERS } from "../knowledge/schema";
-import { SILHOUETTES, UNSPECIFIED, type TasteAxis, type TasteField } from "./taste";
+import GARMENT_FAMILIES from "./data/garment-families-1.json";
+import { UNSPECIFIED, axisField, type TasteAxis, type TasteField } from "./taste";
 
-/** The fields of a garment that classification reads: a vocabulary option or an outfit's garment. */
+export const GARMENT_FAMILIES_ID = GARMENT_FAMILIES.id;
+
 type GarmentCategory = (typeof GARMENT_CATEGORIES)[number];
 type GarmentLayer = (typeof GARMENT_LAYERS)[number];
 
+/** The fields of a garment that classification reads: a vocabulary option or an outfit's garment. */
 export interface GarmentLike {
   category: GarmentCategory;
   layer?: GarmentLayer | null;
   type: string;
+  name?: string;
   fit?: string;
+  silhouette?: string;
 }
 
 export interface GarmentTraits {
   family: string;
-  silhouette: string;
+  /** At most one per group, in group order; empty when nothing matches. */
+  silhouettes: string[];
 }
 
-type Pattern = [value: string, pattern: RegExp];
+const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+/** A whole word or phrase: no letter or digit directly before or after it (a hyphen or space is a boundary). */
+const wholeWord = (word: string) => new RegExp(`(?<![a-z0-9])${escape(word)}(?![a-z0-9])`);
+const anyOf = (words: string[]) => words.map(wholeWord);
 
-/** First match wins, so the more specific words come first ("bomber jacket" is a bomber, "chino shorts" are shorts). */
-const FAMILY_PATTERNS: Record<TasteField, Pattern[]> = {
-  baseLayer: [
-    ["dress", /\b(dress|gown)\b/],
-    ["bodysuit", /\bbodysuit\b/],
-    ["hoodie", /\bhoodie\b/],
-    ["sweatshirt", /\bsweatshirt\b/],
-    ["polo", /\bpolo\b/],
-    ["tee", /\b(tee|t-shirt|henley|long-sleeve)\b/],
-    ["cardigan", /\bcardigan\b/],
-    ["vest", /\b(vest|gilet)\b/],
-    ["shirt", /\b(shirt|blouse)\b/],
-    ["tank", /\b(tank|camisole|cami)\b/],
-    ["knit", /\b(knit|sweater|jumper|crewneck|turtleneck|roll-neck|merino|cashmere)\b/],
-    ["top", /\btop\b/],
-  ],
-  lowerBody: [
-    ["dress", /\b(dress|gown)\b/],
-    ["jumpsuit", /\b(jumpsuit|boilersuit)\b/],
-    ["shorts", /\bshorts\b/],
-    ["skirt", /\bskirt\b/],
-    ["leggings", /\b(leggings|tights)\b/],
-    ["joggers", /\b(joggers|track pants|sweatpants)\b/],
-    ["jeans", /\bjeans\b/],
-    ["chinos", /\bchinos?\b/],
-    ["trousers", /\b(trousers|pants|slacks)\b/],
-  ],
-  outerwear: [
-    ["bolero", /\bbolero\b/],
-    ["blazer", /\bblazer\b/],
-    ["cardigan", /\bcardigan\b/],
-    ["overshirt", /\b(overshirt|shacket)\b/],
-    ["hoodie", /\bhoodie\b/],
-    ["vest", /\b(vest|gilet)\b/],
-    ["bomber", /\bbomber\b/],
-    ["trench", /\b(trench|mac)\b/],
-    ["parka", /\bparka\b/],
-    ["puffer", /\bpuffer\b/],
-    ["coat", /\b(coat|overcoat|duster)\b/],
-    ["jacket", /\b(jacket|shell|anorak)\b/],
-    ["knit", /\b(knit|sweater|jumper|half-zip|zip-up)\b/],
-  ],
-  footwear: [
-    ["slingbacks", /\bslingbacks?\b/],
-    ["mary-janes", /\bmary[- ]janes?\b/],
-    ["boots", /\bboots?\b/],
-    ["sneakers", /\b(sneakers?|trainers|high-tops|running shoes|trail runners)\b/],
-    ["loafers", /\b(loafers?|boat shoes|deck shoes)\b/],
-    ["lace-ups", /\b(lace-ups?|derby|derbies|oxfords?|brogues?)\b/],
-    ["flats", /\b(flats|ballet|espadrilles)\b/],
-    ["sandals", /\b(sandals?|slides?)\b/],
-    ["mules", /\bmules?\b/],
-    ["heels", /\b(heels|pumps)\b/],
-  ],
-};
+const FAMILY_RULES = Object.fromEntries(
+  Object.entries(GARMENT_FAMILIES.families).map(([field, list]) => [
+    field,
+    list.map((f) => ({ family: f.family, words: anyOf(f.words), notWords: anyOf((f as { notWords?: string[] }).notWords ?? []) })),
+  ])
+) as Record<TasteField, { family: string; words: RegExp[]; notWords: RegExp[] }[]>;
 
-/** Shape words in the garment's type first (necklines, closures, leg shapes), then its fit. */
-const TYPE_SILHOUETTES: Pattern[] = [
-  ["turtleneck", /\b(turtleneck|roll-neck|mock-neck)\b/],
-  ["vneck", /\bv-neck\b/],
-  ["crew", /\b(crewneck|crew-neck)\b/],
-  ["double", /\bdouble-breasted\b/],
-  ["single", /\bsingle-breasted\b/],
-  ["wide", /\bwide(-leg)?\b/],
-  ["flared", /\bflared?\b/],
-  ["tapered", /\btapered\b/],
-  ["straight", /\bstraight\b/],
-  ["oversized", /\b(oversized|boxy)\b/],
-];
-const FIT_SILHOUETTES: Pattern[] = [
-  ["fitted", /\b(fitted|slim|tailored|close)\b/],
-  ["relaxed", /\b(relaxed|loose|flowing)\b/],
-  ["oversized", /\b(oversized|boxy)\b/],
-  ["wide", /\bwide\b/],
-  ["straight", /\bstraight\b/],
-  ["flared", /\b(flared|a-line)\b/],
-  ["tapered", /\btapered\b/],
-];
+const SILHOUETTE_GROUPS = GARMENT_FAMILIES.silhouetteGroups.map((g) => g.values.map((v) => ({ value: v.value, words: anyOf(v.words) })));
 
-const first = (patterns: Pattern[], text: string): string | null => patterns.find(([, p]) => p.test(text))?.[0] ?? null;
+/** The family a garment text names for `field`: the first in classifier order, else `unspecified`. */
+export function classifyFamily(text: string, field: TasteField): string {
+  const t = text.toLowerCase();
+  for (const rule of FAMILY_RULES[field]) {
+    const scoped = rule.notWords.reduce((s, p) => s.replace(new RegExp(p.source, "g"), " "), t);
+    if (rule.words.some((w) => w.test(scoped))) return rule.family;
+  }
+  return UNSPECIFIED;
+}
+
+/** The silhouettes a garment text names: at most one per group, in group order. */
+export function classifySilhouettes(text: string): string[] {
+  const t = text.toLowerCase();
+  return SILHOUETTE_GROUPS.flatMap((group) => {
+    const hit = group.find((v) => v.words.some((w) => w.test(t)));
+    return hit ? [hit.value] : [];
+  });
+}
+
+/** The text a service garment is classified from: its name (or type) with its fit and silhouette fields. */
+export function traitText(g: GarmentLike): string {
+  return [g.name ?? g.type, g.name ? g.type : "", g.fit ?? "", g.silhouette ?? ""].filter(Boolean).join(" ");
+}
 
 /** The app field a garment would fill on its own: base tops and dresses, bottoms, layers, footwear. Accessories fill none. */
 export function fieldOf(g: GarmentLike): TasteField | null {
@@ -127,21 +89,22 @@ export function fieldOf(g: GarmentLike): TasteField | null {
   return null;
 }
 
-/** A garment's family and silhouette as the app names them for `field`. */
+/** A garment's family and silhouettes as the app names them for `field`. */
 export function traitsOf(g: GarmentLike, field: TasteField): GarmentTraits {
-  const type = g.type.toLowerCase();
-  const family = first(FAMILY_PATTERNS[field], type) ?? UNSPECIFIED;
-  const silhouette = first(TYPE_SILHOUETTES, type) ?? first(FIT_SILHOUETTES, (g.fit ?? "").toLowerCase()) ?? UNSPECIFIED;
-  return { family, silhouette: (SILHOUETTES as readonly string[]).includes(silhouette) ? silhouette : UNSPECIFIED };
+  const text = traitText(g);
+  return { family: classifyFamily(text, field), silhouettes: classifySilhouettes(text) };
 }
 
-/** The value a garment has on a garment axis (`<field>.family` or `<field>.silhouette`), or null when it doesn't fill that field. */
-export function axisValueOf(g: GarmentLike, axis: TasteAxis): string | null {
-  if (axis === "palette") return null;
-  const [field, kind] = axis.split(".") as [TasteField, "family" | "silhouette"];
-  if (fieldOf(g) !== field && !(field === "lowerBody" && g.category === "dress")) return null;
+/** Whether a garment can fill the axis's field at all. A dress also fills the lower body. */
+const fills = (g: GarmentLike, field: TasteField) => fieldOf(g) === field || (field === "lowerBody" && g.category === "dress");
+
+/** Whether a garment that fills the axis's field has `value` on it. A dress also fills the lower body. */
+export function hasTrait(g: GarmentLike, axis: TasteAxis, value: string): boolean {
+  const field = axisField(axis);
+  if (!fills(g, field)) return false;
   const t = traitsOf(g, field);
-  return kind === "family" ? t.family : t.silhouette;
+  if (axis.endsWith(".family")) return t.family === value;
+  return value === UNSPECIFIED ? t.silhouettes.length === 0 : t.silhouettes.includes(value);
 }
 
 /**
@@ -159,13 +122,32 @@ export function consumerSlots<G extends GarmentLike>(garments: G[]): Partial<Rec
   return { ...(baseLayer && { baseLayer }), ...(lowerBody && { lowerBody }), ...(outerwear && { outerwear }), ...(footwear && { footwear }) };
 }
 
-/** An outfit's value on each garment axis, read from its consumer slots. Palette is not a garment axis. */
-export function outfitAxisValues(garments: GarmentLike[]): Partial<Record<TasteAxis, string>> {
-  const out: Partial<Record<TasteAxis, string>> = {};
-  for (const [field, g] of Object.entries(consumerSlots(garments)) as [TasteField, GarmentLike][]) {
-    const t = traitsOf(g, field);
-    out[`${field}.family` as TasteAxis] = t.family;
-    out[`${field}.silhouette` as TasteAxis] = t.silhouette;
-  }
-  return out;
+/** The traits of each of an outfit's consumer slots. */
+export function outfitTraits(garments: GarmentLike[]): Partial<Record<TasteField, GarmentTraits>> {
+  return Object.fromEntries(
+    Object.entries(consumerSlots(garments)).map(([field, g]) => [field, traitsOf(g, field as TasteField)])
+  ) as Partial<Record<TasteField, GarmentTraits>>;
+}
+
+/** Whether the garment in an outfit's slot for `axis` has `value` on it. */
+export function outfitHas(garments: GarmentLike[], axis: TasteAxis, value: string): boolean {
+  const t = outfitTraits(garments)[axisField(axis)];
+  if (!t) return false;
+  if (axis.endsWith(".family")) return t.family === value;
+  return value === UNSPECIFIED ? t.silhouettes.length === 0 : t.silhouettes.includes(value);
+}
+
+/** One comparable value for traits on an axis: the family, or the silhouettes joined ("relaxed+wide"). */
+const axisValue = (t: GarmentTraits, axis: TasteAxis): string => (axis.endsWith(".family") ? t.family : t.silhouettes.join("+") || UNSPECIFIED);
+
+/** A garment's value on an axis, or null when it can't fill that field. */
+export function garmentAxisValue(g: GarmentLike, axis: TasteAxis): string | null {
+  const field = axisField(axis);
+  return fills(g, field) ? axisValue(traitsOf(g, field), axis) : null;
+}
+
+/** An outfit's value on an axis, read from its consumer slot, or null when nothing fills it. */
+export function outfitAxisValue(garments: GarmentLike[], axis: TasteAxis): string | null {
+  const t = outfitTraits(garments)[axisField(axis)];
+  return t ? axisValue(t, axis) : null;
 }

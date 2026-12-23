@@ -26,6 +26,7 @@ import { buildWeatherAlternatives, weatherAdvice } from "./weather-alternatives"
 import { DEFAULT_MAX_MODEL_CALLS, evidenceForWriter, planStyleDirections } from "./plan";
 import { RECOMMEND_ENGINE_VERSION, RECOMMENDATION_SCHEMA_VERSION, type RecommendationCollection } from "./outfit-types";
 import type { OutfitWriter } from "./outfit-writer";
+import { tasteApplied, vocabulary } from "./taste-signals";
 import type { ConceptWriter } from "./writer";
 
 export interface RecommendOptions {
@@ -116,6 +117,13 @@ export async function recommend(input: unknown, store: KnowledgeStore, options: 
   const validation = curated?.validation ?? composed.validation;
   const unmet = validation.issues.map((i) => `${i.role ?? "collection"}: ${i.code}${i.constraint ? ` (${i.constraint})` : ""}: ${i.message}`);
   const weatherAlternatives = await buildWeatherAlternatives({ ...composeInput, outfits, validation, asOf, idPrefix: (plan.contextFingerprint ?? "request").slice(0, 8) });
+  // Learned taste, reported from the finished looks. Only when it was sent and there was something to act on.
+  const signals = plan.interpreted.signals;
+  const { taste } = parsed.context;
+  const applied =
+    taste && signals.taste
+      ? tasteApplied(taste, signals.taste, outfits, { signals, codes: new Set(plan.interpreted.constraints.map((c) => c.code)) }, vocabulary(store))
+      : null;
   return {
     ...base,
     status: !validation.passed ? "constraints_unmet" : plan.status === "fallback" || composed.fellBack ? "fallback" : "ok",
@@ -134,6 +142,7 @@ export async function recommend(input: unknown, store: KnowledgeStore, options: 
       curation: curated?.diagnostics ?? null,
       totalModelCalls: plan.diagnostics.modelCalls + composed.diagnostics.modelCalls + (curated?.diagnostics.modelCalls ?? 0),
       latencyMs: Date.now() - startedAt,
+      ...(applied ? { tasteApplied: applied } : {}),
     },
   };
 }

@@ -190,32 +190,43 @@ delimiter or an injected instruction inside a concept never escapes its
 block.
 
 **Learned taste in the template writer (Phase 5, taste loop S2).** Taste only
-reorders garments that already qualify: weather needs stay a hard filter, so a
-pass never removes the piece a constraint needs.
+reorders garments that already qualify, and only ones that suit the request on
+their own (`garmentConflict` in `src/engine/taste-signals.ts` finds nothing).
 - **Best bet:** each confirmed leaning a garment matches is +3
-  (`TASTE_LEANING_WEIGHT`, about one weather protection). The best bet's colors
-  follow a confirmed learned palette when no colors were stated.
-- **Exploration:** each tentative hint a garment matches is +2. A garment that
-  differs from the best bet on the varied unknown axis is +3
-  (`TASTE_VARY_WEIGHT`).
-- **Every look:** each pass a garment matches is −3. A passed color leaves the
-  palette when at least three colors remain.
+  (`TASTE_LEANING_WEIGHT`, about one weather protection).
+- **Exploration:** each tentative hint a garment matches is +2
+  (`TASTE_HINT_WEIGHT`). A garment that differs from the best bet on the one
+  varied unknown axis is +3 (`TASTE_VARY_WEIGHT`).
+- **Passes, in every look:** the garment is first chosen as usual. If it is
+  passed, a garment that gives the same needed protections replaces it, from the
+  same aesthetic first and then from the closest one. With no such garment, the
+  passed one stays, because the weather wins.
 - **Adjacent:** follows no leanings.
 - **Saying so:** a garment the best bet picked for a leaning says it in its own
-  `why` ("It follows your 6 picks of loafers").
+  `why` ("It follows your 4 picks of trousers"). Only leanings in the request
+  are cited.
+- **Colors:** taste doesn't touch the palette. The contract has no palette axis
+  yet.
 
-What a garment *is* in the app's terms (its field, family and silhouette) has
-one definition, `src/engine/traits.ts`. The writer, the planner, the harness
-adapter and the taste evaluation all use it. Every vocabulary garment
-classifies to a family. There's no ballet flat, heel or mule in the vocabulary,
-so leanings toward them can't be honored yet; that's a knowledge gap, not a
-code one.
+**Diagnostics.** With taste in the request, `diagnostics.tasteApplied` lists each
+leaning and pass with its outcome: `honored`, `overridden:<constraint or stated
+preference>`, `not_applicable` or `not_honored`
+(`docs/TASTE_PROFILE_CONTRACT.md`). It is read from the finished, curated looks,
+not from the writer's intentions, so it also holds for a model writer. A cold
+request has no such field.
 
-On the 20 benchmark scenarios with the `confirmed` fixture, the best bet
-follows 35 of the 60 possible confirmed leanings, against 17 without taste.
-Passed sneakers drop from 14 looks to 9. The rest are styles whose own
-footwear is all sneakers, or athletic activity that needs them. No scenario's
-status or validation changes.
+What a garment *is* in the app's terms (its field, family and silhouettes) has
+one definition, `src/engine/traits.ts`, on the versioned classifier
+`garment-families-1`. The writer, the planner, the harness adapter and the
+diagnostics all use it. 17 of the 161 vocabulary garments that fill one of the
+app's fields get no family, because the app's word lists don't name them. A
+leaning can't land on those (`docs/TASTE_PROFILE_CONTRACT.md`, "Known gap").
+
+On the 20 benchmark scenarios with the `lean` fixture, the best bet follows 32 of
+the 40 possible confirmed leanings, against 19 without taste. With a pass on
+boots alone, looks with boots drop from 25 of 60 to 6: the three looks in each of
+the two snow scenarios, reported as `overridden:snow_protection`. No scenario's
+status or validation changes with any of the five taste fixtures.
 
 ---
 

@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "london-work",
+  "title": "London work",
+  "source": "sshodhan/v0-aura-stylist-agent docs/evaluation/prompt-comparison-manifest.json, restated as RecommendationContext fields in the owner's taste-loop brief (2026-12-21)",
+  "context": {
+    "requestId": "london-work",
+    "city": "London, UK",
+    "occasion": "work",
+    "lifestyle": "professional",
+    "weather": {
+      "temperatureC": 13,
+      "condition": "Cloudy"
+    },
+    "demographics": {
+      "genderExpression": "female",
+      "ageRange": "46-55"
+    },
+    "preferences": {
+      "preferredAesthetics": [
+        "polished"
+      ]
+    }
+  }
+}
