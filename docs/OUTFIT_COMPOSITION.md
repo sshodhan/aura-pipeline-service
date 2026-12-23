@@ -214,8 +214,10 @@ their own (`garmentConflict` in `src/engine/taste-signals.ts` finds nothing).
 leaning and pass with its outcome: `honored`, `overridden:<constraint or stated
 preference>`, `not_applicable` or `not_honored`
 (`docs/TASTE_PROFILE_CONTRACT.md`). It is read from the finished, curated looks,
-not from the writer's intentions, so it also holds for a model writer. A cold
-request has no such field.
+not from the writer's intentions, so it also holds for a model writer. A reason
+is given only when the look agrees with it: a leaning the engine set aside is
+still `honored` when its look shows it anyway (BUG-20261223-fcf3). A cold request
+has no such field.
 
 What a garment *is* in the app's terms (its field, family and silhouettes) has
 one definition, `src/engine/traits.ts`, on the versioned classifier
@@ -248,7 +250,7 @@ The checks are deterministic and structural:
 | `generic_why` | Each garment's reason has at least 5 words and isn't carried by praise words |
 | `fit_not_honored` | A requested fit appears on a main garment |
 | `not_distinct_garments` | Every pair of outfits differs by garment type in at least **2 core slots** (top or dress, bottom, outer layer, footwear). This is the consumer Aisle gate's rule. |
-| `evidence_not_provided` / `unsupported_claim` / `minor_safety` | As in Phase 2: cited ids were provided; no city or trend claims without evidence; age-appropriate for minors |
+| `evidence_not_provided` / `unsupported_claim` / `minor_safety` | As in Phase 2: cited ids were provided; no city or trend claims without evidence; age-appropriate for minors, which includes no bodysuits (owner's decision, 2026-12-23) |
 | `outfit_schema` | Every outfit conforms to the published draft schema (lengths, enums, required fields). Model output is parsed against it already; this also covers template output, whose text is built from concept text and is held to the schema's limits |
 
 **Weather checks on a requested look are advice** (since 2026-11-28,

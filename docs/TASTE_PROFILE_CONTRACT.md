@@ -150,7 +150,7 @@ stateless and stores nothing.
 | Outcome | Meaning |
 |---|---|
 | `honored` | Its look carries it: the best bet for a confirmed leaning, exploration for a tentative one. For a pass, no look carries it |
-| `overridden:<reason>` | The request won. The reason is a constraint code (such as `rain_protection`), `formality`, `stated_fit`, `stated_aesthetic` or `minor_safe` |
+| `overridden:<reason>` | The request won, and the finished look agrees: a leaning's look doesn't show it, or a look carries the pass. A leaning the engine set aside is still `honored` when its look shows it anyway (BUG-20261223-fcf3). The reason is a constraint code (such as `rain_protection`), `formality`, `stated_fit`, `stated_aesthetic` or `minor_safe` |
 | `not_applicable` | Nothing beat the leaning, but its look doesn't show it: the chosen style has no such garment, it's under the outer layer, or the stated fit replaced its shape. Also any `unspecified` leaning or pass |
 | `not_honored` | Passes only: a look carries the passed garment although another garment would have done the same job. The brief's list doesn't have this one; the service adds it so a writer that ignores a pass isn't reported as following it |
 

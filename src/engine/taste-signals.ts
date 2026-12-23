@@ -26,6 +26,7 @@ import { GARMENT_PATTERNS as P, breathesInHeat, climateDistance, garmentIndex, g
 import { compareLeanings, namesATaste, TASTE_AXES, axisField, type TasteAxis, type TasteField, type TasteLeaning, type TasteProfile } from "./taste";
 import { consumerSlots, fieldOf, hasTrait, outfitHas, type GarmentLike } from "./traits";
 import type { ConceptRole, ConstraintCode, ContextSignals } from "./types";
+import { MINOR_UNSAFE } from "./validate";
 
 /** What beat a learned leaning or pass: a constraint, or something the person stated. */
 export type TasteReason = ConstraintCode | "stated_fit" | "stated_aesthetic";
@@ -64,14 +65,6 @@ export interface TasteApplied {
   strength: TasteLeaning["strength"];
   outcome: TasteOutcome;
 }
-
-/**
- * Values a learned leaning may not add for a wearer who may be under 18. minor_safe wins.
- * Editorial assumption, to confirm with the owner: only `bodysuit` is listed.
- */
-export const MINOR_EXCLUDED_VALUES: Partial<Record<TasteAxis, readonly string[]>> = {
-  "baseLayer.family": ["bodysuit"],
-};
 
 // =============================================================================
 // Conflicts with the request
@@ -176,7 +169,7 @@ function overrideReason(kind: TasteOverride["kind"], l: TasteLeaning, ctx: Taste
     } else if (contradictsFit(fit, l.value)) return "stated_fit";
   }
   if (kind === "pass") return null; // a pass yields garment by garment, in the writer
-  if (ctx.signals.minor && MINOR_EXCLUDED_VALUES[l.axis]?.includes(l.value)) return "minor_safe";
+  if (ctx.signals.minor && MINOR_UNSAFE.test(l.value)) return "minor_safe"; // the validators' own list
   // A leaning no garment can follow without breaking a constraint is set aside. One no garment has at all is not applicable.
   return ruledOutBy(garments.filter((g) => hasTrait(g, l.axis, l.value)), ctx);
 }
@@ -262,9 +255,11 @@ export interface LookForTaste {
 }
 
 /**
- * What became of every leaning and pass in the request, in the request's order, read from the finished looks:
+ * What became of every leaning and pass in the request, in the request's order. The finished looks are read first:
  * - a leaning is honored when its look carries it (confirmed: the best bet; tentative: exploration);
  * - a pass is honored when no look carries it;
+ * - only one that isn't honored gets a reason. The interpreter's `overridden` is a plan, and the look can differ from it:
+ *   a style's own garment may bring the trait, or a model may ignore the plan (BUG-20261223-fcf3);
  * - an `unspecified` value was never acted on, so it is not applicable.
  */
 export function tasteApplied(taste: TasteProfile, t: TasteSignals | undefined, looks: LookForTaste[], ctx: TasteContext, garments: GarmentOption[]): TasteApplied[] {
@@ -276,8 +271,8 @@ export function tasteApplied(taste: TasteProfile, t: TasteSignals | undefined, l
     const target = look(l.strength === "confirmed" ? "best_bet" : "exploration");
     let outcome: TasteOutcome;
     if (!namesATaste(l)) outcome = "not_applicable";
-    else if (o) outcome = `overridden:${o.reason}`;
     else if (target && outfitHas(target.garments, l.axis, l.value)) outcome = "honored";
+    else if (o) outcome = `overridden:${o.reason}`;
     else if (l.strength === "confirmed" && target && ctx.signals.preferredAesthetics.includes(target.aesthetic)) outcome = "overridden:stated_aesthetic";
     else outcome = "not_applicable";
     entries.push({ kind: "leaning", axis: l.axis, value: l.value, strength: l.strength, outcome });
@@ -286,8 +281,8 @@ export function tasteApplied(taste: TasteProfile, t: TasteSignals | undefined, l
     const o = overriddenOf("pass", p);
     let outcome: TasteOutcome;
     if (!namesATaste(p)) outcome = "not_applicable";
-    else if (o) outcome = `overridden:${o.reason}`;
     else if (!looks.some((x) => outfitHas(x.garments, p.axis, p.value))) outcome = "honored";
+    else if (o) outcome = `overridden:${o.reason}`;
     else {
       const field = axisField(p.axis);
       // Only a garment that does the same job is an alternative: a mid layer can't stand in for the outer layer.

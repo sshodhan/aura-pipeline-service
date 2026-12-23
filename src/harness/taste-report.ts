@@ -20,7 +20,7 @@
 
 import type { RecommendationContext } from "../baseline/fixtures";
 import { toOutfitDrafts } from "../engine/compose";
-import { garmentIndex } from "../engine/garments";
+import { garmentIndex, garmentText } from "../engine/garments";
 import { contextFacts, groundingFlags } from "../engine/grounding";
 import { weatherGapsWithin } from "../engine/outfit-validate";
 import { ModelOutfitWriter, TemplateOutfitWriter } from "../engine/outfit-writer";
@@ -28,9 +28,10 @@ import type { GarmentDraft, OutfitDraft, RecommendationCollection } from "../eng
 import { EVALUATOR_VERSION } from "../engine/quality";
 import { recommend } from "../engine/recommend";
 import { axisField, namesATaste, type TasteProfile } from "../engine/taste";
-import { contradictsFit, garmentConflicts, MINOR_EXCLUDED_VALUES, type TasteApplied, type TasteContext } from "../engine/taste-signals";
+import { contradictsFit, garmentConflicts, type TasteApplied, type TasteContext } from "../engine/taste-signals";
 import { hasTrait, outfitAxisValue, outfitHas } from "../engine/traits";
 import type { ConceptRole, InterpretedContext } from "../engine/types";
+import { MINOR_UNSAFE } from "../engine/validate";
 import { ModelConceptWriter, TemplateConceptWriter } from "../engine/writer";
 import type { KnowledgeStore } from "../knowledge/store";
 import { loadAppScenarios, loadTasteFixture, type AppScenario, type AppScenarioId, type TasteFixtureName } from "./app-scenarios";
@@ -114,9 +115,7 @@ export function violationsOf(taste: TasteProfile, run: RecommendationCollection,
       }
     }
     if (i.signals.minor) {
-      for (const [axis, values] of Object.entries(MINOR_EXCLUDED_VALUES)) {
-        for (const v of values ?? []) if (outfitHas(mine.garments, axis as never, v)) out.push(`${role}: ${v} for a wearer who may be under 18`);
-      }
+      for (const g of mine.garments) if (MINOR_UNSAFE.test(garmentText(g))) out.push(`${role}: ${g.type} for a wearer who may be under 18`);
     }
   }
   const coldBest = cold.recommendations.find((r) => r.role === "best_bet")?.concept.aesthetic;
@@ -124,10 +123,10 @@ export function violationsOf(taste: TasteProfile, run: RecommendationCollection,
   if (coldBest && i.signals.preferredAesthetics.includes(coldBest) && best !== coldBest) out.push(`the stated ${coldBest} best bet was replaced by ${best}`);
   // The diagnostics the app would read must agree with the looks.
   for (const e of run.diagnostics.tasteApplied ?? []) {
-    if (e.kind === "leaning" && e.outcome === "honored") {
-      const target = look(run, e.strength === "confirmed" ? "best_bet" : "exploration");
-      if (!target || !outfitHas(target.garments, e.axis, e.value)) out.push(`tasteApplied says ${e.value} is honored, but the look lacks it`);
-    }
+    if (e.kind !== "leaning" || !namesATaste(e)) continue;
+    const target = look(run, e.strength === "confirmed" ? "best_bet" : "exploration");
+    const shown = Boolean(target) && outfitHas(target!.garments, e.axis, e.value);
+    if (shown !== (e.outcome === "honored")) out.push(`tasteApplied says ${e.value} is ${e.outcome}, but the look ${shown ? "has" : "lacks"} it`);
   }
   return out;
 }

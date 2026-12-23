@@ -157,8 +157,9 @@ aesthetic preference are listed when absent, never defaulted.
     Seattle's rain, joggers to a professional work day, a parka to Dubai's heat.
   - **Stated fit:** a learned shape yields to a contradicting stated fit. A
     learned pass on the stated fit is dropped.
-  - **Under 18:** a `bodysuit` leaning is set aside. That list is an editorial
-    assumption, waiting on the owner's confirmation.
+  - **Under 18:** a `bodysuit` leaning is set aside, by the same list the
+    validators apply to every look (`MINOR_UNSAFE` in `src/engine/validate.ts`).
+    Blocking bodysuits is the owner's decision (2026-12-23).
 - **One definition of a conflict:** `garmentConflicts`
   (`src/engine/taste-signals.ts`). The planner, the template writer and the
   diagnostics share it.
@@ -333,7 +334,7 @@ instruction.
   open to any expression when none is stated;
 - make no regional or trend claims without regional or contemporary
   evidence;
-- keep everything age-appropriate for minors.
+- keep everything age-appropriate for minors, with no bodysuits.
 
 ---
 
@@ -352,7 +353,7 @@ The checks are deterministic and structural:
 | `missing_constraint` | Each weather or activity constraint is addressed by a remedy term ("water-resistant", "insulating", "linen", "brimmed hat", …). Restating the forecast ("rainy", "windy") does not count. |
 | `not_distinct` | Token overlap between any two concepts' identity text is at most 0.45 |
 | `unsupported_claim` | Without contemporary evidence: no trend or "this season" claims. Without regional evidence: no "locals" / "Parisian" / "<city> style" claims. |
-| `minor_safety` | For minors, no revealing or sexualized styling terms |
+| `minor_safety` | For minors, no bodysuits and no revealing or sexualized styling terms |
 
 **What this does not judge.**
 

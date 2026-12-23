@@ -5,6 +5,23 @@ dev deployment of the legacy API ran until 2026-12-12; see
 `DEPLOYMENT_GUIDE.md` § Deployment record. Each entry names the guard that
 protects it. Newest first.
 
+### Fixed (Phase 5, taste loop): a wrong taste report, and bodysuits for under-18s
+
+Found by testing PR #14. No outfit changes with the template writers.
+
+- **The taste report matches the outfit** (BUG-20261223-fcf3).
+  `diagnostics.tasteApplied` reads the finished looks before it gives a reason,
+  so a leaning the person is wearing is never called overruled, and a pass no
+  look carries is `honored`. The taste report checks both directions.
+- **No bodysuits for a wearer who may be under 18** (BUG-20261223-6358), by the
+  owner's decision. Both validators reject one, with or without learned taste,
+  and the prompts for these wearers say so. Learned taste now reads the
+  validators' list instead of its own. This also closes the gap on `main`.
+- **Filed, not fixed:** BUG-20261223-6f0d, a model writer can invent the person's
+  taste history.
+- **Guards:** `tests/unit/taste-truth.test.ts`, `tests/unit/outfit-model.test.ts`,
+  `tests/unit/outfit-validate.test.ts`.
+
 ### Fixed (Phase 5, taste loop): three learned-taste bugs found in the pre-PR review
 
 None of them reached `main`. Requests without taste are affected only by the
@@ -121,8 +138,8 @@ last item.
   occasion's formality and `minor_safe` win. `garmentConflicts` is the one test
   of whether a garment conflicts with the request; the planner, the template
   writer and the diagnostics share it. For someone who may be under 18, a
-  `bodysuit` leaning is set aside. That list is an editorial assumption, waiting
-  on the owner's confirmation.
+  `bodysuit` leaning is set aside. The owner confirmed
+  that rule on 2026-12-23 (BUG-20261223-6358, above).
 - **Selection.** With no stated aesthetic, the best bet gets a small, capped
   bonus (`TASTE_LEANING_BONUS`) for each confirmed leaning its garments can
   follow. When that moves the best bet, the context's own best becomes the

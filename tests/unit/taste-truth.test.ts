@@ -5,15 +5,15 @@ import { toOutfitDrafts } from "../../src/engine/compose";
 import { garmentIndex } from "../../src/engine/garments";
 import type { RecommendationCollection } from "../../src/engine/outfit-types";
 import { validateOutfits } from "../../src/engine/outfit-validate";
-import { TemplateOutfitWriter } from "../../src/engine/outfit-writer";
+import { ModelOutfitWriter, TemplateOutfitWriter } from "../../src/engine/outfit-writer";
 import { recommend } from "../../src/engine/recommend";
 import { TASTE_AXES, UNSPECIFIED, axisValues, type TasteLeaning } from "../../src/engine/taste";
 import { garmentConflicts, vocabulary, type TasteContext } from "../../src/engine/taste-signals";
-import { fieldOf } from "../../src/engine/traits";
+import { fieldOf, outfitHas } from "../../src/engine/traits";
 import { TemplateConceptWriter } from "../../src/engine/writer";
 import { loadAppScenarios } from "../../src/harness/app-scenarios";
 import { violationsOf } from "../../src/harness/taste-report";
-import { AS_OF, scenario, scenarios, store } from "./engine-helpers";
+import { AS_OF, ScriptedModel, scenario, scenarios, store } from "./engine-helpers";
 import { leaning, profile } from "./taste-helpers";
 
 // Phase 5, taste loop: what a look says about learned taste must match what the finished look shows in the
@@ -33,6 +33,37 @@ const CONTEXTS: [string, RecommendationContext][] = [
   ...["chicago-work-snow", "boston-dinner-cold", "nyc-work-cold-rain"].map((id): [string, RecommendationContext] => [id, scenario(id).context]),
   ["dubai-hot-errands", loadAppScenarios().find((s) => s.id === "dubai-hot-errands")!.context],
 ];
+
+describe("tasteApplied reads the finished looks before it gives a reason", () => {
+  // The three requests where a leaning the engine had set aside was in the look anyway.
+  it.each(["miami-formal-warm", "boston-dinner-cold", "seattle-active-cool"])("%s: a leaning is honored exactly when its look carries it, a pass exactly when none does", async (id) => {
+    const { context } = scenario(id);
+    const wrong: string[] = [];
+    for (const [axis, value] of EVERY_VALUE.filter(([, v]) => v !== UNSPECIFIED)) {
+      for (const kind of ["confirmed", "tentative", "pass"] as const) {
+        const c = await run({ ...context, taste: kind === "pass" ? profile([], [leaning(axis, value)]) : profile([leaning(axis, value, kind)]) });
+        const has = (role?: string) => c.recommendations.some((r) => (!role || r.role === role) && outfitHas(r.outfit.garments, axis, value));
+        const expected = kind === "pass" ? !has() : has(kind === "confirmed" ? "best_bet" : "exploration");
+        if ((outcome(c) === "honored") !== expected) wrong.push(`${kind} ${axis}=${value}: ${outcome(c)}`);
+      }
+    }
+    expect(wrong).toEqual([]);
+  });
+
+  it("holds for a model that ships a shape the stated fit rules out", async () => {
+    const { context } = loadAppScenarios().find((s) => s.id === "nyc-unknown-taste")!;
+    const request = { ...context, preferences: { ...context.preferences, fit: "slim" }, taste: profile([leaning("lowerBody.silhouette", "wide")]) };
+    const base = await run(request);
+    expect(outcome(base)).toBe("overridden:stated_fit");
+    const outfits = toOutfitDrafts(base.recommendations.map((r) => r.outfit));
+    const trousers = outfits[0]!.garments.find((g) => g.category === "bottom")!;
+    Object.assign(trousers, { type: "wide-leg wool trousers", name: `${trousers.color} wide-leg wool trousers`, material: "wool" });
+    const model = new ScriptedModel([JSON.stringify({ outfits })]);
+    const c = await recommend(request, store, { conceptWriter: new TemplateConceptWriter(), outfitWriter: new ModelOutfitWriter(model, "scripted"), asOf: AS_OF });
+    expect(c.recommendations[0]!.outfit.garments.map((g) => g.type)).toContain("wide-leg wool trousers");
+    expect(outcome(c)).toBe("honored");
+  });
+});
 
 describe("what a look says about learned taste (template writers)", () => {
   it.each(CONTEXTS)("%s: cites a leaning only when tasteApplied says it is honored, and never breaks the request for it", async (id, context) => {

@@ -111,6 +111,13 @@ fabric. A pass then failed an Atlanta request (BUG-20261223-dd0e). A new "is
 this garment allowed?" test must be at least as strict as the validator. Prove
 it by validating what it accepts, in pairs as well as alone.
 
+**Reinforced (2026-12-23, the reverse gap).** The taste code kept its own list of
+what a wearer under 18 may not be given, `bodysuit`, and the validator didn't
+have it. Taste refused the garment and any model could still ship it
+(BUG-20261223-6358). A safety rule that lives only where one input enters guards
+that input, not the person. Put it in the check on the finished look, and have
+the entry point read the same list.
+
 **Applies to.** `src/engine/garments.ts` (`protectsAgainst`, `GARMENT_PATTERNS`,
 `garmentCoverageGaps`), `src/engine/outfit-writer.ts` (template filter and
 scoring), `src/engine/outfit-validate.ts`, `src/engine/quality.ts` (rubric
@@ -253,6 +260,13 @@ produced something") rather than from whether the final result passed.
 **Reinforced (2026-12-23).** The same goes for prose. A garment's `why`
 credited a learned taste from the vocabulary garment the writer picked, before
 the stated fit replaced its shape and a coat covered it (BUG-20261223-999e).
+
+**Reinforced again (2026-12-23).** `tasteApplied` reported the interpreter's
+"overridden" before it looked at the outfit, so it called a leaning overruled
+that the person was wearing (BUG-20261223-fcf3). The harness check that compares
+the two asked only "honored, but missing?" and never "overruled, but present?".
+Check agreement in both directions, and script a writer that ignores the plan:
+the template almost never does.
 
 **What to do.** Compute `status` and `errors` from the validation of the
 exact outputs being returned, after every transformation. Any claim about a

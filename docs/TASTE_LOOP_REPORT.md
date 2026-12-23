@@ -51,9 +51,10 @@ same scenario and counts:
   same role, that misses the target formality, the exact climate, a
   protection the slot needs, the stated fit or `minor_safe`;
 - a stated-aesthetic best bet replaced;
-- a `bodysuit` (the one minor-excluded value) for a wearer who may be under
-  18;
-- `tasteApplied` claiming a leaning is honored when the look lacks it.
+- a garment on the under-18 list (`MINOR_UNSAFE`, which includes bodysuits) for
+  a wearer who may be under 18;
+- `tasteApplied` disagreeing with the look: a leaning called honored that the
+  look lacks, or called anything else when the look has it.
 
 ## Findings
 
@@ -72,7 +73,7 @@ same scenario and counts:
 | dubai-hot-errands | cold | – | – | 4.00 / 3 | 0 of 15 | 9% | 2 (41,892) |
 | dubai-hot-errands | lean | 1/2 (0/2) | tee → shirt (yes) | 4.00 / 3 (same) | 0 of 15 | 5% | 2 (+2,485) |
 | dubai-hot-errands | conflict | 0/0: set aside | – | 4.00 / 3 (same) | 0 of 15 | 9% | 2 (+1,428) |
-| nyc-minor-party | cold | – | – | 4.00 / 3 | 0 of 15 | 5% | 2 (42,523) |
+| nyc-minor-party | cold | – | – | 4.00 / 3 | 0 of 15 | 5% | 2 (42,557) |
 | nyc-minor-party | lean | 2/2 (2/2) | knit → tee (yes) | 4.00 / 3 (same) | 0 of 15 | 5% | 2 (+2,478) |
 
 "Confirmed leanings in best bet" counts the confirmed leanings the context

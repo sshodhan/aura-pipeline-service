@@ -6,7 +6,7 @@ Filed: 2026-11-28
 
 ## Open-Bug Triage Index
 
-**Updated:** 2026-12-23 · **Open:** 11 (of 19 filed)
+**Updated:** 2026-12-23 · **Open:** 12 (of 22 filed)
 
 Aura's promise is a recommendation a person can trust and wear today. AGENTS.md
 puts it as **a compelling stylist before a personalized one**. Open bugs are
@@ -88,6 +88,7 @@ Medium or Low) orders rows within a tier. It never moves a bug across tiers.
 
 | ID | Sev | Bug | Status note |
 |----|-----|-----|-------------|
+| BUG-20261223-6f0d | Medium | A model writer can invent the person's history ("It follows your 4 picks of boots" with no taste sent) and no check notices | Open: only a model writer can do it, and none has run with taste. Fix in its own PR before the first real-model run |
 
 ### P1 — Misled or poorly served
 
@@ -1308,3 +1309,143 @@ credit a mid layer the app never shows, or a shape the stated fit replaced" and
 ### References
 
 - Lesson: LESSON-20261128-384d.
+
+---
+
+## BUG-20261223-fcf3: The taste report called a leaning overruled when the look shows it
+
+**Severity:** Medium
+**Status:** Fixed (2026-12-23)
+**Component:** `src/engine/taste-signals.ts` (`tasteApplied`), `src/harness/taste-report.ts` (`violationsOf`)
+
+### Description
+
+Found when the owner asked for PR #14 to be tested, before it merged, so it
+never shipped. `diagnostics.tasteApplied` could say `overridden:<reason>` about
+a leaning its look carries, or about a pass no look carries:
+
+- **Keyless:** 12 of 7,202 requests (every axis and value as one leaning or one
+  pass, on 26 scenarios). For example, Boston dinner in the cold: the best bet
+  wears loafers, and learned loafers were reported as `overridden:insulation`.
+- **With a model writer:** any time the model ignores the plan. With a stated
+  slim fit it could ship wide trousers, reported as `overridden:stated_fit`.
+
+The contract says `honored` means "its look carries it" and, for a pass, "no look
+carries it" (`docs/TASTE_PROFILE_CONTRACT.md`).
+
+### Root cause
+
+The function gave the interpreter's `overridden` reason before reading the
+finished looks. That reason is a plan. A style's own garment can bring the trait
+without taste asking for it, and a model can ignore the plan.
+
+The taste report's agreement check looked one way only: "honored, but the look
+lacks it".
+
+### Fix
+
+- The look is read first, for leanings and passes. Only one that isn't honored
+  gets a reason.
+- `violationsOf` also flags "not honored, but the look has it".
+- No look changes: all 7,202 requests return the same outfits as before.
+
+### Regression guard
+
+- `tests/unit/taste-truth.test.ts`, "tasteApplied reads the finished looks before
+  it gives a reason": every axis and value as a confirmed leaning, a tentative
+  leaning and a pass on three scenarios, and a scripted model that ships a shape
+  the stated fit rules out.
+- `tests/unit/taste-report.test.ts`, "the violation check".
+
+### References
+
+- Lesson: LESSON-20261128-384d. Related: BUG-20261223-999e.
+
+---
+
+## BUG-20261223-6358: A model writer could put a bodysuit on someone under 18
+
+**Severity:** High
+**Status:** Fixed (2026-12-23)
+**Component:** `src/engine/validate.ts` (`MINOR_UNSAFE`), `src/engine/outfit-validate.ts`, `src/engine/taste-signals.ts`, `src/engine/prompt.ts`, `src/engine/outfit-prompt.ts`
+
+### Description
+
+Found when the owner asked for PR #14 to be tested. The taste loop sets aside a
+learned `bodysuit` for a wearer who may be under 18, but nothing checked the
+finished outfit. A scripted model that picked one passed validation with status
+`ok`, with or without taste in the request, and the taste report still said
+`overridden:minor_safe`.
+
+`main` has the same gap in its validator. No real person was affected: the
+engine isn't deployed, the template writers have no bodysuit in their vocabulary,
+and no real model has run with taste.
+
+### Root cause
+
+Two lists for one rule. `taste-signals.ts` had its own list of excluded values,
+and the validators' `MINOR_UNSAFE` didn't include the garment.
+
+### Fix
+
+- The owner confirmed the rule on 2026-12-23: no bodysuits for a wearer who may
+  be under 18.
+- `MINOR_UNSAFE` names it, so both validators and the harness reject it in any
+  garment or text. The taste code reads the same list, and its own is gone.
+- The prompts for these wearers say "no bodysuits", so a model can fix it in one
+  revision. A model that insists gets the template outfits.
+- Only bodysuits were decided. Similar garments (a leotard, a catsuit) are not
+  on the list.
+
+### Regression guard
+
+- `tests/unit/outfit-model.test.ts`, "a wearer who may be under 18, with a model
+  writer": a model that insists, with and without learned taste, and one that
+  corrects itself.
+- `tests/unit/outfit-validate.test.ts`: four spellings, a styling tip, an adult,
+  and "suits" as a verb. `tests/unit/engine-validate.test.ts`: a concept.
+
+### References
+
+- Lesson: LESSON-20261128-135d.
+
+---
+
+## BUG-20261223-6f0d: A model writer can invent the person's taste history
+
+**Severity:** Medium
+**Status:** Open
+**Component:** `src/engine/outfit-validate.ts`, `src/engine/grounding.ts`
+
+### Description
+
+Found when the owner asked for PR #14 to be tested. Scripted model outfits whose
+`why` made up a history were accepted with status `ok` and no quality flag:
+
+- "It follows your 4 picks of boots", with no taste in the request;
+- "they are the boots you always choose", with no taste in the request;
+- "It follows your 99 picks of boots", when the request says 4.
+
+The person would read a false statement about themselves. The first two also pass
+on `main`. The template writer can't do it: `citeTaste` reads the request and
+the finished look.
+
+### Root cause
+
+The grounding check asks whether a rationale ties a garment detail to a fact of
+the request. It doesn't ask whether a claim about the person's history is true.
+
+### Fix (proposed)
+
+In its own PR, before the first real-model run with taste. Treat a claim about
+past picks like a trend or local claim (`unsupported_claim`): allowed only for a
+leaning in the request, with its own count. Wordings without a number need a
+small reviewed phrase list.
+
+### Regression guard
+
+None yet. The three sentences above are the test cases.
+
+### References
+
+- `docs/QUALITY_CURATION.md` (rubric-0.2, grounded rationales).

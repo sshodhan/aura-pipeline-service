@@ -160,7 +160,10 @@ pass is a soft score, never a hard constraint, a constraint code or a filter:
   `garmentConflicts` (`src/engine/taste-signals.ts`). Don't re-test formality or
   weather for taste elsewhere, and keep it at least as strict as the validator;
 - what was set aside is reported in `signals.taste.overridden`, and what the
-  finished looks did in `diagnostics.tasteApplied`;
+  finished looks did in `diagnostics.tasteApplied`. The first is a plan: never
+  report it as the outcome without reading the look;
+- what nobody under 18 wears is one list, `MINOR_UNSAFE`
+  (`src/engine/validate.ts`). Learned taste reads it; don't keep a second one;
 - what a garment *is* in the app's terms comes only from
   `src/engine/traits.ts` and `garment-families-1`. Its word lists mirror the
   app's: don't add words the app doesn't have;

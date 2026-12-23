@@ -78,6 +78,10 @@ describe("the violation check", () => {
     const fitted = structuredClone(run);
     const top = fitted.recommendations.find((r) => r.role === "best_bet")!.outfit;
     top.garments = top.garments.map((g) => (g.category === "top" && g.layer === "base" ? { ...g, fit: "fitted", silhouette: "fitted" } : g));
-    expect(violationsOf(taste, fitted, cold, store)).toEqual([expect.stringContaining("against the stated relaxed fit")]);
+    // The diagnostics still say it was overridden, and the look now shows it: the check catches that too.
+    expect(violationsOf(taste, fitted, cold, store)).toEqual([
+      expect.stringContaining("against the stated relaxed fit"),
+      "tasteApplied says fitted is overridden:stated_fit, but the look has it",
+    ]);
   });
 });
