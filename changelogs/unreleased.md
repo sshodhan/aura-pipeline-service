@@ -5,6 +5,34 @@ dev deployment of the legacy API ran until 2026-12-12; see
 `DEPLOYMENT_GUIDE.md` § Deployment record. Each entry names the guard that
 protects it. Newest first.
 
+### Added (Phase 5, taste loop S3): grounded rationales, `rubric-0.2`
+
+- **Rule** (`src/engine/grounding.ts`). A garment's `why` or the styling
+  rationale passes when it names a detail of its garment (color, fabric, cut or
+  length) and ties it to the request: temperature, weather, occasion, a stated
+  preference, an evidence id, or a learned leaning that is in the request.
+- **Flags**, on `contextualRelevance`, −1 in all:
+  - `ungrounded_rationale`: either half of the rule fails;
+  - `stock_phrase`: a phrase from the new versioned list `phrases-1`
+    (`src/engine/data/phrases-1.json`), which this repo keeps and the app
+    copies;
+  - `not_specific`: the swap test. The rationale fits a different day (the
+    opposite weather and the other register) as well as its own.
+- **Prose never raises a score.** The rubric reads rationales only to find
+  faults. The `GENERIC_*` attribute words moved into `phrases-1` without change.
+- **Template writer.** Its mid-layer, bottom and styling rationales now name the
+  temperature or the occasion. Outer-layer and footwear reasons name only the
+  protections the day needs: a waterproof boot on a dry day no longer "copes
+  with wet ground". On the 20 fixtures, garments, scores, decisions and the
+  calibration sheets are unchanged; only that prose and `evaluatorVersion`
+  moved.
+- **Harness `e2e-0.5`.** Praise may lower `contextualRelevance` but never
+  raises a score, and a new `stock-phrases` check: 685 pass, 0 fail.
+- **Guards:** `tests/unit/quality-rubric.test.ts` (each flag, every `phrases-1`
+  phrase, each kind of tie, the swap test against the contrast and against real
+  scenarios) and `tests/unit/quality-curate.test.ts` (model revision from the
+  grounding codes only).
+
 ### Added (Phase 5, taste loop S2): the engine accepts an optional learned `taste` block
 
 - **Request.** `recommendationContextSchema` accepts an optional `taste` field,

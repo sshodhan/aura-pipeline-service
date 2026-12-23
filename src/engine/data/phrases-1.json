@@ -1,0 +1,25 @@
+{
+  "id": "phrases-1",
+  "status": "draft",
+  "owner": "aura-pipeline-service. This repository keeps the list; the app copies it (docs/TASTE_LOOP_SERVICE_PLAN.md, S3).",
+  "matching": "Case-insensitive. generic*: the whole attribute value is one of the words. stockPhrases: whole words anywhere in a rationale.",
+  "genericColor": ["neutral", "colorful", "colourful", "bright", "dark", "light", "muted", "multi", "mixed", "various"],
+  "genericMaterial": ["fabric", "material", "textile", "cloth", "mixed", "various", "blend"],
+  "genericFit": ["normal", "standard", "any", "average", "usual"],
+  "stockPhrases": [
+    "effortless",
+    "effortlessly",
+    "perfect for",
+    "perfectly",
+    "elevates",
+    "make a statement",
+    "timeless",
+    "versatile",
+    "must-have",
+    "flattering",
+    "adds a touch of",
+    "pulls the look together",
+    "on-trend",
+    "chic"
+  ]
+}

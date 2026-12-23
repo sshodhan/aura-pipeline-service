@@ -155,6 +155,30 @@ describe("model revision", () => {
     expect(c.quality!.lowConfidence.length).toBeGreaterThan(0);
   });
 
+  it("revises ungrounded, stock-phrase rationales from the issue codes alone, never from the prose", async () => {
+    const first = drafts(await run("boston-dinner-cold", { curate: false }));
+    // Long enough and light enough on praise to pass Phase 3's generic_why check, so only the rubric sees the fault.
+    const hollow = first.map((d, i) =>
+      i === 0
+        ? { ...d, stylingRationale: "A zqx outfit that is versatile and pulls the look together without fuss.", garments: d.garments.map((g) => ({ ...g, why: "This zqx piece pulls the look together in a simple way." })) }
+        : d
+    );
+    const model = new ScriptedModel([JSON.stringify({ outfits: hollow }), JSON.stringify({ outfits: first })]);
+    const c = await run("boston-dinner-cold", { outfitWriter: new ModelOutfitWriter(model, "m"), reviseBelow: 5 });
+    expect(c.diagnostics.outfits?.attempts.map((a) => a.purpose)).toEqual(["draft"]);
+    const best = c.quality!.assessments.find((a) => a.role === "best_bet")!;
+    expect(best.decision).toBe("revise");
+    expect(best.revisionInstructions).toEqual(expect.arrayContaining(["ungrounded_rationale", "stock_phrase"]));
+    const revision = model.prompts[1]!;
+    expect(revision).toContain("ungrounded_rationale");
+    expect(revision).toContain("stock_phrase");
+    expect(revision).not.toContain("zqx");
+    expect(c.quality!.revisedRoles).toContain("best_bet");
+    expect(best.issueCodes).not.toContain("stock_phrase");
+    expect(best.issueCodes).not.toContain("ungrounded_rationale");
+    expectNeverWorse(c);
+  });
+
   it("never makes more than five model calls in all", async () => {
     const down = () => new ScriptedModel([new Error("provider down")]);
     const { ModelConceptWriter } = await import("../../src/engine/writer");
@@ -203,7 +227,7 @@ describe("calibration sheets", () => {
       env: { ...process.env, LOG_LEVEL: "silent" },
     });
     expect(readFileSync(join(out, "calibration-sheet.csv"), "utf8").trim().split("\n")).toHaveLength(4);
-    expect(readFileSync(join(out, "calibration-key.csv"), "utf8")).toMatch(/rubric-0\.1,recommend-0\.3/);
+    expect(readFileSync(join(out, "calibration-key.csv"), "utf8")).toMatch(/rubric-0\.2,recommend-0\.3/);
     expect(JSON.parse(readFileSync(join(out, "summary.json"), "utf8")).quality).toMatchObject({ outfits: 3 });
   }, 30_000);
 });

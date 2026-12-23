@@ -1,7 +1,7 @@
 # End-to-end validation harness
 
 **Status:** Implemented (`src/harness/`, `npm run e2e`; harness
-`e2e-0.4`). It validates Phases 0–4 together on the 20 benchmark scenarios,
+`e2e-0.5`). It validates Phases 0–4 together on the 20 benchmark scenarios,
 sweeps every scenario with every aesthetic stated as the preference, and
 checks which evidence generation is allowed to consume.
 
@@ -125,7 +125,10 @@ against a store that ignores the approval gate.
 - hard checks are reported apart from the scores and match validation;
 - rescoring the returned outfits reproduces the reported scores;
 - adding praise words ("perfect, elegant, flawless, effortlessly chic") to
-  every prose field changes no score;
+  every prose field raises no score and moves only `contextualRelevance`
+  (`rubric-0.2` reads rationales only to find faults);
+- those praise words include `phrases-1` stock phrases ("effortlessly",
+  "chic"), and every praised outfit is flagged `stock_phrase`;
 - no outfit scores lower than its first version, and a kept revision scores
   higher;
 - at most 1 curation call and 5 model calls in all;
@@ -142,10 +145,12 @@ against a store that ignores the approval gate.
 
 ---
 
-## Results (template writers, as of 2026-12-13, harness `e2e-0.4`, knowledge `fashion-2026-12.4`)
+## Results (template writers, as of 2026-12-13, harness `e2e-0.5`, knowledge `fashion-2026-12.4`, rubric `rubric-0.2`)
 
-665 pass, 0 fail, 51 need a person, 1 skipped. Every section except
-`evidence-eligibility` gives the same counts as `e2e-0.3` did on 2026-10-18.
+685 pass, 0 fail, 51 need a person, 1 skipped. `e2e-0.5` adds the
+`stock-phrases` check (20 more in `phase4-quality`) and lets praise lower
+`contextualRelevance` without raising any score. Every other count and every
+measurement is the same as `e2e-0.4` on this date.
 
 | Section | Pass | Fail | Needs a person | Skipped |
 |---|---|---|---|---|
@@ -154,7 +159,7 @@ against a store that ignores the approval gate.
 | evidence-eligibility | 105 | 0 | 0 | 0 |
 | phase2-concepts | 65 | 0 | 0 | 0 |
 | phase3-outfits | 100 | 0 | 0 | 0 |
-| phase4-quality | 143 | 0 | 0 | 0 |
+| phase4-quality | 163 | 0 | 0 | 0 |
 | preference-sweep | 60 | 0 | 4 | 0 |
 | input-parity | 46 | 0 | 0 | 0 |
 | fixture-expectations | 47 | 0 | 27 | 0 |

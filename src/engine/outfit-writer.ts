@@ -345,7 +345,7 @@ export class TemplateOutfitWriter implements OutfitWriter {
       colorStrategy: this.colorStrategy(find),
       textureStrategy: `${capitalize(list([...new Set(choices.map((c) => c.option.material))]))}: different surfaces keep a ${base.length > 0 ? "restrained" : "tonal"} palette from looking flat.`,
       stylingRationale:
-        `${concept.title}, ${ROLE_NOTE[concept.role]}: the ${find("top")?.option.type} with ${find("bottom")?.option.type}` +
+        `${concept.title}, ${ROLE_NOTE[concept.role]} for ${OCCASION_LABEL[s.occasionKind]} at ${s.temperatureC}°C: the ${find("top")?.option.type} with ${find("bottom")?.option.type}` +
         (find("outer") ? ` under the ${find("outer")!.option.type}` : "") +
         `, finished with ${find("footwear")?.option.type}. ${concept.aestheticThesis.split(/(?<=\.)\s/)[0]}`,
       weatherNotes: this.weatherNotes(find, interpreted),
@@ -384,19 +384,25 @@ export class TemplateOutfitWriter implements OutfitWriter {
     const g = c.option;
     // For a vocabulary garment protectsAgainst() is its tags, so phrase them in their authored order.
     const protects = (g.protects ?? []).map((p) => PROTECTION_PHRASE[p]);
+    // A rationale names only the protections today's weather needs (rubric-0.2 grounding: a protection the day
+    // doesn't call for fits any other day just as well).
+    const needed = (g.protects ?? [])
+      .filter((p) => (p === "rain" ? s.precipitation !== "none" : p === "wind" ? s.windy : p === "cold" ? s.climate === "cold" || s.climate === "cool" : s.sunny))
+      .map((p) => (p === "rain" && s.precipitation === "snow" ? "snow" : PROTECTION_PHRASE[p]));
+    const verb = /s$/.test(g.type) ? "set" : "sets";
     switch (c.slot) {
       case "top":
         return `The ${g.type} is the base layer; ${g.material} stays ${s.climate === "hot" || s.climate === "warm" ? "breathable" : s.climate === "mild" ? "comfortable" : "warm"} at ${s.temperatureC}°C.`;
       case "mid":
-        return `The ${g.type} is the removable middle layer for moving between outdoors and in.`;
+        return `The ${g.type} is the removable middle layer at ${s.temperatureC}°C: on outdoors, off indoors.`;
       case "outer":
-        return protects.length > 0
-          ? `The ${g.type} handles the ${list(protects)} while keeping the ${concept.title.toLowerCase()} line.`
-          : `The ${g.type} adds the outer layer ${s.climate} weather calls for.`;
+        return needed.length > 0
+          ? `The ${g.type} handles the ${list(needed)} while keeping the ${concept.title.toLowerCase()} line.`
+          : `The ${g.type} adds the outer layer ${s.climate} weather at ${s.temperatureC}°C calls for.`;
       case "bottom":
-        return `The ${g.type} ${/s$/.test(g.type) ? "set" : "sets"} the ${g.fit} silhouette the ${concept.title.toLowerCase()} direction is built on.`;
+        return `The ${g.type} ${verb} the ${g.fit} silhouette the ${concept.title.toLowerCase()} direction is built on, at the formality ${OCCASION_LABEL[s.occasionKind]} asks for.`;
       case "footwear":
-        return `The ${g.type} set the register for ${OCCASION_LABEL[s.occasionKind]}${protects.includes("rain") ? " and cope with wet ground" : ""}.`;
+        return `The ${g.type} set the register for ${OCCASION_LABEL[s.occasionKind]}${needed.includes("rain") ? " and cope with wet ground" : needed.includes("snow") ? " and grip in the snow" : ""}.`;
       case "accessory":
         return protects.includes("sun") ? `The ${g.type} gives shade in the strong sun.` : `The ${g.type} adds warmth and carries the ${c.color} accent.`;
     }

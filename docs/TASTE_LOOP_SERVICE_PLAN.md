@@ -132,6 +132,19 @@ fits just as well, flag it `not_specific`.
 **Done when:** `quality-rubric` and `quality-curate` tests cover each flag and the
 swap test, and `docs/QUALITY_CURATION.md` documents 0.2.
 
+**As built** ([`QUALITY_CURATION.md`](./QUALITY_CURATION.md) §3a):
+
+- **Codes.** `ungrounded_rationale`, `stock_phrase` and `not_specific`, on
+  `contextualRelevance`, −1 in all. The rubric reads each garment's `why` and
+  the styling rationale only to find faults: no wording raises a score.
+- **The swap test's other context.** In the rubric it is a fixed contrast
+  (the opposite weather and the other register). The S4 report also swaps
+  against the other real scenarios.
+- **The template writer** grounds its mid-layer, bottom and styling rationales
+  in the temperature or the occasion, and names only the protections the day
+  needs. No template rationale is flagged on the 20 fixtures or the 6 app
+  scenarios, and garments, scores and decisions are unchanged.
+
 ## S4. Keyless offline report on the app's six scenarios
 
 Build these as service scenarios (RecommendationContext fields):
@@ -220,7 +233,7 @@ the owner says so, and link them here.
 |---|---|---|
 | S1 | Done | `src/engine/taste.ts`, `src/engine/data/garment-families-1.json`, `src/engine/traits.ts`, `docs/TASTE_PROFILE_CONTRACT.md`, `tests/fixtures/taste/`, `tests/unit/taste-contract.test.ts`, `tests/unit/garment-families.test.ts` |
 | S2 | Done | `src/engine/taste-signals.ts`, `context.ts`, `directions.ts`, `outfit-writer.ts`, `recommend.ts`, prompts; learned-taste tests in `engine-context`, `engine-directions`, `engine-plan` and `taste-outfits` |
-| S3 | Not started | |
+| S3 | Done | `src/engine/grounding.ts`, `src/engine/data/phrases-1.json`, `src/engine/quality.ts` (`rubric-0.2`), template rationales in `outfit-writer.ts`, harness `e2e-0.5`; tests in `quality-rubric` and `quality-curate` |
 | S4 | Scenarios added (`fixtures/app-scenarios/`); report not started | |
 | S5 | Not started | |
 | S6 | Not started | |

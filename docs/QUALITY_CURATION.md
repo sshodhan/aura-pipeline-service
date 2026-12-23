@@ -5,7 +5,9 @@ The user approved it with two decisions: a **rules-only rubric** (no model
 judge) and **keep and flag** an outfit that is still weak after its revision.
 
 - **Versions:** engine `recommend-0.3` (Phase 3 was `recommend-0.1`, Phase 4
-  `recommend-0.2`); rubric `rubric-0.1`; knowledge release `fashion-2026-11.1`.
+  `recommend-0.2`); rubric `rubric-0.2` (Phase 4 shipped `rubric-0.1`;
+  `rubric-0.2` adds grounded rationales, §3a, from the Phase 5 taste loop);
+  knowledge release `fashion-2026-11.1`.
   `recommend-0.3` adds weather advice and weather alternatives
   ([`OUTFIT_COMPOSITION.md`](./OUTFIT_COMPOSITION.md) §5a). The rubric and
   curation are unchanged, and the scores below are unchanged on the 20
@@ -71,7 +73,7 @@ curation 1.
 | `decision` | For the first version: `reject` (hard checks fail), `revise` (any dimension below the threshold) or `accept` |
 | `revisionInstructions` | Issue codes sent to the revision; set only when `decision` is `revise` |
 | `outcome` | **Addition.** Where the outfit ended up: `accepted`, `revised`, `low_confidence` or `rejected` |
-| `evaluatorVersion` | `rubric-0.1` |
+| `evaluatorVersion` | `rubric-0.2` |
 
 **Where these appear in the response:**
 
@@ -91,17 +93,22 @@ curation 1.
 
 ## 3. The rubric (`src/engine/quality.ts`, `src/engine/colors.ts`)
 
-**What it reads.** The rubric reads only garment attributes (color, material,
+**What it scores.** The scores come from garment attributes (color, material,
 fit, silhouette, type) and the knowledge store's vocabularies (each garment
 type's formality range and climates, and each aesthetic's expressiveness and
 silhouettes).
 
-**What it never reads.** It never reads the outfit's prose: title,
-strategies, rationale, `why`, pro tip.
+**What it reads only to find faults.** Since `rubric-0.2` the rubric also
+reads the rationales: each garment's `why` and the outfit's
+`stylingRationale` (§3a). A fault there lowers `contextualRelevance` by at
+most 1 in all. It never reads the title, the strategies, the weather notes or
+the pro tip.
 
-**Why that matters:** praise words such as "perfect" or "elegant" cannot
-raise a score, and missing prose cannot lower one. A test and a harness check
-both prove this.
+**Why that matters:** no wording can raise a score, so praise words such as
+"perfect" or "elegant" never help, and prose can never outweigh the garments.
+A test and a harness check both prove this. In `rubric-0.1`, missing prose
+could not lower a score either; in `rubric-0.2` an empty or ungrounded
+rationale costs that one point.
 
 Each dimension starts at 5 and loses points per finding, clamped to 1–5.
 
@@ -114,12 +121,13 @@ Each dimension starts at 5 and loses points per finding, clamped to 1–5.
 | `contextualRelevance` | Garments whose vocabulary formality range excludes the target formality | −1, or −2 when 3 or more | |
 | | Garments (not accessories) whose vocabulary climates are at least one band from today's | −1, or −2 when 3 or more | `tp-fabric-for-weather` |
 | | A stated preferred color is never used | −1 | |
+| | **`rubric-0.2`.** A rationale is ungrounded (`ungrounded_rationale`), uses a `phrases-1` stock phrase (`stock_phrase`) or fits a different day as well (`not_specific`). §3a | −1 in all, however many rationales fail | |
 | `distinctiveness` | From the fewest core garments that differ from any other outfit: 4 → 5, 3 → 4, 2 → 3, fewer → 1 | | |
 | | Shares at least 60% of its colors (Jaccard) with another outfit | −1 | |
 | `visualPotential` | **A specificity proxy only.** A garment is vague when its color is generic ("neutral", "dark"), its material is generic ("fabric"), its fit is generic ("normal"), or its type is a single word ("trousers") | −1 per vague garment, at most −3 | |
 
 **Lookup tables (Assumptions: Aura editorial judgment, uncalibrated,
-versioned with `rubric-0.1`):**
+versioned with the rubric; unchanged from `rubric-0.1` to `rubric-0.2`):**
 
 - **Color families.** `classifyColor` sorts colors into neutral or accent,
   and warm or cool. Names it does not know are "unclassified" and never
@@ -140,6 +148,96 @@ versioned with `rubric-0.1`):**
 - **No taste.** Nothing here judges taste, flattery or whether garments suit
   a stated gender expression. Those stay with people (the harness lists them
   as needing a person).
+
+---
+
+## 3a. Grounded rationales (`rubric-0.2`, `src/engine/grounding.ts`)
+
+Added by the Phase 5 taste loop (S3,
+[`TASTE_LOOP_SERVICE_PLAN.md`](./TASTE_LOOP_SERVICE_PLAN.md)). The app shows a
+look's reasons to the person, so a reason has to be about this garment on
+this day.
+
+**A rationale passes when it:**
+
+1. **names a detail of its own garment:** its color, a word of its material,
+   fit or silhouette, or a word that qualifies its type (the cut, length or
+   fabric in "cropped wide-leg trousers" or "water-resistant quilted car
+   coat"). The type's head noun ("trench") is not a detail. The styling
+   rationale may name a detail of any of the outfit's garments;
+2. **ties that detail to a context fact:** the temperature ("14°C"), the
+   climate, rain, snow, wind or sun when the day has them, the occasion, a
+   stated color, fit or aesthetic, an evidence id the request was given or
+   the outfit cites, or a confirmed or tentative taste leaning that is in the
+   request. Garment names are removed first, so "work boots" is not a tie to
+   the office and "rain shell" alone is not a tie to the rain.
+
+**Flags** (all on `contextualRelevance`, −1 in all):
+
+| Code | When |
+|---|---|
+| `ungrounded_rationale` | Half 1 or half 2 fails. The note says which |
+| `stock_phrase` | The rationale uses an entry of `phrases-1` (whole words, any case) |
+| `not_specific` | **Swap test.** The rationale passes, but ties at least as many facts of a different context as of its own |
+
+**The swap test's other context.** The rubric uses a fixed contrast: the
+opposite weather (2°C, snow and wind for a warm or hot day; 31°C and sun
+otherwise) and the other register (a casual hangout for an office, business,
+formal, dinner or date occasion; the office otherwise), with no preferences,
+evidence or taste. `groundingFlags` also takes any other context's facts. The
+S4 report swaps each rationale against the other real scenarios. A rationale
+tied only to the occasion fits every scenario with that occasion, so expect
+more `not_specific` there than in the rubric.
+
+**`phrases-1`** (`src/engine/data/phrases-1.json`, draft). This repo keeps the
+list and the app copies it. It holds:
+
+- the generic attribute words the `visualPotential` rule matches whole values
+  against (`genericColor`, `genericMaterial`, `genericFit`), moved from inline
+  patterns in `quality.ts` without change;
+- the stock phrases: effortless, effortlessly, perfect for, perfectly,
+  elevates, make a statement, timeless, versatile, must-have, flattering, adds
+  a touch of, pulls the look together, on-trend, chic.
+
+A change to the list is a new id (`phrases-2`) and a rubric version bump.
+
+**How this differs from the checks before it.** These are separate rules
+that share some words:
+
+| Check | Where | What it does |
+|---|---|---|
+| `HOLLOW` | `src/engine/validate.ts` (Phase 2) | A set of praise words. Phase 2 and Phase 3 count their **density** |
+| `generic_why` | `src/engine/outfit-validate.ts` (Phase 3) | **Hard check.** A `why` under 5 words, or more than 20% `HOLLOW` words, rejects the draft |
+| `TREND_CLAIM` | `src/engine/validate.ts` | **Hard check.** "must-have" or "on-trend" without approved contemporary evidence rejects the draft |
+| `stock_phrase` | `src/engine/grounding.ts` (`rubric-0.2`) | **Soft flag.** Any one `phrases-1` phrase, in a draft that passed every hard check |
+
+`HOLLOW` holds single praise words such as "cool" and "nice" that are
+ordinary words in a rationale. `phrases-1` is the short list the app copies.
+Merging them would change Phase 3's hard check, so they stay apart.
+
+**Revision.** A grounding flag counts like any other rubric note. With a
+model writer, curation sends the codes (never the rationale) and keeps a
+revision only if it scores higher. Template repair has no hint for wording,
+so a template outfit flagged only for its prose is kept as it is.
+
+**The template writer passes its own check.** For `rubric-0.2` the template's
+mid-layer and bottom `why` and its styling rationale name the temperature or
+the occasion. Outer-layer and footwear reasons now name only the protections
+the day needs ("handles the rain" on a dry day was false). On the 20 fixtures
+and the 6 app scenarios no template rationale is flagged. Garments, scores,
+decisions and the calibration sheets are unchanged; only that prose and the
+evaluator version moved.
+
+**Known limits:**
+
+- **Word matching, not meaning.** "Not for the rain" ties to the rain. The
+  check catches rationales that never mention the day; it cannot tell a true
+  reason from a false one.
+- **Naming the garment type usually passes half 1**, because types carry
+  their qualifiers. Half 2 and the swap test do most of the work.
+- **The fixed contrast is one other day.** A rationale that is generic in
+  other ways (a hedge across two occasions of the same register) can pass.
+- **Uncalibrated**, like the rest of the rubric.
 
 ---
 
@@ -285,12 +383,14 @@ npm run e2e                                          # includes the phase4-quali
 **Tests:**
 
 - `tests/unit/quality-rubric.test.ts` covers each rule's negative case,
-  hollow-word invariance and determinism.
+  that hollow words never raise a score, determinism, and (`rubric-0.2`) each
+  grounding flag, every `phrases-1` phrase, ties to each kind of context fact,
+  and the swap test against the fixed contrast and against real scenarios.
 - `tests/unit/quality-curate.test.ts` covers:
   - the default threshold;
   - Phase 3 parity;
   - template repair and its hints;
-  - model revision with codes only;
+  - model revision with codes only, including grounding codes;
   - failed, worse and invalid revisions kept out;
   - the zero budget;
   - the 5-call cap;

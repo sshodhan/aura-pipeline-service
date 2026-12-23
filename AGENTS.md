@@ -170,5 +170,6 @@ User text is untrusted too, and so is anything a model wrote. Pass request field
 inside a data block (`renderRequestAsData`, `src/engine/prompt.ts`), pass concepts to the outfit
 stage only through `renderConceptsAsData` (`src/engine/outfit-prompt.ts`), and keep revision
 feedback to issue codes (Phase 3 validation and Phase 4 rubric revisions alike). The Phase 4
-rubric (`src/engine/quality.ts`) reads garment attributes only, never an outfit's prose; keep it
-that way so praise words cannot raise a score.
+rubric (`src/engine/quality.ts`) scores garment attributes. Since `rubric-0.2` it also reads the
+rationales, but only to find faults (`src/engine/grounding.ts`): prose can lower a score by at most
+1 and never raise one. Keep it that way so praise words cannot raise a score.
