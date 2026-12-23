@@ -5,6 +5,24 @@ dev deployment of the legacy API ran until 2026-12-12; see
 `DEPLOYMENT_GUIDE.md` § Deployment record. Each entry names the guard that
 protects it. Newest first.
 
+### Fixed (Phase 5, taste loop): three learned-taste bugs found in the pre-PR review
+
+None of them reached `main`. Requests without taste are affected only by the
+last item.
+
+- **A pass can no longer fail a request** (BUG-20261223-dd0e). In warm rain, it
+  could swap a silk shirt for a merino roll-neck. The taste conflict test and the
+  weather-ready path now share one rule for the heat, `breathesInHeat`.
+- **`unspecified` is not a taste** (BUG-20261223-0c38). The engine ignores it and
+  reports `not_applicable`.
+- **A look credits only what it shows** (BUG-20261223-999e). "It follows your 4
+  picks of trousers" now reads the finished look in the app's slots, as
+  `tasteApplied` does. `not_honored` needs another garment that does the same
+  job.
+- **Template wording:** on a cool day, an insulating outer layer handles "the
+  chill", not "the cold", so the rationale ties to the day's weather.
+- **Guard:** `tests/unit/taste-truth.test.ts`.
+
 ### Added (Phase 5, taste loop S5–S7): route, feedback v2 and re-ranker designs (doc only)
 
 - **Design doc** (`docs/TASTE_LOOP_DESIGN.md`). Nothing is built, deployed,

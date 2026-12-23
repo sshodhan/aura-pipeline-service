@@ -17,12 +17,13 @@ import type { RecommendationContext } from "../baseline/fixtures";
 import type { TextGenerationModel } from "../pipeline/core/generate-outfits";
 import type { GarmentOption, GarmentProtection } from "../knowledge/schema";
 import type { KnowledgeHit, KnowledgeStore } from "../knowledge/store";
-import { GARMENT_PATTERNS as P, climateDistance, protectsAgainst, templateUsable } from "./garments";
+import { GARMENT_PATTERNS as P, breathesInHeat, climateDistance, protectsAgainst, templateUsable } from "./garments";
 import { CLIMATE_BANDS } from "../knowledge/schema";
 import { OCCASION_LABEL, capitalize, colorAvoided, composePalette, list } from "./palette";
 import { aestheticDistance } from "./directions";
-import { garmentConflict, isPassed, type TasteContext } from "./taste-signals";
-import { garmentAxisValue, hasTrait, outfitAxisValue, type GarmentLike } from "./traits";
+import { garmentConflict, isPassed, picks as pickCount, type TasteContext } from "./taste-signals";
+import { axisField, type TasteLeaning } from "./taste";
+import { consumerSlots, garmentAxisValue, hasTrait, outfitAxisValue, outfitHas, type GarmentLike } from "./traits";
 import { buildOutfitPrompt, parseOutfitResponse } from "./outfit-prompt";
 import { classifyColor } from "./colors";
 import { garmentDraftSchema, outfitDraftSchema, type GarmentDraft, type OutfitDraft } from "./outfit-types";
@@ -241,9 +242,7 @@ export class TemplateOutfitWriter implements OutfitWriter {
     // What the weather asks of a piece: its protections, and nothing heavy (and something breathable) in the heat.
     const meetsWeather = (g: GarmentOption | null, needs: GarmentProtection[]) => {
       if (!g || !needs.every((n) => protectsAgainst(g, n)) || climateDistance(g, s.climate) > 1) return false;
-      if (!codes.has("breathable") || g.category === "footwear" || g.category === "accessory") return true;
-      const t = `${g.type} ${g.material}`;
-      return !P.heavy.test(t) && (g.layer === "mid" || g.layer === "outer" || P.breathable.test(t));
+      return !codes.has("breathable") || breathesInHeat(g);
     };
     const borrowPool = hint?.borrowWeatherPieces ? borrowable(store, concept.aesthetic) : [];
     const chooseForWeather = (pred: (g: GarmentOption) => boolean, needs: GarmentProtection[]): GarmentOption | null => {
@@ -329,7 +328,8 @@ export class TemplateOutfitWriter implements OutfitWriter {
       }
     }
 
-    const garments = choices.map((c) => this.garment(c, concept, request));
+    const drafted = choices.map((c) => this.garment(c, concept, request));
+    const garments = concept.role === "best_bet" && learned ? this.citeTaste(drafted, learned.confirmed) : drafted;
     const find = (slot: Slot) => choices.find((c) => c.slot === slot);
     return {
       role: concept.role,
@@ -371,15 +371,27 @@ export class TemplateOutfitWriter implements OutfitWriter {
     };
   }
 
-  private why(c: Choice, concept: StyleConcept, request: OutfitWriteRequest): string {
-    const reason = this.slotWhy(c, concept, request);
-    const s = request.interpreted.signals;
-    const followed = concept.role === "best_bet" ? s.taste?.confirmed.find((l) => hasTrait(c.option, l.axis, l.value)) : undefined;
-    const what = followed?.axis.endsWith(".silhouette") ? `${followed.value} shapes` : followed?.value;
-    return followed ? within(reason, ` It follows your ${followed.evidence} picks of ${what}.`, maxLength(garmentDraftSchema.shape.why)) : reason;
+  /**
+   * Says which confirmed leaning a garment follows, one per garment. It reads the finished garments in the app's
+   * slots, exactly as tasteApplied does: a mid layer under a coat, or a shape the stated fit replaced, is not one
+   * the person will see, so it isn't credited.
+   */
+  private citeTaste(garments: GarmentDraft[], confirmed: TasteLeaning[]): GarmentDraft[] {
+    const slots = consumerSlots(garments);
+    const followed = new Map<GarmentDraft, TasteLeaning>();
+    for (const l of confirmed) {
+      const g = slots[axisField(l.axis)];
+      if (g && !followed.has(g) && outfitHas(garments, l.axis, l.value)) followed.set(g, l);
+    }
+    return garments.map((g) => {
+      const l = followed.get(g);
+      if (!l) return g;
+      const what = l.axis.endsWith(".silhouette") ? `${l.value} shapes` : l.value;
+      return { ...g, why: within(g.why, ` It follows your ${pickCount(l.evidence)} of ${what}.`, maxLength(garmentDraftSchema.shape.why)) };
+    });
   }
 
-  private slotWhy(c: Choice, concept: StyleConcept, request: OutfitWriteRequest): string {
+  private why(c: Choice, concept: StyleConcept, request: OutfitWriteRequest): string {
     const s = request.interpreted.signals;
     const g = c.option;
     // For a vocabulary garment protectsAgainst() is its tags, so phrase them in their authored order.
@@ -388,7 +400,7 @@ export class TemplateOutfitWriter implements OutfitWriter {
     // doesn't call for fits any other day just as well).
     const needed = (g.protects ?? [])
       .filter((p) => (p === "rain" ? s.precipitation !== "none" : p === "wind" ? s.windy : p === "cold" ? s.climate === "cold" || s.climate === "cool" : s.sunny))
-      .map((p) => (p === "rain" && s.precipitation === "snow" ? "snow" : PROTECTION_PHRASE[p]));
+      .map((p) => (p === "rain" && s.precipitation === "snow" ? "snow" : p === "cold" && s.climate === "cool" ? "chill" : PROTECTION_PHRASE[p]));
     const verb = /s$/.test(g.type) ? "set" : "sets";
     switch (c.slot) {
       case "top":

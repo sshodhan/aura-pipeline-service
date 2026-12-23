@@ -105,14 +105,22 @@ winning side gets wrong. The pre-PR sibling sweep then found a fourth copy, in
 the harness's fixture expectations. Checkers copy rules too, so grep the
 harness as well as the engine.
 
+**Reinforced (2026-12-23).** The learned-taste conflict test was a new copy of
+the weather rules and missed half of one: heavy fabric, but not breathable
+fabric. A pass then failed an Atlanta request (BUG-20261223-dd0e). A new "is
+this garment allowed?" test must be at least as strict as the validator. Prove
+it by validating what it accepts, in pairs as well as alone.
+
 **Applies to.** `src/engine/garments.ts` (`protectsAgainst`, `GARMENT_PATTERNS`,
 `garmentCoverageGaps`), `src/engine/outfit-writer.ts` (template filter and
 scoring), `src/engine/outfit-validate.ts`, `src/engine/quality.ts` (rubric
-families), `src/harness/expectations.ts`.
+families), `src/engine/taste-signals.ts` (`garmentConflicts`),
+`src/harness/expectations.ts`.
 
 **Guard.** `tests/unit/protection.test.ts`. Every vocabulary garment, for every
 need, gets its tags' answer as an option and as a written draft, and the
-reviewed coats are pinned.
+reviewed coats are pinned. `tests/unit/taste-truth.test.ts` validates every
+garment the taste rules accept.
 
 ## LESSON-20261128-2ed4: A rule checked one dimension at a time misses combinations
 
@@ -134,6 +142,11 @@ fixture list.
 **Reinforced (2026-11-28).** The sweep is now a harness section. Its first
 full run found a case no fixture meets: 23 stated styles that the occasion's
 formality rules out (BUG-20261128-29df).
+
+**Reinforced (2026-12-23).** Every single learned value on 26 scenarios (7,800
+requests) broke nothing. Random full profiles found one that failed the request
+in 1,560 (BUG-20261223-dd0e). When an input is a list, sweep lists, not only one
+item at a time.
 
 **Applies to.** `src/engine/garments.ts` (`garmentCoverageGaps`),
 `src/harness/index.ts` (`phase1-knowledge` coverage checks), any new
@@ -237,8 +250,14 @@ validation, not the pre-curation one.
 **The pattern.** Status was derived from which code path ran ("the fallback
 produced something") rather than from whether the final result passed.
 
+**Reinforced (2026-12-23).** The same goes for prose. A garment's `why`
+credited a learned taste from the vocabulary garment the writer picked, before
+the stated fit replaced its shape and a coat covered it (BUG-20261223-999e).
+
 **What to do.** Compute `status` and `errors` from the validation of the
-exact outputs being returned, after every transformation. A fallback is a
+exact outputs being returned, after every transformation. Any claim about a
+look ("it follows your picks") reads the finished look too, with the test the
+diagnostics use. A fallback is a
 way to produce a candidate, not a guarantee that the candidate is valid.
 
 **Applies to.** `src/engine/recommend.ts`, `src/engine/compose.ts`,
@@ -289,6 +308,11 @@ knowledge records use the region `seattle-wa`. The engine slugged the name to
 `region: "seattle-wa"` itself, taken from the fixture's legacy id, so the
 derivation a real caller depends on never ran. Exploratory testing with plain
 city names found it before any city record was approved.
+
+**Third incident (BUG-20261223-0c38).** The taste contract accepts
+`unspecified` on every axis. A test proved that the schema takes it, and none
+ran it through the engine, which steered looks toward "unspecified". Accepting a
+value isn't handling it: run every accepted value to the end.
 
 **The pattern.** Fixtures written as natural sentences prove the phrasing
 works. They don't prove the documented enum values work, and those are what

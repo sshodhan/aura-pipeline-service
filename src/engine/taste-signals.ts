@@ -22,9 +22,9 @@
 
 import type { ClimateBand, GarmentOption } from "../knowledge/schema";
 import type { KnowledgeStore } from "../knowledge/store";
-import { GARMENT_PATTERNS as P, climateDistance, garmentIndex, garmentText, protectsAgainst } from "./garments";
-import { compareLeanings, TASTE_AXES, axisField, type TasteAxis, type TasteField, type TasteLeaning, type TasteProfile } from "./taste";
-import { fieldOf, hasTrait, outfitHas, type GarmentLike } from "./traits";
+import { GARMENT_PATTERNS as P, breathesInHeat, climateDistance, garmentIndex, garmentText, protectsAgainst } from "./garments";
+import { compareLeanings, namesATaste, TASTE_AXES, axisField, type TasteAxis, type TasteField, type TasteLeaning, type TasteProfile } from "./taste";
+import { consumerSlots, fieldOf, hasTrait, outfitHas, type GarmentLike } from "./traits";
 import type { ConceptRole, ConstraintCode, ContextSignals } from "./types";
 
 /** What beat a learned leaning or pass: a constraint, or something the person stated. */
@@ -98,7 +98,11 @@ const REPORT_ORDER: ConstraintCode[] = [
   "rain_protection", "snow_protection", "insulation", "wind_protection", "performance", "formality", "breathable", "warm_layer", "light_layer",
 ];
 
-/** Every constraint a vocabulary garment would break in the slot it fills. Empty when it suits the request. */
+/**
+ * Every constraint a vocabulary garment would break in the slot it fills. Empty when it suits the request.
+ * It must be at least as strict as the outfit validator, or taste could bring in a garment that fails the request
+ * (tests/unit/taste-truth.test.ts swaps every accepted garment into real looks and validates them).
+ */
 export function garmentConflicts(g: GarmentOption, ctx: TasteContext, strictness: TasteStrictness = "leaning"): ConstraintCode[] {
   const field = fieldOf(g);
   if (!field) return [];
@@ -117,9 +121,8 @@ export function garmentConflicts(g: GarmentOption, ctx: TasteContext, strictness
   if (outer && codes.has("insulation") && !protectsAgainst(g, "cold")) add("insulation");
   if (outer && codes.has("wind_protection") && !protectsAgainst(g, "wind")) add("wind_protection");
 
-  const text = garmentText(g);
-  if (codes.has("performance") && !(P.technical.test(text) || P.athleticFootwear.test(text))) add("performance");
-  if (codes.has("breathable") && field !== "footwear" && P.heavy.test(text)) add("breathable");
+  if (codes.has("performance") && !(field === "footwear" ? P.athleticFootwear : P.technical).test(garmentText(g))) add("performance");
+  if (codes.has("breathable") && !breathesInHeat(g)) add("breathable");
   return out;
 }
 
@@ -181,9 +184,11 @@ function overrideReason(kind: TasteOverride["kind"], l: TasteLeaning, ctx: Taste
 /**
  * The engine's reading of a taste profile, or undefined when there is nothing to act on (a cold start).
  * `garments` is the whole vocabulary: a leaning is judged against what the service could actually pick.
+ * An `unspecified` value is not acted on: the classifier could not tell, which is not a taste.
  */
 export function interpretTaste(taste: TasteProfile, ctx: TasteContext, garments: GarmentOption[]): TasteSignals | undefined {
-  if (taste.leanings.length === 0 && taste.passes.length === 0 && taste.unknownAxes.length === 0) return undefined;
+  const learned = { leanings: taste.leanings.filter(namesATaste), passes: taste.passes.filter(namesATaste) };
+  if (learned.leanings.length === 0 && learned.passes.length === 0 && taste.unknownAxes.length === 0) return undefined;
   const overridden: TasteOverride[] = [];
   // Contract order, so two profiles with the same contents (the same fingerprint) are read the same way.
   const keep = (list: TasteLeaning[], kind: TasteOverride["kind"]) =>
@@ -192,8 +197,8 @@ export function interpretTaste(taste: TasteProfile, ctx: TasteContext, garments:
       if (reason) overridden.push({ kind, axis: l.axis, value: l.value, reason });
       return !reason;
     });
-  const leanings = keep(taste.leanings, "leaning");
-  const passes = keep(taste.passes, "pass");
+  const leanings = keep(learned.leanings, "leaning");
+  const passes = keep(learned.passes, "pass");
   const unknownAxes = TASTE_AXES.filter((a) => taste.unknownAxes.includes(a));
   return {
     confirmed: leanings.filter((l) => l.strength === "confirmed"),
@@ -230,7 +235,8 @@ const REASON_TEXT: Record<TasteReason, string> = {
   avoid_colors: "the stated avoided colors win",
 };
 
-const picks = (n: number) => `${n} pick${n === 1 ? "" : "s"}`;
+/** "1 pick", "3 picks". */
+export const picks = (n: number) => `${n} pick${n === 1 ? "" : "s"}`;
 
 /** Interpretation lines for a profile: opportunities (learned, marked as such) and unknowns. Enum values only, no free text. */
 export function describeTaste(t: TasteSignals): { inferredOpportunities: string[]; unknowns: string[] } {
@@ -258,7 +264,8 @@ export interface LookForTaste {
 /**
  * What became of every leaning and pass in the request, in the request's order, read from the finished looks:
  * - a leaning is honored when its look carries it (confirmed: the best bet; tentative: exploration);
- * - a pass is honored when no look carries it.
+ * - a pass is honored when no look carries it;
+ * - an `unspecified` value was never acted on, so it is not applicable.
  */
 export function tasteApplied(taste: TasteProfile, t: TasteSignals | undefined, looks: LookForTaste[], ctx: TasteContext, garments: GarmentOption[]): TasteApplied[] {
   const overriddenOf = (kind: TasteOverride["kind"], l: TasteLeaning) => t?.overridden.find((o) => o.kind === kind && o.axis === l.axis && o.value === l.value);
@@ -268,7 +275,8 @@ export function tasteApplied(taste: TasteProfile, t: TasteSignals | undefined, l
     const o = overriddenOf("leaning", l);
     const target = look(l.strength === "confirmed" ? "best_bet" : "exploration");
     let outcome: TasteOutcome;
-    if (o) outcome = `overridden:${o.reason}`;
+    if (!namesATaste(l)) outcome = "not_applicable";
+    else if (o) outcome = `overridden:${o.reason}`;
     else if (target && outfitHas(target.garments, l.axis, l.value)) outcome = "honored";
     else if (l.strength === "confirmed" && target && ctx.signals.preferredAesthetics.includes(target.aesthetic)) outcome = "overridden:stated_aesthetic";
     else outcome = "not_applicable";
@@ -277,11 +285,14 @@ export function tasteApplied(taste: TasteProfile, t: TasteSignals | undefined, l
   for (const p of taste.passes) {
     const o = overriddenOf("pass", p);
     let outcome: TasteOutcome;
-    if (o) outcome = `overridden:${o.reason}`;
+    if (!namesATaste(p)) outcome = "not_applicable";
+    else if (o) outcome = `overridden:${o.reason}`;
     else if (!looks.some((x) => outfitHas(x.garments, p.axis, p.value))) outcome = "honored";
     else {
       const field = axisField(p.axis);
-      const alternatives = garments.filter((g) => fieldOf(g) === field && !hasTrait(g, p.axis, p.value));
+      // Only a garment that does the same job is an alternative: a mid layer can't stand in for the outer layer.
+      const outer = field === "outerwear" && looks.some((x) => outfitHas(x.garments, p.axis, p.value) && consumerSlots(x.garments).outerwear?.layer === "outer");
+      const alternatives = garments.filter((g) => fieldOf(g) === field && !hasTrait(g, p.axis, p.value) && (!outer || g.layer === "outer"));
       const reason = alternatives.length > 0 ? ruledOutBy(alternatives, ctx, "alternative") : null;
       outcome = reason ? `overridden:${reason}` : "not_honored";
     }

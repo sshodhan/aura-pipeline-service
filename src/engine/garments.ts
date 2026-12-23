@@ -24,6 +24,18 @@ export const GARMENT_PATTERNS = {
   breathable: /\b(linen|cotton|breathab\w*|lightweight|airy|open[- ]weave|seersucker|poplin|voile|silk|mesh|gauze|chambray|jersey|crepe|tropical wool|technical)\b/,
 } as const;
 
+/**
+ * Whether a garment suits warm or hot weather: nothing heavy, and a breathable fabric when it's worn next to the
+ * skin (base tops, dresses, bottoms). One definition for the weather-ready pieces and learned taste. The validator
+ * asks only for one breathable piece per outfit, so a look built from these always passes it.
+ */
+export function breathesInHeat(g: { category: string; layer?: string | null; type: string; material: string }): boolean {
+  if (g.category === "footwear" || g.category === "accessory") return true;
+  const t = garmentText(g);
+  const nextToSkin = g.category !== "outerwear" && g.layer !== "mid" && g.layer !== "outer";
+  return !GARMENT_PATTERNS.heavy.test(t) && (!nextToSkin || GARMENT_PATTERNS.breathable.test(t));
+}
+
 /** Too casual for formal events and business occasions. */
 export const TOO_CASUAL = /\b(hoodie|sweatshirt|joggers?|track pants|sweatpants|leggings|cargo|flip[- ]flops?|slides|graphic tee|shorts|running (shoes|tights|shorts)|trainers?|beanie|baseball cap)\b/;
 /** Also too casual for formal events. */

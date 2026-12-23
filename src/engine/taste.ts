@@ -30,7 +30,7 @@ export const TASTE_CONTRACT_STATUS = "draft" as const;
 export const TASTE_FIELDS = ["baseLayer", "lowerBody", "outerwear", "footwear"] as const;
 export type TasteField = (typeof TASTE_FIELDS)[number];
 
-/** Any field's family or silhouette may be unspecified. */
+/** The classifier could not name a field's family or silhouette. The contract accepts it, but it says nothing about taste. */
 export const UNSPECIFIED = "unspecified" as const;
 
 /** The app's garment families per field, in classifier order. */
@@ -86,6 +86,9 @@ export const tasteLeaningSchema = z
     }
   });
 export type TasteLeaning = z.infer<typeof tasteLeaningSchema>;
+
+/** Whether a leaning or pass names something a person can like or rule out. The engine never acts on one that doesn't. */
+export const namesATaste = (l: Pick<TasteLeaning, "value">): boolean => l.value !== UNSPECIFIED;
 
 const leaningKey = (l: Pick<TasteLeaning, "axis" | "value">) => `${l.axis}=${l.value}`;
 

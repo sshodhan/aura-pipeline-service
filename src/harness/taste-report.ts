@@ -24,10 +24,10 @@ import { garmentIndex } from "../engine/garments";
 import { contextFacts, groundingFlags } from "../engine/grounding";
 import { weatherGapsWithin } from "../engine/outfit-validate";
 import { ModelOutfitWriter, TemplateOutfitWriter } from "../engine/outfit-writer";
-import type { OutfitDraft, RecommendationCollection } from "../engine/outfit-types";
+import type { GarmentDraft, OutfitDraft, RecommendationCollection } from "../engine/outfit-types";
 import { EVALUATOR_VERSION } from "../engine/quality";
 import { recommend } from "../engine/recommend";
-import type { TasteProfile } from "../engine/taste";
+import { axisField, namesATaste, type TasteProfile } from "../engine/taste";
 import { contradictsFit, garmentConflicts, MINOR_EXCLUDED_VALUES, type TasteApplied, type TasteContext } from "../engine/taste-signals";
 import { hasTrait, outfitAxisValue, outfitHas } from "../engine/traits";
 import type { ConceptRole, InterpretedContext } from "../engine/types";
@@ -101,11 +101,14 @@ export function violationsOf(taste: TasteProfile, run: RecommendationCollection,
     const mine = look(run, role);
     const theirs = look(cold, role);
     if (!mine) continue;
-    for (const l of taste.leanings) {
-      if (theirs && outfitHas(theirs.garments, l.axis, l.value)) continue;
-      for (const g of mine.garments.filter((x) => hasTrait(x, l.axis, l.value))) {
+    for (const l of taste.leanings.filter(namesATaste)) {
+      // Garment by garment: a piece the cold look already wears with this trait, in any layer, was not added by taste.
+      const has = (x: GarmentDraft) => hasTrait(x, l.axis, l.value);
+      for (const g of mine.garments.filter((x) => has(x) && !theirs?.garments.some((t) => t.type === x.type && has(t)))) {
         const option = vocabulary.get(g.type);
-        const broken = option ? garmentConflicts(option, ctx, "leaning") : [];
+        // A pass on the same slot may have brought the garment in as a stand-in, so it's held to that bar instead.
+        const standIn = taste.passes.some((p) => namesATaste(p) && axisField(p.axis) === axisField(l.axis));
+        const broken = option ? garmentConflicts(option, ctx, standIn ? "alternative" : "leaning") : [];
         if (broken.length > 0) out.push(`${role}: learned ${l.value} added ${g.type}, which breaks ${broken.join(", ")}`);
         if (l.axis.endsWith(".silhouette") && contradictsFit(i.signals.fit, l.value)) out.push(`${role}: learned ${l.value} added ${g.type}, against the stated ${i.signals.fit} fit`);
       }
@@ -131,7 +134,7 @@ export function violationsOf(taste: TasteProfile, run: RecommendationCollection,
 
 function confirmedOf(taste: TasteProfile, run: RecommendationCollection, cold: RecommendationCollection): TasteRunRow["confirmed"] {
   const applied = run.diagnostics.tasteApplied ?? [];
-  const applicable = taste.leanings.filter((l) => l.strength === "confirmed" && !applied.find((e) => e.kind === "leaning" && e.axis === l.axis && e.value === l.value)?.outcome.startsWith("overridden"));
+  const applicable = taste.leanings.filter((l) => l.strength === "confirmed" && namesATaste(l) && !applied.find((e) => e.kind === "leaning" && e.axis === l.axis && e.value === l.value)?.outcome.startsWith("overridden"));
   if (taste.leanings.every((l) => l.strength !== "confirmed")) return null;
   const best = look(run, "best_bet")!;
   const coldBest = look(cold, "best_bet")!;

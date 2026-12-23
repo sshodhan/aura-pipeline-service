@@ -202,9 +202,11 @@ their own (`garmentConflict` in `src/engine/taste-signals.ts` finds nothing).
   same aesthetic first and then from the closest one. With no such garment, the
   passed one stays, because the weather wins.
 - **Adjacent:** follows no leanings.
-- **Saying so:** a garment the best bet picked for a leaning says it in its own
-  `why` ("It follows your 4 picks of trousers"). Only leanings in the request
-  are cited.
+- **Saying so:** a best-bet garment that shows a confirmed leaning says it in its
+  own `why` ("It follows your 4 picks of trousers"). It is read from the finished
+  garments in the app's slots, exactly as `tasteApplied` reads them, so a layer
+  under the coat or a shape the stated fit replaced is not credited
+  (BUG-20261223-999e).
 - **Colors:** taste doesn't touch the palette. The contract has no palette axis
   yet.
 

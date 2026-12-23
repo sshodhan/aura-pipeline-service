@@ -158,7 +158,7 @@ pass is a soft score, never a hard constraint, a constraint code or a filter:
   always win over it;
 - whether a garment conflicts with the request, for taste, is decided only by
   `garmentConflicts` (`src/engine/taste-signals.ts`). Don't re-test formality or
-  weather for taste elsewhere;
+  weather for taste elsewhere, and keep it at least as strict as the validator;
 - what was set aside is reported in `signals.taste.overridden`, and what the
   finished looks did in `diagnostics.tasteApplied`;
 - what a garment *is* in the app's terms comes only from

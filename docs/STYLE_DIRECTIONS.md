@@ -166,6 +166,8 @@ aesthetic preference are listed when absent, never defaulted.
     and the exact climate.
   - To stand in for a passed garment, it needs only the writer's usual bar: the
     formality band, and at most one climate band away.
+  - Either way it must be at least as strict as the outfit validator
+    (BUG-20261223-dd0e; `tests/unit/taste-truth.test.ts`).
 - **Visible in the response.** What was set aside, and why, is in
   `signals.taste.overridden` and in an opportunities line. What the finished
   looks did with each leaning is in `diagnostics.tasteApplied`

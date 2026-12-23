@@ -222,7 +222,7 @@ describe("grounded rationales (rubric-0.2)", () => {
     ok(`The ${detail} cut suits a casual hangout.`);
     ok(`The ${detail} cut picks up your ocher.`, { ...interpreted, signals: { ...s, preferredColors: ["ocher"] } });
     ok(`The ${detail} cut follows tp-volume-balance.`, { ...interpreted, relevantEvidenceIds: ["tp-volume-balance"] });
-    const taste = { confirmed: [{ axis: "lowerBody.family" as const, value: "jeans", evidence: 4, updatedAt: "2026-12-01T00:00:00Z" }], tentative: [], passes: [], unknownAxes: [], varyAxis: null, overridden: [] };
+    const taste = { confirmed: [{ axis: "lowerBody.family" as const, value: "jeans", strength: "confirmed" as const, evidence: 4, lastSeen: "2026-12-01T00:00:00Z" }], tentative: [], passes: [], unknownAxes: [], varyAxis: null, overridden: [] };
     const leaning = `The ${detail} cut follows your picks of jeans.`;
     ok(leaning, { ...interpreted, signals: { ...s, taste } });
     // Without the leaning in the request, the same sentence ties to nothing.

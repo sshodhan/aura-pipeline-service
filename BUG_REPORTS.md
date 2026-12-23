@@ -6,7 +6,7 @@ Filed: 2026-11-28
 
 ## Open-Bug Triage Index
 
-**Updated:** 2026-12-21 · **Open:** 11 (of 16 filed)
+**Updated:** 2026-12-23 · **Open:** 11 (of 19 filed)
 
 Aura's promise is a recommendation a person can trust and wear today. AGENTS.md
 puts it as **a compelling stylist before a personalized one**. Open bugs are
@@ -1168,3 +1168,143 @@ None yet. `/feedback` v1 carries a deprecation note.
 - `docs/TASTE_LOOP_DESIGN.md` (S5, S6)
 - `docs/PHASE_0_BASELINE.md` defect 9 (`POST /pipeline/trigger`)
 - BUG-20261212-7d03 (the deploy is broken on `main`)
+
+---
+
+## BUG-20261223-dd0e: A learned pass could swap in a wool top in the heat and fail the request
+
+**Severity:** High
+**Status:** Fixed (2026-12-23)
+**Component:** `src/engine/taste-signals.ts` (`garmentConflicts`), `src/engine/garments.ts`
+
+### Description
+
+Found in the taste-loop PR's own pre-PR review, before it merged, so it never
+shipped. In warm rain in Atlanta with a stated style, a profile that passes on
+relaxed shapes replaced a printed silk shirt with a merino roll-neck, and the
+printed cotton trousers with a pair that isn't breathable either. The
+collection went from `ok` to `constraints_unmet` ("no breathable fabric next to
+the skin"). Learned taste must always lose to the weather.
+
+One profile in 1,560 random ones hit it. The five taste fixtures on all 20
+scenarios, and every single axis and value on 26 scenarios (7,800 requests),
+did not: it takes a top and a bottom swapped together.
+
+### Root cause
+
+`garmentConflicts` decides whether a garment may stand in for a passed one. In
+the heat it rejected only heavy fabrics. The validator also needs a breathable
+piece next to the skin, and the weather-ready path already asked that of each
+garment (`meetsWeather`), in its own copy of the rule.
+
+### Fix
+
+- `breathesInHeat` (`garments.ts`) is the one per-garment rule. The
+  weather-ready path and `garmentConflicts` both use it.
+- The performance rule now matches the validator too: footwear must be
+  athletic, and other garments technical. No vocabulary garment changes.
+- In the vocabulary, three warm-weather garments are affected: a denim flare, a
+  chiffon skirt and nylon track pants.
+
+### Regression guard
+
+`tests/unit/taste-truth.test.ts`:
+- "accepts no garment the outfit validator would reject" swaps every garment
+  the taste rules accept into real looks, alone and in top-and-bottom pairs, on
+  26 scenarios;
+- "keeps a pass from swapping a breathable top for a wool one in the heat".
+
+### References
+
+- Lessons: LESSON-20261128-135d, LESSON-20261128-2ed4.
+
+---
+
+## BUG-20261223-0c38: `unspecified` was treated as a taste
+
+**Severity:** Medium
+**Status:** Fixed (2026-12-23)
+**Component:** `src/engine/taste-signals.ts` (`interpretTaste`, `tasteApplied`)
+
+### Description
+
+Found in the taste-loop PR's own pre-PR review, before it merged, so it never
+shipped. The contract accepts `unspecified` on every axis. It means the
+classifier couldn't tell. The engine acted on it like any other value:
+
+- a confirmed one steered the best bet, and the garment said "It follows your 3
+  picks of unspecified";
+- a pass on `footwear.silhouette=unspecified` tried to avoid almost every shoe,
+  because few shoes have a named silhouette, and was then reported as
+  `not_honored`.
+
+The app stores `silhouette: "unspecified"` on ordinary looks (its
+`validatedTraits`), so a count of picks could easily produce such a leaning.
+
+### Root cause
+
+The contract tests checked that the schema accepts every value. No test ran
+every accepted value through the engine.
+
+### Fix
+
+`namesATaste` (`taste.ts`): the engine never acts on an `unspecified` leaning
+or pass, and reports it as `not_applicable`. A profile with nothing else is
+read like a cold start.
+
+### Regression guard
+
+`tests/unit/taste-truth.test.ts`, "does not act on `unspecified`".
+
+### References
+
+- Lesson: LESSON-20261128-61fe.
+- `docs/TASTE_PROFILE_CONTRACT.md`, "Axes and values".
+
+---
+
+## BUG-20261223-999e: A look claimed to follow a leaning it doesn't show
+
+**Severity:** Medium
+**Status:** Fixed (2026-12-23)
+**Component:** `src/engine/outfit-writer.ts` (template `why`), `src/engine/taste-signals.ts` (`tasteApplied`), `src/harness/taste-report.ts` (`violationsOf`)
+
+### Description
+
+Found in the taste-loop PR's own pre-PR review, before it merged, so it never
+shipped. The garment text and the diagnostics disagreed in 30 of 7,800 swept
+requests:
+
+- **A hidden layer.** A cardigan under a coat said "It follows your 3 picks of
+  cardigan". The app shows one outerwear piece, the coat, so the diagnostics
+  said `not_applicable`.
+- **A replaced shape.** With a stated structured fit, straight trousers are
+  delivered as structured, but still said they follow "straight shapes".
+- **A wrong `not_honored`.** On a cool trail run, a passed shell was reported as
+  avoidable because a half-zip qualified. A mid layer can't replace the shell.
+
+The taste report's violation check had the same mix-up. It compared a layer
+with the app's slot and raised false alarms.
+
+### Root cause
+
+The writer cited leanings from the vocabulary garment it picked. The
+diagnostics read the finished look in the app's four slots.
+
+### Fix
+
+- The template cites a leaning after the garments are final, from the same
+  slots and test as `tasteApplied` (`citeTaste`).
+- `not_honored` counts only garments that do the same job as the passed one.
+- `violationsOf` compares garment with garment.
+
+### Regression guard
+
+`tests/unit/taste-truth.test.ts`: "cites a leaning only when tasteApplied says
+it is honored" runs every axis and value on four contexts, plus "does not
+credit a mid layer the app never shows, or a shape the stated fit replaced" and
+"reports a pass as not honored only when another garment would do the same job".
+
+### References
+
+- Lesson: LESSON-20261128-384d.

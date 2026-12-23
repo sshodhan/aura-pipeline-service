@@ -17,7 +17,7 @@
 
 import PHRASES from "./data/phrases-1.json";
 import type { GarmentDraft, OutfitDraft } from "./outfit-types";
-import { OCCASION_LABEL, escapeRegex } from "./palette";
+import { escapeRegex } from "./palette";
 import type { ContextSignals, OccasionKind } from "./types";
 
 export const PHRASES_ID = PHRASES.id;
