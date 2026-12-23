@@ -1,22 +1,11 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-
 import type { RecommendationContext } from "../../src/baseline/fixtures";
 import type { TasteLeaning, TasteProfile } from "../../src/engine/taste";
+import { loadTasteFixture, TASTE_FIXTURE_NAMES, type TasteFixtureName } from "../../src/harness/app-scenarios";
 
-/** A valid taste fixture (tests/fixtures/taste/valid): the profile, and the app scenario a conflict fixture pairs with. */
-export interface TasteFixture {
-  name: string;
-  description: string;
-  scenario?: string;
-  taste: TasteProfile;
-}
-
-export const TASTE_FIXTURES = ["cold", "lean", "conflict-seattle-comfort", "conflict-london-work", "conflict-dubai-hot-errands"] as const;
-export type TasteFixtureName = (typeof TASTE_FIXTURES)[number];
-
-export const tasteFixture = (name: TasteFixtureName): TasteFixture =>
-  JSON.parse(readFileSync(join(__dirname, "../fixtures/taste/valid", `${name}.json`), "utf8")) as TasteFixture;
+export type { TasteFixture, TasteFixtureName } from "../../src/harness/app-scenarios";
+/** The valid taste fixtures (fixtures/taste/valid), loaded and checked by the harness loader. */
+export const TASTE_FIXTURES = TASTE_FIXTURE_NAMES;
+export const tasteFixture = loadTasteFixture;
 
 /** A request with a taste fixture's profile. */
 export const withTaste = (context: RecommendationContext, name: TasteFixtureName): RecommendationContext => ({ ...context, taste: tasteFixture(name).taste });

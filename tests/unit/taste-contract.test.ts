@@ -18,7 +18,7 @@ import {
 } from "../../src/engine/taste";
 import { TASTE_FIXTURES, leaning as leaningOf, profile, tasteFixture } from "./taste-helpers";
 
-const DIR = join(__dirname, "../fixtures/taste");
+const DIR = join(__dirname, "../../fixtures/taste");
 const load = (kind: "valid" | "invalid") =>
   readdirSync(join(DIR, kind))
     .filter((f) => f.endsWith(".json"))

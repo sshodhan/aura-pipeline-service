@@ -15,6 +15,7 @@ import { join, resolve } from "node:path";
 import { z } from "zod";
 
 import { recommendationContextSchema } from "../baseline/fixtures";
+import { tasteProfileSchema } from "../engine/taste";
 
 export const APP_SCENARIO_DIR = resolve(__dirname, "../../fixtures/app-scenarios");
 
@@ -37,3 +38,23 @@ export type AppScenario = z.infer<typeof appScenarioSchema>;
 export function loadAppScenarios(): AppScenario[] {
   return APP_SCENARIO_IDS.map((id) => appScenarioSchema.parse(JSON.parse(readFileSync(join(APP_SCENARIO_DIR, `${id}.json`), "utf8"))));
 }
+
+export const TASTE_FIXTURE_DIR = resolve(__dirname, "../../fixtures/taste");
+
+/** The valid taste fixtures (fixtures/taste/valid): the brief's cold, lean and three conflict profiles. */
+export const TASTE_FIXTURE_NAMES = ["cold", "lean", "conflict-seattle-comfort", "conflict-london-work", "conflict-dubai-hot-errands"] as const;
+export type TasteFixtureName = (typeof TASTE_FIXTURE_NAMES)[number];
+
+export const tasteFixtureSchema = z
+  .object({
+    name: z.enum(TASTE_FIXTURE_NAMES),
+    description: z.string().min(1),
+    /** The app scenario a conflict profile pairs with. */
+    scenario: z.enum(APP_SCENARIO_IDS).optional(),
+    taste: tasteProfileSchema,
+  })
+  .strict();
+export type TasteFixture = z.infer<typeof tasteFixtureSchema>;
+
+export const loadTasteFixture = (name: TasteFixtureName): TasteFixture =>
+  tasteFixtureSchema.parse(JSON.parse(readFileSync(join(TASTE_FIXTURE_DIR, "valid", `${name}.json`), "utf8")));

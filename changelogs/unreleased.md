@@ -5,6 +5,32 @@ dev deployment of the legacy API ran until 2026-12-12; see
 `DEPLOYMENT_GUIDE.md` § Deployment record. Each entry names the guard that
 protects it. Newest first.
 
+### Added (Phase 5, taste loop S4): keyless taste report on the app's six scenarios
+
+- **Command.** `npm run taste:report` (`src/harness/taste-report.ts`) runs the
+  six app scenarios cold, with the lean profile, and with the three conflict
+  profiles. It uses the template writers, replays each run through scripted
+  models to count calls, and exits 1 if a target is missed.
+- **Result** (`docs/TASTE_LOOP_REPORT.md`, as of 2026-12-21): all five targets
+  met.
+  - 0 violations;
+  - distinctiveness equal to cold;
+  - exploration varies the unknown base-layer axis;
+  - `minor_safe` holds;
+  - 2 model calls per run with or without taste. Taste adds about 1.4k–3.2k
+    prompt characters to about 42k.
+- **The violation check is independent of `tasteApplied`.** It compares each
+  taste run with the cold run. A test shows it catches learned sandals forced
+  past Seattle's rain, and a learned fitted shape forced past the stated relaxed
+  fit.
+- **Fixtures moved.** The taste profiles moved from `tests/fixtures/taste/` to
+  `fixtures/taste/`, beside `fixtures/app-scenarios/`, with one loader
+  (`loadTasteFixture`).
+- **Found:** BUG-20261221-7b20. The app's hyphenated persona IDs and its
+  `laid_back` vibe are misread. Also, 17 of 161 vocabulary garments get no
+  family under the app's classifier (a contract question).
+- **Guard:** `tests/unit/taste-report.test.ts`.
+
 ### Added (Phase 5, taste loop S3): grounded rationales, `rubric-0.2`
 
 - **Rule** (`src/engine/grounding.ts`). A garment's `why` or the styling
@@ -107,7 +133,7 @@ protects it. Newest first.
 - Both are documented in `docs/TASTE_PROFILE_CONTRACT.md` and marked draft until
   the app freezes them.
 - **Guards:** `tests/unit/taste-contract.test.ts` (5 valid and 18 invalid
-  fixtures in `tests/fixtures/taste/`, and the app's value tables pinned) and
+  fixtures, now in `fixtures/taste/`, and the app's value tables pinned) and
   `tests/unit/garment-families.test.ts` (table-driven, every family and
   silhouette).
 

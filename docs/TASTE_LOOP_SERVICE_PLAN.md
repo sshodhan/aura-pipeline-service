@@ -77,7 +77,7 @@ word lists.
 - Anything else is `unspecified`.
 - One silhouette per group (fit, leg, neckline, closure).
 
-**Fixtures** in `tests/fixtures/taste/`: `cold.json`, `lean.json`,
+**Fixtures** in `fixtures/taste/`: `cold.json`, `lean.json`,
 `conflict-*.json`, and invalid ones, among them free text, an unknown value and
 seven leanings.
 
@@ -231,10 +231,10 @@ the owner says so, and link them here.
 
 | Item | State | Where |
 |---|---|---|
-| S1 | Done | `src/engine/taste.ts`, `src/engine/data/garment-families-1.json`, `src/engine/traits.ts`, `docs/TASTE_PROFILE_CONTRACT.md`, `tests/fixtures/taste/`, `tests/unit/taste-contract.test.ts`, `tests/unit/garment-families.test.ts` |
+| S1 | Done | `src/engine/taste.ts`, `src/engine/data/garment-families-1.json`, `src/engine/traits.ts`, `docs/TASTE_PROFILE_CONTRACT.md`, `fixtures/taste/`, `tests/unit/taste-contract.test.ts`, `tests/unit/garment-families.test.ts` |
 | S2 | Done | `src/engine/taste-signals.ts`, `context.ts`, `directions.ts`, `outfit-writer.ts`, `recommend.ts`, prompts; learned-taste tests in `engine-context`, `engine-directions`, `engine-plan` and `taste-outfits` |
 | S3 | Done | `src/engine/grounding.ts`, `src/engine/data/phrases-1.json`, `src/engine/quality.ts` (`rubric-0.2`), template rationales in `outfit-writer.ts`, harness `e2e-0.5`; tests in `quality-rubric` and `quality-curate` |
-| S4 | Scenarios added (`fixtures/app-scenarios/`); report not started | |
+| S4 | Done | [`TASTE_LOOP_REPORT.md`](./TASTE_LOOP_REPORT.md); `src/harness/taste-report.ts`, `npm run taste:report`, `fixtures/app-scenarios/`, `fixtures/taste/`; `tests/unit/taste-report.test.ts`. All five targets met |
 | S5 | Not started | |
 | S6 | Not started | |
 | S7 | Not started | |

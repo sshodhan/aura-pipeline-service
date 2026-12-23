@@ -44,6 +44,8 @@ caching or API shapes:
     loop (Phase 5, approved 2026-12-21). The app's learned taste profile, how
     the engine accepts it, and the rule that stated preferences, weather and
     `minor_safe` always win over what was learned.
+    [`docs/TASTE_LOOP_REPORT.md`](docs/TASTE_LOOP_REPORT.md) is the keyless S4
+    report on the app's six scenarios (`npm run taste:report`).
 
 Core principle: **Aura should be a compelling stylist before it becomes a
 personalized stylist.** Optimize for first-session recommendation quality, not
@@ -155,6 +157,7 @@ Run these from the repo root. No API keys, Redis or network are needed:
 | `npm run knowledge:release -- --version V --notes N` | The only way to release a knowledge change (append-only ledger) |
 | `npm run concepts` | Runs the 20 fixtures through the style direction engine with the template writer and writes to `baselines/local/`. `--writer gemini` needs `GEMINI_API_KEY`. |
 | `npm run recommend` | Runs the 20 fixtures through `recommend()` (concepts, outfits, then curation) with the template writers and writes collections, a summary and the blind calibration CSVs to `baselines/local/`. `--revise-below N` exercises revision; `--no-curate` gives Phase 3 output. `--writer gemini` needs `GEMINI_API_KEY`. |
+| `npm run taste:report` | Runs the app's six scenarios cold, with the lean profile and with the three conflict profiles (template writers, scripted models) and writes the S4 taste report to `baselines/local/`; exits 1 if a target is missed ([`docs/TASTE_LOOP_REPORT.md`](docs/TASTE_LOOP_REPORT.md)) |
 | `npm run e2e` | End-to-end harness: every phase, fixture expectations, adversarial input and the consumer contract on the 20 fixtures; exits 1 on any failure. Run it before pushing engine changes. `--writer gemini` needs `GEMINI_API_KEY`. |
 | `npm run bug:id` / `npm run lesson:id` | Print a new collision-free ID for `BUG_REPORTS.md` or `SESSION_LEARNINGS_AND_REGRESSIONS.md` |
 | `npm run lint` | Fails: there is no ESLint config in the repo |

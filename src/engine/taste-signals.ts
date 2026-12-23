@@ -161,14 +161,16 @@ const FIT_TERM_SILHOUETTE: Record<string, string> = {
   wide: "wide", straight: "straight", slim: "fitted", fitted: "fitted", tailored: "fitted", structured: "fitted",
 };
 
+/** Whether a learned silhouette contradicts the stated fit. The interpreter and the taste report share this test. */
+export const contradictsFit = (fit: string | null | undefined, silhouette: string): boolean =>
+  Boolean(fit) && ((CLOSE_FIT_TERMS.has(fit!) && LOOSE_SILHOUETTES.has(silhouette)) || (LOOSE_FIT_TERMS.has(fit!) && CLOSE_SILHOUETTES.has(silhouette)));
+
 function overrideReason(kind: TasteOverride["kind"], l: TasteLeaning, ctx: TasteContext, garments: GarmentOption[]): TasteReason | null {
   const { fit } = ctx.signals;
   if (fit && l.axis.endsWith(".silhouette")) {
     if (kind === "pass") {
       if (FIT_TERM_SILHOUETTE[fit] === l.value) return "stated_fit";
-    } else if ((CLOSE_FIT_TERMS.has(fit) && LOOSE_SILHOUETTES.has(l.value)) || (LOOSE_FIT_TERMS.has(fit) && CLOSE_SILHOUETTES.has(l.value))) {
-      return "stated_fit";
-    }
+    } else if (contradictsFit(fit, l.value)) return "stated_fit";
   }
   if (kind === "pass") return null; // a pass yields garment by garment, in the writer
   if (ctx.signals.minor && MINOR_EXCLUDED_VALUES[l.axis]?.includes(l.value)) return "minor_safe";

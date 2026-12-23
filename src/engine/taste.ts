@@ -2,7 +2,7 @@
  * TasteProfile v1, contract `taste-1` (Phase 5, taste loop S1): the service's mirror of the app's draft
  *
  * The app learns a person's taste on the device and owns this contract. The
- * service mirrors it with this schema and JSON fixtures (tests/fixtures/taste/),
+ * service mirrors it with this schema and JSON fixtures (fixtures/taste/),
  * never by importing app code (docs/TASTE_PROFILE_CONTRACT.md). Every value is a
  * closed enum, so a profile carries no free text: it can't smuggle instructions
  * to a model, and it names garments only by the app's own families and shapes.

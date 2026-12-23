@@ -18,6 +18,7 @@
 | Response | `outfits`, `cached` | `outfit`, `alternatives`, `fromCache`, `matchType` |
 | Client bridge | `lib/pipeline-client.ts` | Not in consumer main |
 | Context | Reduced persona/occasion/vibe | Consumer handles richer demographic, fit, colors and refinement |
+| Persona and vibe IDs (engine, Verified 2026-12-21) | The app sends `elevated-casual`, `business-casual`, teen personas and `laid_back` | The engine reads spaced phrases: `elevated-casual` gets casual formality, `business-casual` professional; teen personas and `laid_back` aren't recognized (BUG-20261221-7b20) |
 
 ## Proposed versioned service contract (Planned)
 Request must support city/location, normalized weather in Celsius, occasion, lifestyle/persona, optional vibe/color, explicit demographic context, fit and avoided-color preferences, and optional refine instructions. Unknown inputs remain unknown; no synthetic user-history requirement.

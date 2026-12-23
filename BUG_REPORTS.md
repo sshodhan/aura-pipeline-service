@@ -6,7 +6,7 @@ Filed: 2026-11-28
 
 ## Open-Bug Triage Index
 
-**Updated:** 2026-12-16 · **Open:** 9 (of 14 filed)
+**Updated:** 2026-12-21 · **Open:** 10 (of 15 filed)
 
 Aura's promise is a recommendation a person can trust and wear today. AGENTS.md
 puts it as **a compelling stylist before a personalized one**. Open bugs are
@@ -95,6 +95,7 @@ Medium or Low) orders rows within a tier. It never moves a bug across tiers.
 |----|-----|-----|-------------|
 | BUG-20261216-bdf0 | High | A black-tie request gets daytime clothes (a cashmere crewneck and cardigan), and every check passes: everyday garments are tagged formality 5 and the vocabulary has almost no eveningwear | Blocked — Needs Decision: an editor's formality review of the garment vocabulary, and whether to add eveningwear (with BUG-20261128-684c) |
 | BUG-20261128-29df | Medium | A stated style the occasion's formality rules out is silently not shown first (23 of 220 sweep requests) | Blocked — Needs Decision: does the store-attendant rule extend to the occasion? Options in the entry |
+| BUG-20261221-7b20 | Medium | The app's persona and style-vibe IDs are hyphenated or underscored, and the engine reads them as spaced words: `elevated-casual` gets casual formality (2, not 3), `business-casual` gets professional (4, not 3), teen personas (`party`, `chill-hangout`, `cute-hangout`, `comfy`) and the `laid_back` vibe are not recognized | Open: found by the S4 taste report; fix with the app's ID list as the source, before the app sends traffic |
 | BUG-20261216-7e52 | Medium | An occasion the engine doesn't recognize takes its formality from the lifestyle, so "boda en la playa" (a beach wedding) with lifestyle "casual" gets running shorts as the best look | Blocked — Needs Decision: which languages requests may use, and what an unrecognized occasion should aim at |
 | BUG-20261128-a9a4 | Low | Warm rain at a business occasion: classic-prep has no rain-capable shoe formal enough, so the template picks leather loafers | Open (Deferred): owner chose not to fix now, 2026-11-28. Since `recommend-0.3` the gap is advice with a weather-ready alternative |
 
@@ -1057,3 +1058,61 @@ works.
 ### References
 
 - `ENGINEERING_GUIDELINES.md` §2.4 (no CI, so local scripts are the only gate).
+
+---
+
+## BUG-20261221-7b20: The app's hyphenated persona IDs and underscored style vibes are misread
+
+**Severity:** Medium
+**Status:** Open
+**Component:** `src/engine/context.ts` (`LIFESTYLE_FORMALITY`), aesthetic matching of `preferences.preferredAesthetics`, `docs/CONSUMER_INTEGRATION_CONTRACT.md` (lifestyle row)
+
+### Description
+
+Found by the Phase 5 taste-loop S4 report (`npm run taste:report`, as of
+2026-12-21), which runs the app's six evaluation scenarios as service requests
+(`fixtures/app-scenarios/`).
+
+The app sends personas as IDs (`ADULT_LIFESTYLES` and `YOUNG_LIFESTYLES` in
+the app's `lib/looks/consumerShareTypes.ts`, read-only reference) and style
+vibes as underscored IDs (`laid_back`). The engine's lifestyle patterns are
+written with spaces, and the 20 benchmark fixtures use spaces too
+("elevated casual", "business casual"), so the benchmark never caught it.
+
+| App ID | Engine reads | Should be |
+|---|---|---|
+| `elevated-casual` | `casual`: formality 2 | 3, like "elevated casual" |
+| `business-casual` | `business`: formality 4 | 3, like "business casual" |
+| `street-style` | `street`: 2 | 2 (correct by luck) |
+| `party`, `chill-hangout`, `cute-hangout`, `comfy` | nothing: the occasion's default | an editorial decision |
+| style vibe `laid_back` (sent as "laid back" in the S4 scenario) | no aesthetic | an editorial decision |
+
+`paris-dinner` (dinner, `elevated-casual`) is aimed at formality 2. The
+looks still pass every check, because dinner's band is 2–4, but they are
+dressed down from what the person chose.
+
+### Root cause
+
+The consumer contract lists the app's IDs
+(`docs/CONSUMER_INTEGRATION_CONTRACT.md`, lifestyle row), but the engine's
+patterns were written from the benchmark fixtures' spaced phrases. Nothing
+tests the engine against the app's ID list.
+
+### Fix (proposed)
+
+- Normalize `-` and `_` to spaces before the lifestyle and aesthetic patterns
+  run, so `elevated-casual` and "elevated casual" are one input.
+- Add a contract test that runs every ID in the app's persona lists through
+  `interpretContext` and pins its formality.
+- The teen personas and `laid_back` need an editorial mapping; don't guess one
+  (AGENTS.md: age is context, never taste).
+
+### Regression guard
+
+None yet. The S4 report shows the formality per app scenario.
+
+### References
+
+- `docs/TASTE_LOOP_REPORT.md` (findings)
+- `docs/CONSUMER_INTEGRATION_CONTRACT.md` § lifestyle
+- BUG-20261216-7e52 (an unrecognized occasion takes its formality from the lifestyle)

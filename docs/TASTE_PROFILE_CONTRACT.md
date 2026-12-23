@@ -9,7 +9,7 @@
 - **Code:** `src/engine/taste.ts` (`tasteProfileSchema`, `tasteHash`); the
   classifier's data is `src/engine/data/garment-families-1.json`, read by
   `src/engine/traits.ts`.
-- **Fixtures:** `tests/fixtures/taste/`.
+- **Fixtures:** `fixtures/taste/`.
 - **Tests:** `tests/unit/taste-contract.test.ts` and
   `tests/unit/garment-families.test.ts`.
 - **Plan:** [`TASTE_LOOP_SERVICE_PLAN.md`](./TASTE_LOOP_SERVICE_PLAN.md), item
