@@ -235,6 +235,6 @@ the owner says so, and link them here.
 | S2 | Done | `src/engine/taste-signals.ts`, `context.ts`, `directions.ts`, `outfit-writer.ts`, `recommend.ts`, prompts; learned-taste tests in `engine-context`, `engine-directions`, `engine-plan` and `taste-outfits` |
 | S3 | Done | `src/engine/grounding.ts`, `src/engine/data/phrases-1.json`, `src/engine/quality.ts` (`rubric-0.2`), template rationales in `outfit-writer.ts`, harness `e2e-0.5`; tests in `quality-rubric` and `quality-curate` |
 | S4 | Done | [`TASTE_LOOP_REPORT.md`](./TASTE_LOOP_REPORT.md); `src/harness/taste-report.ts`, `npm run taste:report`, `fixtures/app-scenarios/`, `fixtures/taste/`; `tests/unit/taste-report.test.ts`. All five targets met |
-| S5 | Not started | |
-| S6 | Not started | |
-| S7 | Not started | |
+| S5 | Designed (doc only) | [`TASTE_LOOP_DESIGN.md`](./TASTE_LOOP_DESIGN.md) § S5: `POST /v2/recommendations`, a server-to-server credential, no identity, no storage, CORS closed |
+| S6 | Designed (doc only) | [`TASTE_LOOP_DESIGN.md`](./TASTE_LOOP_DESIGN.md) § S6; `ml-service/migrations/002_taste_events.sql` (draft: refuses to run, not mounted; `tests/unit/draft-migrations.test.ts`); `/feedback` v1 marked deprecated |
+| S7 | Designed (doc only) | [`TASTE_LOOP_DESIGN.md`](./TASTE_LOOP_DESIGN.md) § S7: trait affinities that emit a `TasteProfile`, not a re-rank; offline training plan |

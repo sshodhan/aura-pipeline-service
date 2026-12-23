@@ -5,6 +5,30 @@ dev deployment of the legacy API ran until 2026-12-12; see
 `DEPLOYMENT_GUIDE.md` § Deployment record. Each entry names the guard that
 protects it. Newest first.
 
+### Added (Phase 5, taste loop S5–S7): route, feedback v2 and re-ranker designs (doc only)
+
+- **Design doc** (`docs/TASTE_LOOP_DESIGN.md`). Nothing is built, deployed,
+  applied or trained.
+  - **S5:** `POST /v2/recommendations` for the app's server only, behind a
+    server-to-server credential. It takes no identity, stores nothing, logs
+    only `tasteHash` and counts, and closes CORS.
+  - **S6:** feedback contract `feedback-2`:
+    - seven event kinds;
+    - closed `taste-1` traits, an app-made look id and a consent version;
+    - the subject from a verified token;
+    - 90-day retention and deletion by subject.
+  - **S7:** the re-ranker learns trait affinities offline and proposes a
+    `TasteProfile` instead of re-ranking looks, so every safeguard stays in
+    `taste-signals.ts`.
+- **Draft migration** `ml-service/migrations/002_taste_events.sql`, not
+  applied. It raises inside its transaction before any DDL, and
+  `docker-compose.yml` mounts only `001`. Checked on PostgreSQL 16: the guard
+  rolls back, the unguarded DDL applies, its checks reject bad rows, and
+  deleting by subject works. Guard: `tests/unit/draft-migrations.test.ts`.
+- **`/feedback` v1 is deprecated**: a note in the route, no behavior change.
+  Filed BUG-20261221-8b50: the legacy API takes identity from the body or URL
+  with no credential, and nothing deletes stored feedback.
+
 ### Added (Phase 5, taste loop S4): keyless taste report on the app's six scenarios
 
 - **Command.** `npm run taste:report` (`src/harness/taste-report.ts`) runs the

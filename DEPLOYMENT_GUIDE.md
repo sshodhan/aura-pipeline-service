@@ -57,6 +57,9 @@ stack for the next deploy.
 - **Fix BUG-20261212-7d03.** The code on `main` doesn't deploy as written.
 - **Lock down `POST /pipeline/trigger`** (`docs/PHASE_0_BASELINE.md` defect
   9). The fix is on the unmerged branch `claude/practical-babbage-uv1uo4`.
+- **Don't expose `/feedback` or `/users/:userId/profile` v1** (BUG-20261221-8b50).
+  They take identity from the body or the URL with no credential. Feedback v2
+  replaces them (`docs/TASTE_LOOP_DESIGN.md`).
 - **Run `REGRESSION_TESTING_CHECKLIST.md` Part 6.**
 
 ---

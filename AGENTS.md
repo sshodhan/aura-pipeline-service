@@ -45,7 +45,9 @@ caching or API shapes:
     the engine accepts it, and the rule that stated preferences, weather and
     `minor_safe` always win over what was learned.
     [`docs/TASTE_LOOP_REPORT.md`](docs/TASTE_LOOP_REPORT.md) is the keyless S4
-    report on the app's six scenarios (`npm run taste:report`).
+    report on the app's six scenarios (`npm run taste:report`), and
+    [`docs/TASTE_LOOP_DESIGN.md`](docs/TASTE_LOOP_DESIGN.md) holds the S5–S7
+    designs (route, feedback v2, re-ranker). Nothing in it is built.
 
 Core principle: **Aura should be a compelling stylist before it becomes a
 personalized stylist.** Optimize for first-session recommendation quality, not

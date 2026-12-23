@@ -6,7 +6,7 @@ Filed: 2026-11-28
 
 ## Open-Bug Triage Index
 
-**Updated:** 2026-12-21 · **Open:** 10 (of 15 filed)
+**Updated:** 2026-12-21 · **Open:** 11 (of 16 filed)
 
 Aura's promise is a recommendation a person can trust and wear today. AGENTS.md
 puts it as **a compelling stylist before a personalized one**. Open bugs are
@@ -103,6 +103,7 @@ Medium or Low) orders rows within a tier. It never moves a bug across tiers.
 
 | ID | Sev | Bug | Status note |
 |----|-----|-----|-------------|
+| BUG-20261221-8b50 | High | The legacy API trusts the caller for identity: `/feedback` takes `userId` from the body, `/users/:userId/profile` returns any user's profile, no route checks a credential, and nothing deletes stored feedback | Open: nothing is deployed; don't expose v1 (`DEPLOYMENT_GUIDE.md` § Before the next deploy). Feedback v2 is designed (`docs/TASTE_LOOP_DESIGN.md` S6) |
 | BUG-20261128-684c | Low | Four vocabulary garments pass the wording rules for a protection their tags don't claim; with tags now the truth, they need one editorial look | Blocked — Needs Decision: a tag review, provisional editorial judgment |
 
 ### P3 — Engineering and QA hygiene
@@ -1116,3 +1117,54 @@ None yet. The S4 report shows the formality per app scenario.
 - `docs/TASTE_LOOP_REPORT.md` (findings)
 - `docs/CONSUMER_INTEGRATION_CONTRACT.md` § lifestyle
 - BUG-20261216-7e52 (an unrecognized occasion takes its formality from the lifestyle)
+
+---
+
+## BUG-20261221-8b50: The legacy API trusts the caller for identity, and stored feedback is never deleted
+
+**Severity:** High
+**Status:** Open
+**Component:** `src/api/routes/feedback.ts`, `src/api/routes/user-profile.ts`, `src/api/server.ts`, `ml-service/src/services/postgres_client.py`, `ml-service/migrations/001_init.sql`
+
+### Description
+
+Found while designing the taste-loop route and feedback v2 (S5 and S6,
+`docs/TASTE_LOOP_DESIGN.md`), at `af8e3b1`.
+
+- `POST /feedback` takes `userId` from the request body and forwards it to the
+  ML service. A caller can write feedback as anyone, which poisons that
+  person's profile.
+- `GET /users/:userId/profile` returns any user's learned profile to anyone
+  who knows or guesses the id.
+- No route in `src/api/server.ts` checks a credential.
+  `POST /pipeline/trigger` is the costliest case, already recorded as
+  `docs/PHASE_0_BASELINE.md` defect 9.
+- v1 accepts free `context` and `metadata` objects, so a caller can store
+  names, text or a city. Nothing records consent.
+- Nothing deletes a `user_feedback` row. Reads only look back 90 days.
+
+The January 2026 dev deployment served these routes until 2026-12-12.
+Nothing is deployed now.
+
+### Root cause
+
+The legacy API was built as an internal prototype with no caller identity,
+and the ML store has no retention.
+
+### Fix (proposed)
+
+- Don't expose v1 again (`DEPLOYMENT_GUIDE.md` § Before the next deploy).
+- Build feedback v2 as designed (`docs/TASTE_LOOP_DESIGN.md` S6): the subject
+  from a verified token, closed traits, a consent version, 90-day retention
+  and deletion by subject. That waits on the owner's consent decision.
+- Put every route behind the S5 server-to-server credential, or remove it.
+
+### Regression guard
+
+None yet. `/feedback` v1 carries a deprecation note.
+
+### References
+
+- `docs/TASTE_LOOP_DESIGN.md` (S5, S6)
+- `docs/PHASE_0_BASELINE.md` defect 9 (`POST /pipeline/trigger`)
+- BUG-20261212-7d03 (the deploy is broken on `main`)
