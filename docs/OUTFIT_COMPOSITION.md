@@ -224,7 +224,9 @@ one definition, `src/engine/traits.ts`, on the versioned classifier
 `garment-families-1`. The writer, the planner, the harness adapter and the
 diagnostics all use it. 17 of the 161 vocabulary garments that fill one of the
 app's fields get no family, because the app's word lists don't name them. A
-leaning can't land on those (`docs/TASTE_PROFILE_CONTRACT.md`, "Known gap").
+leaning can't land on those. A pass reads further: `hasPassedTrait` adds the
+service's `pass-words-1`, so a pass on sneakers also covers trail runners
+(`docs/TASTE_PROFILE_CONTRACT.md`, "Known gap").
 
 On the 20 benchmark scenarios with the `lean` fixture, the best bet follows 32 of
 the 40 possible confirmed leanings, against 19 without taste. With a pass on

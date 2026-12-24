@@ -6,7 +6,7 @@ Filed: 2026-11-28
 
 ## Open-Bug Triage Index
 
-**Updated:** 2026-12-23 · **Open:** 12 (of 22 filed)
+**Updated:** 2026-12-24 · **Open:** 12 (of 24 filed)
 
 Aura's promise is a recommendation a person can trust and wear today. AGENTS.md
 puts it as **a compelling stylist before a personalized one**. Open bugs are
@@ -1449,3 +1449,100 @@ None yet. The three sentences above are the test cases.
 ### References
 
 - `docs/QUALITY_CURATION.md` (rubric-0.2, grounded rationales).
+
+---
+
+## BUG-20261224-79c0: Someone who passed on sneakers still gets trail runners, reported as honored
+
+**Severity:** Medium
+**Status:** Fixed (2026-12-24)
+**Component:** `src/engine/traits.ts`, `src/engine/taste-signals.ts` (`isPassed`, `tasteApplied`)
+
+### Description
+
+Found by reading PR #14's results as the people who would get them, before it
+merged, so it never shipped. A learned pass missed garments the app's word lists
+can't name. The look kept the garment and `diagnostics.tasteApplied` said
+`honored`. With one pass at a time on 26 scenarios:
+
+| Pass | Still in a look | Scenarios | Reported `honored` |
+|---|---|---|---|
+| sneakers | trail runners, high-tops | 12 | 12 |
+| knit (base layer) | cashmere or merino crewneck | 10 | 10 |
+| lace-ups | derby shoes | 3 | 3 |
+| coat | a duster or a mac | 1 | 1 |
+
+### Root cause
+
+One word list answered two questions. `garment-families-1` mirrors the app's
+lists, so 17 vocabulary garments are `unspecified`: "the list can't name it".
+The pass code read that as "this isn't a sneaker".
+
+### Fix
+
+- `hasPassedTrait` (`traits.ts`) is what a pass reads. It is the app's
+  classification, plus this service's `pass-words-1` for garments the app's lists
+  leave `unspecified`. The writer, the alternatives and `tasteApplied` share it.
+- The mirrored lists don't change, so leanings and the families reported to the
+  app are as before.
+- 10 of the 17 garments are covered. The other 7 (a henley, a half-zip,
+  espadrilles, boat and deck shoes, a merino base layer, a technical
+  long-sleeve) could be called more than one thing, so no pass reaches them.
+- Checked on 7,826 requests, before and after: every single leaning and pass on
+  26 scenarios, plus the cold runs. Only 26 requests change, all in the table
+  above. No status or validation result changes, including in 1,560 random mixed
+  profiles.
+
+### Regression guard
+
+- `tests/unit/taste-truth.test.ts`, "a pass covers what a person would call that
+  garment": hand-written patterns, not the engine's own lists, on all 26
+  scenarios, and a scripted model that ships trail runners anyway.
+- `tests/unit/garment-families.test.ts`, "pass-words-1": every garment the app's
+  lists can't name, and no leaning gains one.
+
+### References
+
+- Lesson: LESSON-20261224-e537. `docs/TASTE_PROFILE_CONTRACT.md`, "Known gap".
+
+---
+
+## BUG-20261224-c993: Brunch, drinks and lunch at a restaurant are called dinner
+
+**Severity:** Medium
+**Status:** Fixed (2026-12-24)
+**Component:** `src/engine/context.ts` (`OCCASION_RULES`), `src/engine/palette.ts`, `src/engine/grounding.ts`
+
+### Description
+
+Found with BUG-20261224-79c0. It was on `main` before PR #14. A request for
+"brunch with friends" came back titled "Sport-luxe for dinner", with garments
+that "set the register for dinner". So did "drinks", "cocktails" and "lunch at a
+restaurant". The rubric had the same mistake: a rationale naming brunch tied to
+nothing, and one naming dinner counted as grounded.
+
+### Root cause
+
+One rule matched every meal out, because they share a formality. Its name,
+`dinner`, was then used as the words the person reads.
+
+### Fix
+
+- `brunch` and `drinks` are their own occasion kinds, with dinner's formality.
+  Each has its own label and its own grounding terms.
+- A restaurant is dinner unless the person names breakfast or lunch. Then it is
+  "this occasion", as lunch alone already was.
+- Checked on 26 scenarios for each phrase: brunch, drinks, cocktails, dinner and
+  "lunch at a restaurant" keep the same garments. "Lunch with friends at a
+  restaurant" changes in 6 of 26, because it is now a casual hangout, as "lunch
+  with friends" already was.
+
+### Regression guard
+
+- `tests/unit/outfit-compose.test.ts`: nothing the person reads says dinner.
+- `tests/unit/engine-context.test.ts`: the kinds, and the same formality.
+- `tests/unit/quality-rubric.test.ts`: the grounding terms.
+
+### References
+
+- Lesson: LESSON-20261224-e537.

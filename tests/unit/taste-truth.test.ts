@@ -9,7 +9,7 @@ import { ModelOutfitWriter, TemplateOutfitWriter } from "../../src/engine/outfit
 import { recommend } from "../../src/engine/recommend";
 import { TASTE_AXES, UNSPECIFIED, axisValues, type TasteLeaning } from "../../src/engine/taste";
 import { garmentConflicts, vocabulary, type TasteContext } from "../../src/engine/taste-signals";
-import { fieldOf, outfitHas } from "../../src/engine/traits";
+import { consumerSlots, fieldOf, outfitHas, outfitHasPassed } from "../../src/engine/traits";
 import { TemplateConceptWriter } from "../../src/engine/writer";
 import { loadAppScenarios } from "../../src/harness/app-scenarios";
 import { violationsOf } from "../../src/harness/taste-report";
@@ -42,8 +42,8 @@ describe("tasteApplied reads the finished looks before it gives a reason", () =>
     for (const [axis, value] of EVERY_VALUE.filter(([, v]) => v !== UNSPECIFIED)) {
       for (const kind of ["confirmed", "tentative", "pass"] as const) {
         const c = await run({ ...context, taste: kind === "pass" ? profile([], [leaning(axis, value)]) : profile([leaning(axis, value, kind)]) });
-        const has = (role?: string) => c.recommendations.some((r) => (!role || r.role === role) && outfitHas(r.outfit.garments, axis, value));
-        const expected = kind === "pass" ? !has() : has(kind === "confirmed" ? "best_bet" : "exploration");
+        const has = (role: string) => c.recommendations.some((r) => r.role === role && outfitHas(r.outfit.garments, axis, value));
+        const expected = kind === "pass" ? !c.recommendations.some((r) => outfitHasPassed(r.outfit.garments, axis, value)) : has(kind === "confirmed" ? "best_bet" : "exploration");
         if ((outcome(c) === "honored") !== expected) wrong.push(`${kind} ${axis}=${value}: ${outcome(c)}`);
       }
     }
@@ -62,6 +62,45 @@ describe("tasteApplied reads the finished looks before it gives a reason", () =>
     const c = await recommend(request, store, { conceptWriter: new TemplateConceptWriter(), outfitWriter: new ModelOutfitWriter(model, "scripted"), asOf: AS_OF });
     expect(c.recommendations[0]!.outfit.garments.map((g) => g.type)).toContain("wide-leg wool trousers");
     expect(outcome(c)).toBe("honored");
+  });
+});
+
+// BUG-20261224-79c0. The patterns are written out here, not read from the engine's word lists, so the test can't agree with itself.
+describe("a pass covers what a person would call that garment", () => {
+  const PASSED = [
+    // The last pattern is what the app's own lists sort elsewhere: "sneaker boots" are boots, a "trench coat" is a trench.
+    ["footwear.family", "sneakers", /sneaker|trainer|runner|running shoe|high-top/, /boots/],
+    ["footwear.family", "lace-ups", /derby|derbies|oxfords|brogue/, /boots/],
+    ["baseLayer.family", "knit", /sweater|knit|roll-?neck|turtleneck|(cashmere|merino) crewneck/, /polo|tee|vest|dress/],
+    ["outerwear.family", "coat", /\bcoat|overcoat|duster|\bmac\b/, /trench/],
+  ] as const;
+
+  it.each(PASSED)("%s=%s is never reported as honored while a look shows one, on all 26 scenarios", async (axis, value, named, elsewhere) => {
+    const wrong: string[] = [];
+    for (const s of [...scenarios, ...loadAppScenarios()]) {
+      const c = await run({ ...s.context, taste: profile([], [leaning(axis, value)]) });
+      expect(c.status, s.id).toBe((await run(s.context)).status);
+      const worn = c.recommendations.map((r) => consumerSlots(r.outfit.garments)[axis.split(".")[0] as "footwear"]?.type ?? "");
+      const passed = worn.filter((t) => named.test(t) && !elsewhere.test(t));
+      if (passed.length > 0 && outcome(c) === "honored") wrong.push(`${s.id}: ${passed.join(", ")}`);
+    }
+    expect(wrong).toEqual([]);
+  });
+
+  it("swaps trail runners for another shoe when the day allows it, and says so when a model doesn't", async () => {
+    const context = loadAppScenarios().find((s) => s.id === "seattle-comfort")!.context;
+    const request = { ...context, taste: profile([], [leaning("footwear.family", "sneakers")]) };
+    const c = await run(request);
+    const shoes = c.recommendations.map((r) => consumerSlots(r.outfit.garments).footwear!.type);
+    expect(shoes.filter((t) => /sneaker|runner|high-top/.test(t))).toEqual([]);
+    expect(outcome(c)).toBe("honored");
+
+    const outfits = toOutfitDrafts(c.recommendations.map((r) => r.outfit));
+    Object.assign(outfits[1]!.garments.find((g) => g.category === "footwear")!, { type: "water-resistant trail runners", name: "black water-resistant trail runners", material: "synthetic" });
+    const model = new ScriptedModel([JSON.stringify({ outfits })]);
+    const ignored = await recommend(request, store, { conceptWriter: new TemplateConceptWriter(), outfitWriter: new ModelOutfitWriter(model, "scripted"), asOf: AS_OF });
+    expect(ignored.recommendations.map((r) => consumerSlots(r.outfit.garments).footwear!.type)).toContain("water-resistant trail runners");
+    expect(outcome(ignored)).toBe("not_honored");
   });
 });
 

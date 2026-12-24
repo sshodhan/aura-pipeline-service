@@ -71,6 +71,9 @@ time, and which files share the risk.
 - **Set the bar and screen the sources before asking for evidence.** Two
   out-of-season pages, a too-broad query, and a bar chosen after the data
   (LESSON-20261213-012c).
+- **Read the result as the person who gets it.** Every check passed while a
+  brunch look said "dinner" and a pass on sneakers returned trail runners
+  (LESSON-20261224-e537, BUG-20261224-79c0, BUG-20261224-c993).
 
 ---
 
@@ -717,3 +720,35 @@ threshold applied to evidence, such as Phase 4 calibration.
 
 **Guard.** `REGRESSION_TESTING_CHECKLIST.md` Part 3 (sources screened and the
 §6 bar applied). No test can see what was asked of a person.
+
+## LESSON-20261224-e537: Read the result as the person who gets it
+
+**Context.** PR #14 had 452 passing tests, a clean end-to-end run and a clean
+code review. The owner then asked how it looked from the user's point of view.
+Reading six invented people's results from start to finish showed two mistakes:
+- someone who had passed on sneakers got trail runners, reported as `honored`
+  (BUG-20261224-79c0);
+- a brunch request came back "for dinner" (BUG-20261224-c993).
+
+**The pattern.** Both were an internal name doing a second job:
+- **"Can't name it" was read as "it isn't one".** `unspecified` is a gap in a
+  list, not evidence. The checks used the same list, so they agreed with it.
+- **A group's name was shown to someone in the group.** Brunch shares dinner's
+  formality, so it shared its rule, and then its label.
+
+**What to do.**
+- Before calling a change to looks or wording done, print a few whole results
+  next to their requests and read every sentence as that person.
+- Test a claim about a garment with words written in the test, not with the
+  engine's own list.
+- When a rule groups several inputs, check that its label is true for each one.
+- When a classifier has an "I can't tell" value, decide what each caller does
+  with it.
+
+**Applies to.** `src/engine/traits.ts`, `src/engine/taste-signals.ts`,
+`src/engine/context.ts` (`OCCASION_RULES`), `src/engine/palette.ts`
+(`OCCASION_LABEL`), and any new occasion kind or classifier.
+
+**Guard.** `tests/unit/taste-truth.test.ts`, "a pass covers what a person would
+call that garment"; `tests/unit/outfit-compose.test.ts`, "is never called
+dinner". `REGRESSION_TESTING_CHECKLIST.md` covers the reading a person must do.

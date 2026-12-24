@@ -16,6 +16,8 @@ export const OCCASION_LABEL: Record<OccasionKind, string> = {
   office: "an office day",
   date: "a date",
   dinner: "dinner",
+  brunch: "brunch",
+  drinks: "drinks",
   errands: "errands",
   hangout: "a casual hangout",
   unrecognized: "this occasion",

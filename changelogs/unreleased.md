@@ -5,6 +5,24 @@ dev deployment of the legacy API ran until 2026-12-12; see
 `DEPLOYMENT_GUIDE.md` § Deployment record. Each entry names the guard that
 protects it. Newest first.
 
+### Fixed: dislikes that slipped through, and brunch called dinner
+
+Found by reading PR #14's results as the people who would get them.
+
+- **A pass covers what a person would call that garment** (BUG-20261224-79c0).
+  Someone who passed on sneakers could still get trail runners or high-tops,
+  reported as `honored`. Also crewneck knits, derby shoes, dusters and macs. The
+  service's own list, `pass-words-1`, now covers what the app's lists can't name.
+  Leanings and the app's families don't change.
+- **Brunch and drinks have their own names** (BUG-20261224-c993). They were called
+  dinner, as was lunch at a restaurant. New occasion kinds `brunch` and `drinks`
+  keep dinner's formality, so their outfits don't change. "Lunch with friends at a
+  restaurant" is now a casual hangout, as "lunch with friends" already was. The
+  bug was already on `main`.
+- **Guards:** `tests/unit/taste-truth.test.ts`,
+  `tests/unit/garment-families.test.ts`, `tests/unit/outfit-compose.test.ts`,
+  `tests/unit/engine-context.test.ts`, `tests/unit/quality-rubric.test.ts`.
+
 ### Fixed (Phase 5, taste loop): a wrong taste report, and bodysuits for under-18s
 
 Found by testing PR #14. No outfit changes with the template writers.

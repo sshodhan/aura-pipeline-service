@@ -24,7 +24,7 @@ import type { ClimateBand, GarmentOption } from "../knowledge/schema";
 import type { KnowledgeStore } from "../knowledge/store";
 import { GARMENT_PATTERNS as P, breathesInHeat, climateDistance, garmentIndex, garmentText, protectsAgainst } from "./garments";
 import { compareLeanings, namesATaste, TASTE_AXES, axisField, type TasteAxis, type TasteField, type TasteLeaning, type TasteProfile } from "./taste";
-import { consumerSlots, fieldOf, hasTrait, outfitHas, type GarmentLike } from "./traits";
+import { consumerSlots, fieldOf, hasPassedTrait, hasTrait, outfitHas, outfitHasPassed, type GarmentLike } from "./traits";
 import type { ConceptRole, ConstraintCode, ContextSignals } from "./types";
 import { MINOR_UNSAFE } from "./validate";
 
@@ -203,8 +203,8 @@ export function interpretTaste(taste: TasteProfile, ctx: TasteContext, garments:
   };
 }
 
-/** Whether a garment carries any passed value. */
-export const isPassed = (g: GarmentLike, passes: TasteLeaning[]): boolean => passes.some((p) => hasTrait(g, p.axis, p.value));
+/** Whether a garment is one the person passed on. The writer and the diagnostics share this reading (`hasPassedTrait`). */
+export const isPassed = (g: GarmentLike, passes: TasteLeaning[]): boolean => passes.some((p) => hasPassedTrait(g, p.axis, p.value));
 
 const FIELD_LABEL: Record<TasteField, string> = { baseLayer: "base layer", lowerBody: "lower body", outerwear: "outerwear", footwear: "footwear" };
 
@@ -257,7 +257,7 @@ export interface LookForTaste {
 /**
  * What became of every leaning and pass in the request, in the request's order. The finished looks are read first:
  * - a leaning is honored when its look carries it (confirmed: the best bet; tentative: exploration);
- * - a pass is honored when no look carries it;
+ * - a pass is honored when no look carries it, nor a garment a person would call the same (BUG-20261224-79c0);
  * - only one that isn't honored gets a reason. The interpreter's `overridden` is a plan, and the look can differ from it:
  *   a style's own garment may bring the trait, or a model may ignore the plan (BUG-20261223-fcf3);
  * - an `unspecified` value was never acted on, so it is not applicable.
@@ -281,13 +281,13 @@ export function tasteApplied(taste: TasteProfile, t: TasteSignals | undefined, l
     const o = overriddenOf("pass", p);
     let outcome: TasteOutcome;
     if (!namesATaste(p)) outcome = "not_applicable";
-    else if (!looks.some((x) => outfitHas(x.garments, p.axis, p.value))) outcome = "honored";
+    else if (!looks.some((x) => outfitHasPassed(x.garments, p.axis, p.value))) outcome = "honored";
     else if (o) outcome = `overridden:${o.reason}`;
     else {
       const field = axisField(p.axis);
       // Only a garment that does the same job is an alternative: a mid layer can't stand in for the outer layer.
-      const outer = field === "outerwear" && looks.some((x) => outfitHas(x.garments, p.axis, p.value) && consumerSlots(x.garments).outerwear?.layer === "outer");
-      const alternatives = garments.filter((g) => fieldOf(g) === field && !hasTrait(g, p.axis, p.value) && (!outer || g.layer === "outer"));
+      const outer = field === "outerwear" && looks.some((x) => outfitHasPassed(x.garments, p.axis, p.value) && consumerSlots(x.garments).outerwear?.layer === "outer");
+      const alternatives = garments.filter((g) => fieldOf(g) === field && !hasPassedTrait(g, p.axis, p.value) && (!outer || g.layer === "outer"));
       const reason = alternatives.length > 0 ? ruledOutBy(alternatives, ctx, "alternative") : null;
       outcome = reason ? `overridden:${reason}` : "not_honored";
     }

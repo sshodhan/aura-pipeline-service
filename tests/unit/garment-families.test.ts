@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import GARMENT_FAMILIES from "../../src/engine/data/garment-families-1.json";
+import PASS_WORDS from "../../src/engine/data/pass-words-1.json";
 import { FAMILIES, SILHOUETTES, TASTE_CONTRACT_ID, UNSPECIFIED, type TasteField } from "../../src/engine/taste";
 import { vocabulary } from "../../src/engine/taste-signals";
 import {
@@ -10,9 +11,11 @@ import {
   consumerSlots,
   fieldOf,
   garmentAxisValue,
+  hasPassedTrait,
   hasTrait,
   outfitAxisValue,
   outfitHas,
+  outfitHasPassed,
   traitsOf,
   type GarmentLike,
 } from "../../src/engine/traits";
@@ -234,5 +237,58 @@ describe("service garments in the app's terms", () => {
     expect(unspecified).toHaveLength(17);
     expect(unspecified).toEqual(expect.arrayContaining(["leather derby shoes", "canvas high-tops", "cashmere crewneck", "water-repellent cotton mac"]));
     expect(unspecified.filter((t) => /jeans|trousers|chinos|shorts/.test(t))).toEqual([]);
+  });
+});
+
+// A pass must cover what a person would call that garment, even when the app's lists can't name it (BUG-20261224-79c0).
+describe("pass-words-1: what a pass covers beyond the app's words", () => {
+  const nameable = vocabulary(store).filter((x) => fieldOf(x));
+  const unnamed = nameable.filter((x) => traitsOf(x, fieldOf(x)!).family === UNSPECIFIED);
+  const covers = (x: GarmentLike) => FAMILIES[fieldOf(x)!].filter((f) => hasPassedTrait(x, `${fieldOf(x)!}.family`, f));
+
+  it("covers the vocabulary garments a person would plainly call that, and leaves the ambiguous ones alone", () => {
+    expect(Object.fromEntries(unnamed.map((x) => [x.type, covers(x).join("+")]))).toEqual({
+      "water-resistant trail runners": "sneakers",
+      "canvas high-tops": "sneakers",
+      "leather derby shoes": "lace-ups",
+      "cashmere crewneck": "knit",
+      "fine-gauge merino crewneck": "knit",
+      "silk bias-cut gown": "dress",
+      "lightweight linen duster": "coat",
+      "water-repellent cotton mac": "coat",
+      "water-repellent cotton anorak": "jacket",
+      "packable nylon anorak": "jacket",
+      "brushed cotton henley": "",
+      "merino base layer": "",
+      "technical running long-sleeve": "",
+      "performance half-zip": "",
+      "rubber-soled leather boat shoes": "",
+      "rubber-soled canvas deck shoes": "",
+      "canvas espadrilles": "",
+    });
+  });
+
+  it("changes nothing the app's lists can name, and never lends a leaning a garment", () => {
+    for (const x of nameable) {
+      const axis = `${fieldOf(x)!}.family` as const;
+      const family = traitsOf(x, fieldOf(x)!).family;
+      if (family !== UNSPECIFIED) expect(covers(x), x.type).toEqual([family]);
+      else for (const f of FAMILIES[fieldOf(x)!]) expect(hasTrait(x, axis, f), `${x.type} ${f}`).toBe(false);
+    }
+    const boots = { category: "footwear", type: "high-top leather boots" } as const;
+    expect(hasPassedTrait(boots, "footwear.family", "sneakers")).toBe(false);
+    expect(hasPassedTrait(boots, "footwear.family", "boots")).toBe(true);
+    // Only the garment's own field, and only its family.
+    const runners = { category: "footwear", type: "trail runners" } as const;
+    expect(outfitHasPassed([runners], "footwear.family", "sneakers")).toBe(true);
+    expect(outfitHas([runners], "footwear.family", "sneakers")).toBe(false);
+    expect(hasPassedTrait({ category: "accessory", type: "trail runners" }, "footwear.family", "sneakers")).toBe(false);
+    expect(hasPassedTrait(runners, "footwear.silhouette", "wide")).toBe(false);
+  });
+
+  it("names only the contract's fields and families", () => {
+    for (const [field, families] of Object.entries(PASS_WORDS.families)) {
+      for (const family of Object.keys(families)) expect(FAMILIES[field as TasteField], `${field}.${family}`).toContain(family);
+    }
   });
 });

@@ -139,7 +139,8 @@ checks.
 
 - **Garments the app's classifier leaves `unspecified`.** `garment-families-1`
   copies the app's word lists exactly, so 17 of 161 vocabulary garments get no
-  family, and a leaning can never land on them. Lower-body garments all
+  family, and a leaning can never land on them. A pass reaches 10 of them through
+  the service's `pass-words-1` (BUG-20261224-79c0). Lower-body garments all
   classify.
   - **Base layer (6 of 38):** henley, crewneck (twice), bias-cut gown, merino
     base layer, technical running long-sleeve.

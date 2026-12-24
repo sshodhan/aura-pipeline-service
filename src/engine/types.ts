@@ -55,6 +55,8 @@ export type OccasionKind =
   | "office"
   | "date"
   | "dinner"
+  | "brunch"
+  | "drinks"
   | "errands"
   | "hangout"
   | "unrecognized";

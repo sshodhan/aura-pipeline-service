@@ -84,13 +84,34 @@ test.
 
 **Known gap (a question for the app).** 17 of the 161 garments in the service's
 vocabulary that fill one of the four fields are `unspecified`, because the app's
-lists don't name them. A leaning can never land on them:
+lists don't name them. A leaning can never land on them. A pass can land on 10 of
+them (below):
 
 - base layer (6 of 38): a henley, two crewnecks, a bias-cut gown, a merino base
   layer, a technical long-sleeve;
 - outerwear (5 of 54): a duster, two anoraks, a mac, a half-zip;
 - footwear (6 of 34): "derby shoes" (the lists have only "derbies"), boat shoes,
   espadrilles, deck shoes, trail runners, high-tops.
+
+**What a pass covers.** Someone who passed on sneakers doesn't want trail runners
+either. So a pass also reads `pass-words-1`
+(`src/engine/data/pass-words-1.json`), this service's own list, for garments the
+app's lists leave `unspecified` (BUG-20261224-79c0):
+
+| Pass | Also covers |
+|---|---|
+| sneakers | trail runners, high-tops |
+| lace-ups | derby, oxford and brogue shoes |
+| knit (base layer) | cashmere, merino and wool crewnecks |
+| dress | a gown |
+| coat | a duster, a mac |
+| jacket | an anorak |
+
+The list never changes the family a garment is reported as, and a leaning never
+reads it. The other 7 garments (a henley, a half-zip, espadrilles, boat and deck
+shoes, a merino base layer, a technical long-sleeve) could be called more than
+one thing, so no pass reaches them. If the app adds these words, they move to the
+next `garment-families` version.
 
 ## Integrity rules
 
@@ -149,7 +170,7 @@ stateless and stores nothing.
 
 | Outcome | Meaning |
 |---|---|
-| `honored` | Its look carries it: the best bet for a confirmed leaning, exploration for a tentative one. For a pass, no look carries it |
+| `honored` | Its look carries it: the best bet for a confirmed leaning, exploration for a tentative one. For a pass, no look carries it, nor a garment `pass-words-1` counts as one |
 | `overridden:<reason>` | The request won, and the finished look agrees: a leaning's look doesn't show it, or a look carries the pass. A leaning the engine set aside is still `honored` when its look shows it anyway (BUG-20261223-fcf3). The reason is a constraint code (such as `rain_protection`), `formality`, `stated_fit`, `stated_aesthetic` or `minor_safe` |
 | `not_applicable` | Nothing beat the leaning, but its look doesn't show it: the chosen style has no such garment, it's under the outer layer, or the stated fit replaced its shape. Also any `unspecified` leaning or pass |
 | `not_honored` | Passes only: a look carries the passed garment although another garment would have done the same job. The brief's list doesn't have this one; the service adds it so a writer that ignores a pass isn't reported as following it |

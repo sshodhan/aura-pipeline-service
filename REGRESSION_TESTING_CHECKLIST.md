@@ -45,6 +45,10 @@ done.
 - [ ] A person rates at least one scenario group per city without the key.
 - [ ] Disagreements of 2 points or more between the rater and the rubric are
   listed in the PR, for Phase 6 calibration.
+- [ ] When looks, occasion wording or learned taste change, run a few invented
+  people with and without their taste, and read each result in full as that
+  person. Is every occasion name, "it follows your picks" and `honored` true for
+  what they asked and passed on (LESSON-20261224-e537)?
 
 ## Part 3: Knowledge release review
 

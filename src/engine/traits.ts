@@ -13,11 +13,17 @@
  * words, the first family in order wins, at most one silhouette per group, and
  * anything else is `unspecified`. That's a deliberate gap, not a guess.
  *
+ * A pass reads further (`hasPassedTrait`). Someone who passed on sneakers
+ * doesn't want trail runners either, although the app's lists can't name them.
+ * Those words are this service's own data, `pass-words-1`. They never change the
+ * family a garment is reported as.
+ *
  * Pure and key-free.
  */
 
 import type { GARMENT_CATEGORIES, GARMENT_LAYERS } from "../knowledge/schema";
 import GARMENT_FAMILIES from "./data/garment-families-1.json";
+import PASS_WORDS from "./data/pass-words-1.json";
 import { UNSPECIFIED, axisField, type TasteAxis, type TasteField } from "./taste";
 
 export const GARMENT_FAMILIES_ID = GARMENT_FAMILIES.id;
@@ -52,6 +58,11 @@ const FAMILY_RULES = Object.fromEntries(
     list.map((f) => ({ family: f.family, words: anyOf(f.words), notWords: anyOf((f as { notWords?: string[] }).notWords ?? []) })),
   ])
 ) as Record<TasteField, { family: string; words: RegExp[]; notWords: RegExp[] }[]>;
+
+/** What else a pass on a family covers, for garments the app's lists leave `unspecified`. */
+const PASS_RULES = Object.fromEntries(
+  Object.entries(PASS_WORDS.families).map(([field, families]) => [field, Object.fromEntries(Object.entries(families).map(([family, words]) => [family, anyOf(words)]))])
+) as Partial<Record<TasteField, Partial<Record<string, RegExp[]>>>>;
 
 const SILHOUETTE_GROUPS = GARMENT_FAMILIES.silhouetteGroups.map((g) => g.values.map((v) => ({ value: v.value, words: anyOf(v.words) })));
 
@@ -108,6 +119,18 @@ export function hasTrait(g: GarmentLike, axis: TasteAxis, value: string): boolea
 }
 
 /**
+ * Whether a person who passed on `value` would see it in this garment: the trait itself, or a garment the app's
+ * lists can't name that is plainly one (`pass-words-1`). For passes only: a leaning is credited in the app's own words.
+ */
+export function hasPassedTrait(g: GarmentLike, axis: TasteAxis, value: string): boolean {
+  if (hasTrait(g, axis, value)) return true;
+  const field = axisField(axis);
+  if (!axis.endsWith(".family") || !fills(g, field)) return false;
+  const text = traitText(g).toLowerCase();
+  return classifyFamily(text, field) === UNSPECIFIED && Boolean(PASS_RULES[field]?.[value]?.some((w) => w.test(text)));
+}
+
+/**
  * The garment in each of the app's four slots, as the consumer adapter fills
  * them (CONSUMER_INTEGRATION_CONTRACT.md §A8.5). A dress fills the base layer,
  * and the lower body when there is no bottom. The outer layer, or else a mid
@@ -135,6 +158,12 @@ export function outfitHas(garments: GarmentLike[], axis: TasteAxis, value: strin
   if (!t) return false;
   if (axis.endsWith(".family")) return t.family === value;
   return value === UNSPECIFIED ? t.silhouettes.length === 0 : t.silhouettes.includes(value);
+}
+
+/** Whether the garment in an outfit's slot for `axis` is one a person who passed on `value` would see it in. */
+export function outfitHasPassed(garments: GarmentLike[], axis: TasteAxis, value: string): boolean {
+  const g = consumerSlots(garments)[axisField(axis)];
+  return Boolean(g) && hasPassedTrait(g!, axis, value);
 }
 
 /** One comparable value for traits on an axis: the family, or the silhouettes joined ("relaxed+wide"). */

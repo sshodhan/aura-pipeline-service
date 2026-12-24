@@ -105,7 +105,12 @@ const OCCASION_RULES: OccasionRule[] = [
   { kind: "home", pattern: /^home$|\b(from home|wfh|at home|lounging|lounge)\b/, band: [1, 2], target: 2, strict: false },
   { kind: "office", pattern: /\b(office|workday|work day|work|meeting|meetings)\b/, band: [3, 4], target: 3, strict: false },
   { kind: "date", pattern: /\bdate\b/, band: [2, 4], target: 3, strict: false },
-  { kind: "dinner", pattern: /\b(dinner|restaurant|drinks|cocktails?|brunch|supper)\b/, band: [2, 4], target: 3, strict: false },
+  // One formality, but each keeps its own name: the kind is what the person reads back ("for brunch").
+  { kind: "brunch", pattern: /\bbrunch\b/, band: [2, 4], target: 3, strict: false },
+  { kind: "dinner", pattern: /\b(dinner|supper)\b/, band: [2, 4], target: 3, strict: false },
+  { kind: "drinks", pattern: /\b(drinks|cocktails?)\b/, band: [2, 4], target: 3, strict: false },
+  // A restaurant is dinner unless the person names an earlier meal.
+  { kind: "dinner", pattern: /^(?!.*\b(breakfast|lunch)\b).*\brestaurant\b/, band: [2, 4], target: 3, strict: false },
   { kind: "hangout", pattern: /\b(hang|hanging|hangout|friends|after school|casual|weekend|park|beach)\b/, band: [2, 3], target: 2, strict: false },
 ];
 

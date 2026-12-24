@@ -96,7 +96,9 @@ listed in code):
 | home | 1–2 | no | Also the literal value `home` (whole value only), so "dinner at a friend's home" stays dinner |
 | office | 3–4 | no | |
 | date | 2–4 | no | |
-| dinner | 2–4 | no | |
+| brunch | 2–4 | no | Dinner's formality under its own name, because the person reads it back |
+| dinner | 2–4 | no | Also "supper", and a restaurant unless breakfast or lunch is named |
+| drinks | 2–4 | no | Also cocktails; "dinner and drinks" is dinner |
 | hangout | 2–3 | no | |
 | unrecognized | 2–4 | no | Stated as an unknown |
 

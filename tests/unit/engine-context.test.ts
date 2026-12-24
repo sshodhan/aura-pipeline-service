@@ -56,6 +56,21 @@ describe("context interpreter: hard constraints", () => {
     expect(kind("an active day out")).not.toBe("athletic");
   });
 
+  it("calls brunch, drinks and lunch out what they are, at dinner's formality (BUG-20261224-c993)", () => {
+    const base = scenario("seattle-active-cool");
+    const read = (occasion: string) => interpretContext({ ...base.context, lifestyle: "", occasion }, store, { asOf: AS_OF, region: "seattle-wa" }).signals;
+    const expected: Record<string, string> = {
+      brunch: "brunch", "brunch with friends": "brunch", "brunch at a restaurant": "brunch", drinks: "drinks", "drinks with friends": "drinks", cocktails: "drinks",
+      dinner: "dinner", "dinner and drinks": "dinner", supper: "dinner", "a new restaurant": "dinner",
+      "lunch at a restaurant": "unrecognized", "breakfast at a restaurant": "unrecognized", "drinks after work": "office",
+    };
+    for (const [occasion, kind] of Object.entries(expected)) expect(read(occasion).occasionKind, occasion).toBe(kind);
+    const dinner = read("dinner");
+    for (const occasion of ["brunch", "drinks", "lunch at a restaurant"]) {
+      expect([read(occasion).formalityBand, read(occasion).targetFormality, read(occasion).strictFormality], occasion).toEqual([dinner.formalityBand, dinner.targetFormality, dinner.strictFormality]);
+    }
+  });
+
   it("'running errands' is errands, not a run", () => {
     expect(interpret(scenario("la-errands-warm")).signals.occasionKind).toBe("errands");
   });
