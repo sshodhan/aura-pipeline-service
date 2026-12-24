@@ -1,0 +1,21 @@
+{
+  "name": "bad-datetime",
+  "description": "lastSeen isn't an ISO datetime.",
+  "expectPath": "leanings.0.lastSeen",
+  "taste": {
+    "version": 1,
+    "updatedAt": "2026-12-20T18:00:00Z",
+    "leanings": [
+      {
+        "axis": "footwear.family",
+        "value": "loafers",
+        "strength": "confirmed",
+        "evidence": 2,
+        "lastSeen": "yesterday"
+      }
+    ],
+    "passes": [],
+    "unknownAxes": [],
+    "evidenceCount": 5
+  }
+}

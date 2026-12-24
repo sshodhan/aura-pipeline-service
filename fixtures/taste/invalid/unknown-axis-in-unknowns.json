@@ -1,0 +1,15 @@
+{
+  "name": "unknown-axis-in-unknowns",
+  "description": "An undefined axis listed as unknown.",
+  "expectPath": "unknownAxes.0",
+  "taste": {
+    "version": 1,
+    "updatedAt": "2026-12-20T18:00:00Z",
+    "leanings": [],
+    "passes": [],
+    "unknownAxes": [
+      "accessory.family"
+    ],
+    "evidenceCount": 0
+  }
+}

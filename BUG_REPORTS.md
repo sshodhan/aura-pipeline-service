@@ -6,7 +6,7 @@ Filed: 2026-11-28
 
 ## Open-Bug Triage Index
 
-**Updated:** 2026-12-16 · **Open:** 9 (of 14 filed)
+**Updated:** 2026-12-24 · **Open:** 14 (of 28 filed)
 
 Aura's promise is a recommendation a person can trust and wear today. AGENTS.md
 puts it as **a compelling stylist before a personalized one**. Open bugs are
@@ -88,6 +88,7 @@ Medium or Low) orders rows within a tier. It never moves a bug across tiers.
 
 | ID | Sev | Bug | Status note |
 |----|-----|-----|-------------|
+| BUG-20261223-6f0d | Medium | A model writer can invent the person's history ("It follows your 4 picks of boots" with no taste sent) and no check notices | Open: only a model writer can do it, and none has run with taste. Fix in its own PR before the first real-model run |
 
 ### P1 — Misled or poorly served
 
@@ -95,13 +96,17 @@ Medium or Low) orders rows within a tier. It never moves a bug across tiers.
 |----|-----|-----|-------------|
 | BUG-20261216-bdf0 | High | A black-tie request gets daytime clothes (a cashmere crewneck and cardigan), and every check passes: everyday garments are tagged formality 5 and the vocabulary has almost no eveningwear | Blocked — Needs Decision: an editor's formality review of the garment vocabulary, and whether to add eveningwear (with BUG-20261128-684c) |
 | BUG-20261128-29df | Medium | A stated style the occasion's formality rules out is silently not shown first (23 of 220 sweep requests) | Blocked — Needs Decision: does the store-attendant rule extend to the occasion? Options in the entry |
+| BUG-20261221-7b20 | Medium | The app's persona and style-vibe IDs are hyphenated or underscored, and the engine reads them as spaced words: `elevated-casual` gets casual formality (2, not 3), `business-casual` gets professional (4, not 3), teen personas (`party`, `chill-hangout`, `cute-hangout`, `comfy`) and the `laid_back` vibe are not recognized | Open: found by the S4 taste report; fix with the app's ID list as the source, before the app sends traffic |
+| BUG-20261224-9a08 | Medium | A place or an idiom in the occasion is read as the occasion: "cocktails at a rooftop lounge" gets clothes for "a day at home", and "running late to brunch" gets sportswear | Open: found in PR #14's review; also on `main`. Its own small PR, before the app sends traffic |
 | BUG-20261216-7e52 | Medium | An occasion the engine doesn't recognize takes its formality from the lifestyle, so "boda en la playa" (a beach wedding) with lifestyle "casual" gets running shorts as the best look | Blocked — Needs Decision: which languages requests may use, and what an unrecognized occasion should aim at |
+| BUG-20261224-36f6 | Low | Someone who passed on sneakers can get shoes too warm for the day: insulated trail boots at 18°C, leather western boots at 33°C | Open: found in PR #14's review. A tuning choice and an editorial tag, both the owner's |
 | BUG-20261128-a9a4 | Low | Warm rain at a business occasion: classic-prep has no rain-capable shoe formal enough, so the template picks leather loafers | Open (Deferred): owner chose not to fix now, 2026-11-28. Since `recommend-0.3` the gap is advice with a weather-ready alternative |
 
 ### P2 — Knowledge, contract and data integrity
 
 | ID | Sev | Bug | Status note |
 |----|-----|-----|-------------|
+| BUG-20261221-8b50 | High | The legacy API trusts the caller for identity: `/feedback` takes `userId` from the body, `/users/:userId/profile` returns any user's profile, no route checks a credential, and nothing deletes stored feedback | Open: nothing is deployed; don't expose v1 (`DEPLOYMENT_GUIDE.md` § Before the next deploy). Feedback v2 is designed (`docs/TASTE_LOOP_DESIGN.md` S6) |
 | BUG-20261128-684c | Low | Four vocabulary garments pass the wording rules for a protection their tags don't claim; with tags now the truth, they need one editorial look | Blocked — Needs Decision: a tag review, provisional editorial judgment |
 
 ### P3 — Engineering and QA hygiene
@@ -1057,3 +1062,644 @@ works.
 ### References
 
 - `ENGINEERING_GUIDELINES.md` §2.4 (no CI, so local scripts are the only gate).
+
+---
+
+## BUG-20261221-7b20: The app's hyphenated persona IDs and underscored style vibes are misread
+
+**Severity:** Medium
+**Status:** Open
+**Component:** `src/engine/context.ts` (`LIFESTYLE_FORMALITY`), aesthetic matching of `preferences.preferredAesthetics`, `docs/CONSUMER_INTEGRATION_CONTRACT.md` (lifestyle row)
+
+### Description
+
+Found by the Phase 5 taste-loop S4 report (`npm run taste:report`, as of
+2026-12-21), which runs the app's six evaluation scenarios as service requests
+(`fixtures/app-scenarios/`).
+
+The app sends personas as IDs (`ADULT_LIFESTYLES` and `YOUNG_LIFESTYLES` in
+the app's `lib/looks/consumerShareTypes.ts`, read-only reference) and style
+vibes as underscored IDs (`laid_back`). The engine's lifestyle patterns are
+written with spaces, and the 20 benchmark fixtures use spaces too
+("elevated casual", "business casual"), so the benchmark never caught it.
+
+| App ID | Engine reads | Should be |
+|---|---|---|
+| `elevated-casual` | `casual`: formality 2 | 3, like "elevated casual" |
+| `business-casual` | `business`: formality 4 | 3, like "business casual" |
+| `street-style` | `street`: 2 | 2 (correct by luck) |
+| `party`, `chill-hangout`, `cute-hangout`, `comfy` | nothing: the occasion's default | an editorial decision |
+| style vibe `laid_back` (sent as "laid back" in the S4 scenario) | no aesthetic | an editorial decision |
+
+`paris-dinner` (dinner, `elevated-casual`) is aimed at formality 2. The
+looks still pass every check, because dinner's band is 2–4, but they are
+dressed down from what the person chose.
+
+### Root cause
+
+The consumer contract lists the app's IDs
+(`docs/CONSUMER_INTEGRATION_CONTRACT.md`, lifestyle row), but the engine's
+patterns were written from the benchmark fixtures' spaced phrases. Nothing
+tests the engine against the app's ID list.
+
+### Fix (proposed)
+
+- Normalize `-` and `_` to spaces before the lifestyle and aesthetic patterns
+  run, so `elevated-casual` and "elevated casual" are one input.
+- Add a contract test that runs every ID in the app's persona lists through
+  `interpretContext` and pins its formality.
+- The teen personas and `laid_back` need an editorial mapping; don't guess one
+  (AGENTS.md: age is context, never taste).
+
+### Regression guard
+
+None yet. The S4 report shows the formality per app scenario.
+
+### References
+
+- `docs/TASTE_LOOP_REPORT.md` (findings)
+- `docs/CONSUMER_INTEGRATION_CONTRACT.md` § lifestyle
+- BUG-20261216-7e52 (an unrecognized occasion takes its formality from the lifestyle)
+
+---
+
+## BUG-20261221-8b50: The legacy API trusts the caller for identity, and stored feedback is never deleted
+
+**Severity:** High
+**Status:** Open
+**Component:** `src/api/routes/feedback.ts`, `src/api/routes/user-profile.ts`, `src/api/server.ts`, `ml-service/src/services/postgres_client.py`, `ml-service/migrations/001_init.sql`
+
+### Description
+
+Found while designing the taste-loop route and feedback v2 (S5 and S6,
+`docs/TASTE_LOOP_DESIGN.md`), at `af8e3b1`.
+
+- `POST /feedback` takes `userId` from the request body and forwards it to the
+  ML service. A caller can write feedback as anyone, which poisons that
+  person's profile.
+- `GET /users/:userId/profile` returns any user's learned profile to anyone
+  who knows or guesses the id.
+- No route in `src/api/server.ts` checks a credential.
+  `POST /pipeline/trigger` is the costliest case, already recorded as
+  `docs/PHASE_0_BASELINE.md` defect 9.
+- v1 accepts free `context` and `metadata` objects, so a caller can store
+  names, text or a city. Nothing records consent.
+- Nothing deletes a `user_feedback` row. Reads only look back 90 days.
+
+The January 2026 dev deployment served these routes until 2026-12-12.
+Nothing is deployed now.
+
+### Root cause
+
+The legacy API was built as an internal prototype with no caller identity,
+and the ML store has no retention.
+
+### Fix (proposed)
+
+- Don't expose v1 again (`DEPLOYMENT_GUIDE.md` § Before the next deploy).
+- Build feedback v2 as designed (`docs/TASTE_LOOP_DESIGN.md` S6): the subject
+  from a verified token, closed traits, a consent version, 90-day retention
+  and deletion by subject. That waits on the owner's consent decision.
+- Put every route behind the S5 server-to-server credential, or remove it.
+
+### Regression guard
+
+None yet. `/feedback` v1 carries a deprecation note.
+
+### References
+
+- `docs/TASTE_LOOP_DESIGN.md` (S5, S6)
+- `docs/PHASE_0_BASELINE.md` defect 9 (`POST /pipeline/trigger`)
+- BUG-20261212-7d03 (the deploy is broken on `main`)
+
+---
+
+## BUG-20261223-dd0e: A learned pass could swap in a wool top in the heat and fail the request
+
+**Severity:** High
+**Status:** Fixed (2026-12-23)
+**Component:** `src/engine/taste-signals.ts` (`garmentConflicts`), `src/engine/garments.ts`
+
+### Description
+
+Found in the taste-loop PR's own pre-PR review, before it merged, so it never
+shipped. In warm rain in Atlanta with a stated style, a profile that passes on
+relaxed shapes replaced a printed silk shirt with a merino roll-neck, and the
+printed cotton trousers with a pair that isn't breathable either. The
+collection went from `ok` to `constraints_unmet` ("no breathable fabric next to
+the skin"). Learned taste must always lose to the weather.
+
+One profile in 1,560 random ones hit it. The five taste fixtures on all 20
+scenarios, and every single axis and value on 26 scenarios (7,800 requests),
+did not: it takes a top and a bottom swapped together.
+
+### Root cause
+
+`garmentConflicts` decides whether a garment may stand in for a passed one. In
+the heat it rejected only heavy fabrics. The validator also needs a breathable
+piece next to the skin, and the weather-ready path already asked that of each
+garment (`meetsWeather`), in its own copy of the rule.
+
+### Fix
+
+- `breathesInHeat` (`garments.ts`) is the one per-garment rule. The
+  weather-ready path and `garmentConflicts` both use it.
+- The performance rule now matches the validator too: footwear must be
+  athletic, and other garments technical. No vocabulary garment changes.
+- In the vocabulary, three warm-weather garments are affected: a denim flare, a
+  chiffon skirt and nylon track pants.
+
+### Regression guard
+
+`tests/unit/taste-truth.test.ts`:
+- "accepts no garment the outfit validator would reject" swaps every garment
+  the taste rules accept into real looks, alone and in top-and-bottom pairs, on
+  26 scenarios;
+- "keeps a pass from swapping a breathable top for a wool one in the heat".
+
+### References
+
+- Lessons: LESSON-20261128-135d, LESSON-20261128-2ed4.
+
+---
+
+## BUG-20261223-0c38: `unspecified` was treated as a taste
+
+**Severity:** Medium
+**Status:** Fixed (2026-12-23)
+**Component:** `src/engine/taste-signals.ts` (`interpretTaste`, `tasteApplied`)
+
+### Description
+
+Found in the taste-loop PR's own pre-PR review, before it merged, so it never
+shipped. The contract accepts `unspecified` on every axis. It means the
+classifier couldn't tell. The engine acted on it like any other value:
+
+- a confirmed one steered the best bet, and the garment said "It follows your 3
+  picks of unspecified";
+- a pass on `footwear.silhouette=unspecified` tried to avoid almost every shoe,
+  because few shoes have a named silhouette, and was then reported as
+  `not_honored`.
+
+The app stores `silhouette: "unspecified"` on ordinary looks (its
+`validatedTraits`), so a count of picks could easily produce such a leaning.
+
+### Root cause
+
+The contract tests checked that the schema accepts every value. No test ran
+every accepted value through the engine.
+
+### Fix
+
+`namesATaste` (`taste.ts`): the engine never acts on an `unspecified` leaning
+or pass, and reports it as `not_applicable`. A profile with nothing else is
+read like a cold start.
+
+### Regression guard
+
+`tests/unit/taste-truth.test.ts`, "does not act on `unspecified`".
+
+### References
+
+- Lesson: LESSON-20261128-61fe.
+- `docs/TASTE_PROFILE_CONTRACT.md`, "Axes and values".
+
+---
+
+## BUG-20261223-999e: A look claimed to follow a leaning it doesn't show
+
+**Severity:** Medium
+**Status:** Fixed (2026-12-23)
+**Component:** `src/engine/outfit-writer.ts` (template `why`), `src/engine/taste-signals.ts` (`tasteApplied`), `src/harness/taste-report.ts` (`violationsOf`)
+
+### Description
+
+Found in the taste-loop PR's own pre-PR review, before it merged, so it never
+shipped. The garment text and the diagnostics disagreed in 30 of 7,800 swept
+requests:
+
+- **A hidden layer.** A cardigan under a coat said "It follows your 3 picks of
+  cardigan". The app shows one outerwear piece, the coat, so the diagnostics
+  said `not_applicable`.
+- **A replaced shape.** With a stated structured fit, straight trousers are
+  delivered as structured, but still said they follow "straight shapes".
+- **A wrong `not_honored`.** On a cool trail run, a passed shell was reported as
+  avoidable because a half-zip qualified. A mid layer can't replace the shell.
+
+The taste report's violation check had the same mix-up. It compared a layer
+with the app's slot and raised false alarms.
+
+### Root cause
+
+The writer cited leanings from the vocabulary garment it picked. The
+diagnostics read the finished look in the app's four slots.
+
+### Fix
+
+- The template cites a leaning after the garments are final, from the same
+  slots and test as `tasteApplied` (`citeTaste`).
+- `not_honored` counts only garments that do the same job as the passed one.
+- `violationsOf` compares garment with garment.
+
+### Regression guard
+
+`tests/unit/taste-truth.test.ts`: "cites a leaning only when tasteApplied says
+it is honored" runs every axis and value on four contexts, plus "does not
+credit a mid layer the app never shows, or a shape the stated fit replaced" and
+"reports a pass as not honored only when another garment would do the same job".
+
+### References
+
+- Lesson: LESSON-20261128-384d.
+
+---
+
+## BUG-20261223-fcf3: The taste report called a leaning overruled when the look shows it
+
+**Severity:** Medium
+**Status:** Fixed (2026-12-23)
+**Component:** `src/engine/taste-signals.ts` (`tasteApplied`), `src/harness/taste-report.ts` (`violationsOf`)
+
+### Description
+
+Found when the owner asked for PR #14 to be tested, before it merged, so it
+never shipped. `diagnostics.tasteApplied` could say `overridden:<reason>` about
+a leaning its look carries, or about a pass no look carries:
+
+- **Keyless:** 12 of 7,202 requests (every axis and value as one leaning or one
+  pass, on 26 scenarios). For example, Boston dinner in the cold: the best bet
+  wears loafers, and learned loafers were reported as `overridden:insulation`.
+- **With a model writer:** any time the model ignores the plan. With a stated
+  slim fit it could ship wide trousers, reported as `overridden:stated_fit`.
+
+The contract says `honored` means "its look carries it" and, for a pass, "no look
+carries it" (`docs/TASTE_PROFILE_CONTRACT.md`).
+
+### Root cause
+
+The function gave the interpreter's `overridden` reason before reading the
+finished looks. That reason is a plan. A style's own garment can bring the trait
+without taste asking for it, and a model can ignore the plan.
+
+The taste report's agreement check looked one way only: "honored, but the look
+lacks it".
+
+### Fix
+
+- The look is read first, for leanings and passes. Only one that isn't honored
+  gets a reason.
+- `violationsOf` also flags "not honored, but the look has it".
+- No look changes: all 7,202 requests return the same outfits as before.
+
+### Regression guard
+
+- `tests/unit/taste-truth.test.ts`, "tasteApplied reads the finished looks before
+  it gives a reason": every axis and value as a confirmed leaning, a tentative
+  leaning and a pass on three scenarios, and a scripted model that ships a shape
+  the stated fit rules out.
+- `tests/unit/taste-report.test.ts`, "the violation check".
+
+### References
+
+- Lesson: LESSON-20261128-384d. Related: BUG-20261223-999e.
+
+---
+
+## BUG-20261223-6358: A model writer could put a bodysuit on someone under 18
+
+**Severity:** High
+**Status:** Fixed (2026-12-23)
+**Component:** `src/engine/validate.ts` (`MINOR_UNSAFE`), `src/engine/outfit-validate.ts`, `src/engine/taste-signals.ts`, `src/engine/prompt.ts`, `src/engine/outfit-prompt.ts`
+
+### Description
+
+Found when the owner asked for PR #14 to be tested. The taste loop sets aside a
+learned `bodysuit` for a wearer who may be under 18, but nothing checked the
+finished outfit. A scripted model that picked one passed validation with status
+`ok`, with or without taste in the request, and the taste report still said
+`overridden:minor_safe`.
+
+`main` has the same gap in its validator. No real person was affected: the
+engine isn't deployed, the template writers have no bodysuit in their vocabulary,
+and no real model has run with taste.
+
+### Root cause
+
+Two lists for one rule. `taste-signals.ts` had its own list of excluded values,
+and the validators' `MINOR_UNSAFE` didn't include the garment.
+
+### Fix
+
+- The owner confirmed the rule on 2026-12-23: no bodysuits for a wearer who may
+  be under 18.
+- `MINOR_UNSAFE` names it, so both validators and the harness reject it in any
+  garment or text. The taste code reads the same list, and its own is gone.
+- The prompts for these wearers say "no bodysuits", so a model can fix it in one
+  revision. A model that insists gets the template outfits.
+- Only bodysuits were decided. Similar garments (a leotard, a catsuit) are not
+  on the list.
+
+### Regression guard
+
+- `tests/unit/outfit-model.test.ts`, "a wearer who may be under 18, with a model
+  writer": a model that insists, with and without learned taste, and one that
+  corrects itself.
+- `tests/unit/outfit-validate.test.ts`: four spellings, a styling tip, an adult,
+  and "suits" as a verb. `tests/unit/engine-validate.test.ts`: a concept.
+
+### References
+
+- Lesson: LESSON-20261128-135d.
+
+---
+
+## BUG-20261223-6f0d: A model writer can invent the person's taste history
+
+**Severity:** Medium
+**Status:** Open
+**Component:** `src/engine/outfit-validate.ts`, `src/engine/grounding.ts`
+
+### Description
+
+Found when the owner asked for PR #14 to be tested. Scripted model outfits whose
+`why` made up a history were accepted with status `ok` and no quality flag:
+
+- "It follows your 4 picks of boots", with no taste in the request;
+- "they are the boots you always choose", with no taste in the request;
+- "It follows your 99 picks of boots", when the request says 4.
+
+The person would read a false statement about themselves. The first two also pass
+on `main`. The template writer can't do it: `citeTaste` reads the request and
+the finished look.
+
+### Root cause
+
+The grounding check asks whether a rationale ties a garment detail to a fact of
+the request. It doesn't ask whether a claim about the person's history is true.
+
+### Fix (proposed)
+
+In its own PR, before the first real-model run with taste. Treat a claim about
+past picks like a trend or local claim (`unsupported_claim`): allowed only for a
+leaning in the request, with its own count. Wordings without a number need a
+small reviewed phrase list.
+
+### Regression guard
+
+None yet. The three sentences above are the test cases.
+
+### References
+
+- `docs/QUALITY_CURATION.md` (rubric-0.2, grounded rationales).
+
+---
+
+## BUG-20261224-79c0: Someone who passed on sneakers still gets trail runners, reported as honored
+
+**Severity:** Medium
+**Status:** Fixed (2026-12-24)
+**Component:** `src/engine/traits.ts`, `src/engine/taste-signals.ts` (`isPassed`, `tasteApplied`)
+
+### Description
+
+Found by reading PR #14's results as the people who would get them, before it
+merged, so it never shipped. A learned pass missed garments the app's word lists
+can't name. The look kept the garment and `diagnostics.tasteApplied` said
+`honored`. With one pass at a time on 26 scenarios:
+
+| Pass | Still in a look | Scenarios | Reported `honored` |
+|---|---|---|---|
+| sneakers | trail runners, high-tops | 12 | 12 |
+| knit (base layer) | cashmere or merino crewneck | 10 | 10 |
+| lace-ups | derby shoes | 3 | 3 |
+| coat | a mac | 1 | 1 |
+
+### Root cause
+
+One word list answered two questions. `garment-families-1` mirrors the app's
+lists, so 17 vocabulary garments are `unspecified`: "the list can't name it".
+The pass code read that as "this isn't a sneaker".
+
+### Fix
+
+- `hasPassedTrait` (`traits.ts`) is what a pass reads. It is the app's
+  classification, plus this service's `pass-words-1` for garments the app's lists
+  leave `unspecified`. The writer, the alternatives and `tasteApplied` share it.
+- The words match in either number and any hyphenation ("high-top", "high tops"),
+  because a model writes its own names. Sneaker boots count as sneakers too,
+  although the app files them under boots. The first version of this fix missed
+  both; an independent review found them before merge.
+- The mirrored lists don't change, so leanings and the families reported to the
+  app are as before.
+- 10 of the 17 garments are covered. The other 7 (a henley, a half-zip,
+  espadrilles, boat and deck shoes, a merino base layer, a technical
+  long-sleeve) could be called more than one thing, so no pass reaches them.
+- Checked on 7,826 requests, before and after: every single leaning and pass on
+  26 scenarios, plus the cold runs. 26 passes change, all in the table above, and
+  one liking for boots (BUG-20261224-0ac8). No status or validation result changes,
+  including in 1,560 random mixed profiles.
+
+### Regression guard
+
+- `tests/unit/taste-truth.test.ts`, "a pass covers what a person would call that
+  garment": hand-written patterns, not the engine's own lists, on all 26
+  scenarios, and a scripted model that ships trail runners anyway.
+- `tests/unit/garment-families.test.ts`, "pass-words-1": every garment the app's
+  lists can't name, and no leaning gains one.
+
+### References
+
+- Lesson: LESSON-20261224-e537. `docs/TASTE_PROFILE_CONTRACT.md`, "Known gap".
+
+---
+
+## BUG-20261224-c993: Brunch, drinks and a meal at a restaurant are called dinner
+
+**Severity:** Medium
+**Status:** Fixed (2026-12-24)
+**Component:** `src/engine/context.ts` (`OCCASION_RULES`), `src/engine/palette.ts`, `src/engine/grounding.ts`
+
+### Description
+
+Found with BUG-20261224-79c0. It was on `main` before PR #14. A request for
+"brunch with friends" came back titled "Sport-luxe for dinner", with garments
+that "set the register for dinner". So did "drinks", "cocktails" and "lunch at a
+restaurant". The rubric had the same mistake: a rationale naming brunch tied to
+nothing, and one naming dinner counted as grounded.
+
+### Root cause
+
+One rule matched every meal out, because they share a formality. Its name,
+`dinner`, was then used as the words the person reads.
+
+### Fix
+
+- `brunch`, `drinks` and `meal_out` are their own occasion kinds, with dinner's
+  formality. Each has its own label and its own grounding terms.
+- A restaurant alone doesn't say which meal, so it is "a meal out". The first
+  version of this fix listed the earlier meals instead, and "luncheon at a
+  restaurant" was still dinner.
+- Checked on 26 scenarios for each of 12 phrases: every one keeps the same
+  garments, and only dinner and supper are called dinner.
+
+### Regression guard
+
+- `tests/unit/outfit-compose.test.ts`: nothing the person reads says dinner.
+- `tests/unit/engine-context.test.ts`: the kinds, and the same formality.
+- `tests/unit/quality-rubric.test.ts`: the grounding terms.
+
+### References
+
+- Lesson: LESSON-20261224-e537.
+
+---
+
+## BUG-20261224-0ac8: Learned taste puts hiking boots on someone going for a run
+
+**Severity:** Medium
+**Status:** Fixed (2026-12-24)
+**Component:** `src/engine/taste-signals.ts` (`garmentConflicts`)
+
+### Description
+
+Found by an independent review of PR #14, so it never shipped. On a 9°C trail run,
+someone who had passed on sneakers got insulated trail boots, reported as
+`honored`. The same happened for a gym workout and a yoga class. At first it was
+one look of three. The fix for BUG-20261224-79c0 made it all three, because trail
+runners had been the stand-in and were now passed too. A learned liking for boots
+did the same to the best bet.
+
+### Root cause
+
+The performance rule accepts any footwear with "trail" in its name, which is right
+for the validator: trail boots suit a hike. Taste used the same rule to choose a
+stand-in, and the engine can't tell a hike from a run.
+
+The sweep behind 79c0 counted the 26 changed looks and checked their status. Nobody
+read them.
+
+### Fix
+
+For an activity, boots conflict with `performance` in `garmentConflicts`, unless
+it's snowing. The running shoes stay, and the outcome is `overridden:performance`.
+The validator is unchanged, so a model can still choose trail boots for a hike.
+
+### Regression guard
+
+`tests/unit/taste-truth.test.ts`, "a pass gives way to the activity and to the
+person's other passes": six activities, a liking for boots, and snow.
+
+### References
+
+- Lesson: LESSON-20261224-e537.
+
+---
+
+## BUG-20261224-450f: With two passes on one field, the report blames the writer instead of the weather
+
+**Severity:** Low
+**Status:** Fixed (2026-12-24)
+**Component:** `src/engine/taste-signals.ts` (`tasteApplied`)
+
+### Description
+
+Found by an independent review of PR #14, so it never shipped. In warm rain in
+Atlanta, with passes on trenches and coats, every look has a trench, because only
+trenches and coats keep that rain off at the office. The report said
+`trench: not_honored`, which means another garment would have done the same job.
+
+### Root cause
+
+The writer won't replace a passed garment with another passed one. The report
+didn't know that: it counted the coats as alternatives.
+
+### Fix
+
+`tasteApplied` uses the writer's own test, `isPassed`, over all of the person's
+passes. The outcome is now `overridden:rain_protection`.
+
+### Regression guard
+
+`tests/unit/taste-truth.test.ts`, "explains a pass by the constraint when the only
+other garments are passed too".
+
+### References
+
+- Lesson: LESSON-20261128-2ed4.
+
+---
+
+## BUG-20261224-9a08: A place or an idiom in the occasion is read as the occasion
+
+**Severity:** Medium
+**Status:** Open
+**Component:** `src/engine/context.ts` (`OCCASION_RULES`)
+
+### Description
+
+Found by an independent review of PR #14. It is also on `main`.
+
+- "Cocktails at a rooftop lounge" and "drinks at a hotel lounge" are read as `home`
+  ("for a day at home"), at formality 1–2.
+- "Running late to brunch" is read as `athletic`, so every garment must be
+  sportswear.
+
+### Root cause
+
+The first matching word wins. "Lounge" is meant as a day of lounging and "running"
+as exercise, and neither rule looks at the words around it.
+
+### Fix (proposed)
+
+In its own PR. Match "lounge" only as an activity ("lounging", "a lounge day"), not
+as a place, and leave "running late" out of the athletic rule. Then sweep a list of
+realistic occasion phrases and read each label.
+
+### Regression guard
+
+None yet. The three phrases above are the test cases.
+
+### References
+
+- BUG-20261224-c993, the same kind of mistake.
+
+---
+
+## BUG-20261224-36f6: A pass on sneakers can bring out shoes too warm for the day
+
+**Severity:** Low
+**Status:** Open
+**Component:** `src/engine/taste-signals.ts` (`garmentConflicts`), `knowledge/evidence/aesthetics.json`
+
+### Description
+
+Found by reading the 26 looks that BUG-20261224-79c0's fix changes. With a pass on
+sneakers:
+- at 18–19°C and clear, one of the other two looks gets insulated trail boots (2 of
+  the 26 scenarios). No request without taste shows them at 17°C or above;
+- at 27–36°C, one look in four scenarios gets leather western boots. In Miami at 33°C
+  it is the best bet.
+
+The pass is honored and every check passes, but few people would wear either.
+
+### Root cause
+
+Two separate ones:
+- A stand-in may be one climate band off, and this aesthetic's own garments come
+  before another's. The boots are tagged cold and cool, and the day is mild.
+- The western boots are tagged for cool to hot weather, so the engine believes they
+  suit 33°C.
+
+### Fix (proposed)
+
+- Prefer a stand-in that suits the exact climate, borrowed if need be, over one from
+  the same aesthetic that is a band off. Sweep every pass before and after.
+- An editorial look at the western boots' tags, in a knowledge release.
+
+### Regression guard
+
+None yet.
+
+### References
+
+- BUG-20261224-79c0; `docs/OUTFIT_COMPOSITION.md`, on how a pass is applied.

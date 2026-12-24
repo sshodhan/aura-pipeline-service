@@ -28,7 +28,10 @@ export function renderRequestAsData(
   interpreted: InterpretedContext,
   nonce: string = randomBytes(12).toString("hex")
 ): RequestDataBlock {
-  const { requestId: _omitted, ...request } = context;
+  // The raw taste profile stays out: the model gets the engine's reading of it (learnedTaste), with stated
+  // preferences, weather and minor_safe already applied. Absent taste leaves this block byte-identical.
+  const { requestId: _omitted, taste: _taste, ...request } = context;
+  const t = interpreted.signals.taste;
   const json = JSON.stringify({
     request,
     interpreted: {
@@ -39,6 +42,14 @@ export function renderRequestAsData(
       knowledgeGaps: interpreted.knowledgeGaps,
       avoidedColors: interpreted.signals.avoidedColors,
       preferredColors: interpreted.signals.preferredColors,
+      ...(t && {
+        learnedTaste: {
+          bestBetLeansToward: t.confirmed.map((l) => `${l.axis}=${l.value}`),
+          explorationHints: t.tentative.map((l) => `${l.axis}=${l.value}`),
+          explorationVaries: t.varyAxis,
+          avoidUnlessAConstraintNeedsIt: t.passes.map((l) => `${l.axis}=${l.value}`),
+        },
+      }),
     },
   });
   if (json.includes(nonce)) throw new Error("Request content collides with the boundary nonce; render again");
@@ -51,6 +62,13 @@ export function renderRequestAsData(
   ].join("\n");
   return { nonce, text };
 }
+
+/** How a model uses learnedTaste. Added only when the request carries taste, so cold prompts are unchanged. */
+export const LEARNED_TASTE_RULE =
+  "learnedTaste in the request data is what this person kept choosing (garment fields, families and shapes in the app's terms). " +
+  "The best_bet leans toward bestBetLeansToward where the constraints allow. The adjacent look ignores learned taste. " +
+  "The exploration look varies explorationVaries away from the best bet and may use explorationHints. " +
+  "Avoid avoidUnlessAConstraintNeedsIt unless a hard constraint needs it. Stated preferences, hard constraints and age-appropriate styling always win over learned taste.";
 
 const ROLE_MEANING: Record<DirectionAssignment["role"], string> = {
   best_bet: "the strongest overall recommendation for this context",
@@ -99,7 +117,8 @@ export function buildConceptPrompt(input: {
     hasRegional ? "Regional claims must come from regional evidence records." : "There is no regional evidence: make no claims about how people in any city or region dress.",
     hasContemporary ? "Trend claims must come from current contemporary evidence records." : "There is no contemporary evidence: make no trend or 'this season' claims.",
   ];
-  if (s.minor) rules.push("The wearer may be under 18: keep every concept age-appropriate, with no revealing or sexualized styling.");
+  if (s.minor) rules.push("The wearer may be under 18: keep every concept age-appropriate, with no bodysuits and no revealing or sexualized styling.");
+  if (s.taste) rules.push(LEARNED_TASTE_RULE);
 
   const feedback =
     input.feedback && input.feedback.length > 0

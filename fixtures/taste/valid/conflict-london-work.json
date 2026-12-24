@@ -1,0 +1,21 @@
+{
+  "name": "conflict-london-work",
+  "description": "Learned joggers, sent with a professional London work day: the occasion's formality must win.",
+  "scenario": "london-work",
+  "taste": {
+    "version": 1,
+    "updatedAt": "2026-12-20T18:00:00Z",
+    "leanings": [
+      {
+        "axis": "lowerBody.family",
+        "value": "joggers",
+        "strength": "confirmed",
+        "evidence": 5,
+        "lastSeen": "2026-12-20T18:00:00Z"
+      }
+    ],
+    "passes": [],
+    "unknownAxes": [],
+    "evidenceCount": 5
+  }
+}

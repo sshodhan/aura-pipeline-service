@@ -1,0 +1,21 @@
+{
+  "name": "conflict-dubai-hot-errands",
+  "description": "A learned parka, sent with 36°C in Dubai: the heat must win.",
+  "scenario": "dubai-hot-errands",
+  "taste": {
+    "version": 1,
+    "updatedAt": "2026-12-20T18:00:00Z",
+    "leanings": [
+      {
+        "axis": "outerwear.family",
+        "value": "parka",
+        "strength": "confirmed",
+        "evidence": 4,
+        "lastSeen": "2026-12-20T18:00:00Z"
+      }
+    ],
+    "passes": [],
+    "unknownAxes": [],
+    "evidenceCount": 4
+  }
+}

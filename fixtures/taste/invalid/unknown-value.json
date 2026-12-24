@@ -1,0 +1,21 @@
+{
+  "name": "unknown-value",
+  "description": "A value the axis doesn't list.",
+  "expectPath": "leanings.0.value",
+  "taste": {
+    "version": 1,
+    "updatedAt": "2026-12-20T18:00:00Z",
+    "leanings": [
+      {
+        "axis": "footwear.family",
+        "value": "crocs",
+        "strength": "confirmed",
+        "evidence": 3,
+        "lastSeen": "2026-12-20T18:00:00Z"
+      }
+    ],
+    "passes": [],
+    "unknownAxes": [],
+    "evidenceCount": 5
+  }
+}

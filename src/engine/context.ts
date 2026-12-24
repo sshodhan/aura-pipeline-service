@@ -21,6 +21,8 @@ import { regionForCity } from "../knowledge/regions";
 import { seasonFor } from "../knowledge/coverage";
 import type { ClimateBand } from "../knowledge/schema";
 import type { KnowledgeStore } from "../knowledge/store";
+import { tasteHash } from "./taste";
+import { describeTaste, interpretTaste, vocabulary } from "./taste-signals";
 import type { ContextSignals, HardConstraint, InterpretedContext, OccasionKind } from "./types";
 
 // =============================================================================
@@ -52,9 +54,13 @@ export function parseContext(input: unknown): ParsedContext {
   return errors.length > 0 ? { ok: false, errors } : { ok: true, context: parsed.data };
 }
 
-/** Stable identity of the request content (requestId excluded). */
+/**
+ * Stable identity of the request content (requestId excluded). Learned taste is covered by its own order-free
+ * hash; a request without taste keeps the fingerprint it had before taste existed.
+ */
 export function contextFingerprint(context: RecommendationContext): string {
-  const { requestId: _ignored, ...rest } = context;
+  const { requestId: _ignored, taste, ...request } = context;
+  const rest = taste ? { ...request, taste: tasteHash(taste) } : request;
   const canonical = (v: unknown): unknown =>
     Array.isArray(v)
       ? v.map(canonical)
@@ -99,7 +105,12 @@ const OCCASION_RULES: OccasionRule[] = [
   { kind: "home", pattern: /^home$|\b(from home|wfh|at home|lounging|lounge)\b/, band: [1, 2], target: 2, strict: false },
   { kind: "office", pattern: /\b(office|workday|work day|work|meeting|meetings)\b/, band: [3, 4], target: 3, strict: false },
   { kind: "date", pattern: /\bdate\b/, band: [2, 4], target: 3, strict: false },
-  { kind: "dinner", pattern: /\b(dinner|restaurant|drinks|cocktails?|brunch|supper)\b/, band: [2, 4], target: 3, strict: false },
+  // One formality, but each keeps its own name: the kind is what the person reads back ("for brunch").
+  { kind: "dinner", pattern: /\b(dinner|supper)\b/, band: [2, 4], target: 3, strict: false },
+  { kind: "brunch", pattern: /\bbrunch\b/, band: [2, 4], target: 3, strict: false },
+  { kind: "drinks", pattern: /\b(drinks|cocktails?)\b/, band: [2, 4], target: 3, strict: false },
+  // A restaurant alone doesn't say which meal, so it isn't called one.
+  { kind: "meal_out", pattern: /\brestaurant\b/, band: [2, 4], target: 3, strict: false },
   { kind: "hangout", pattern: /\b(hang|hanging|hangout|friends|after school|casual|weekend|park|beach)\b/, band: [2, 3], target: 2, strict: false },
 ];
 
@@ -245,6 +256,13 @@ export function interpretContext(context: RecommendationContext, store: Knowledg
   if (avoidedColors.length > 0) add("avoid_colors", `Avoid these colors entirely: ${avoidedColors.join(", ")}`);
   if (minor) add("minor_safe", "Wearer may be under 18: age-appropriate styling, no revealing or sexualized framing");
 
+  // Learned taste, read last because every constraint above beats it. Only when sent and only when there's
+  // something to act on, so a cold request is unchanged.
+  const taste = context.taste
+    ? interpretTaste(context.taste, { signals, codes: new Set(constraints.map((c) => c.code)) }, vocabulary(store))
+    : undefined;
+  if (taste) signals.taste = taste;
+
   // --- Explicit preferences ---------------------------------------------------
   const explicitPreferences: string[] = [`Lifestyle: ${lifestyle}`];
   if (lifestyleFormality !== undefined && (lifestyleFormality < lo || lifestyleFormality > hi)) {
@@ -268,6 +286,8 @@ export function interpretContext(context: RecommendationContext, store: Knowledg
   if (lifestyleAesthetics.length > 0) inferredOpportunities.push(`Lifestyle points toward: ${lifestyleAesthetics.join(", ")}`);
   if (climate === "cool" || climate === "mild" || climate === "cold") inferredOpportunities.push("Layering can add texture contrast as well as warmth");
   if (signals.occasionKind === "home") inferredOpportunities.push("Working or staying home: comfortable layers with a presentable top");
+  const learned = taste ? describeTaste(taste) : null;
+  if (learned) inferredOpportunities.push(...learned.inferredOpportunities);
 
   const unknowns: string[] = [];
   if (!signals.genderExpression) unknowns.push("Gender expression not stated: keep every direction open to any expression");
@@ -278,6 +298,7 @@ export function interpretContext(context: RecommendationContext, store: Knowledg
   if ((preferences?.preferredAesthetics ?? []).length === 0) unknowns.push("No aesthetic preference stated");
   if (!rule) unknowns.push(`Occasion not recognized: assuming formality ${band[0]}–${band[1]}`);
   if (lifestyleFormality === undefined) unknowns.push("Lifestyle formality not recognized");
+  if (learned) unknowns.push(...learned.unknowns);
 
   // --- Evidence -----------------------------------------------------------------
   const hits = store.query({ asOf: options.asOf, regions: [region], season });

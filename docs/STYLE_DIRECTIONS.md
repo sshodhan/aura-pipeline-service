@@ -96,7 +96,10 @@ listed in code):
 | home | 1–2 | no | Also the literal value `home` (whole value only), so "dinner at a friend's home" stays dinner |
 | office | 3–4 | no | |
 | date | 2–4 | no | |
-| dinner | 2–4 | no | |
+| brunch | 2–4 | no | Dinner's formality under its own name, because the person reads it back |
+| dinner | 2–4 | no | Also "supper" |
+| drinks | 2–4 | no | Also cocktails; "dinner and drinks" is dinner |
+| meal_out | 2–4 | no | A restaurant with no dinner, brunch or drinks named. It doesn't say which meal, so it isn't called one |
 | hangout | 2–3 | no | |
 | unrecognized | 2–4 | no | Stated as an unknown |
 
@@ -137,6 +140,48 @@ aesthetic preference are listed when absent, never defaulted.
   data block, but it never becomes a garment attribute. The end-to-end
   harness found this: free text in these fields used to flow straight into
   garment names.
+
+**Learned taste (Phase 5, taste loop S2).** A request may carry the app's
+`TasteProfile` v1 (`docs/TASTE_PROFILE_CONTRACT.md`).
+`interpretTaste` (`src/engine/taste-signals.ts`) reads it into
+`signals.taste`:
+
+| Profile | Engine |
+|---|---|
+| Confirmed leanings | `inferredOpportunities`, marked "Learned taste (confirmed, N picks)"; they steer the best bet only |
+| Tentative leanings | A hint for the exploration look only |
+| Passes | A soft avoid for every look, used only when a constraint needs it. Never `hardConstraints` or a constraint code |
+| `unknownAxes` | `unknowns`; exploration varies exactly one, the first in contract order |
+
+- **Learned taste always loses.** Stated preferences, the weather, the
+  occasion's formality and `minor_safe` win.
+  - **Weather and formality:** a leaning is set aside when every garment that
+    could follow it conflicts with the request. Learned sandals lose to
+    Seattle's rain, joggers to a professional work day, a parka to Dubai's heat.
+  - **Stated fit:** a learned shape yields to a contradicting stated fit. A
+    learned pass on the stated fit is dropped.
+  - **Under 18:** a `bodysuit` leaning is set aside, by the same list the
+    validators apply to every look (`MINOR_UNSAFE` in `src/engine/validate.ts`).
+    Blocking bodysuits is the owner's decision (2026-12-23).
+- **One definition of a conflict:** `garmentConflicts`
+  (`src/engine/taste-signals.ts`). The planner, the template writer and the
+  diagnostics share it.
+  - To be picked *because of* taste, a garment must cover the target formality
+    and the exact climate.
+  - To stand in for a passed garment, it needs only the writer's usual bar: the
+    formality band, and at most one climate band away.
+  - Either way it must be at least as strict as the outfit validator
+    (BUG-20261223-dd0e; `tests/unit/taste-truth.test.ts`).
+- **Visible in the response.** What was set aside, and why, is in
+  `signals.taste.overridden` and in an opportunities line. What the finished
+  looks did with each leaning is in `diagnostics.tasteApplied`
+  (`docs/OUTFIT_COMPOSITION.md` §4).
+- **Cold requests.** A request without taste, or with an empty cold-start
+  profile, is interpreted byte-for-byte as before. Only the fingerprint tells
+  a cold-start profile apart.
+- **Prompts.** The model never sees the raw profile. It gets
+  `interpreted.learnedTaste` and one rule (`LEARNED_TASTE_RULE`), and only when
+  taste is present, so cold prompts are unchanged.
 
 ---
 
@@ -230,6 +275,22 @@ references with high expressiveness at different formality levels (a
 knowledge change), not special cases in code. Phase 4 curation and Phase 6
 evaluation should judge whether this matters to people.
 
+**Learned taste in selection (S2).**
+- **Best bet.** When no aesthetic is stated, each confirmed leaning that one of
+  the aesthetic's garments can follow without conflicting with the request adds
+  `TASTE_LEANING_BONUS` (0.03, counting at most three leanings) to the best-bet
+  ranking. It settles close calls between suitable directions and never makes an
+  unsuitable one eligible. The assignment's reason names the leanings it can
+  follow.
+- **Adjacent** keeps the context's own direction. When taste moves the best bet,
+  the direction the context alone would have chosen becomes the adjacent look, as
+  long as it is at least `ADJACENT_MIN_DISTANCE` away. So taste adds a direction
+  and never hides the strongest one. With the `lean` fixture this happens in 4 of
+  the 20 benchmark scenarios. When the best bet doesn't move, adjacent and
+  exploration are chosen as before.
+- **Not used here:** tentative leanings, passes and unknown axes don't affect
+  selection.
+
 ---
 
 ## 5. Writers and the trust boundary (`src/engine/writer.ts`, `prompt.ts`)
@@ -276,7 +337,7 @@ instruction.
   open to any expression when none is stated;
 - make no regional or trend claims without regional or contemporary
   evidence;
-- keep everything age-appropriate for minors.
+- keep everything age-appropriate for minors, with no bodysuits.
 
 ---
 
@@ -295,7 +356,7 @@ The checks are deterministic and structural:
 | `missing_constraint` | Each weather or activity constraint is addressed by a remedy term ("water-resistant", "insulating", "linen", "brimmed hat", …). Restating the forecast ("rainy", "windy") does not count. |
 | `not_distinct` | Token overlap between any two concepts' identity text is at most 0.45 |
 | `unsupported_claim` | Without contemporary evidence: no trend or "this season" claims. Without regional evidence: no "locals" / "Parisian" / "<city> style" claims. |
-| `minor_safety` | For minors, no revealing or sexualized styling terms |
+| `minor_safety` | For minors, no bodysuits and no revealing or sexualized styling terms |
 
 **What this does not judge.**
 

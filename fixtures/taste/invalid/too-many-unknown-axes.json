@@ -1,0 +1,19 @@
+{
+  "name": "too-many-unknown-axes",
+  "description": "Five unknown axes; the limit is four.",
+  "expectPath": "unknownAxes",
+  "taste": {
+    "version": 1,
+    "updatedAt": "2026-12-20T18:00:00Z",
+    "leanings": [],
+    "passes": [],
+    "unknownAxes": [
+      "outerwear.family",
+      "footwear.family",
+      "lowerBody.silhouette",
+      "baseLayer.family",
+      "footwear.silhouette"
+    ],
+    "evidenceCount": 0
+  }
+}

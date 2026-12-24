@@ -10,6 +10,7 @@
  */
 
 import type { OutfitSpec } from "../engine/outfit-types";
+import { consumerSlots } from "../engine/traits";
 
 export interface AdapterFeasibility {
   role: string;
@@ -27,10 +28,13 @@ const SLOTTED = /\b(hat|cap|sunglasses|bracelet)\b/;
 
 export function adapterFeasibility(outfit: OutfitSpec): AdapterFeasibility {
   const g = outfit.garments;
-  const top = g.find((x) => x.category === "dress") ?? g.find((x) => x.category === "top" && x.layer !== "mid");
+  // The slots come from the one shared definition (src/engine/traits.ts). The consumer has no dress slot and
+  // needs a real lower body, so a dress doesn't count as one here.
+  const slots = consumerSlots(g);
+  const top = slots.baseLayer;
   const bottom = g.find((x) => x.category === "bottom");
-  const outer = g.find((x) => x.category === "outerwear" && x.layer === "outer") ?? g.find((x) => x.layer === "mid");
-  const foot = g.find((x) => x.category === "footwear");
+  const outer = slots.outerwear;
+  const foot = slots.footwear;
   const dressOnly = g.some((x) => x.category === "dress") && !bottom;
   return {
     role: outfit.role,

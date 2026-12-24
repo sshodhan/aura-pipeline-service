@@ -16,6 +16,9 @@ export const OCCASION_LABEL: Record<OccasionKind, string> = {
   office: "an office day",
   date: "a date",
   dinner: "dinner",
+  brunch: "brunch",
+  drinks: "drinks",
+  meal_out: "a meal out",
   errands: "errands",
   hangout: "a casual hangout",
   unrecognized: "this occasion",
@@ -29,6 +32,9 @@ export const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&
 export const mentionsAny = (text: string, terms: string[]) =>
   terms.some((t) => new RegExp(`\\b${escapeRegex(t)}\\b`, "i").test(text));
 
+/** A color the person said to avoid, by word or by substring ("navy" also rules out "navy blue"). One definition for every caller. */
+export const colorAvoided = (color: string, avoided: string[]) => mentionsAny(color, avoided) || avoided.some((a) => color.includes(a));
+
 export interface TemplatePalette {
   /** The aesthetic's palette minus anything avoided, in profile order. */
   base: string[];
@@ -39,7 +45,7 @@ export interface TemplatePalette {
 /** An aesthetic's palette adjusted for the person's avoided and preferred colors. */
 export function composePalette(profile: AestheticProfile, signals: Pick<ContextSignals, "avoidedColors" | "preferredColors">): TemplatePalette {
   const avoided = signals.avoidedColors;
-  const base = profile.palette.filter((c) => !mentionsAny(c, avoided) && !avoided.some((a) => c.includes(a)));
+  const base = profile.palette.filter((c) => !colorAvoided(c, avoided));
   const accents = signals.preferredColors.filter((c) => !mentionsAny(c, avoided) && !base.includes(c));
   return { base, accents };
 }

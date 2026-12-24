@@ -82,6 +82,7 @@ describe("validator: negative cases", () => {
     const teen = await setup("austin-teen-hangout-hot");
     const risky = edit(teen.drafts, "exploration", { definingDetails: ["sheer layered top", "cropped trousers"] });
     expect(issueCodes(teen.check(risky))).toContain("minor_safety");
+    expect(issueCodes(teen.check(edit(teen.drafts, "exploration", { definingDetails: ["ribbed cotton bodysuit", "cropped trousers"] })))).toContain("minor_safety");
     const adult = await setup("miami-hangout-hot-humid");
     expect(issueCodes(adult.check(edit(adult.drafts, "exploration", { definingDetails: ["sheer layered top", "wide trousers"] })))).not.toContain("minor_safety");
   });

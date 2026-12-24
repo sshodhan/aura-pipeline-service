@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, readdirSync } from "node:fs";
+import { mkdtempSync, readFileSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 
 import { TemplateOutfitWriter, type OutfitWriter } from "../../src/engine/outfit-writer";
 import { instructionText } from "../../src/harness/adversarial";
@@ -10,6 +10,7 @@ import { checkExpectations } from "../../src/harness/expectations";
 import { renderHarnessMarkdown, runHarness } from "../../src/harness";
 import { HARNESS_SECTIONS } from "../../src/harness/types";
 import { AS_OF, scenario, scenarios, store, templateOutfitJson } from "./engine-helpers";
+import { importGraph, tsFilesIn } from "./import-graph";
 
 describe("end-to-end harness (template writers)", () => {
   it("passes every check and covers every section", async () => {
@@ -76,18 +77,8 @@ describe("harness building blocks", () => {
   });
 
   it("never imports src/utils/config, so it runs without keys", () => {
-    const seen = new Set<string>();
-    const visit = (file: string) => {
-      if (seen.has(file)) return;
-      seen.add(file);
-      for (const [, typeOnly, spec] of readFileSync(file, "utf8").matchAll(/^(?:import|export)\s+(type\s+)?[^;]*?from\s+"(\.{1,2}\/[^"]+)"/gm)) {
-        if (typeOnly) continue;
-        const base = join(dirname(file), spec!);
-        visit(existsSync(`${base}.ts`) ? `${base}.ts` : join(base, "index.ts"));
-      }
-    };
-    for (const f of [...readdirSync("src/harness").map((f) => join("src/harness", f)), "src/scripts/e2e.ts"]) visit(f);
-    expect([...seen].filter((f) => f.endsWith("src/utils/config.ts"))).toEqual([]);
+    const seen = [...tsFilesIn("src/harness"), "src/scripts/e2e.ts"].flatMap((f) => [...importGraph(f)]);
+    expect(seen.filter((f) => f.endsWith("src/utils/config.ts"))).toEqual([]);
   });
 
   it("CLI writes a passing report", () => {

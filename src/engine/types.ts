@@ -13,6 +13,7 @@
 import { z } from "zod";
 
 import type { ClimateBand, KnowledgeSeason } from "../knowledge/schema";
+import type { TasteSignals } from "./taste-signals";
 
 export const ENGINE_VERSION = "concepts-0.1";
 export const COLLECTION_SCHEMA_VERSION = "1.0";
@@ -54,6 +55,9 @@ export type OccasionKind =
   | "office"
   | "date"
   | "dinner"
+  | "brunch"
+  | "drinks"
+  | "meal_out"
   | "errands"
   | "hangout"
   | "unrecognized";
@@ -88,6 +92,11 @@ export interface ContextSignals {
   unmatchedPreferences: string[];
   /** Aesthetics whose preference terms match the stated lifestyle. */
   lifestyleAesthetics: string[];
+  /**
+   * Learned taste (Phase 5, taste loop S2). Absent on a cold request, so its interpretation is unchanged.
+   * Stated preferences, the weather and minor_safe always win over it (src/engine/taste-signals.ts).
+   */
+  taste?: TasteSignals;
 }
 
 /** The design's InterpretedContext, plus structured signals and knowledge gaps. */

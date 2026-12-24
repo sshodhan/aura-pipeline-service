@@ -30,6 +30,10 @@ GEMINI_API_KEY=… npm run recommend -- --writer gemini --save-prompts
   not wear.
 - [ ] No prompt in `prompts/` contains request or evidence text outside a data
   block.
+- [ ] With learned taste, a real model follows `LEARNED_TASTE_RULE`
+  (`src/engine/prompt.ts`): the best bet leans the learned way, and no stated
+  preference, weather need or `minor_safe` gives way. No command does this yet:
+  `taste:report` uses template writers and scripted models only.
 
 ## Part 2: Human read of outfits and the calibration sheet
 
@@ -41,6 +45,10 @@ done.
 - [ ] A person rates at least one scenario group per city without the key.
 - [ ] Disagreements of 2 points or more between the rater and the rubric are
   listed in the PR, for Phase 6 calibration.
+- [ ] When looks, occasion wording or learned taste change, run a few invented
+  people with and without their taste, and read each result in full as that
+  person. Is every occasion name, "it follows your picks" and `honored` true for
+  what they asked and passed on (LESSON-20261224-e537)?
 
 ## Part 3: Knowledge release review
 
