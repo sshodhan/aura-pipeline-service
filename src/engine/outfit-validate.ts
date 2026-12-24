@@ -233,7 +233,7 @@ export function outfitIssues(o: OutfitDraft, input: OutfitValidationInput): Outf
     const all = outfitText(o);
     if (!input.hasContemporaryEvidence && TREND_CLAIM.test(all)) add({ code: "unsupported_claim", role, message: "makes a trend claim without contemporary evidence" });
     if (!input.hasRegionalEvidence && makesLocalClaim(all, s.city)) add({ code: "unsupported_claim", role, message: "makes a city or regional style claim without regional evidence" });
-    if (s.minor && MINOR_UNSAFE.test(all)) add({ code: "minor_safety", role, constraint: "minor_safe", message: "uses styling language unsuitable for a minor" });
+    if (s.minor && MINOR_UNSAFE.test(all)) add({ code: "minor_safety", role, constraint: "minor_safe", message: "uses a garment or styling language unsuitable for a minor" });
   }
   return issues;
 }

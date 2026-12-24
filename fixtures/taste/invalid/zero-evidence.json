@@ -1,0 +1,21 @@
+{
+  "name": "zero-evidence",
+  "description": "A leaning with no evidence behind it.",
+  "expectPath": "leanings.0.evidence",
+  "taste": {
+    "version": 1,
+    "updatedAt": "2026-12-20T18:00:00Z",
+    "leanings": [
+      {
+        "axis": "footwear.family",
+        "value": "boots",
+        "strength": "confirmed",
+        "evidence": 0,
+        "lastSeen": "2026-12-20T18:00:00Z"
+      }
+    ],
+    "passes": [],
+    "unknownAxes": [],
+    "evidenceCount": 5
+  }
+}

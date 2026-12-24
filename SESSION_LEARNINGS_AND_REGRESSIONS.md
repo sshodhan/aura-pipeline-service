@@ -71,6 +71,9 @@ time, and which files share the risk.
 - **Set the bar and screen the sources before asking for evidence.** Two
   out-of-season pages, a too-broad query, and a bar chosen after the data
   (LESSON-20261213-012c).
+- **Read the result as the person who gets it.** Every check passed while a
+  brunch look said "dinner" and a pass on sneakers returned trail runners
+  (LESSON-20261224-e537, BUG-20261224-79c0, BUG-20261224-c993).
 
 ---
 
@@ -105,14 +108,29 @@ winning side gets wrong. The pre-PR sibling sweep then found a fourth copy, in
 the harness's fixture expectations. Checkers copy rules too, so grep the
 harness as well as the engine.
 
+**Reinforced (2026-12-23).** The learned-taste conflict test was a new copy of
+the weather rules and missed half of one: heavy fabric, but not breathable
+fabric. A pass then failed an Atlanta request (BUG-20261223-dd0e). A new "is
+this garment allowed?" test must be at least as strict as the validator. Prove
+it by validating what it accepts, in pairs as well as alone.
+
+**Reinforced (2026-12-23, the reverse gap).** The taste code kept its own list of
+what a wearer under 18 may not be given, `bodysuit`, and the validator didn't
+have it. Taste refused the garment and any model could still ship it
+(BUG-20261223-6358). A safety rule that lives only where one input enters guards
+that input, not the person. Put it in the check on the finished look, and have
+the entry point read the same list.
+
 **Applies to.** `src/engine/garments.ts` (`protectsAgainst`, `GARMENT_PATTERNS`,
 `garmentCoverageGaps`), `src/engine/outfit-writer.ts` (template filter and
 scoring), `src/engine/outfit-validate.ts`, `src/engine/quality.ts` (rubric
-families), `src/harness/expectations.ts`.
+families), `src/engine/taste-signals.ts` (`garmentConflicts`),
+`src/harness/expectations.ts`.
 
 **Guard.** `tests/unit/protection.test.ts`. Every vocabulary garment, for every
 need, gets its tags' answer as an option and as a written draft, and the
-reviewed coats are pinned.
+reviewed coats are pinned. `tests/unit/taste-truth.test.ts` validates every
+garment the taste rules accept.
 
 ## LESSON-20261128-2ed4: A rule checked one dimension at a time misses combinations
 
@@ -134,6 +152,15 @@ fixture list.
 **Reinforced (2026-11-28).** The sweep is now a harness section. Its first
 full run found a case no fixture meets: 23 stated styles that the occasion's
 formality rules out (BUG-20261128-29df).
+
+**Reinforced (2026-12-23).** Every single learned value on 26 scenarios (7,800
+requests) broke nothing. Random full profiles found one that failed the request
+in 1,560 (BUG-20261223-dd0e). When an input is a list, sweep lists, not only one
+item at a time.
+
+**Reinforced (2026-12-24).** The taste report judged each pass alone. With passes
+on trenches and coats together, it called coats an alternative the person had
+also ruled out (BUG-20261224-450f).
 
 **Applies to.** `src/engine/garments.ts` (`garmentCoverageGaps`),
 `src/harness/index.ts` (`phase1-knowledge` coverage checks), any new
@@ -237,8 +264,21 @@ validation, not the pre-curation one.
 **The pattern.** Status was derived from which code path ran ("the fallback
 produced something") rather than from whether the final result passed.
 
+**Reinforced (2026-12-23).** The same goes for prose. A garment's `why`
+credited a learned taste from the vocabulary garment the writer picked, before
+the stated fit replaced its shape and a coat covered it (BUG-20261223-999e).
+
+**Reinforced again (2026-12-23).** `tasteApplied` reported the interpreter's
+"overridden" before it looked at the outfit, so it called a leaning overruled
+that the person was wearing (BUG-20261223-fcf3). The harness check that compares
+the two asked only "honored, but missing?" and never "overruled, but present?".
+Check agreement in both directions, and script a writer that ignores the plan:
+the template almost never does.
+
 **What to do.** Compute `status` and `errors` from the validation of the
-exact outputs being returned, after every transformation. A fallback is a
+exact outputs being returned, after every transformation. Any claim about a
+look ("it follows your picks") reads the finished look too, with the test the
+diagnostics use. A fallback is a
 way to produce a candidate, not a guarantee that the candidate is valid.
 
 **Applies to.** `src/engine/recommend.ts`, `src/engine/compose.ts`,
@@ -289,6 +329,11 @@ knowledge records use the region `seattle-wa`. The engine slugged the name to
 `region: "seattle-wa"` itself, taken from the fixture's legacy id, so the
 derivation a real caller depends on never ran. Exploratory testing with plain
 city names found it before any city record was approved.
+
+**Third incident (BUG-20261223-0c38).** The taste contract accepts
+`unspecified` on every axis. A test proved that the schema takes it, and none
+ran it through the engine, which steered looks toward "unspecified". Accepting a
+value isn't handling it: run every accepted value to the end.
 
 **The pattern.** Fixtures written as natural sentences prove the phrasing
 works. They don't prove the documented enum values work, and those are what
@@ -679,3 +724,42 @@ threshold applied to evidence, such as Phase 4 calibration.
 
 **Guard.** `REGRESSION_TESTING_CHECKLIST.md` Part 3 (sources screened and the
 §6 bar applied). No test can see what was asked of a person.
+
+## LESSON-20261224-e537: Read the result as the person who gets it
+
+**Context.** PR #14 had 452 passing tests, a clean end-to-end run and a clean
+code review. The owner then asked how it looked from the user's point of view.
+Reading six invented people's results from start to finish showed two mistakes:
+- someone who had passed on sneakers got trail runners, reported as `honored`
+  (BUG-20261224-79c0);
+- a brunch request came back "for dinner" (BUG-20261224-c993).
+
+**The pattern.** Both were an internal name doing a second job:
+- **"Can't name it" was read as "it isn't one".** `unspecified` is a gap in a
+  list, not evidence. The checks used the same list, so they agreed with it.
+- **A group's name was shown to someone in the group.** Brunch shares dinner's
+  formality, so it shared its rule, and then its label.
+
+**It happened again in the fix.** Widening what a pass covers changed 26 looks. The
+sweep counted them and checked their status, and nobody read them. One had put
+insulated hiking boots on a trail runner (BUG-20261224-0ac8). Taking away an
+option promotes the next one, so the new choice needs reading, not only the old
+one's absence. An independent reviewer found it.
+
+**What to do.**
+- Read the results a sweep says changed, not only how many there are.
+- Before calling a change to looks or wording done, print a few whole results
+  next to their requests and read every sentence as that person.
+- Test a claim about a garment with words written in the test, not with the
+  engine's own list.
+- When a rule groups several inputs, check that its label is true for each one.
+- When a classifier has an "I can't tell" value, decide what each caller does
+  with it.
+
+**Applies to.** `src/engine/traits.ts`, `src/engine/taste-signals.ts`,
+`src/engine/context.ts` (`OCCASION_RULES`, see BUG-20261224-9a08), `src/engine/palette.ts`
+(`OCCASION_LABEL`), and any new occasion kind or classifier.
+
+**Guard.** `tests/unit/taste-truth.test.ts`, "a pass covers what a person would
+call that garment"; `tests/unit/outfit-compose.test.ts`, "is never called
+dinner". `REGRESSION_TESTING_CHECKLIST.md` covers the reading a person must do.

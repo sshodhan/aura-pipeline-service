@@ -35,6 +35,24 @@ describe("template outfits over the 20 benchmark scenarios", () => {
     }
   });
 
+  it.each([
+    ["brunch with friends", /\bbrunch\b/],
+    ["drinks with friends", /\bdrinks\b/],
+    ["lunch at a restaurant", /\ba meal out\b/],
+    ["a restaurant with friends", /\ba meal out\b/],
+  ])("%s is never called dinner in anything the person reads (BUG-20261224-c993)", async (occasion, own) => {
+    const c = await recommend({ requestId: "r", city: "New York, NY", occasion, lifestyle: "casual", weather: { temperatureC: 22, condition: "Sunny" } }, store, {
+      conceptWriter: new TemplateConceptWriter(),
+      outfitWriter: new TemplateOutfitWriter(),
+      asOf: AS_OF,
+    });
+    expect(c.status).toBe("ok");
+    for (const { concept, outfit } of c.recommendations) {
+      expect(outfit.title, occasion).toMatch(own);
+      expect(JSON.stringify([concept, outfit]), occasion).not.toMatch(/\bdinner\b/i);
+    }
+  });
+
   it("ties each outfit to its concept and gives every garment a stable id", async () => {
     const c = await run("london-work-drizzle");
     for (const r of c.recommendations) {

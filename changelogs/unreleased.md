@@ -5,6 +5,223 @@ dev deployment of the legacy API ran until 2026-12-12; see
 `DEPLOYMENT_GUIDE.md` § Deployment record. Each entry names the guard that
 protects it. Newest first.
 
+### Fixed: dislikes that slipped through, and brunch called dinner
+
+Found by reading PR #14's results as the people who would get them, then by an
+independent review of the first version of these fixes.
+
+- **A pass covers what a person would call that garment** (BUG-20261224-79c0).
+  Someone who passed on sneakers could still get trail runners or high-tops,
+  reported as `honored`. Also crewneck knits, derby shoes and macs. The service's
+  own list, `pass-words-1`, now covers what the app's lists can't name, in any
+  spelling. The app's families don't change.
+- **Taste never brings boots to a workout** (BUG-20261224-0ac8). A pass on sneakers,
+  or a liking for boots, could put insulated trail boots on someone going for a
+  run. The activity wins now, unless it's snowing.
+- **Two passes on one field are explained correctly** (BUG-20261224-450f):
+  `overridden:rain_protection`, not `not_honored`, when the only other garments are
+  passed too.
+- **Brunch, drinks and a meal out have their own names** (BUG-20261224-c993). They
+  were all called dinner. The new occasion kinds `brunch`, `drinks` and `meal_out`
+  keep dinner's formality, so no outfit changes. The bug was already on `main`.
+- **Filed, not fixed:** BUG-20261224-9a08, "cocktails at a rooftop lounge" is read
+  as a day at home; BUG-20261224-36f6, a pass on sneakers can bring out shoes too
+  warm for the day.
+- **Guards:** `tests/unit/taste-truth.test.ts`,
+  `tests/unit/garment-families.test.ts`, `tests/unit/outfit-compose.test.ts`,
+  `tests/unit/engine-context.test.ts`, `tests/unit/quality-rubric.test.ts`.
+
+### Fixed (Phase 5, taste loop): a wrong taste report, and bodysuits for under-18s
+
+Found by testing PR #14. No outfit changes with the template writers.
+
+- **The taste report matches the outfit** (BUG-20261223-fcf3).
+  `diagnostics.tasteApplied` reads the finished looks before it gives a reason,
+  so a leaning the person is wearing is never called overruled, and a pass no
+  look carries is `honored`. The taste report checks both directions.
+- **No bodysuits for a wearer who may be under 18** (BUG-20261223-6358), by the
+  owner's decision. Both validators reject one, with or without learned taste,
+  and the prompts for these wearers say so. Learned taste now reads the
+  validators' list instead of its own. This also closes the gap on `main`.
+- **Filed, not fixed:** BUG-20261223-6f0d, a model writer can invent the person's
+  taste history.
+- **Guards:** `tests/unit/taste-truth.test.ts`, `tests/unit/outfit-model.test.ts`,
+  `tests/unit/outfit-validate.test.ts`.
+
+### Fixed (Phase 5, taste loop): three learned-taste bugs found in the pre-PR review
+
+None of them reached `main`. Requests without taste are affected only by the
+last item.
+
+- **A pass can no longer fail a request** (BUG-20261223-dd0e). In warm rain, it
+  could swap a silk shirt for a merino roll-neck. The taste conflict test and the
+  weather-ready path now share one rule for the heat, `breathesInHeat`.
+- **`unspecified` is not a taste** (BUG-20261223-0c38). The engine ignores it and
+  reports `not_applicable`.
+- **A look credits only what it shows** (BUG-20261223-999e). "It follows your 4
+  picks of trousers" now reads the finished look in the app's slots, as
+  `tasteApplied` does. `not_honored` needs another garment that does the same
+  job.
+- **Template wording:** on a cool day, an insulating outer layer handles "the
+  chill", not "the cold", so the rationale ties to the day's weather.
+- **Guard:** `tests/unit/taste-truth.test.ts`.
+
+### Added (Phase 5, taste loop S5–S7): route, feedback v2 and re-ranker designs (doc only)
+
+- **Design doc** (`docs/TASTE_LOOP_DESIGN.md`). Nothing is built, deployed,
+  applied or trained.
+  - **S5:** `POST /v2/recommendations` for the app's server only, behind a
+    server-to-server credential. It takes no identity, stores nothing, logs
+    only `tasteHash` and counts, and closes CORS.
+  - **S6:** feedback contract `feedback-2`:
+    - seven event kinds;
+    - closed `taste-1` traits, an app-made look id and a consent version;
+    - the subject from a verified token;
+    - 90-day retention and deletion by subject.
+  - **S7:** the re-ranker learns trait affinities offline and proposes a
+    `TasteProfile` instead of re-ranking looks, so every safeguard stays in
+    `taste-signals.ts`.
+- **Draft migration** `ml-service/migrations/002_taste_events.sql`, not
+  applied. It raises inside its transaction before any DDL, and
+  `docker-compose.yml` mounts only `001`. Checked on PostgreSQL 16: the guard
+  rolls back, the unguarded DDL applies, its checks reject bad rows, and
+  deleting by subject works. Guard: `tests/unit/draft-migrations.test.ts`.
+- **`/feedback` v1 is deprecated**: a note in the route, no behavior change.
+  Filed BUG-20261221-8b50: the legacy API takes identity from the body or URL
+  with no credential, and nothing deletes stored feedback.
+
+### Added (Phase 5, taste loop S4): keyless taste report on the app's six scenarios
+
+- **Command.** `npm run taste:report` (`src/harness/taste-report.ts`) runs the
+  six app scenarios cold, with the lean profile, and with the three conflict
+  profiles. It uses the template writers, replays each run through scripted
+  models to count calls, and exits 1 if a target is missed.
+- **Result** (`docs/TASTE_LOOP_REPORT.md`, as of 2026-12-21): all five targets
+  met.
+  - 0 violations;
+  - distinctiveness equal to cold;
+  - exploration varies the unknown base-layer axis;
+  - `minor_safe` holds;
+  - 2 model calls per run with or without taste. Taste adds about 1.4k–3.2k
+    prompt characters to about 42k.
+- **The violation check is independent of `tasteApplied`.** It compares each
+  taste run with the cold run. A test shows it catches learned sandals forced
+  past Seattle's rain, and a learned fitted shape forced past the stated relaxed
+  fit.
+- **Fixtures moved.** The taste profiles moved from `tests/fixtures/taste/` to
+  `fixtures/taste/`, beside `fixtures/app-scenarios/`, with one loader
+  (`loadTasteFixture`).
+- **Found:** BUG-20261221-7b20. The app's hyphenated persona IDs and its
+  `laid_back` vibe are misread. Also, 17 of 161 vocabulary garments get no
+  family under the app's classifier (a contract question).
+- **Guard:** `tests/unit/taste-report.test.ts`.
+
+### Added (Phase 5, taste loop S3): grounded rationales, `rubric-0.2`
+
+- **Rule** (`src/engine/grounding.ts`). A garment's `why` or the styling
+  rationale passes when it names a detail of its garment (color, fabric, cut or
+  length) and ties it to the request: temperature, weather, occasion, a stated
+  preference, an evidence id, or a learned leaning that is in the request.
+- **Flags**, on `contextualRelevance`, −1 in all:
+  - `ungrounded_rationale`: either half of the rule fails;
+  - `stock_phrase`: a phrase from the new versioned list `phrases-1`
+    (`src/engine/data/phrases-1.json`), which this repo keeps and the app
+    copies;
+  - `not_specific`: the swap test. The rationale fits a different day (the
+    opposite weather and the other register) as well as its own.
+- **Prose never raises a score.** The rubric reads rationales only to find
+  faults. The `GENERIC_*` attribute words moved into `phrases-1` without change.
+- **Template writer.** Its mid-layer, bottom and styling rationales now name the
+  temperature or the occasion. Outer-layer and footwear reasons name only the
+  protections the day needs: a waterproof boot on a dry day no longer "copes
+  with wet ground". On the 20 fixtures, garments, scores, decisions and the
+  calibration sheets are unchanged; only that prose and `evaluatorVersion`
+  moved.
+- **Harness `e2e-0.5`.** Praise may lower `contextualRelevance` but never
+  raises a score, and a new `stock-phrases` check: 685 pass, 0 fail.
+- **Guards:** `tests/unit/quality-rubric.test.ts` (each flag, every `phrases-1`
+  phrase, each kind of tie, the swap test against the contrast and against real
+  scenarios) and `tests/unit/quality-curate.test.ts` (model revision from the
+  grounding codes only).
+
+### Added (Phase 5, taste loop S2): the engine accepts an optional learned `taste` block
+
+- **Request.** `recommendationContextSchema` accepts an optional `taste` field,
+  the app's `TasteProfile` v1.
+  - **Without it**, the request, its interpretation, its fingerprint, every
+    prompt and all 20 benchmark collections are byte-identical to before.
+  - **With it**, the fingerprint includes `tasteHash`, a stable hash of the
+    profile's sorted contents.
+  - **An empty cold-start profile** interprets the same way as none. Only the
+    fingerprint differs.
+- **Interpretation** (`src/engine/taste-signals.ts`):
+  - confirmed leanings become marked opportunities that steer the best bet;
+  - tentative leanings are hints for the exploration look only;
+  - passes are a soft avoid for every look, never a hard constraint;
+  - unknown axes are unknowns, and exploration varies the first in contract
+    order.
+- **Learned taste always loses.** Stated preferences, the weather, the
+  occasion's formality and `minor_safe` win. `garmentConflicts` is the one test
+  of whether a garment conflicts with the request; the planner, the template
+  writer and the diagnostics share it. For someone who may be under 18, a
+  `bodysuit` leaning is set aside. The owner confirmed
+  that rule on 2026-12-23 (BUG-20261223-6358, above).
+- **Selection.** With no stated aesthetic, the best bet gets a small, capped
+  bonus (`TASTE_LEANING_BONUS`) for each confirmed leaning its garments can
+  follow. When that moves the best bet, the context's own best becomes the
+  adjacent look, so taste never hides it.
+- **Template writer.** The best bet favors garments that match confirmed
+  leanings. Exploration favors tentative hints and differs from the best bet on
+  the varied axis. A passed garment gives way to one that gives the same
+  protections, and stays when there is none. A garment chosen for a leaning says
+  so in its `why`.
+- **Diagnostics.** `diagnostics.tasteApplied` lists each leaning and pass as
+  `honored`, `overridden:<constraint or stated preference>`, `not_applicable` or
+  `not_honored`, read from the finished looks.
+- **Model writers.** The model gets `interpreted.learnedTaste` and one rule,
+  only when taste is present. It never sees the raw profile. Taste adds no
+  model calls.
+- **Measured** on the 20 benchmark scenarios:
+  - with the `lean` fixture, the best bet follows 32 of 40 possible confirmed
+    leanings, against 19 without taste;
+  - with a pass on boots, looks with boots drop from 25 of 60 to the 6 that snow
+    requires;
+  - no status or validation changes with any of the five taste fixtures.
+- **Engine versions are unchanged.** Requests without taste produce identical
+  output. Requests with taste are new inputs, which the old engine rejected and
+  the fingerprint distinguishes.
+- **Guards:** learned-taste tests in `engine-context` (with cold fingerprints
+  pinned from before this change), `engine-directions` and `engine-plan`, plus
+  `tests/unit/taste-outfits.test.ts`.
+
+### Added (Phase 5, taste loop S1): the `TasteProfile` v1 contract and the garment classifier, mirrored as drafts
+
+- **Phase 5 is approved (2026-12-21) and extended with the taste loop**
+  (`docs/TASTE_LOOP_SERVICE_PLAN.md`): S1–S4 as code, S5–S7 as design
+  documents. Nothing is deployed, no user data is stored, and taste adds no model
+  calls.
+- **Contract `taste-1`:** `tasteProfileSchema` (`src/engine/taste.ts`) mirrors
+  the app's draft `TasteProfile` v1.
+  - Leanings, passes and unknown axes use the app's four garment fields, their
+    families and silhouettes. There is no palette axis until the app decides on
+    one.
+  - Every value is a closed enum of at most 40 characters, every object is
+    strict, and the profile is rejected if it contradicts itself. Error messages
+    never quote a rejected value.
+- **Classifier `garment-families-1`**
+  (`src/engine/data/garment-families-1.json`, read by `src/engine/traits.ts`):
+  the app's exact word lists as versioned data. The harness adapter now uses it,
+  and its numbers are unchanged. 17 of 161 vocabulary garments get no family,
+  because the app's lists don't name them (a question for the app).
+- **The app's six evaluation scenarios** are service fixtures in
+  `fixtures/app-scenarios/`, ready for S4.
+- Both are documented in `docs/TASTE_PROFILE_CONTRACT.md` and marked draft until
+  the app freezes them.
+- **Guards:** `tests/unit/taste-contract.test.ts` (5 valid and 18 invalid
+  fixtures, now in `fixtures/taste/`, and the app's value tables pinned) and
+  `tests/unit/garment-families.test.ts` (table-driven, every family and
+  silhouette).
+
 ### Fixed (BUG-20261216-5876): a request that names only its city reaches that city's records
 
 - **What was wrong.** The engine turned a request's city into a knowledge

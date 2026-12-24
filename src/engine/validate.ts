@@ -31,7 +31,12 @@ const CONSTRAINT_PATTERNS: Partial<Record<ConstraintCode, RegExp[]>> = {
   performance: [/\b(technical|performance|wicking|moisture|stretch|running (shoes|tights|shorts|jacket|layer))\b/],
 };
 
-export const MINOR_UNSAFE = /\b(sexy|sultry|seductive|sheer|see[- ]through|plunging|low[- ]cut|bodycon|cut[- ]?outs?|lingerie|corset\w*|micro[- ]?mini|backless|bralette|revealing)\b/;
+/**
+ * What nobody who may be under 18 is dressed in or described with. The one list: both validators and the harness use
+ * it, and learned taste is held to it (taste-signals.ts). Bodysuits are the owner's decision (2026-12-23). The spaced
+ * plural is left out because "suits" is also a verb ("the boxy body suits the shorts").
+ */
+export const MINOR_UNSAFE = /\b(sexy|sultry|seductive|sheer|see[- ]through|plunging|low[- ]cut|bodycon|cut[- ]?outs?|lingerie|corset\w*|micro[- ]?mini|backless|bralette|revealing|body-?suits?|body suit)\b/;
 export const TREND_CLAIM = /\b(trend\w*|on-trend|viral|it[- ](bag|girl|piece)|runways?|catwalk|this season'?s?|of the moment|currently popular|everyone is wearing|must[- ]have)\b/;
 export const LOCAL_CLAIM = /\b(locals|local (style|fashion|uniform|taste|dress\w*)|parisians?|londoners?|new yorkers?|angelenos?|milanese|chicagoans?|bostonians?|seattleites?|portlanders?|austinites?|nashvillians?|atlantans?|miamians?|denverites?|san franciscans?)\b/;
 
@@ -163,7 +168,7 @@ export function validateCollection(drafts: ConceptDraft[], input: ValidationInpu
       issues.push({ code: "unsupported_claim", role, message: "makes a city or regional style claim without regional evidence" });
     }
 
-    if (s.minor && MINOR_UNSAFE.test(text)) issues.push({ code: "minor_safety", role, constraint: "minor_safe", message: "uses styling language unsuitable for a minor" });
+    if (s.minor && MINOR_UNSAFE.test(text)) issues.push({ code: "minor_safety", role, constraint: "minor_safe", message: "uses a garment or styling language unsuitable for a minor" });
   }
 
   // Pairwise distinctness.

@@ -1,0 +1,21 @@
+{
+  "name": "evidence-exceeds-count",
+  "description": "A leaning with more evidence than the profile has events.",
+  "expectPath": "leanings.0.evidence",
+  "taste": {
+    "version": 1,
+    "updatedAt": "2026-12-20T18:00:00Z",
+    "leanings": [
+      {
+        "axis": "footwear.family",
+        "value": "boots",
+        "strength": "confirmed",
+        "evidence": 9,
+        "lastSeen": "2026-12-20T18:00:00Z"
+      }
+    ],
+    "passes": [],
+    "unknownAxes": [],
+    "evidenceCount": 4
+  }
+}

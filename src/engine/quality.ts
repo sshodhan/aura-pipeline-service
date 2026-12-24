@@ -2,10 +2,13 @@
  * Quality Rubric (Phase 4)
  *
  * Deterministic editorial scores for each outfit, 1 (weak) … 5 (strong), on
- * the design's four dimensions, each with the reasons behind it. The rubric
- * reads only garment attributes and knowledge-store vocabularies, never the
- * outfit's own wording, so praise words such as "perfect" or "elegant" cannot
- * raise a score.
+ * the design's four dimensions, each with the reasons behind it. The scores
+ * come from garment attributes and knowledge-store vocabularies. Since
+ * rubric-0.2 the rubric also reads the rationales (each garment's why and the
+ * styling rationale), but only to find faults (src/engine/grounding.ts): an
+ * ungrounded rationale, a stock phrase or one that fits any other day as well
+ * lowers contextualRelevance by at most 1. No wording can raise a score, so
+ * praise words such as "perfect" or "elegant" never help.
  *
  * These are rubric scores, not probabilities of user satisfaction, and the
  * thresholds are uncalibrated until Phase 6's human evaluation.
@@ -17,11 +20,12 @@ import type { GarmentOption } from "../knowledge/schema";
 import type { KnowledgeStore } from "../knowledge/store";
 import { classifyColor } from "./colors";
 import { climateDistance } from "./garments";
+import { GENERIC_COLOR, GENERIC_FIT, GENERIC_MATERIAL, contextFacts, contrastFacts, groundingFlags, type GroundingCode } from "./grounding";
 import { differingCoreSlots } from "./outfit-validate";
 import type { OutfitDraft } from "./outfit-types";
 import type { ConceptRole, InterpretedContext } from "./types";
 
-export const EVALUATOR_VERSION = "rubric-0.1";
+export const EVALUATOR_VERSION = "rubric-0.2";
 /** A dimension below this sends the outfit to revision. Uncalibrated. */
 export const REVISE_BELOW = 3;
 
@@ -39,6 +43,9 @@ export const QUALITY_ISSUE_CODES = [
   "low_distinctiveness",
   "color_repetition",
   "low_specificity",
+  "ungrounded_rationale",
+  "stock_phrase",
+  "not_specific",
 ] as const;
 export type QualityIssueCode = (typeof QUALITY_ISSUE_CODES)[number];
 
@@ -67,9 +74,6 @@ const clamp = (n: number) => Math.max(1, Math.min(5, n));
 /** "x is" / "x, y are": subject-verb agreement for a list of garment names. */
 const subject = (names: string[], one: string, many: string) => `${names.join(", ")} ${names.length === 1 ? one : many}`;
 const FULL = /\b(oversized|loose|boxy)\b/;
-const GENERIC_COLOR = /^(neutral|colorful|colourful|bright|dark|light|muted|multi|mixed|various)$/;
-const GENERIC_MATERIAL = /^(fabric|material|textile|cloth|mixed|various|blend)$/;
-const GENERIC_FIT = /^(normal|standard|any|average|usual)$/;
 
 /** Material families, for texture contrast. */
 const MATERIAL_FAMILIES: [string, RegExp][] = [
@@ -169,6 +173,21 @@ function scoreOutfit(o: OutfitDraft, input: RubricInput, vocab: Map<string, Garm
     relevance -= 1;
     flag("preferred_colors_unused", "contextualRelevance", `none of the preferred colors (${s.preferredColors.join(", ")}) is used`);
   }
+  // Rationales (rubric-0.2): read only to find faults, at most -1 in all, so prose never outweighs the garments.
+  const prose = groundingFlags(o, contextFacts(s, [...new Set([...input.interpreted.relevantEvidenceIds, ...o.evidenceIds])]), contrastFacts(s));
+  if (prose.length > 0) {
+    relevance -= 1;
+    const PROSE_NOTE: Record<GroundingCode, string> = {
+      ungrounded_rationale: "ties no detail of its garment to this request",
+      stock_phrase: "leans on stock phrases",
+      not_specific: "fits a different day just as well (swap test)",
+    };
+    for (const code of [...new Set(prose.map((f) => f.code))]) {
+      const fields = prose.filter((f) => f.code === code);
+      const detail = code === "stock_phrase" ? ` (${[...new Set(fields.map((f) => f.detail.match(/"([^"]+)"/)?.[1]))].join(", ")})` : "";
+      flag(code, "contextualRelevance", `${[...new Set(fields.map((f) => f.field))].join(", ")} ${PROSE_NOTE[code]}${detail}`);
+    }
+  } else reasons.contextualRelevance.push("every rationale ties a detail of its garment to this request");
 
   // --- Distinctiveness (relative to the other outfits) -----------------------
   let distinctiveness = 5;

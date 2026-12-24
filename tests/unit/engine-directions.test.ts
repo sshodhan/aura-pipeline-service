@@ -8,6 +8,8 @@ import { evidenceSchema } from "../../src/knowledge/schema";
 import { loadKnowledge, prepareRelease, readKnowledge } from "../../src/knowledge/store";
 import { VERSION, aestheticRecord, editorialRecord, writeCorpus } from "./knowledge-helpers";
 import { AS_OF, interpret, scenario, scenarios, store } from "./engine-helpers";
+import { loadAppScenarios } from "../../src/harness/app-scenarios";
+import { leaning, profile, withTaste } from "./taste-helpers";
 
 const select = (id: string) => selectDirections(interpret(scenario(id)), store, AS_OF);
 const profileOf = (aesthetic: string) => store.query({ types: ["aesthetic_reference"], aesthetics: [aesthetic] })[0]!.evidence.profile!;
@@ -101,5 +103,75 @@ describe("selection with too little knowledge", () => {
     expect(sel.assignments).toEqual([]);
     expect(sel.notes.join("\n")).toMatch(/ar-unprofiled has no planning profile/);
     expect(sel.notes.join("\n")).toMatch(/only 2 aesthetic\(s\) suit this context/);
+  });
+});
+
+// =============================================================================
+// Learned taste (Phase 5, taste loop S2)
+// =============================================================================
+
+describe("direction selection: learned taste", () => {
+  const selectFor = (context: Parameters<typeof interpretContext>[0]) => selectDirections(interpretContext(context, store, { asOf: AS_OF }), store, AS_OF);
+  const roles = (sel: ReturnType<typeof selectDirections>) => Object.fromEntries(sel.assignments.map((a) => [a.role, a.aesthetic]));
+
+  it("settles a close best bet toward a direction whose garments can follow the confirmed leanings, and says so", () => {
+    const s = loadAppScenarios().find((x) => x.id === "nyc-unknown-taste")!;
+    const cold = selectFor(s.context);
+    const warm = selectFor(withTaste(s.context, "lean"));
+    expect(roles(cold).best_bet).toBe("rugged-utility");
+    expect(roles(warm).best_bet).toBe("streetwear");
+    expect(warm.assignments[0]!.reasons[0]).toBe("a close fit for the context that learned taste favors; its garments can follow 2 learned leaning(s): lowerBody.family=trousers, lowerBody.silhouette=wide");
+  });
+
+  it("never hides the context's own best: when taste moves the best bet it becomes the adjacent look", () => {
+    let moved = 0;
+    for (const s of [...scenarios, ...loadAppScenarios()]) {
+      const cold = selectFor(s.context);
+      const warm = selectFor(withTaste(s.context, "lean"));
+      if (cold.status !== "ok" || roles(warm).best_bet === roles(cold).best_bet) continue;
+      moved++;
+      expect(roles(warm).adjacent, s.id).toBe(roles(cold).best_bet);
+      expect(warm.assignments[1]!.reasons[0], s.id).toMatch(/context's own strongest direction, kept because learned taste moved the best bet/);
+    }
+    expect(moved).toBeGreaterThan(0);
+  });
+
+  it("keeps a stated aesthetic as the best bet whatever was learned", () => {
+    for (const s of scenarios) {
+      const stated = { ...s.context, preferences: { ...s.context.preferences, preferredAesthetics: ["quiet luxury"] } };
+      const cold = selectFor(stated);
+      if (roles(cold).best_bet !== "quiet-luxury") continue; // its formality doesn't suit this occasion
+      expect(roles(selectFor(withTaste(stated, "lean"))), s.id).toEqual(roles(cold));
+    }
+  });
+
+  it("never makes an unsuitable direction the best bet", () => {
+    for (const s of scenarios) {
+      const warm = selectFor(withTaste(s.context, "lean"));
+      const best = warm.candidates.find((c) => c.aesthetic === roles(warm).best_bet)!;
+      expect(best.eligible || (best.preferred && best.formalityFits), s.id).toBe(true);
+    }
+  });
+
+  it("gives no bonus for a leaning only an unsuitable garment could follow", () => {
+    for (const [id, name] of [["dubai-hot-errands", "conflict-dubai-hot-errands"], ["seattle-comfort", "conflict-seattle-comfort"], ["london-work", "conflict-london-work"]] as const) {
+      const { context } = loadAppScenarios().find((x) => x.id === id)!;
+      expect(roles(selectFor(withTaste(context, name))), id).toEqual(roles(selectFor(context)));
+    }
+  });
+
+  it("ignores tentative leanings, passes and unknown axes when choosing directions", () => {
+    const notForSelection = profile([leaning("outerwear.family", "trench", "tentative", 2)], [leaning("footwear.family", "boots")], ["lowerBody.family"]);
+    for (const s of scenarios) {
+      expect(roles(selectFor({ ...s.context, taste: notForSelection })), s.id).toEqual(roles(selectFor(s.context)));
+    }
+  });
+
+  it("keeps adjacent and exploration as they were whenever the best bet is unchanged", () => {
+    for (const s of scenarios) {
+      const cold = roles(selectFor(s.context));
+      const warm = roles(selectFor(withTaste(s.context, "lean")));
+      if (warm.best_bet === cold.best_bet) expect(warm, s.id).toEqual(cold);
+    }
   });
 });

@@ -1,0 +1,21 @@
+{
+  "name": "palette-axis",
+  "description": "A palette leaning: the contract has no palette axis until the app decides on one.",
+  "expectPath": "leanings.0.axis",
+  "taste": {
+    "version": 1,
+    "updatedAt": "2026-12-20T18:00:00Z",
+    "leanings": [
+      {
+        "axis": "palette",
+        "value": "navy",
+        "strength": "confirmed",
+        "evidence": 3,
+        "lastSeen": "2026-12-20T18:00:00Z"
+      }
+    ],
+    "passes": [],
+    "unknownAxes": [],
+    "evidenceCount": 5
+  }
+}

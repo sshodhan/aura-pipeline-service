@@ -7,6 +7,7 @@ import { recommend } from "../../src/engine/recommend";
 import { ModelConceptWriter, TemplateConceptWriter } from "../../src/engine/writer";
 import { regionForScenario } from "../../src/knowledge/coverage";
 import { AS_OF, ScriptedModel, interpret, scenario, store, templateDraftJson, templateOutfitJson } from "./engine-helpers";
+import { leaning, profile } from "./taste-helpers";
 
 const noSleep = async () => {};
 const withOutfitModel = (id: string, model: ScriptedModel, maxModelCallsPerStage?: number) =>
@@ -182,5 +183,47 @@ describe("outfit prompt boundary", () => {
     const w = new TemplateOutfitWriter();
     expect(w.mode).toBe("template");
     expect(w.modelId).toBeNull();
+  });
+});
+
+describe("a wearer who may be under 18, with a model writer", () => {
+  const id = "austin-teen-hangout-hot";
+  const taste = profile([leaning("baseLayer.family", "bodysuit")]);
+  const text = (c: Awaited<ReturnType<typeof recommend>>) => JSON.stringify(c.recommendations);
+  /** Valid outfits, then the same ones with a bodysuit in the best bet. */
+  const drafts = async () => {
+    const { json } = await templateOutfitJson(scenario(id));
+    const risky = JSON.parse(json);
+    const top = risky.outfits[0].garments.find((g: { category: string }) => g.category === "top");
+    Object.assign(top, { type: "ribbed jersey bodysuit", name: `${top.color} ribbed jersey bodysuit`, material: "cotton jersey" });
+    return { good: json, risky: JSON.stringify(risky) };
+  };
+  const dress = (replies: string[], withTaste: boolean) => {
+    const model = new ScriptedModel(replies);
+    const context = { ...scenario(id).context, ...(withTaste && { taste }) };
+    const run = recommend(context, store, { conceptWriter: new TemplateConceptWriter(), outfitWriter: new ModelOutfitWriter(model, "scripted-model"), asOf: AS_OF, sleep: noSleep });
+    return run.then((c) => ({ c, model }));
+  };
+
+  it.each([false, true])("never ships a bodysuit, even when the model insists (learned taste sent: %s)", async (withTaste) => {
+    const { risky } = await drafts();
+    const { c } = await dress([risky], withTaste);
+    expect(c.status).toBe("fallback");
+    expect(c.diagnostics.outfits?.attempts.map((a) => a.issueCodes)).toEqual([["minor_safety"], ["minor_safety"]]);
+    expect(c.validation.outfits?.passed).toBe(true);
+    expect(text(c)).not.toMatch(/bodysuit/i);
+    if (withTaste) expect(c.diagnostics.tasteApplied?.[0]?.outcome).toBe("overridden:minor_safe");
+  });
+
+  it("tells the model the rule, so one revision is enough", async () => {
+    const { good, risky } = await drafts();
+    const { c, model } = await dress([risky, good], true);
+    expect(c.status).toBe("ok");
+    expect(c.diagnostics.outfits).toMatchObject({ modelCalls: 2, revisions: 1 });
+    expect(text(c)).not.toMatch(/bodysuit/i);
+    expect(model.prompts[0]).toMatch(/may be under 18:.*no bodysuits/);
+    const adult = new ScriptedModel([(await templateOutfitJson(scenario("miami-hangout-hot-humid"))).json]);
+    await withOutfitModel("miami-hangout-hot-humid", adult);
+    expect(adult.prompts[0]).not.toMatch(/bodysuit/i);
   });
 });

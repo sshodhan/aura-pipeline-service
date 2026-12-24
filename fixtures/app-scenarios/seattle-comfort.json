@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "seattle-comfort",
+  "title": "Seattle comfort",
+  "source": "sshodhan/v0-aura-stylist-agent docs/evaluation/prompt-comparison-manifest.json, restated as RecommendationContext fields in the owner's taste-loop brief (2026-12-21)",
+  "note": "The app's laid-back style vibe is sent as a stated aesthetic; no service aesthetic matches the phrase.",
+  "context": {
+    "requestId": "seattle-comfort",
+    "city": "Seattle, WA",
+    "occasion": "errands",
+    "lifestyle": "casual",
+    "weather": {
+      "temperatureC": 11,
+      "condition": "Rain",
+      "precipitationLikely": true
+    },
+    "demographics": {
+      "genderExpression": "male",
+      "ageRange": "56+"
+    },
+    "preferences": {
+      "fit": "relaxed",
+      "preferredAesthetics": [
+        "laid back"
+      ]
+    }
+  }
+}

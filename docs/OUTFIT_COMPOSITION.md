@@ -189,6 +189,51 @@ field or category names. Revision feedback is issue codes only (for example
 delimiter or an injected instruction inside a concept never escapes its
 block.
 
+**Learned taste in the template writer (Phase 5, taste loop S2).** Taste only
+reorders garments that already qualify, and only ones that suit the request on
+their own (`garmentConflict` in `src/engine/taste-signals.ts` finds nothing).
+- **Best bet:** each confirmed leaning a garment matches is +3
+  (`TASTE_LEANING_WEIGHT`, about one weather protection).
+- **Exploration:** each tentative hint a garment matches is +2
+  (`TASTE_HINT_WEIGHT`). A garment that differs from the best bet on the one
+  varied unknown axis is +3 (`TASTE_VARY_WEIGHT`).
+- **Passes, in every look:** the garment is first chosen as usual. If it is
+  passed, a garment that gives the same needed protections replaces it, from the
+  same aesthetic first and then from the closest one. With no such garment, the
+  passed one stays, because the weather wins.
+- **Adjacent:** follows no leanings.
+- **Saying so:** a best-bet garment that shows a confirmed leaning says it in its
+  own `why` ("It follows your 4 picks of trousers"). It is read from the finished
+  garments in the app's slots, exactly as `tasteApplied` reads them, so a layer
+  under the coat or a shape the stated fit replaced is not credited
+  (BUG-20261223-999e).
+- **Colors:** taste doesn't touch the palette. The contract has no palette axis
+  yet.
+
+**Diagnostics.** With taste in the request, `diagnostics.tasteApplied` lists each
+leaning and pass with its outcome: `honored`, `overridden:<constraint or stated
+preference>`, `not_applicable` or `not_honored`
+(`docs/TASTE_PROFILE_CONTRACT.md`). It is read from the finished, curated looks,
+not from the writer's intentions, so it also holds for a model writer. A reason
+is given only when the look agrees with it: a leaning the engine set aside is
+still `honored` when its look shows it anyway (BUG-20261223-fcf3). A cold request
+has no such field.
+
+What a garment *is* in the app's terms (its field, family and silhouettes) has
+one definition, `src/engine/traits.ts`, on the versioned classifier
+`garment-families-1`. The writer, the planner, the harness adapter and the
+diagnostics all use it. 17 of the 161 vocabulary garments that fill one of the
+app's fields get no family, because the app's word lists don't name them. A
+leaning can't land on those. A pass reads further: `hasPassedTrait` adds the
+service's `pass-words-1`, so a pass on sneakers also covers trail runners
+(`docs/TASTE_PROFILE_CONTRACT.md`, "Known gap").
+
+On the 20 benchmark scenarios with the `lean` fixture, the best bet follows 32 of
+the 40 possible confirmed leanings, against 19 without taste. With a pass on
+boots alone, looks with boots drop from 25 of 60 to 6: the three looks in each of
+the two snow scenarios, reported as `overridden:snow_protection`. No scenario's
+status or validation changes with any of the five taste fixtures.
+
 ---
 
 ## 5. Validation (`src/engine/outfit-validate.ts`)
@@ -207,7 +252,7 @@ The checks are deterministic and structural:
 | `generic_why` | Each garment's reason has at least 5 words and isn't carried by praise words |
 | `fit_not_honored` | A requested fit appears on a main garment |
 | `not_distinct_garments` | Every pair of outfits differs by garment type in at least **2 core slots** (top or dress, bottom, outer layer, footwear). This is the consumer Aisle gate's rule. |
-| `evidence_not_provided` / `unsupported_claim` / `minor_safety` | As in Phase 2: cited ids were provided; no city or trend claims without evidence; age-appropriate for minors |
+| `evidence_not_provided` / `unsupported_claim` / `minor_safety` | As in Phase 2: cited ids were provided; no city or trend claims without evidence; age-appropriate for minors, which includes no bodysuits (owner's decision, 2026-12-23) |
 | `outfit_schema` | Every outfit conforms to the published draft schema (lengths, enums, required fields). Model output is parsed against it already; this also covers template output, whose text is built from concept text and is held to the schema's limits |
 
 **Weather checks on a requested look are advice** (since 2026-11-28,

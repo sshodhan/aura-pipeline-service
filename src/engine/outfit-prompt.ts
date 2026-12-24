@@ -16,7 +16,7 @@ import { randomBytes } from "node:crypto";
 import type { RecommendationContext } from "../baseline/fixtures";
 import { renderEvidenceAsData } from "../knowledge/boundary";
 import type { KnowledgeHit, KnowledgeStore } from "../knowledge/store";
-import { renderRequestAsData } from "./prompt";
+import { LEARNED_TASTE_RULE, renderRequestAsData } from "./prompt";
 import { outfitDraftsSchema, type OutfitDraft } from "./outfit-types";
 import type { FeedbackIssue } from "./outfit-writer";
 import type { InterpretedContext, StyleConcept } from "./types";
@@ -97,7 +97,8 @@ export function buildOutfitPrompt(input: {
     hasRegional ? "Regional claims must come from regional evidence records." : "There is no regional evidence: make no claims about how people in any city or region dress.",
     hasContemporary ? "Trend claims must come from current contemporary evidence records." : "There is no contemporary evidence: make no trend or 'this season' claims.",
   ];
-  if (s.minor) rules.push("The wearer may be under 18: keep every outfit age-appropriate, with no revealing or sexualized styling.");
+  if (s.minor) rules.push("The wearer may be under 18: keep every outfit age-appropriate, with no bodysuits and no revealing or sexualized styling.");
+  if (s.taste) rules.push(LEARNED_TASTE_RULE);
 
   const feedback =
     input.feedback && input.feedback.length > 0

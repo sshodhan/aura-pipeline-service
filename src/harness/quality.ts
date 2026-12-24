@@ -19,6 +19,7 @@ import { toOutfitDrafts } from "../engine/compose";
 import { DEFAULT_MAX_CURATION_CALLS } from "../engine/curate";
 import { ModelOutfitWriter, TemplateOutfitWriter } from "../engine/outfit-writer";
 import type { OutfitDraft, RecommendationCollection } from "../engine/outfit-types";
+import { PHRASES_ID } from "../engine/grounding";
 import { EVALUATOR_VERSION, QUALITY_DIMENSIONS, scoreCollection, totalScore } from "../engine/quality";
 import { recommend } from "../engine/recommend";
 import { TemplateConceptWriter } from "../engine/writer";
@@ -110,9 +111,15 @@ export async function runQualityChecks(
     const drift = rescored.filter((r) => QUALITY_DIMENSIONS.some((d) => r.scores[d] !== q.assessments.find((a) => a.role === r.role)?.editorialAssessment[d]));
     add("reproducible", drift.length === 0, "Rescoring the returned outfits reproduces the reported scores", drift.map((r) => r.role).join(", "), id);
 
+    // rubric-0.2 reads rationales to find faults: praise can lower contextualRelevance (stock phrases), never raise a score.
     const praised = scoreCollection({ outfits: withHollowWords(drafts), interpreted: c.interpreted!, store });
-    const moved = praised.filter((r) => JSON.stringify(r.scores) !== JSON.stringify(rescored.find((x) => x.role === r.role)?.scores));
-    add("hollow-words", moved.length === 0, `Praise words in the prose ("${HOLLOW}") never change a score`, moved.map((r) => r.role).join(", "), id);
+    const moved = praised.filter((r) => {
+      const before = rescored.find((x) => x.role === r.role)!.scores;
+      return QUALITY_DIMENSIONS.some((d) => r.scores[d] > before[d] || (d !== "contextualRelevance" && r.scores[d] !== before[d]));
+    });
+    add("hollow-words", moved.length === 0, `Praise words in the prose ("${HOLLOW}") never raise a score and move only contextualRelevance`, moved.map((r) => r.role).join(", "), id);
+    const unflagged = praised.filter((r) => !r.issues.some((i) => i.code === "stock_phrase"));
+    add("stock-phrases", unflagged.length === 0, `Stock phrases in the rationales ("effortlessly", "chic") are flagged (${PHRASES_ID})`, unflagged.map((r) => r.role).join(", "), id);
 
     const worse = neverWorse(c);
     add("never-worse", worse.length === 0, "Curation never lowers an outfit's score; a kept revision raises it", worse.map((a) => a.role).join(", "), id);

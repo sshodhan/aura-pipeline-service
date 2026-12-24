@@ -2,6 +2,11 @@
  * Feedback API Routes
  *
  * Proxies user feedback to the ML service for personalization learning.
+ *
+ * @deprecated Feedback v1. It takes the user id from the request body, accepts free `context` and
+ * `metadata` objects, has no consent field, and nothing deletes what it stores (BUG-20261221-8b50).
+ * Feedback contract v2 replaces it: closed garment traits, the subject from a verified token, a consent
+ * version, 90-day retention and deletion by subject (docs/TASTE_LOOP_DESIGN.md, S6). Send nothing new here.
  */
 
 import { Router } from "express";

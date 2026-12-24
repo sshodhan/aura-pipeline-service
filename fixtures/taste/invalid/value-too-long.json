@@ -1,0 +1,21 @@
+{
+  "name": "value-too-long",
+  "description": "A leaning value over 40 characters.",
+  "expectPath": "leanings.0.value",
+  "taste": {
+    "version": 1,
+    "updatedAt": "2026-12-20T18:00:00Z",
+    "leanings": [
+      {
+        "axis": "baseLayer.family",
+        "value": "an oversized vintage wash heavyweight cotton tee",
+        "strength": "confirmed",
+        "evidence": 3,
+        "lastSeen": "2026-12-20T18:00:00Z"
+      }
+    ],
+    "passes": [],
+    "unknownAxes": [],
+    "evidenceCount": 5
+  }
+}

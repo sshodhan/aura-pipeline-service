@@ -1,0 +1,22 @@
+{
+  "name": "extra-field-in-profile",
+  "description": "A profile with an extra free-text field.",
+  "expectPath": "",
+  "taste": {
+    "version": 1,
+    "updatedAt": "2026-12-20T18:00:00Z",
+    "leanings": [
+      {
+        "axis": "footwear.family",
+        "value": "loafers",
+        "strength": "confirmed",
+        "evidence": 2,
+        "lastSeen": "2026-12-20T18:00:00Z"
+      }
+    ],
+    "passes": [],
+    "unknownAxes": [],
+    "evidenceCount": 5,
+    "notes": "prefers bold looks"
+  }
+}

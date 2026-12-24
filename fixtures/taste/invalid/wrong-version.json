@@ -1,0 +1,13 @@
+{
+  "name": "wrong-version",
+  "description": "Version 2 isn't this contract.",
+  "expectPath": "version",
+  "taste": {
+    "version": 2,
+    "updatedAt": "2026-12-20T18:00:00Z",
+    "leanings": [],
+    "passes": [],
+    "unknownAxes": [],
+    "evidenceCount": 0
+  }
+}

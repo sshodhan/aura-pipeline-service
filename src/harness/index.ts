@@ -48,7 +48,7 @@ import { runPreferenceSweep } from "./preferences";
 import { runQualityChecks } from "./quality";
 import { HARNESS_SECTIONS, type CheckStatus, type HarnessCheck, type HarnessReport, type HarnessSection } from "./types";
 
-export const HARNESS_VERSION = "e2e-0.4";
+export const HARNESS_VERSION = "e2e-0.5";
 /** The date PHASE_0_BASELINE.md was measured on; Phase 0 claims are checked at that date. */
 export const PHASE0_DOC_DATE = "2026-10-09";
 

@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "paris-dinner",
+  "title": "Paris dinner",
+  "source": "sshodhan/v0-aura-stylist-agent docs/evaluation/prompt-comparison-manifest.json, restated as RecommendationContext fields in the owner's taste-loop brief (2026-12-21)",
+  "context": {
+    "requestId": "paris-dinner",
+    "city": "Paris, France",
+    "occasion": "dinner",
+    "lifestyle": "elevated-casual",
+    "weather": {
+      "temperatureC": 14,
+      "condition": "Cloudy"
+    },
+    "demographics": {
+      "genderExpression": "female",
+      "ageRange": "36-45"
+    },
+    "preferences": {
+      "preferredAesthetics": [
+        "minimal"
+      ]
+    }
+  }
+}
