@@ -96,16 +96,18 @@ them (below):
 **What a pass covers.** Someone who passed on sneakers doesn't want trail runners
 either. So a pass also reads `pass-words-1`
 (`src/engine/data/pass-words-1.json`), this service's own list, for garments the
-app's lists leave `unspecified` (BUG-20261224-79c0):
+app's lists leave `unspecified` (BUG-20261224-79c0). Its words match in either
+number and any hyphenation, because a model writes its own names:
 
 | Pass | Also covers |
 |---|---|
-| sneakers | trail runners, high-tops |
-| lace-ups | derby, oxford and brogue shoes |
+| sneakers | trail runners, high-tops, tennis shoes, and sneaker boots (which the app files under boots) |
+| lace-ups | derby, oxford and brogue shoes, and shoes named only as lace-ups |
 | knit (base layer) | cashmere, merino and wool crewnecks |
 | dress | a gown |
-| coat | a duster, a mac |
+| coat | a duster, a mac, a raincoat, a topcoat |
 | jacket | an anorak |
+| boots, loafers, sandals, jeans, chinos, trousers | the singular ("a suede chelsea boot") |
 
 The list never changes the family a garment is reported as, and a leaning never
 reads it. The other 7 garments (a henley, a half-zip, espadrilles, boat and deck
@@ -173,7 +175,7 @@ stateless and stores nothing.
 | `honored` | Its look carries it: the best bet for a confirmed leaning, exploration for a tentative one. For a pass, no look carries it, nor a garment `pass-words-1` counts as one |
 | `overridden:<reason>` | The request won, and the finished look agrees: a leaning's look doesn't show it, or a look carries the pass. A leaning the engine set aside is still `honored` when its look shows it anyway (BUG-20261223-fcf3). The reason is a constraint code (such as `rain_protection`), `formality`, `stated_fit`, `stated_aesthetic` or `minor_safe` |
 | `not_applicable` | Nothing beat the leaning, but its look doesn't show it: the chosen style has no such garment, it's under the outer layer, or the stated fit replaced its shape. Also any `unspecified` leaning or pass |
-| `not_honored` | Passes only: a look carries the passed garment although another garment would have done the same job. The brief's list doesn't have this one; the service adds it so a writer that ignores a pass isn't reported as following it |
+| `not_honored` | Passes only: a look carries the passed garment although another garment, not itself passed on, would have done the same job. The brief's list doesn't have this one; the service adds it so a writer that ignores a pass isn't reported as following it |
 
 - **Where it's described:** `docs/STYLE_DIRECTIONS.md` §3–4 and
   `docs/OUTFIT_COMPOSITION.md` §4.

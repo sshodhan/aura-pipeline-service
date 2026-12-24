@@ -236,15 +236,17 @@ describe("grounded rationales (rubric-0.2)", () => {
   });
 
   it("ties a rationale to the meal the person named, not to dinner (BUG-20261224-c993)", () => {
-    const facts = (occasionKind: "brunch" | "drinks" | "dinner") =>
+    const facts = (occasionKind: "brunch" | "drinks" | "dinner" | "meal_out") =>
       contextFacts({ temperatureC: 12, climate: "cool", precipitation: "none", windy: false, sunny: false, occasionKind, preferredColors: [], fit: null, preferredAesthetics: [] });
     expect(ties("Easy enough for brunch.", facts("brunch"))).toBe(1);
     expect(ties("Easy enough for dinner.", facts("brunch"))).toBe(0);
     expect(ties("Easy enough for cocktails.", facts("drinks"))).toBe(1);
     expect(ties("Easy enough for dinner.", facts("drinks"))).toBe(0);
     expect(ties("Easy enough for dinner.", facts("dinner"))).toBe(1);
+    expect(ties("It looks right at a restaurant table.", facts("meal_out"))).toBe(1);
+    expect(ties("Easy enough for dinner.", facts("meal_out"))).toBe(0);
     // Each is a dressed occasion like dinner, so the swap test still contrasts it with a hangout.
-    for (const occasionKind of ["brunch", "drinks"] as const) expect(contrastFacts({ climate: "hot", occasionKind }).map((f) => f.id)).toContain("occasion:hangout");
+    for (const occasionKind of ["brunch", "drinks", "meal_out"] as const) expect(contrastFacts({ climate: "hot", occasionKind }).map((f) => f.id)).toContain("occasion:hangout");
   });
 
   it("flags every phrases-1 stock phrase, as whole words only", async () => {

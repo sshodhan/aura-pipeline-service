@@ -183,8 +183,8 @@ this day.
 **The swap test's other context.** The rubric uses a fixed contrast: the
 opposite weather (2°C, snow and wind for a warm or hot day; 31°C and sun
 otherwise) and the other register (a casual hangout for an office, business,
-formal, dinner or date occasion; the office otherwise), with no preferences,
-evidence or taste. `groundingFlags` also takes any other context's facts. The
+formal or date occasion, dinner, brunch, drinks or a meal out; the office
+otherwise), with no preferences, evidence or taste. `groundingFlags` also takes any other context's facts. The
 S4 report swaps each rationale against the other real scenarios. A rationale
 tied only to the occasion fits every scenario with that occasion, so expect
 more `not_specific` there than in the rubric.

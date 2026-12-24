@@ -97,8 +97,9 @@ listed in code):
 | office | 3–4 | no | |
 | date | 2–4 | no | |
 | brunch | 2–4 | no | Dinner's formality under its own name, because the person reads it back |
-| dinner | 2–4 | no | Also "supper", and a restaurant unless breakfast or lunch is named |
+| dinner | 2–4 | no | Also "supper" |
 | drinks | 2–4 | no | Also cocktails; "dinner and drinks" is dinner |
+| meal_out | 2–4 | no | A restaurant with no dinner, brunch or drinks named. It doesn't say which meal, so it isn't called one |
 | hangout | 2–3 | no | |
 | unrecognized | 2–4 | no | Stated as an unknown |
 

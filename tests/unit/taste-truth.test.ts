@@ -68,8 +68,8 @@ describe("tasteApplied reads the finished looks before it gives a reason", () =>
 // BUG-20261224-79c0. The patterns are written out here, not read from the engine's word lists, so the test can't agree with itself.
 describe("a pass covers what a person would call that garment", () => {
   const PASSED = [
-    // The last pattern is what the app's own lists sort elsewhere: "sneaker boots" are boots, a "trench coat" is a trench.
-    ["footwear.family", "sneakers", /sneaker|trainer|runner|running shoe|high-top/, /boots/],
+    // The last pattern is what the app's own lists sort elsewhere: a "trench coat" is a trench.
+    ["footwear.family", "sneakers", /sneaker|trainer|runner|running shoe|high-top/, /^$/],
     ["footwear.family", "lace-ups", /derby|derbies|oxfords|brogue/, /boots/],
     ["baseLayer.family", "knit", /sweater|knit|roll-?neck|turtleneck|(cashmere|merino) crewneck/, /polo|tee|vest|dress/],
     ["outerwear.family", "coat", /\bcoat|overcoat|duster|\bmac\b/, /trench/],
@@ -101,6 +101,43 @@ describe("a pass covers what a person would call that garment", () => {
     const ignored = await recommend(request, store, { conceptWriter: new TemplateConceptWriter(), outfitWriter: new ModelOutfitWriter(model, "scripted"), asOf: AS_OF });
     expect(ignored.recommendations.map((r) => consumerSlots(r.outfit.garments).footwear!.type)).toContain("water-resistant trail runners");
     expect(outcome(ignored)).toBe("not_honored");
+  });
+});
+
+describe("a pass gives way to the activity and to the person's other passes", () => {
+  const request = (occasion: string, temperatureC: number, condition = "Clear"): RecommendationContext => ({ requestId: "r", city: "New York, NY", occasion, lifestyle: "casual", weather: { temperatureC, condition } });
+  const shoes = (c: RecommendationCollection) => c.recommendations.map((r) => consumerSlots(r.outfit.garments).footwear!.type);
+
+  it.each([["trail run", 9], ["running", 0], ["running", 10], ["gym workout", 18], ["yoga class", 18], ["morning run", 25]])(`%s at %s°C: a pass on sneakers doesn't put boots on (BUG-20261224-0ac8)`, async (occasion, t) => {
+    const c = await run({ ...request(occasion, t), taste: profile([], [leaning("footwear.family", "sneakers")]) });
+    expect(shoes(c).filter((x) => /boot/.test(x))).toEqual([]);
+    expect(outcome(c)).toBe("overridden:performance");
+  });
+
+  it("a learned liking for boots doesn't put them on for a run either, but snow still does (BUG-20261224-0ac8)", async () => {
+    const boots = profile([leaning("footwear.family", "boots")]);
+    const c = await run({ ...request("trail run", 9), taste: boots });
+    expect(shoes(c)).toEqual(shoes(await run(request("trail run", 9))));
+    expect(outcome(c)).toBe("overridden:performance");
+    const snow = await run({ ...request("trail run", -3, "Snow"), taste: boots });
+    expect(shoes(snow)[0]).toMatch(/boots/);
+    expect(outcome(snow)).toBe("honored");
+  });
+
+  it("explains a pass by the constraint when the only other garments are passed too (BUG-20261224-450f)", async () => {
+    const outcomes = async (id: string, ...passes: TasteLeaning[]) =>
+      (await run({ ...scenario(id).context, taste: profile([], passes) })).diagnostics.tasteApplied!.map((e) => `${e.value}: ${e.outcome}`);
+    const both = [leaning("outerwear.family", "trench"), leaning("outerwear.family", "coat")];
+    expect(await outcomes("atlanta-work-storm", ...both)).toEqual(["trench: overridden:rain_protection", "coat: honored"]);
+    expect((await outcomes("portland-gala-casual-lifestyle", ...both)).join()).not.toContain("not_honored");
+    // A model ships a mac, which a pass on coats covers. Only another outer layer could have replaced it, not a cardigan.
+    const request = { ...scenario("atlanta-work-storm").context, taste: profile([], both) };
+    const outfits = toOutfitDrafts((await run(request)).recommendations.map((r) => r.outfit));
+    for (const o of outfits) Object.assign(o.garments.find((g) => g.category === "outerwear" && g.layer === "outer")!, { type: "water-repellent cotton mac", name: "navy water-repellent cotton mac", material: "cotton gabardine", color: "navy" });
+    const c = await recommend(request, store, { conceptWriter: new TemplateConceptWriter(), outfitWriter: new ModelOutfitWriter(new ScriptedModel([JSON.stringify({ outfits }), JSON.stringify({ outfits })]), "scripted"), asOf: AS_OF });
+    expect(c.recommendations.map((r) => consumerSlots(r.outfit.garments).outerwear!.type)).toContain("water-repellent cotton mac");
+    expect(c.diagnostics.tasteApplied!.map((e) => `${e.value}: ${e.outcome}`)).toContain("coat: overridden:rain_protection");
+    expect((await outcomes("seattle-active-cool", leaning("footwear.family", "sneakers"), leaning("footwear.family", "boots"))).join()).not.toContain("not_honored");
   });
 });
 

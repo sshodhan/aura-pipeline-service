@@ -272,8 +272,14 @@ describe("pass-words-1: what a pass covers beyond the app's words", () => {
     for (const x of nameable) {
       const axis = `${fieldOf(x)!}.family` as const;
       const family = traitsOf(x, fieldOf(x)!).family;
-      if (family !== UNSPECIFIED) expect(covers(x), x.type).toEqual([family]);
+      if (family !== UNSPECIFIED) expect(covers(x), x.type).toEqual(x.type === "water-resistant sneaker boots" ? ["sneakers", "boots"] : [family]);
       else for (const f of FAMILIES[fieldOf(x)!]) expect(hasTrait(x, axis, f), `${x.type} ${f}`).toBe(false);
+    }
+    for (const type of ["water-resistant sneaker boots", "suede sneaker boot"]) {
+      // A person would call these both, so either pass covers them. The app still calls the first one boots.
+      expect(hasPassedTrait({ category: "footwear", type }, "footwear.family", "sneakers"), type).toBe(true);
+      expect(hasPassedTrait({ category: "footwear", type }, "footwear.family", "boots"), type).toBe(true);
+      expect(hasTrait({ category: "footwear", type }, "footwear.family", "sneakers"), type).toBe(false);
     }
     const boots = { category: "footwear", type: "high-top leather boots" } as const;
     expect(hasPassedTrait(boots, "footwear.family", "sneakers")).toBe(false);
@@ -286,8 +292,42 @@ describe("pass-words-1: what a pass covers beyond the app's words", () => {
     expect(hasPassedTrait(runners, "footwear.silhouette", "wide")).toBe(false);
   });
 
+  // A model writes its own names, so a pass reads either number and any hyphenation of a word.
+  it.each([
+    ["footwear", "sneakers", ["Canvas High-Top", "canvas high tops", "suede trail runner", "leather tennis shoes", "white leather sneaker", "canvas trainer", "knit running shoe"]],
+    ["footwear", "lace-ups", ["leather lace-ups", "leather lace-up shoes", "leather derby", "suede oxford shoes", "brogue shoes"]],
+    ["footwear", "boots", ["suede chelsea boot"]],
+    ["footwear", "loafers", ["leather penny loafer"]],
+    ["footwear", "sandals", ["leather sandal"]],
+    ["baseLayer", "knit", ["merino crew-neck", "cashmere crew neck", "fine wool crewneck"]],
+    ["baseLayer", "dress", ["silk evening gown"]],
+    ["lowerBody", "trousers", ["pleated wool trouser"]],
+    ["lowerBody", "jeans", ["straight-leg jean"]],
+    ["outerwear", "coat", ["waterproof raincoat", "water-resistant wool topcoat", "rubberized mackintosh", "linen duster"]],
+    ["outerwear", "jacket", ["nylon anorak"]],
+  ] as const)("a pass on %s %s covers a model's spellings", (field, family, types) => {
+    const category = { footwear: "footwear", baseLayer: "top", lowerBody: "bottom", outerwear: "outerwear" } as const;
+    for (const type of types) {
+      expect(hasPassedTrait({ category: category[field], type }, `${field}.family`, family), type).toBe(true);
+      const others = FAMILIES[field].filter((f) => f !== family && hasPassedTrait({ category: category[field], type }, `${field}.family`, f));
+      expect(others, type).toEqual([]);
+    }
+  });
+
+  it("covers a gown on the lower body too, as the app does a dress", () => {
+    expect(hasPassedTrait({ category: "dress", type: "silk evening gown" }, "lowerBody.family", "dress")).toBe(true);
+  });
+
+  it("does not reach a garment that only shares a word", () => {
+    const covered = (category: GarmentLike["category"], type: string, axis: "footwear.family" | "baseLayer.family" | "outerwear.family", family: string) => hasPassedTrait({ category, type }, axis, family);
+    expect(covered("top", "cotton crewneck", "baseLayer.family", "knit")).toBe(false);
+    expect(covered("top", "merino crewneck tee", "baseLayer.family", "knit")).toBe(false);
+    expect(covered("outerwear", "machine-washable poncho", "outerwear.family", "coat")).toBe(false);
+    expect(covered("footwear", "leather lace-up work boots", "footwear.family", "lace-ups")).toBe(false);
+  });
+
   it("names only the contract's fields and families", () => {
-    for (const [field, families] of Object.entries(PASS_WORDS.families)) {
+    for (const [field, families] of [...Object.entries(PASS_WORDS.families), ...Object.entries(PASS_WORDS.alsoCalled)]) {
       for (const family of Object.keys(families)) expect(FAMILIES[field as TasteField], `${field}.${family}`).toContain(family);
     }
   });

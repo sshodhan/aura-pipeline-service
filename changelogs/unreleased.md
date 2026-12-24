@@ -7,18 +7,26 @@ protects it. Newest first.
 
 ### Fixed: dislikes that slipped through, and brunch called dinner
 
-Found by reading PR #14's results as the people who would get them.
+Found by reading PR #14's results as the people who would get them, then by an
+independent review of the first version of these fixes.
 
 - **A pass covers what a person would call that garment** (BUG-20261224-79c0).
   Someone who passed on sneakers could still get trail runners or high-tops,
-  reported as `honored`. Also crewneck knits, derby shoes, dusters and macs. The
-  service's own list, `pass-words-1`, now covers what the app's lists can't name.
-  Leanings and the app's families don't change.
-- **Brunch and drinks have their own names** (BUG-20261224-c993). They were called
-  dinner, as was lunch at a restaurant. New occasion kinds `brunch` and `drinks`
-  keep dinner's formality, so their outfits don't change. "Lunch with friends at a
-  restaurant" is now a casual hangout, as "lunch with friends" already was. The
-  bug was already on `main`.
+  reported as `honored`. Also crewneck knits, derby shoes and macs. The service's
+  own list, `pass-words-1`, now covers what the app's lists can't name, in any
+  spelling. The app's families don't change.
+- **Taste never brings boots to a workout** (BUG-20261224-0ac8). A pass on sneakers,
+  or a liking for boots, could put insulated trail boots on someone going for a
+  run. The activity wins now, unless it's snowing.
+- **Two passes on one field are explained correctly** (BUG-20261224-450f):
+  `overridden:rain_protection`, not `not_honored`, when the only other garments are
+  passed too.
+- **Brunch, drinks and a meal out have their own names** (BUG-20261224-c993). They
+  were all called dinner. The new occasion kinds `brunch`, `drinks` and `meal_out`
+  keep dinner's formality, so no outfit changes. The bug was already on `main`.
+- **Filed, not fixed:** BUG-20261224-9a08, "cocktails at a rooftop lounge" is read
+  as a day at home; BUG-20261224-36f6, a pass on sneakers can bring out shoes too
+  warm for the day.
 - **Guards:** `tests/unit/taste-truth.test.ts`,
   `tests/unit/garment-families.test.ts`, `tests/unit/outfit-compose.test.ts`,
   `tests/unit/engine-context.test.ts`, `tests/unit/quality-rubric.test.ts`.

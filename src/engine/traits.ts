@@ -59,10 +59,15 @@ const FAMILY_RULES = Object.fromEntries(
   ])
 ) as Record<TasteField, { family: string; words: RegExp[]; notWords: RegExp[] }[]>;
 
+/** A pass word in either number, joined, hyphenated or spaced: a model writes its own garment names. */
+const looseWord = (word: string) => new RegExp(`(?<![a-z0-9])${word.split(" ").map(escape).join("[- ]?")}s?(?![a-z0-9])`);
+type PassRules = Partial<Record<TasteField, Partial<Record<string, RegExp[]>>>>;
+const passRules = (data: Record<string, Record<string, string[]>>): PassRules =>
+  Object.fromEntries(Object.entries(data).map(([field, families]) => [field, Object.fromEntries(Object.entries(families).map(([family, words]) => [family, words.map(looseWord)]))]));
 /** What else a pass on a family covers, for garments the app's lists leave `unspecified`. */
-const PASS_RULES = Object.fromEntries(
-  Object.entries(PASS_WORDS.families).map(([field, families]) => [field, Object.fromEntries(Object.entries(families).map(([family, words]) => [family, anyOf(words)]))])
-) as Partial<Record<TasteField, Partial<Record<string, RegExp[]>>>>;
+const PASS_UNNAMED = passRules(PASS_WORDS.families);
+/** Garments the app files under one family that a person would call another too: sneaker boots. */
+const PASS_ALSO_CALLED = passRules(PASS_WORDS.alsoCalled);
 
 const SILHOUETTE_GROUPS = GARMENT_FAMILIES.silhouetteGroups.map((g) => g.values.map((v) => ({ value: v.value, words: anyOf(v.words) })));
 
@@ -119,15 +124,16 @@ export function hasTrait(g: GarmentLike, axis: TasteAxis, value: string): boolea
 }
 
 /**
- * Whether a person who passed on `value` would see it in this garment: the trait itself, or a garment the app's
- * lists can't name that is plainly one (`pass-words-1`). For passes only: a leaning is credited in the app's own words.
+ * Whether a person who passed on `value` would see it in this garment: the trait itself, or a garment that is
+ * plainly one although the app's lists can't name it or file it elsewhere (`pass-words-1`). For passes only: a leaning is credited in the app's own words.
  */
 export function hasPassedTrait(g: GarmentLike, axis: TasteAxis, value: string): boolean {
   if (hasTrait(g, axis, value)) return true;
   const field = axisField(axis);
   if (!axis.endsWith(".family") || !fills(g, field)) return false;
   const text = traitText(g).toLowerCase();
-  return classifyFamily(text, field) === UNSPECIFIED && Boolean(PASS_RULES[field]?.[value]?.some((w) => w.test(text)));
+  const says = (rules: PassRules) => Boolean(rules[field]?.[value]?.some((w) => w.test(text)));
+  return says(PASS_ALSO_CALLED) || (classifyFamily(text, field) === UNSPECIFIED && says(PASS_UNNAMED));
 }
 
 /**

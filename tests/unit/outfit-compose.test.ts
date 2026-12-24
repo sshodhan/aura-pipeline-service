@@ -38,7 +38,8 @@ describe("template outfits over the 20 benchmark scenarios", () => {
   it.each([
     ["brunch with friends", /\bbrunch\b/],
     ["drinks with friends", /\bdrinks\b/],
-    ["lunch at a restaurant", /\bthis occasion\b/],
+    ["lunch at a restaurant", /\ba meal out\b/],
+    ["a restaurant with friends", /\ba meal out\b/],
   ])("%s is never called dinner in anything the person reads (BUG-20261224-c993)", async (occasion, own) => {
     const c = await recommend({ requestId: "r", city: "New York, NY", occasion, lifestyle: "casual", weather: { temperatureC: 22, condition: "Sunny" } }, store, {
       conceptWriter: new TemplateConceptWriter(),

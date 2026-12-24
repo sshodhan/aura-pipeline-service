@@ -158,6 +158,10 @@ requests) broke nothing. Random full profiles found one that failed the request
 in 1,560 (BUG-20261223-dd0e). When an input is a list, sweep lists, not only one
 item at a time.
 
+**Reinforced (2026-12-24).** The taste report judged each pass alone. With passes
+on trenches and coats together, it called coats an alternative the person had
+also ruled out (BUG-20261224-450f).
+
 **Applies to.** `src/engine/garments.ts` (`garmentCoverageGaps`),
 `src/harness/index.ts` (`phase1-knowledge` coverage checks), any new
 vocabulary or rule table.
@@ -736,7 +740,14 @@ Reading six invented people's results from start to finish showed two mistakes:
 - **A group's name was shown to someone in the group.** Brunch shares dinner's
   formality, so it shared its rule, and then its label.
 
+**It happened again in the fix.** Widening what a pass covers changed 26 looks. The
+sweep counted them and checked their status, and nobody read them. One had put
+insulated hiking boots on a trail runner (BUG-20261224-0ac8). Taking away an
+option promotes the next one, so the new choice needs reading, not only the old
+one's absence. An independent reviewer found it.
+
 **What to do.**
+- Read the results a sweep says changed, not only how many there are.
 - Before calling a change to looks or wording done, print a few whole results
   next to their requests and read every sentence as that person.
 - Test a claim about a garment with words written in the test, not with the
@@ -746,7 +757,7 @@ Reading six invented people's results from start to finish showed two mistakes:
   with it.
 
 **Applies to.** `src/engine/traits.ts`, `src/engine/taste-signals.ts`,
-`src/engine/context.ts` (`OCCASION_RULES`), `src/engine/palette.ts`
+`src/engine/context.ts` (`OCCASION_RULES`, see BUG-20261224-9a08), `src/engine/palette.ts`
 (`OCCASION_LABEL`), and any new occasion kind or classifier.
 
 **Guard.** `tests/unit/taste-truth.test.ts`, "a pass covers what a person would

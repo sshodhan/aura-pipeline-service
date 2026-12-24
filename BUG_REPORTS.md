@@ -6,7 +6,7 @@ Filed: 2026-11-28
 
 ## Open-Bug Triage Index
 
-**Updated:** 2026-12-24 · **Open:** 12 (of 24 filed)
+**Updated:** 2026-12-24 · **Open:** 14 (of 28 filed)
 
 Aura's promise is a recommendation a person can trust and wear today. AGENTS.md
 puts it as **a compelling stylist before a personalized one**. Open bugs are
@@ -97,7 +97,9 @@ Medium or Low) orders rows within a tier. It never moves a bug across tiers.
 | BUG-20261216-bdf0 | High | A black-tie request gets daytime clothes (a cashmere crewneck and cardigan), and every check passes: everyday garments are tagged formality 5 and the vocabulary has almost no eveningwear | Blocked — Needs Decision: an editor's formality review of the garment vocabulary, and whether to add eveningwear (with BUG-20261128-684c) |
 | BUG-20261128-29df | Medium | A stated style the occasion's formality rules out is silently not shown first (23 of 220 sweep requests) | Blocked — Needs Decision: does the store-attendant rule extend to the occasion? Options in the entry |
 | BUG-20261221-7b20 | Medium | The app's persona and style-vibe IDs are hyphenated or underscored, and the engine reads them as spaced words: `elevated-casual` gets casual formality (2, not 3), `business-casual` gets professional (4, not 3), teen personas (`party`, `chill-hangout`, `cute-hangout`, `comfy`) and the `laid_back` vibe are not recognized | Open: found by the S4 taste report; fix with the app's ID list as the source, before the app sends traffic |
+| BUG-20261224-9a08 | Medium | A place or an idiom in the occasion is read as the occasion: "cocktails at a rooftop lounge" gets clothes for "a day at home", and "running late to brunch" gets sportswear | Open: found in PR #14's review; also on `main`. Its own small PR, before the app sends traffic |
 | BUG-20261216-7e52 | Medium | An occasion the engine doesn't recognize takes its formality from the lifestyle, so "boda en la playa" (a beach wedding) with lifestyle "casual" gets running shorts as the best look | Blocked — Needs Decision: which languages requests may use, and what an unrecognized occasion should aim at |
+| BUG-20261224-36f6 | Low | Someone who passed on sneakers can get shoes too warm for the day: insulated trail boots at 18°C, leather western boots at 33°C | Open: found in PR #14's review. A tuning choice and an editorial tag, both the owner's |
 | BUG-20261128-a9a4 | Low | Warm rain at a business occasion: classic-prep has no rain-capable shoe formal enough, so the template picks leather loafers | Open (Deferred): owner chose not to fix now, 2026-11-28. Since `recommend-0.3` the gap is advice with a weather-ready alternative |
 
 ### P2 — Knowledge, contract and data integrity
@@ -1470,7 +1472,7 @@ can't name. The look kept the garment and `diagnostics.tasteApplied` said
 | sneakers | trail runners, high-tops | 12 | 12 |
 | knit (base layer) | cashmere or merino crewneck | 10 | 10 |
 | lace-ups | derby shoes | 3 | 3 |
-| coat | a duster or a mac | 1 | 1 |
+| coat | a mac | 1 | 1 |
 
 ### Root cause
 
@@ -1483,15 +1485,19 @@ The pass code read that as "this isn't a sneaker".
 - `hasPassedTrait` (`traits.ts`) is what a pass reads. It is the app's
   classification, plus this service's `pass-words-1` for garments the app's lists
   leave `unspecified`. The writer, the alternatives and `tasteApplied` share it.
+- The words match in either number and any hyphenation ("high-top", "high tops"),
+  because a model writes its own names. Sneaker boots count as sneakers too,
+  although the app files them under boots. The first version of this fix missed
+  both; an independent review found them before merge.
 - The mirrored lists don't change, so leanings and the families reported to the
   app are as before.
 - 10 of the 17 garments are covered. The other 7 (a henley, a half-zip,
   espadrilles, boat and deck shoes, a merino base layer, a technical
   long-sleeve) could be called more than one thing, so no pass reaches them.
 - Checked on 7,826 requests, before and after: every single leaning and pass on
-  26 scenarios, plus the cold runs. Only 26 requests change, all in the table
-  above. No status or validation result changes, including in 1,560 random mixed
-  profiles.
+  26 scenarios, plus the cold runs. 26 passes change, all in the table above, and
+  one liking for boots (BUG-20261224-0ac8). No status or validation result changes,
+  including in 1,560 random mixed profiles.
 
 ### Regression guard
 
@@ -1507,7 +1513,7 @@ The pass code read that as "this isn't a sneaker".
 
 ---
 
-## BUG-20261224-c993: Brunch, drinks and lunch at a restaurant are called dinner
+## BUG-20261224-c993: Brunch, drinks and a meal at a restaurant are called dinner
 
 **Severity:** Medium
 **Status:** Fixed (2026-12-24)
@@ -1528,14 +1534,13 @@ One rule matched every meal out, because they share a formality. Its name,
 
 ### Fix
 
-- `brunch` and `drinks` are their own occasion kinds, with dinner's formality.
-  Each has its own label and its own grounding terms.
-- A restaurant is dinner unless the person names breakfast or lunch. Then it is
-  "this occasion", as lunch alone already was.
-- Checked on 26 scenarios for each phrase: brunch, drinks, cocktails, dinner and
-  "lunch at a restaurant" keep the same garments. "Lunch with friends at a
-  restaurant" changes in 6 of 26, because it is now a casual hangout, as "lunch
-  with friends" already was.
+- `brunch`, `drinks` and `meal_out` are their own occasion kinds, with dinner's
+  formality. Each has its own label and its own grounding terms.
+- A restaurant alone doesn't say which meal, so it is "a meal out". The first
+  version of this fix listed the earlier meals instead, and "luncheon at a
+  restaurant" was still dinner.
+- Checked on 26 scenarios for each of 12 phrases: every one keeps the same
+  garments, and only dinner and supper are called dinner.
 
 ### Regression guard
 
@@ -1546,3 +1551,155 @@ One rule matched every meal out, because they share a formality. Its name,
 ### References
 
 - Lesson: LESSON-20261224-e537.
+
+---
+
+## BUG-20261224-0ac8: Learned taste puts hiking boots on someone going for a run
+
+**Severity:** Medium
+**Status:** Fixed (2026-12-24)
+**Component:** `src/engine/taste-signals.ts` (`garmentConflicts`)
+
+### Description
+
+Found by an independent review of PR #14, so it never shipped. On a 9°C trail run,
+someone who had passed on sneakers got insulated trail boots, reported as
+`honored`. The same happened for a gym workout and a yoga class. At first it was
+one look of three. The fix for BUG-20261224-79c0 made it all three, because trail
+runners had been the stand-in and were now passed too. A learned liking for boots
+did the same to the best bet.
+
+### Root cause
+
+The performance rule accepts any footwear with "trail" in its name, which is right
+for the validator: trail boots suit a hike. Taste used the same rule to choose a
+stand-in, and the engine can't tell a hike from a run.
+
+The sweep behind 79c0 counted the 26 changed looks and checked their status. Nobody
+read them.
+
+### Fix
+
+For an activity, boots conflict with `performance` in `garmentConflicts`, unless
+it's snowing. The running shoes stay, and the outcome is `overridden:performance`.
+The validator is unchanged, so a model can still choose trail boots for a hike.
+
+### Regression guard
+
+`tests/unit/taste-truth.test.ts`, "a pass gives way to the activity and to the
+person's other passes": six activities, a liking for boots, and snow.
+
+### References
+
+- Lesson: LESSON-20261224-e537.
+
+---
+
+## BUG-20261224-450f: With two passes on one field, the report blames the writer instead of the weather
+
+**Severity:** Low
+**Status:** Fixed (2026-12-24)
+**Component:** `src/engine/taste-signals.ts` (`tasteApplied`)
+
+### Description
+
+Found by an independent review of PR #14, so it never shipped. In warm rain in
+Atlanta, with passes on trenches and coats, every look has a trench, because only
+trenches and coats keep that rain off at the office. The report said
+`trench: not_honored`, which means another garment would have done the same job.
+
+### Root cause
+
+The writer won't replace a passed garment with another passed one. The report
+didn't know that: it counted the coats as alternatives.
+
+### Fix
+
+`tasteApplied` uses the writer's own test, `isPassed`, over all of the person's
+passes. The outcome is now `overridden:rain_protection`.
+
+### Regression guard
+
+`tests/unit/taste-truth.test.ts`, "explains a pass by the constraint when the only
+other garments are passed too".
+
+### References
+
+- Lesson: LESSON-20261128-2ed4.
+
+---
+
+## BUG-20261224-9a08: A place or an idiom in the occasion is read as the occasion
+
+**Severity:** Medium
+**Status:** Open
+**Component:** `src/engine/context.ts` (`OCCASION_RULES`)
+
+### Description
+
+Found by an independent review of PR #14. It is also on `main`.
+
+- "Cocktails at a rooftop lounge" and "drinks at a hotel lounge" are read as `home`
+  ("for a day at home"), at formality 1–2.
+- "Running late to brunch" is read as `athletic`, so every garment must be
+  sportswear.
+
+### Root cause
+
+The first matching word wins. "Lounge" is meant as a day of lounging and "running"
+as exercise, and neither rule looks at the words around it.
+
+### Fix (proposed)
+
+In its own PR. Match "lounge" only as an activity ("lounging", "a lounge day"), not
+as a place, and leave "running late" out of the athletic rule. Then sweep a list of
+realistic occasion phrases and read each label.
+
+### Regression guard
+
+None yet. The three phrases above are the test cases.
+
+### References
+
+- BUG-20261224-c993, the same kind of mistake.
+
+---
+
+## BUG-20261224-36f6: A pass on sneakers can bring out shoes too warm for the day
+
+**Severity:** Low
+**Status:** Open
+**Component:** `src/engine/taste-signals.ts` (`garmentConflicts`), `knowledge/evidence/aesthetics.json`
+
+### Description
+
+Found by reading the 26 looks that BUG-20261224-79c0's fix changes. With a pass on
+sneakers:
+- at 18–19°C and clear, one of the other two looks gets insulated trail boots (2 of
+  the 26 scenarios). No request without taste shows them at 17°C or above;
+- at 27–36°C, one look in four scenarios gets leather western boots. In Miami at 33°C
+  it is the best bet.
+
+The pass is honored and every check passes, but few people would wear either.
+
+### Root cause
+
+Two separate ones:
+- A stand-in may be one climate band off, and this aesthetic's own garments come
+  before another's. The boots are tagged cold and cool, and the day is mild.
+- The western boots are tagged for cool to hot weather, so the engine believes they
+  suit 33°C.
+
+### Fix (proposed)
+
+- Prefer a stand-in that suits the exact climate, borrowed if need be, over one from
+  the same aesthetic that is a band off. Sweep every pass before and after.
+- An editorial look at the western boots' tags, in a knowledge release.
+
+### Regression guard
+
+None yet.
+
+### References
+
+- BUG-20261224-79c0; `docs/OUTFIT_COMPOSITION.md`, on how a pass is applied.

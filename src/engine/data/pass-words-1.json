@@ -1,23 +1,34 @@
 {
   "id": "pass-words-1",
   "status": "draft",
-  "source": "This service. Garments the app's word lists (garment-families-1) leave unspecified, although a person who passed on that family would plainly call them that.",
-  "matching": "Same whole-word matching as garment-families-1, and only for a garment that list can't name. Read for passes only, never for a leaning or for the family reported to the app. Leave out anything a person might reasonably call something else (a henley, a half-zip, espadrilles).",
+  "source": "This service. Garments the app's word lists (garment-families-1) file elsewhere or leave unspecified, although a person who passed on that family would plainly call them that.",
+  "matching": "Whole words, any case, in either number and joined, hyphenated or spaced: \"high top\" also matches \"high-tops\". Write each word in the singular, with a space where it can be split. Read for passes only, never for a leaning or for the family reported to the app. Leave out anything a person might reasonably call something else (a henley, a half-zip, espadrilles).",
   "families": {
     "baseLayer": {
       "dress": ["gown"],
-      "knit": ["cashmere crewneck", "merino crewneck", "wool crewneck"]
+      "knit": ["cashmere crew neck", "merino crew neck", "wool crew neck"]
     },
     "lowerBody": {
+      "jeans": ["jean"],
+      "chinos": ["chino"],
+      "trousers": ["trouser"],
       "dress": ["gown"]
     },
     "outerwear": {
-      "coat": ["duster", "mac", "mackintosh"],
+      "coat": ["duster", "mac", "mackintosh", "rain coat", "top coat"],
       "jacket": ["anorak"]
     },
     "footwear": {
-      "sneakers": ["sneaker", "trainer", "trail runners", "runners", "high-tops", "high tops"],
-      "lace-ups": ["derby shoes", "oxford shoes", "brogue shoes"]
+      "sneakers": ["sneaker", "trainer", "runner", "running shoe", "tennis shoe", "high top"],
+      "boots": ["boot"],
+      "loafers": ["loafer"],
+      "lace-ups": ["derby", "derby shoe", "oxford", "brogue", "lace up"],
+      "sandals": ["sandal"]
+    }
+  },
+  "alsoCalled": {
+    "footwear": {
+      "sneakers": ["sneaker boot"]
     }
   }
 }

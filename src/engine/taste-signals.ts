@@ -115,6 +115,9 @@ export function garmentConflicts(g: GarmentOption, ctx: TasteContext, strictness
   if (outer && codes.has("wind_protection") && !protectsAgainst(g, "wind")) add("wind_protection");
 
   if (codes.has("performance") && !(field === "footwear" ? P.athleticFootwear : P.technical).test(garmentText(g))) add("performance");
+  // The validator accepts trail boots, which suit a hike. The engine can't tell a hike from a run or a yoga class, so
+  // taste never brings boots to an activity. Snow is the exception: it needs them.
+  if (codes.has("performance") && field === "footwear" && P.snowFootwear.test(g.type) && !codes.has("snow_protection")) add("performance");
   if (codes.has("breathable") && !breathesInHeat(g)) add("breathable");
   return out;
 }
@@ -285,9 +288,10 @@ export function tasteApplied(taste: TasteProfile, t: TasteSignals | undefined, l
     else if (o) outcome = `overridden:${o.reason}`;
     else {
       const field = axisField(p.axis);
-      // Only a garment that does the same job is an alternative: a mid layer can't stand in for the outer layer.
+      // Only a garment that does the same job is an alternative: a mid layer can't stand in for the outer layer, and
+      // neither can one the person also passed on (the writer won't pick it).
       const outer = field === "outerwear" && looks.some((x) => outfitHasPassed(x.garments, p.axis, p.value) && consumerSlots(x.garments).outerwear?.layer === "outer");
-      const alternatives = garments.filter((g) => fieldOf(g) === field && !hasPassedTrait(g, p.axis, p.value) && (!outer || g.layer === "outer"));
+      const alternatives = garments.filter((g) => fieldOf(g) === field && !isPassed(g, taste.passes.filter(namesATaste)) && (!outer || g.layer === "outer"));
       const reason = alternatives.length > 0 ? ruledOutBy(alternatives, ctx, "alternative") : null;
       outcome = reason ? `overridden:${reason}` : "not_honored";
     }
