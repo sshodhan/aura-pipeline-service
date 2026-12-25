@@ -1,0 +1,181 @@
+[
+  {
+    "id": "pilot-nyc-hangout",
+    "title": "Casual afternoon with friends in New York, 14°C",
+    "scenario": "nyc-casual-hangout-cool"
+  },
+  {
+    "id": "pilot-nyc-office-rain",
+    "title": "Office day in New York, 3°C and light rain",
+    "scenario": "nyc-work-cold-rain"
+  },
+  {
+    "id": "pilot-nyc-date",
+    "title": "Evening date in New York, 19°C and clear",
+    "scenario": "nyc-date-mild-clear"
+  },
+  {
+    "id": "pilot-la-dinner",
+    "title": "Dinner in Los Angeles, mild evening",
+    "scenario": "la-dinner-mild"
+  },
+  {
+    "id": "pilot-seattle-errands-rain",
+    "title": "Rainy weekend errands in Seattle, comfort first",
+    "scenario": "seattle-errands-rain"
+  },
+  {
+    "id": "pilot-seattle-office-no-leather",
+    "title": "Office day in Seattle, rain, no leather or suede",
+    "context": {
+      "requestId": "pilot-seattle-office-no-leather",
+      "city": "Seattle",
+      "occasion": "office day",
+      "lifestyle": "professional",
+      "weather": {
+        "temperatureC": 9,
+        "condition": "Rainy",
+        "precipitationLikely": true
+      },
+      "demographics": {
+        "genderExpression": "female",
+        "ageRange": "26-35"
+      }
+    },
+    "exclude": [
+      "leather"
+    ]
+  },
+  {
+    "id": "pilot-seattle-dinner-no-black",
+    "title": "Dinner in Seattle, cold and dry, avoids black",
+    "context": {
+      "requestId": "pilot-seattle-dinner-no-black",
+      "city": "Seattle",
+      "occasion": "dinner with friends",
+      "lifestyle": "creative",
+      "weather": {
+        "temperatureC": 4,
+        "condition": "Cloudy"
+      },
+      "demographics": {
+        "genderExpression": "male",
+        "ageRange": "36-45"
+      },
+      "preferences": {
+        "avoidedColors": [
+          "black"
+        ]
+      }
+    }
+  },
+  {
+    "id": "pilot-seattle-client",
+    "title": "Client meeting in Seattle, cool and dry",
+    "context": {
+      "requestId": "pilot-seattle-client",
+      "city": "Seattle",
+      "occasion": "client meeting",
+      "lifestyle": "professional",
+      "weather": {
+        "temperatureC": 11,
+        "condition": "Cloudy"
+      },
+      "demographics": {
+        "genderExpression": "male",
+        "ageRange": "46-55"
+      }
+    }
+  },
+  {
+    "id": "pilot-nyc-date-covered",
+    "title": "Date in New York, 2°C, arms and legs covered",
+    "context": {
+      "requestId": "pilot-nyc-date-covered",
+      "city": "New York",
+      "occasion": "date night",
+      "lifestyle": "professional",
+      "weather": {
+        "temperatureC": 2,
+        "condition": "Cloudy"
+      },
+      "demographics": {
+        "genderExpression": "female",
+        "ageRange": "26-35"
+      }
+    },
+    "coverage": [
+      "arms",
+      "legs"
+    ]
+  },
+  {
+    "id": "pilot-nyc-office-relaxed",
+    "title": "Office day in New York, 0°C, asks for a relaxed fit in navy",
+    "context": {
+      "requestId": "pilot-nyc-office-relaxed",
+      "city": "New York",
+      "occasion": "office day",
+      "lifestyle": "professional",
+      "weather": {
+        "temperatureC": 0,
+        "condition": "Clear"
+      },
+      "demographics": {
+        "genderExpression": "female",
+        "ageRange": "56-65"
+      },
+      "preferences": {
+        "fit": "relaxed",
+        "preferredColors": [
+          "navy"
+        ]
+      }
+    }
+  },
+  {
+    "id": "pilot-la-office",
+    "title": "Office day in Los Angeles, mild, prefers quiet luxury",
+    "context": {
+      "requestId": "pilot-la-office",
+      "city": "Los Angeles",
+      "occasion": "work",
+      "lifestyle": "professional",
+      "weather": {
+        "temperatureC": 17,
+        "condition": "Partly cloudy"
+      },
+      "demographics": {
+        "genderExpression": "female",
+        "ageRange": "36-45"
+      },
+      "preferences": {
+        "preferredAesthetics": [
+          "quiet luxury"
+        ]
+      }
+    }
+  },
+  {
+    "id": "pilot-la-drinks-no-heels",
+    "title": "Drinks in Los Angeles, mild, no heels or skirts",
+    "context": {
+      "requestId": "pilot-la-drinks-no-heels",
+      "city": "Los Angeles",
+      "occasion": "drinks with friends",
+      "lifestyle": "creative",
+      "weather": {
+        "temperatureC": 18,
+        "condition": "Clear"
+      },
+      "demographics": {
+        "genderExpression": "female",
+        "ageRange": "26-35"
+      }
+    },
+    "exclude": [
+      "heels",
+      "skirts"
+    ]
+  }
+]

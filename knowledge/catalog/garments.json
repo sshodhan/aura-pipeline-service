@@ -1,0 +1,1987 @@
+[
+  {
+    "id": "fine-gauge-merino-crewneck",
+    "type": "fine-gauge merino crewneck",
+    "silhouette": "close through the body",
+    "pattern": "solid",
+    "sleeve": "long"
+  },
+  {
+    "id": "cotton-poplin-shirt",
+    "type": "cotton poplin shirt",
+    "silhouette": "straight through the body",
+    "pattern": "solid",
+    "sleeve": "long"
+  },
+  {
+    "id": "chambray-work-shirt",
+    "type": "chambray work shirt",
+    "silhouette": "straight with a curved hem",
+    "pattern": "solid",
+    "sleeve": "long"
+  },
+  {
+    "id": "fine-merino-turtleneck",
+    "type": "fine merino turtleneck",
+    "silhouette": "close with a high neck",
+    "pattern": "solid",
+    "sleeve": "long"
+  },
+  {
+    "id": "oversized-cotton-poplin-shirt",
+    "type": "oversized cotton poplin shirt",
+    "silhouette": "long and full",
+    "pattern": "solid",
+    "sleeve": "long"
+  },
+  {
+    "id": "boxy-cotton-tee",
+    "type": "boxy cotton tee",
+    "silhouette": "short and square",
+    "pattern": "solid",
+    "sleeve": "short"
+  },
+  {
+    "id": "collarless-silk-crepe-top",
+    "type": "collarless silk-crepe top",
+    "silhouette": "soft and straight",
+    "pattern": "solid",
+    "sleeve": "short"
+  },
+  {
+    "id": "oxford-cotton-shirt",
+    "type": "oxford cotton shirt",
+    "silhouette": "straight through the body",
+    "pattern": "solid",
+    "sleeve": "long"
+  },
+  {
+    "id": "fluid-silk-shirt",
+    "type": "fluid silk shirt",
+    "silhouette": "soft and loose",
+    "pattern": "solid",
+    "sleeve": "long"
+  },
+  {
+    "id": "fine-gauge-knit-top",
+    "type": "fine-gauge knit top",
+    "silhouette": "close through the body",
+    "pattern": "solid",
+    "sleeve": "long"
+  },
+  {
+    "id": "technical-merino-tee",
+    "type": "technical merino tee",
+    "silhouette": "close through the body",
+    "pattern": "solid",
+    "sleeve": "short"
+  },
+  {
+    "id": "brushed-cotton-henley",
+    "type": "brushed cotton henley",
+    "silhouette": "easy through the body",
+    "pattern": "solid",
+    "sleeve": "long"
+  },
+  {
+    "id": "peasant-blouse",
+    "type": "peasant blouse",
+    "silhouette": "full sleeve and gathered neck",
+    "pattern": "solid",
+    "sleeve": "long"
+  },
+  {
+    "id": "crisp-cotton-shirt",
+    "type": "crisp cotton shirt",
+    "silhouette": "neat through the body",
+    "pattern": "solid",
+    "sleeve": "long"
+  },
+  {
+    "id": "silk-cotton-knit-polo",
+    "type": "silk-cotton knit polo",
+    "silhouette": "neat through the body",
+    "pattern": "solid",
+    "sleeve": "short"
+  },
+  {
+    "id": "printed-silk-shirt",
+    "type": "printed silk shirt",
+    "silhouette": "soft and loose",
+    "pattern": "print",
+    "sleeve": "long"
+  },
+  {
+    "id": "merino-roll-neck",
+    "type": "merino roll-neck",
+    "silhouette": "close with a rolled neck",
+    "pattern": "solid",
+    "sleeve": "long"
+  },
+  {
+    "id": "striped-cotton-knit",
+    "type": "striped cotton knit",
+    "silhouette": "straight through the body",
+    "pattern": "stripe",
+    "sleeve": "long"
+  },
+  {
+    "id": "brushed-flannel-overshirt",
+    "type": "brushed flannel overshirt",
+    "silhouette": "straight and square",
+    "pattern": "check",
+    "sleeve": "long"
+  },
+  {
+    "id": "chunky-wool-sweater",
+    "type": "chunky wool sweater",
+    "silhouette": "full and rounded",
+    "pattern": "texture",
+    "sleeve": "long"
+  },
+  {
+    "id": "cable-knit-wool-sweater",
+    "type": "cable-knit wool sweater",
+    "silhouette": "straight with a ribbed hem",
+    "pattern": "texture",
+    "sleeve": "long"
+  },
+  {
+    "id": "merino-v-neck-sweater",
+    "type": "merino v-neck sweater",
+    "silhouette": "straight with an open neck",
+    "pattern": "solid",
+    "sleeve": "long"
+  },
+  {
+    "id": "fine-knit-cardigan",
+    "type": "fine-knit cardigan",
+    "silhouette": "soft and straight",
+    "pattern": "solid",
+    "sleeve": "long"
+  },
+  {
+    "id": "loopback-cotton-hoodie",
+    "type": "loopback cotton hoodie",
+    "silhouette": "full with a ribbed hem",
+    "pattern": "solid",
+    "sleeve": "long"
+  },
+  {
+    "id": "fine-knit-zip-up-sweater",
+    "type": "fine-knit zip-up sweater",
+    "silhouette": "neat through the body",
+    "pattern": "solid",
+    "sleeve": "long"
+  },
+  {
+    "id": "fine-cashmere-cardigan",
+    "type": "fine cashmere cardigan",
+    "silhouette": "neat and straight",
+    "pattern": "solid",
+    "sleeve": "long"
+  },
+  {
+    "id": "jacquard-knit-sweater",
+    "type": "jacquard knit sweater",
+    "silhouette": "straight with a ribbed hem",
+    "pattern": "print",
+    "sleeve": "long"
+  },
+  {
+    "id": "soft-shouldered-wool-blazer",
+    "type": "soft-shouldered wool blazer",
+    "silhouette": "long line and natural shoulder",
+    "pattern": "solid",
+    "sleeve": "long"
+  },
+  {
+    "id": "wool-hopsack-blazer",
+    "type": "wool hopsack blazer",
+    "silhouette": "shaped at the waist",
+    "pattern": "texture",
+    "sleeve": "long"
+  },
+  {
+    "id": "collarless-crepe-jacket",
+    "type": "collarless crepe jacket",
+    "silhouette": "short and square",
+    "pattern": "solid",
+    "sleeve": "long"
+  },
+  {
+    "id": "cropped-boucle-jacket",
+    "type": "cropped boucle jacket",
+    "silhouette": "ends at the waist",
+    "pattern": "texture",
+    "sleeve": "long"
+  },
+  {
+    "id": "statement-velvet-blazer",
+    "type": "statement velvet blazer",
+    "silhouette": "shaped at the waist",
+    "pattern": "solid",
+    "sleeve": "long"
+  },
+  {
+    "id": "unstructured-cotton-twill-jacket",
+    "type": "unstructured cotton-twill jacket",
+    "silhouette": "easy and straight",
+    "pattern": "solid",
+    "sleeve": "long"
+  },
+  {
+    "id": "single-breasted-wool-overcoat",
+    "type": "single-breasted wool overcoat",
+    "silhouette": "straight to the knee",
+    "pattern": "solid",
+    "sleeve": "long"
+  },
+  {
+    "id": "water-repellent-cotton-mac",
+    "type": "water-repellent cotton mac",
+    "silhouette": "easy A-line to the knee",
+    "pattern": "solid",
+    "sleeve": "long"
+  },
+  {
+    "id": "water-resistant-quilted-car-coat",
+    "type": "water-resistant quilted car coat",
+    "silhouette": "straight to mid-thigh",
+    "pattern": "solid",
+    "sleeve": "long"
+  },
+  {
+    "id": "waxed-cotton-field-jacket",
+    "type": "waxed cotton field jacket",
+    "silhouette": "square to the hip",
+    "pattern": "solid",
+    "sleeve": "long"
+  },
+  {
+    "id": "shearling-lined-canvas-chore-coat",
+    "type": "shearling-lined canvas chore coat",
+    "silhouette": "square to the hip",
+    "pattern": "solid",
+    "sleeve": "long"
+  },
+  {
+    "id": "ripstop-trail-shell",
+    "type": "ripstop trail shell",
+    "silhouette": "straight to the hip",
+    "pattern": "solid",
+    "sleeve": "long"
+  },
+  {
+    "id": "insulated-waxed-cotton-parka",
+    "type": "insulated waxed cotton parka",
+    "silhouette": "straight to mid-thigh",
+    "pattern": "solid",
+    "sleeve": "long"
+  },
+  {
+    "id": "longline-wool-coat",
+    "type": "longline wool coat",
+    "silhouette": "long unbroken column",
+    "pattern": "solid",
+    "sleeve": "long"
+  },
+  {
+    "id": "bonded-technical-trench",
+    "type": "bonded technical trench",
+    "silhouette": "long and clean",
+    "pattern": "solid",
+    "sleeve": "long"
+  },
+  {
+    "id": "bonded-technical-down-coat",
+    "type": "bonded technical down coat",
+    "silhouette": "long and clean",
+    "pattern": "solid",
+    "sleeve": "long"
+  },
+  {
+    "id": "cotton-gabardine-trench-coat",
+    "type": "cotton gabardine trench coat",
+    "silhouette": "belted to the knee",
+    "pattern": "solid",
+    "sleeve": "long"
+  },
+  {
+    "id": "wool-duffle-coat",
+    "type": "wool duffle coat",
+    "silhouette": "straight to mid-thigh",
+    "pattern": "solid",
+    "sleeve": "long"
+  },
+  {
+    "id": "quilted-waxed-jacket",
+    "type": "quilted waxed jacket",
+    "silhouette": "straight to the hip",
+    "pattern": "solid",
+    "sleeve": "long"
+  },
+  {
+    "id": "soft-wool-wrap-coat",
+    "type": "soft wool wrap coat",
+    "silhouette": "wrapped and belted",
+    "pattern": "solid",
+    "sleeve": "long"
+  },
+  {
+    "id": "lightweight-cotton-trench",
+    "type": "lightweight cotton trench",
+    "silhouette": "belted to the knee",
+    "pattern": "solid",
+    "sleeve": "long"
+  },
+  {
+    "id": "nylon-bomber-jacket",
+    "type": "nylon bomber jacket",
+    "silhouette": "short with a ribbed hem",
+    "pattern": "solid",
+    "sleeve": "long"
+  },
+  {
+    "id": "water-resistant-hooded-puffer-jacket",
+    "type": "water-resistant hooded puffer jacket",
+    "silhouette": "full and short",
+    "pattern": "solid",
+    "sleeve": "long"
+  },
+  {
+    "id": "packable-nylon-anorak",
+    "type": "packable nylon anorak",
+    "silhouette": "loose to the hip",
+    "pattern": "solid",
+    "sleeve": "long"
+  },
+  {
+    "id": "technical-shell-jacket",
+    "type": "technical shell jacket",
+    "silhouette": "straight to the hip",
+    "pattern": "solid",
+    "sleeve": "long"
+  },
+  {
+    "id": "water-resistant-quilted-puffer-jacket",
+    "type": "water-resistant quilted puffer jacket",
+    "silhouette": "straight to the hip",
+    "pattern": "solid",
+    "sleeve": "long"
+  },
+  {
+    "id": "suede-fringe-jacket",
+    "type": "suede fringe jacket",
+    "silhouette": "loose to the hip",
+    "pattern": "texture",
+    "sleeve": "long"
+  },
+  {
+    "id": "oiled-cotton-duster-coat",
+    "type": "oiled cotton duster coat",
+    "silhouette": "long and loose",
+    "pattern": "solid",
+    "sleeve": "long"
+  },
+  {
+    "id": "double-faced-wool-coat",
+    "type": "double-faced wool coat",
+    "silhouette": "clean line to the knee",
+    "pattern": "solid",
+    "sleeve": "long"
+  },
+  {
+    "id": "embroidered-satin-bomber",
+    "type": "embroidered satin bomber",
+    "silhouette": "short with a ribbed hem",
+    "pattern": "print",
+    "sleeve": "long"
+  },
+  {
+    "id": "checked-wool-overcoat",
+    "type": "checked wool overcoat",
+    "silhouette": "wide-shouldered and long",
+    "pattern": "check",
+    "sleeve": "long"
+  },
+  {
+    "id": "printed-cotton-trench",
+    "type": "printed cotton trench",
+    "silhouette": "belted to the knee",
+    "pattern": "print",
+    "sleeve": "long"
+  },
+  {
+    "id": "water-resistant-quilted-print-coat",
+    "type": "water-resistant quilted print coat",
+    "silhouette": "full to mid-thigh",
+    "pattern": "print",
+    "sleeve": "long"
+  },
+  {
+    "id": "wool-wide-leg-trousers",
+    "type": "wool wide-leg trousers",
+    "silhouette": "wide leg from the hip",
+    "pattern": "solid",
+    "hem": "full"
+  },
+  {
+    "id": "pleated-cotton-twill-trousers",
+    "type": "pleated cotton-twill trousers",
+    "silhouette": "relaxed leg with a soft taper",
+    "pattern": "solid",
+    "hem": "full"
+  },
+  {
+    "id": "dark-selvedge-straight-jeans",
+    "type": "dark selvedge straight jeans",
+    "silhouette": "straight leg",
+    "pattern": "solid",
+    "hem": "full"
+  },
+  {
+    "id": "canvas-work-trousers",
+    "type": "canvas work trousers",
+    "silhouette": "straight leg",
+    "pattern": "solid",
+    "hem": "full"
+  },
+  {
+    "id": "wide-leg-wool-trousers",
+    "type": "wide-leg wool trousers",
+    "silhouette": "wide leg from the waist",
+    "pattern": "solid",
+    "hem": "full"
+  },
+  {
+    "id": "cropped-crepe-trousers",
+    "type": "cropped crepe trousers",
+    "silhouette": "straight leg ending above the ankle",
+    "pattern": "solid",
+    "hem": "full"
+  },
+  {
+    "id": "cotton-chinos",
+    "type": "cotton chinos",
+    "silhouette": "straight leg",
+    "pattern": "solid",
+    "hem": "full"
+  },
+  {
+    "id": "pleated-wool-trousers",
+    "type": "pleated wool trousers",
+    "silhouette": "full thigh with a tapered hem",
+    "pattern": "solid",
+    "hem": "full"
+  },
+  {
+    "id": "corduroy-trousers",
+    "type": "corduroy trousers",
+    "silhouette": "straight leg",
+    "pattern": "texture",
+    "hem": "full"
+  },
+  {
+    "id": "fluid-wide-leg-trousers",
+    "type": "fluid wide-leg trousers",
+    "silhouette": "wide leg with drape",
+    "pattern": "solid",
+    "hem": "full"
+  },
+  {
+    "id": "loose-straight-jeans",
+    "type": "loose straight jeans",
+    "silhouette": "loose straight leg",
+    "pattern": "solid",
+    "hem": "full"
+  },
+  {
+    "id": "wide-leg-cargo-trousers",
+    "type": "wide-leg cargo trousers",
+    "silhouette": "wide leg with side pockets",
+    "pattern": "solid",
+    "hem": "full"
+  },
+  {
+    "id": "knit-track-pants",
+    "type": "knit track pants",
+    "silhouette": "tapered leg",
+    "pattern": "solid",
+    "hem": "full"
+  },
+  {
+    "id": "flared-corduroy-trousers",
+    "type": "flared corduroy trousers",
+    "silhouette": "flared from the knee",
+    "pattern": "texture",
+    "hem": "full"
+  },
+  {
+    "id": "washed-flare-jeans",
+    "type": "washed flare jeans",
+    "silhouette": "flared from the knee",
+    "pattern": "solid",
+    "hem": "full"
+  },
+  {
+    "id": "tiered-maxi-skirt",
+    "type": "tiered maxi skirt",
+    "silhouette": "full to the ankle",
+    "pattern": "texture",
+    "hem": "full"
+  },
+  {
+    "id": "tailored-wool-trousers",
+    "type": "tailored wool trousers",
+    "silhouette": "straight leg",
+    "pattern": "solid",
+    "hem": "full"
+  },
+  {
+    "id": "tropical-wool-trousers",
+    "type": "tropical wool trousers",
+    "silhouette": "straight leg",
+    "pattern": "solid",
+    "hem": "full"
+  },
+  {
+    "id": "patterned-wide-leg-trousers",
+    "type": "patterned wide-leg trousers",
+    "silhouette": "wide leg from the hip",
+    "pattern": "print",
+    "hem": "full"
+  },
+  {
+    "id": "suede-loafers",
+    "type": "suede loafers",
+    "silhouette": "low and soft",
+    "pattern": "solid"
+  },
+  {
+    "id": "minimal-leather-sneakers",
+    "type": "minimal leather sneakers",
+    "silhouette": "low and slim",
+    "pattern": "solid"
+  },
+  {
+    "id": "treated-leather-chelsea-boots",
+    "type": "treated leather chelsea boots",
+    "silhouette": "slim ankle boot",
+    "pattern": "solid"
+  },
+  {
+    "id": "rubber-soled-leather-derbies",
+    "type": "rubber-soled leather derbies",
+    "silhouette": "rounded toe",
+    "pattern": "solid"
+  },
+  {
+    "id": "leather-lace-up-work-boots",
+    "type": "leather lace-up work boots",
+    "silhouette": "solid ankle boot",
+    "pattern": "solid"
+  },
+  {
+    "id": "leather-derby-shoes",
+    "type": "leather derby shoes",
+    "silhouette": "slim rounded toe",
+    "pattern": "solid"
+  },
+  {
+    "id": "polished-leather-loafers",
+    "type": "polished leather loafers",
+    "silhouette": "slim almond toe",
+    "pattern": "solid"
+  },
+  {
+    "id": "lug-sole-leather-boots",
+    "type": "lug-sole leather boots",
+    "silhouette": "heavy sole ankle boot",
+    "pattern": "solid"
+  },
+  {
+    "id": "leather-penny-loafers",
+    "type": "leather penny loafers",
+    "silhouette": "low rounded toe",
+    "pattern": "solid"
+  },
+  {
+    "id": "rubber-soled-duck-boots",
+    "type": "rubber-soled duck boots",
+    "silhouette": "rounded ankle boot",
+    "pattern": "solid"
+  },
+  {
+    "id": "treated-leather-brogue-boots",
+    "type": "treated leather brogue boots",
+    "silhouette": "shaped ankle boot",
+    "pattern": "texture"
+  },
+  {
+    "id": "chunky-leather-sneakers",
+    "type": "chunky leather sneakers",
+    "silhouette": "full rounded sole",
+    "pattern": "solid"
+  },
+  {
+    "id": "canvas-high-tops",
+    "type": "canvas high-tops",
+    "silhouette": "slim ankle height",
+    "pattern": "solid"
+  },
+  {
+    "id": "water-resistant-trail-sneakers",
+    "type": "water-resistant trail sneakers",
+    "silhouette": "sporty with a grip sole",
+    "pattern": "solid"
+  },
+  {
+    "id": "clean-leather-sneakers",
+    "type": "clean leather sneakers",
+    "silhouette": "low and plain",
+    "pattern": "solid"
+  },
+  {
+    "id": "treated-leather-western-boots",
+    "type": "treated leather western boots",
+    "silhouette": "pointed with a low heel",
+    "pattern": "solid"
+  },
+  {
+    "id": "patent-leather-boots",
+    "type": "patent leather boots",
+    "silhouette": "slim ankle boot",
+    "pattern": "solid"
+  },
+  {
+    "id": "patent-leather-loafers",
+    "type": "patent leather loafers",
+    "silhouette": "slim almond toe",
+    "pattern": "solid"
+  },
+  {
+    "id": "wool-scarf",
+    "type": "wool scarf",
+    "silhouette": "long and flat",
+    "pattern": "solid"
+  },
+  {
+    "id": "ribbed-wool-beanie",
+    "type": "ribbed wool beanie",
+    "silhouette": "close to the head",
+    "pattern": "solid"
+  },
+  {
+    "id": "silk-scarf",
+    "type": "silk scarf",
+    "silhouette": "folded small at the neck",
+    "pattern": "solid"
+  },
+  {
+    "id": "wide-brim-felt-hat",
+    "type": "wide-brim felt hat",
+    "silhouette": "wide flat brim",
+    "pattern": "solid"
+  },
+  {
+    "id": "cashmere-scarf",
+    "type": "cashmere scarf",
+    "silhouette": "long and soft",
+    "pattern": "solid"
+  },
+  {
+    "id": "patterned-silk-scarf",
+    "type": "patterned silk scarf",
+    "silhouette": "folded small at the neck",
+    "pattern": "print"
+  },
+  {
+    "id": "chunky-knit-scarf",
+    "type": "chunky knit scarf",
+    "silhouette": "thick and wrapped",
+    "pattern": "texture"
+  },
+  {
+    "id": "band-collar-cotton-shirt",
+    "type": "band-collar cotton shirt",
+    "silhouette": "straight with no collar points",
+    "pattern": "solid",
+    "sleeve": "long",
+    "tags": {
+      "category": "top",
+      "material": "cotton poplin",
+      "fit": "regular",
+      "layer": "base",
+      "climates": [
+        "cool",
+        "mild",
+        "warm"
+      ],
+      "formality": [
+        2,
+        4
+      ]
+    }
+  },
+  {
+    "id": "western-denim-shirt",
+    "type": "western denim shirt",
+    "silhouette": "neat with pointed yokes",
+    "pattern": "solid",
+    "sleeve": "long",
+    "tags": {
+      "category": "top",
+      "material": "denim",
+      "fit": "regular",
+      "layer": "base",
+      "climates": [
+        "cool",
+        "mild"
+      ],
+      "formality": [
+        2,
+        3
+      ]
+    }
+  },
+  {
+    "id": "cotton-rugby-shirt",
+    "type": "cotton rugby shirt",
+    "silhouette": "square with a stiff collar",
+    "pattern": "stripe",
+    "sleeve": "long",
+    "tags": {
+      "category": "top",
+      "material": "heavy cotton jersey",
+      "fit": "relaxed",
+      "layer": "base",
+      "climates": [
+        "cool",
+        "mild"
+      ],
+      "formality": [
+        2,
+        3
+      ]
+    }
+  },
+  {
+    "id": "ribbed-merino-mock-neck-top",
+    "type": "ribbed merino mock-neck top",
+    "silhouette": "close with a short high neck",
+    "pattern": "solid",
+    "sleeve": "long",
+    "tags": {
+      "category": "top",
+      "material": "merino",
+      "fit": "slim",
+      "layer": "base",
+      "climates": [
+        "cold",
+        "cool",
+        "mild"
+      ],
+      "formality": [
+        2,
+        4
+      ]
+    }
+  },
+  {
+    "id": "draped-jersey-top",
+    "type": "draped jersey top",
+    "silhouette": "soft folds across the front",
+    "pattern": "solid",
+    "sleeve": "long",
+    "tags": {
+      "category": "top",
+      "material": "viscose jersey",
+      "fit": "fluid",
+      "layer": "base",
+      "climates": [
+        "cool",
+        "mild",
+        "warm"
+      ],
+      "formality": [
+        2,
+        4
+      ]
+    }
+  },
+  {
+    "id": "cropped-buttoned-cardigan",
+    "type": "cropped buttoned cardigan",
+    "silhouette": "short and close",
+    "pattern": "solid",
+    "sleeve": "long",
+    "tags": {
+      "category": "top",
+      "material": "wool knit",
+      "fit": "cropped",
+      "layer": "base",
+      "climates": [
+        "cold",
+        "cool",
+        "mild"
+      ],
+      "formality": [
+        2,
+        4
+      ]
+    }
+  },
+  {
+    "id": "breton-stripe-jersey-top",
+    "type": "breton-stripe jersey top",
+    "silhouette": "straight with a boat neck",
+    "pattern": "stripe",
+    "sleeve": "long",
+    "tags": {
+      "category": "top",
+      "material": "heavy cotton jersey",
+      "fit": "regular",
+      "layer": "base",
+      "climates": [
+        "cool",
+        "mild"
+      ],
+      "formality": [
+        2,
+        3
+      ]
+    }
+  },
+  {
+    "id": "long-sleeve-cotton-tee",
+    "type": "long-sleeve cotton tee",
+    "silhouette": "straight through the body",
+    "pattern": "solid",
+    "sleeve": "long",
+    "tags": {
+      "category": "top",
+      "material": "cotton jersey",
+      "fit": "regular",
+      "layer": "base",
+      "climates": [
+        "cold",
+        "cool",
+        "mild"
+      ],
+      "formality": [
+        1,
+        3
+      ]
+    }
+  },
+  {
+    "id": "brushed-check-shirt",
+    "type": "brushed check shirt",
+    "silhouette": "straight with a curved hem",
+    "pattern": "check",
+    "sleeve": "long",
+    "tags": {
+      "category": "top",
+      "material": "brushed cotton",
+      "fit": "regular",
+      "layer": "base",
+      "climates": [
+        "cold",
+        "cool",
+        "mild"
+      ],
+      "formality": [
+        2,
+        3
+      ]
+    }
+  },
+  {
+    "id": "tie-neck-silk-blouse",
+    "type": "tie-neck silk blouse",
+    "silhouette": "soft with a tie at the neck",
+    "pattern": "solid",
+    "sleeve": "long",
+    "tags": {
+      "category": "top",
+      "material": "silk",
+      "fit": "relaxed",
+      "layer": "base",
+      "climates": [
+        "cool",
+        "mild",
+        "warm"
+      ],
+      "formality": [
+        3,
+        5
+      ]
+    }
+  },
+  {
+    "id": "loopback-crewneck-sweatshirt",
+    "type": "loopback crewneck sweatshirt",
+    "silhouette": "square with a ribbed hem",
+    "pattern": "solid",
+    "sleeve": "long",
+    "tags": {
+      "category": "top",
+      "material": "loopback cotton",
+      "fit": "relaxed",
+      "layer": "mid",
+      "climates": [
+        "cold",
+        "cool",
+        "mild"
+      ],
+      "formality": [
+        1,
+        3
+      ]
+    }
+  },
+  {
+    "id": "cable-knit-sweater-vest",
+    "type": "cable-knit sweater vest",
+    "silhouette": "straight with a deep armhole",
+    "pattern": "texture",
+    "sleeve": "none",
+    "tags": {
+      "category": "top",
+      "material": "wool",
+      "fit": "regular",
+      "layer": "mid",
+      "climates": [
+        "cool",
+        "mild"
+      ],
+      "formality": [
+        2,
+        4
+      ]
+    }
+  },
+  {
+    "id": "column-wool-midi-skirt",
+    "type": "column wool midi skirt",
+    "silhouette": "narrow column to mid-calf",
+    "pattern": "solid",
+    "hem": "midi",
+    "tags": {
+      "category": "bottom",
+      "material": "wool",
+      "fit": "straight",
+      "climates": [
+        "cold",
+        "cool",
+        "mild"
+      ],
+      "formality": [
+        2,
+        4
+      ]
+    }
+  },
+  {
+    "id": "satin-slip-skirt",
+    "type": "satin slip skirt",
+    "silhouette": "bias cut to mid-calf",
+    "pattern": "solid",
+    "hem": "midi",
+    "tags": {
+      "category": "bottom",
+      "material": "viscose satin",
+      "fit": "bias-cut",
+      "climates": [
+        "cool",
+        "mild",
+        "warm"
+      ],
+      "formality": [
+        2,
+        4
+      ]
+    }
+  },
+  {
+    "id": "denim-midi-skirt",
+    "type": "denim midi skirt",
+    "silhouette": "straight to mid-calf",
+    "pattern": "solid",
+    "hem": "midi",
+    "tags": {
+      "category": "bottom",
+      "material": "denim",
+      "fit": "straight",
+      "climates": [
+        "cool",
+        "mild"
+      ],
+      "formality": [
+        2,
+        3
+      ]
+    }
+  },
+  {
+    "id": "pleated-wool-midi-skirt",
+    "type": "pleated wool midi skirt",
+    "silhouette": "flat front with pleats to mid-calf",
+    "pattern": "check",
+    "hem": "midi",
+    "tags": {
+      "category": "bottom",
+      "material": "wool",
+      "fit": "pleated",
+      "climates": [
+        "cold",
+        "cool",
+        "mild"
+      ],
+      "formality": [
+        2,
+        4
+      ]
+    }
+  },
+  {
+    "id": "leather-midi-skirt",
+    "type": "leather midi skirt",
+    "silhouette": "A-line to mid-calf",
+    "pattern": "solid",
+    "hem": "midi",
+    "tags": {
+      "category": "bottom",
+      "material": "leather",
+      "fit": "a-line",
+      "climates": [
+        "cold",
+        "cool",
+        "mild"
+      ],
+      "formality": [
+        2,
+        4
+      ]
+    }
+  },
+  {
+    "id": "barrel-leg-jeans",
+    "type": "barrel-leg jeans",
+    "silhouette": "curved leg narrowing at the ankle",
+    "pattern": "solid",
+    "hem": "full",
+    "tags": {
+      "category": "bottom",
+      "material": "denim",
+      "fit": "curved",
+      "climates": [
+        "cold",
+        "cool",
+        "mild"
+      ],
+      "formality": [
+        2,
+        3
+      ]
+    }
+  },
+  {
+    "id": "high-rise-straight-jeans",
+    "type": "high-rise straight jeans",
+    "silhouette": "straight leg from a high waist",
+    "pattern": "solid",
+    "hem": "full",
+    "tags": {
+      "category": "bottom",
+      "material": "denim",
+      "fit": "straight",
+      "climates": [
+        "cold",
+        "cool",
+        "mild"
+      ],
+      "formality": [
+        2,
+        3
+      ]
+    }
+  },
+  {
+    "id": "slim-wool-cigarette-trousers",
+    "type": "slim wool cigarette trousers",
+    "silhouette": "slim leg ending at the ankle",
+    "pattern": "solid",
+    "hem": "full",
+    "tags": {
+      "category": "bottom",
+      "material": "wool",
+      "fit": "slim",
+      "climates": [
+        "cold",
+        "cool",
+        "mild"
+      ],
+      "formality": [
+        2,
+        4
+      ]
+    }
+  },
+  {
+    "id": "straight-leather-trousers",
+    "type": "straight leather trousers",
+    "silhouette": "straight leg",
+    "pattern": "solid",
+    "hem": "full",
+    "tags": {
+      "category": "bottom",
+      "material": "leather",
+      "fit": "straight",
+      "climates": [
+        "cold",
+        "cool",
+        "mild"
+      ],
+      "formality": [
+        2,
+        4
+      ]
+    }
+  },
+  {
+    "id": "drawstring-wool-trousers",
+    "type": "drawstring wool trousers",
+    "silhouette": "relaxed leg with a soft taper",
+    "pattern": "solid",
+    "hem": "full",
+    "tags": {
+      "category": "bottom",
+      "material": "wool",
+      "fit": "relaxed",
+      "climates": [
+        "cold",
+        "cool",
+        "mild"
+      ],
+      "formality": [
+        2,
+        4
+      ]
+    }
+  },
+  {
+    "id": "pinstriped-wide-leg-trousers",
+    "type": "pinstriped wide-leg trousers",
+    "silhouette": "wide leg from the waist",
+    "pattern": "stripe",
+    "hem": "full",
+    "tags": {
+      "category": "bottom",
+      "material": "wool",
+      "fit": "wide",
+      "climates": [
+        "cold",
+        "cool",
+        "mild"
+      ],
+      "formality": [
+        2,
+        4
+      ]
+    }
+  },
+  {
+    "id": "ribbed-knit-column-dress",
+    "type": "ribbed knit column dress",
+    "silhouette": "narrow column to mid-calf",
+    "pattern": "texture",
+    "sleeve": "long",
+    "hem": "midi",
+    "tags": {
+      "category": "dress",
+      "material": "merino",
+      "fit": "close",
+      "climates": [
+        "cold",
+        "cool",
+        "mild"
+      ],
+      "formality": [
+        2,
+        4
+      ]
+    }
+  },
+  {
+    "id": "belted-cotton-shirt-dress",
+    "type": "belted cotton shirt dress",
+    "silhouette": "belted with a full skirt",
+    "pattern": "solid",
+    "sleeve": "long",
+    "hem": "midi",
+    "tags": {
+      "category": "dress",
+      "material": "cotton poplin",
+      "fit": "belted",
+      "climates": [
+        "cool",
+        "mild",
+        "warm"
+      ],
+      "formality": [
+        2,
+        4
+      ]
+    }
+  },
+  {
+    "id": "wool-pinafore-dress",
+    "type": "wool pinafore dress",
+    "silhouette": "straight bib with an A-line skirt",
+    "pattern": "solid",
+    "sleeve": "none",
+    "hem": "midi",
+    "tags": {
+      "category": "dress",
+      "material": "wool",
+      "fit": "a-line",
+      "climates": [
+        "cold",
+        "cool",
+        "mild"
+      ],
+      "formality": [
+        2,
+        4
+      ]
+    }
+  },
+  {
+    "id": "jersey-wrap-dress",
+    "type": "jersey wrap dress",
+    "silhouette": "wrapped waist with a soft skirt",
+    "pattern": "print",
+    "sleeve": "long",
+    "hem": "midi",
+    "tags": {
+      "category": "dress",
+      "material": "viscose jersey",
+      "fit": "wrapped",
+      "climates": [
+        "cool",
+        "mild",
+        "warm"
+      ],
+      "formality": [
+        2,
+        4
+      ]
+    }
+  },
+  {
+    "id": "boxy-tweed-jacket",
+    "type": "boxy tweed jacket",
+    "silhouette": "short and square",
+    "pattern": "texture",
+    "sleeve": "long",
+    "tags": {
+      "category": "outerwear",
+      "material": "wool tweed",
+      "fit": "boxy",
+      "layer": "mid",
+      "climates": [
+        "cold",
+        "cool",
+        "mild"
+      ],
+      "formality": [
+        2,
+        4
+      ]
+    }
+  },
+  {
+    "id": "double-breasted-wool-blazer",
+    "type": "double-breasted wool blazer",
+    "silhouette": "strong shoulder and closed front",
+    "pattern": "solid",
+    "sleeve": "long",
+    "tags": {
+      "category": "outerwear",
+      "material": "wool",
+      "fit": "tailored",
+      "layer": "mid",
+      "climates": [
+        "cold",
+        "cool",
+        "mild"
+      ],
+      "formality": [
+        3,
+        4
+      ]
+    }
+  },
+  {
+    "id": "knitted-wool-blazer",
+    "type": "knitted wool blazer",
+    "silhouette": "soft shoulder and straight body",
+    "pattern": "solid",
+    "sleeve": "long",
+    "tags": {
+      "category": "outerwear",
+      "material": "wool knit",
+      "fit": "relaxed",
+      "layer": "mid",
+      "climates": [
+        "cold",
+        "cool",
+        "mild"
+      ],
+      "formality": [
+        2,
+        4
+      ]
+    }
+  },
+  {
+    "id": "quilted-liner-jacket",
+    "type": "quilted liner jacket",
+    "silhouette": "collarless and straight",
+    "pattern": "texture",
+    "sleeve": "long",
+    "tags": {
+      "category": "outerwear",
+      "material": "quilted nylon",
+      "fit": "relaxed",
+      "layer": "mid",
+      "climates": [
+        "cold",
+        "cool",
+        "mild"
+      ],
+      "formality": [
+        1,
+        3
+      ],
+      "protects": [
+        "cold"
+      ]
+    }
+  },
+  {
+    "id": "cotton-chore-jacket",
+    "type": "cotton chore jacket",
+    "silhouette": "square to the hip",
+    "pattern": "solid",
+    "sleeve": "long",
+    "tags": {
+      "category": "outerwear",
+      "material": "cotton drill",
+      "fit": "boxy",
+      "layer": "outer",
+      "climates": [
+        "cool",
+        "mild"
+      ],
+      "formality": [
+        2,
+        3
+      ]
+    }
+  },
+  {
+    "id": "denim-trucker-jacket",
+    "type": "denim trucker jacket",
+    "silhouette": "short with a fixed waistband",
+    "pattern": "solid",
+    "sleeve": "long",
+    "tags": {
+      "category": "outerwear",
+      "material": "denim",
+      "fit": "regular",
+      "layer": "outer",
+      "climates": [
+        "cool",
+        "mild"
+      ],
+      "formality": [
+        2,
+        3
+      ]
+    }
+  },
+  {
+    "id": "leather-moto-jacket",
+    "type": "leather moto jacket",
+    "silhouette": "short with an angled zip",
+    "pattern": "solid",
+    "sleeve": "long",
+    "tags": {
+      "category": "outerwear",
+      "material": "leather",
+      "fit": "fitted",
+      "layer": "outer",
+      "climates": [
+        "cool",
+        "mild"
+      ],
+      "formality": [
+        2,
+        4
+      ],
+      "protects": [
+        "wind"
+      ]
+    }
+  },
+  {
+    "id": "wool-peacoat",
+    "type": "wool peacoat",
+    "silhouette": "double-breasted to the hip",
+    "pattern": "solid",
+    "sleeve": "long",
+    "tags": {
+      "category": "outerwear",
+      "material": "wool",
+      "fit": "tailored",
+      "layer": "outer",
+      "climates": [
+        "cold",
+        "cool"
+      ],
+      "formality": [
+        2,
+        4
+      ],
+      "protects": [
+        "cold",
+        "wind"
+      ]
+    }
+  },
+  {
+    "id": "raglan-wool-balmacaan-coat",
+    "type": "raglan wool balmacaan coat",
+    "silhouette": "soft shoulder and long A-line",
+    "pattern": "texture",
+    "sleeve": "long",
+    "tags": {
+      "category": "outerwear",
+      "material": "wool tweed",
+      "fit": "relaxed",
+      "layer": "outer",
+      "climates": [
+        "cold",
+        "cool"
+      ],
+      "formality": [
+        2,
+        4
+      ],
+      "protects": [
+        "cold",
+        "wind"
+      ]
+    }
+  },
+  {
+    "id": "suede-trucker-jacket",
+    "type": "suede trucker jacket",
+    "silhouette": "straight to the waist",
+    "pattern": "solid",
+    "sleeve": "long",
+    "tags": {
+      "category": "outerwear",
+      "material": "suede",
+      "fit": "regular",
+      "layer": "outer",
+      "climates": [
+        "cool",
+        "mild"
+      ],
+      "formality": [
+        2,
+        4
+      ],
+      "protects": [
+        "wind"
+      ]
+    }
+  },
+  {
+    "id": "cotton-harrington-jacket",
+    "type": "cotton harrington jacket",
+    "silhouette": "short with a gathered hem",
+    "pattern": "solid",
+    "sleeve": "long",
+    "tags": {
+      "category": "outerwear",
+      "material": "cotton twill",
+      "fit": "regular",
+      "layer": "outer",
+      "climates": [
+        "cool",
+        "mild"
+      ],
+      "formality": [
+        2,
+        3
+      ],
+      "protects": [
+        "wind"
+      ]
+    }
+  },
+  {
+    "id": "cropped-cotton-trench-jacket",
+    "type": "cropped cotton trench jacket",
+    "silhouette": "ends just below the waist",
+    "pattern": "solid",
+    "sleeve": "long",
+    "tags": {
+      "category": "outerwear",
+      "material": "water-repellent cotton",
+      "fit": "cropped",
+      "layer": "outer",
+      "climates": [
+        "cool",
+        "mild"
+      ],
+      "formality": [
+        2,
+        4
+      ],
+      "protects": [
+        "rain",
+        "wind"
+      ]
+    }
+  },
+  {
+    "id": "leather-ballet-flats",
+    "type": "leather ballet flats",
+    "silhouette": "low and rounded",
+    "pattern": "solid",
+    "tags": {
+      "category": "footwear",
+      "material": "leather",
+      "fit": "regular",
+      "climates": [
+        "mild",
+        "warm"
+      ],
+      "formality": [
+        2,
+        4
+      ]
+    }
+  },
+  {
+    "id": "block-heel-leather-pumps",
+    "type": "block-heel leather pumps",
+    "silhouette": "low solid heel",
+    "pattern": "solid",
+    "tags": {
+      "category": "footwear",
+      "material": "leather",
+      "fit": "regular",
+      "climates": [
+        "cool",
+        "mild",
+        "warm"
+      ],
+      "formality": [
+        2,
+        5
+      ]
+    }
+  },
+  {
+    "id": "low-slingback-heels",
+    "type": "low slingback heels",
+    "silhouette": "pointed toe and low heel",
+    "pattern": "solid",
+    "tags": {
+      "category": "footwear",
+      "material": "leather",
+      "fit": "regular",
+      "climates": [
+        "cool",
+        "mild",
+        "warm"
+      ],
+      "formality": [
+        2,
+        5
+      ]
+    }
+  },
+  {
+    "id": "treated-knee-high-leather-boots",
+    "type": "treated knee-high leather boots",
+    "silhouette": "straight shaft to the knee",
+    "pattern": "solid",
+    "tags": {
+      "category": "footwear",
+      "material": "leather",
+      "fit": "regular",
+      "climates": [
+        "cold",
+        "cool",
+        "mild"
+      ],
+      "formality": [
+        2,
+        4
+      ],
+      "protects": [
+        "rain",
+        "cold"
+      ]
+    }
+  },
+  {
+    "id": "treated-heeled-ankle-boots",
+    "type": "treated heeled ankle boots",
+    "silhouette": "slim ankle with a block heel",
+    "pattern": "solid",
+    "tags": {
+      "category": "footwear",
+      "material": "leather",
+      "fit": "regular",
+      "climates": [
+        "cold",
+        "cool",
+        "mild"
+      ],
+      "formality": [
+        2,
+        4
+      ],
+      "protects": [
+        "rain",
+        "cold"
+      ]
+    }
+  },
+  {
+    "id": "leather-mary-janes",
+    "type": "leather mary janes",
+    "silhouette": "rounded toe with a strap",
+    "pattern": "solid",
+    "tags": {
+      "category": "footwear",
+      "material": "leather",
+      "fit": "regular",
+      "climates": [
+        "cool",
+        "mild"
+      ],
+      "formality": [
+        2,
+        4
+      ]
+    }
+  },
+  {
+    "id": "suede-low-profile-sneakers",
+    "type": "suede low-profile sneakers",
+    "silhouette": "very flat and slim",
+    "pattern": "solid",
+    "tags": {
+      "category": "footwear",
+      "material": "suede",
+      "fit": "regular",
+      "climates": [
+        "cool",
+        "mild",
+        "warm"
+      ],
+      "formality": [
+        2,
+        3
+      ]
+    }
+  },
+  {
+    "id": "leather-clogs",
+    "type": "leather clogs",
+    "silhouette": "rounded toe on a solid sole",
+    "pattern": "solid",
+    "tags": {
+      "category": "footwear",
+      "material": "leather",
+      "fit": "regular",
+      "climates": [
+        "cool",
+        "mild",
+        "warm"
+      ],
+      "formality": [
+        2,
+        3
+      ]
+    }
+  },
+  {
+    "id": "leather-monk-strap-shoes",
+    "type": "leather monk-strap shoes",
+    "silhouette": "slim rounded toe with a buckle",
+    "pattern": "solid",
+    "tags": {
+      "category": "footwear",
+      "material": "leather",
+      "fit": "regular",
+      "climates": [
+        "cool",
+        "mild"
+      ],
+      "formality": [
+        2,
+        5
+      ]
+    }
+  },
+  {
+    "id": "rubber-chelsea-rain-boots",
+    "type": "rubber chelsea rain boots",
+    "silhouette": "plain ankle boot with elastic sides",
+    "pattern": "solid",
+    "tags": {
+      "category": "footwear",
+      "material": "natural rubber",
+      "fit": "regular",
+      "climates": [
+        "cold",
+        "cool",
+        "mild"
+      ],
+      "formality": [
+        2,
+        4
+      ],
+      "protects": [
+        "rain"
+      ]
+    }
+  },
+  {
+    "id": "suede-chukka-boots",
+    "type": "suede chukka boots",
+    "silhouette": "soft ankle height",
+    "pattern": "solid",
+    "tags": {
+      "category": "footwear",
+      "material": "suede",
+      "fit": "regular",
+      "climates": [
+        "cool",
+        "mild"
+      ],
+      "formality": [
+        2,
+        4
+      ]
+    }
+  },
+  {
+    "id": "slim-leather-belt",
+    "type": "slim leather belt",
+    "silhouette": "narrow line at the waist",
+    "pattern": "solid",
+    "tags": {
+      "category": "accessory",
+      "material": "leather",
+      "fit": "regular",
+      "climates": [
+        "cold",
+        "cool",
+        "mild",
+        "warm",
+        "hot"
+      ],
+      "formality": [
+        2,
+        5
+      ]
+    }
+  },
+  {
+    "id": "wide-leather-belt",
+    "type": "wide leather belt",
+    "silhouette": "broad band at the waist",
+    "pattern": "solid",
+    "tags": {
+      "category": "accessory",
+      "material": "leather",
+      "fit": "regular",
+      "climates": [
+        "cold",
+        "cool",
+        "mild",
+        "warm",
+        "hot"
+      ],
+      "formality": [
+        2,
+        4
+      ]
+    }
+  },
+  {
+    "id": "structured-leather-tote",
+    "type": "structured leather tote",
+    "silhouette": "upright rectangle",
+    "pattern": "solid",
+    "tags": {
+      "category": "accessory",
+      "material": "leather",
+      "fit": "regular",
+      "climates": [
+        "cold",
+        "cool",
+        "mild",
+        "warm",
+        "hot"
+      ],
+      "formality": [
+        2,
+        5
+      ]
+    }
+  },
+  {
+    "id": "small-leather-crossbody-bag",
+    "type": "small leather crossbody bag",
+    "silhouette": "small and flat",
+    "pattern": "solid",
+    "tags": {
+      "category": "accessory",
+      "material": "leather",
+      "fit": "regular",
+      "climates": [
+        "cold",
+        "cool",
+        "mild",
+        "warm",
+        "hot"
+      ],
+      "formality": [
+        2,
+        4
+      ]
+    }
+  },
+  {
+    "id": "opaque-knit-tights",
+    "type": "opaque knit tights",
+    "silhouette": "unbroken leg line",
+    "pattern": "solid",
+    "tags": {
+      "category": "accessory",
+      "material": "nylon knit",
+      "fit": "close",
+      "climates": [
+        "cold",
+        "cool"
+      ],
+      "formality": [
+        2,
+        5
+      ],
+      "protects": [
+        "cold"
+      ]
+    }
+  },
+  {
+    "id": "ribbed-wool-socks",
+    "type": "ribbed wool socks",
+    "silhouette": "visible band at the ankle",
+    "pattern": "texture",
+    "tags": {
+      "category": "accessory",
+      "material": "wool",
+      "fit": "regular",
+      "climates": [
+        "cold",
+        "cool",
+        "mild"
+      ],
+      "formality": [
+        1,
+        4
+      ],
+      "protects": [
+        "cold"
+      ]
+    }
+  },
+  {
+    "id": "silk-knit-tie",
+    "type": "silk knit tie",
+    "silhouette": "slim with a square end",
+    "pattern": "texture",
+    "tags": {
+      "category": "accessory",
+      "material": "silk knit",
+      "fit": "slim",
+      "climates": [
+        "cold",
+        "cool",
+        "mild"
+      ],
+      "formality": [
+        3,
+        5
+      ]
+    }
+  },
+  {
+    "id": "enamel-brooch",
+    "type": "enamel brooch",
+    "silhouette": "small and round",
+    "pattern": "solid",
+    "tags": {
+      "category": "accessory",
+      "material": "enamel and brass",
+      "fit": "regular",
+      "climates": [
+        "cold",
+        "cool",
+        "mild",
+        "warm",
+        "hot"
+      ],
+      "formality": [
+        2,
+        5
+      ]
+    }
+  },
+  {
+    "id": "sculptural-metal-earrings",
+    "type": "sculptural metal earrings",
+    "silhouette": "bold curved shape",
+    "pattern": "solid",
+    "tags": {
+      "category": "accessory",
+      "material": "brass",
+      "fit": "regular",
+      "climates": [
+        "cold",
+        "cool",
+        "mild",
+        "warm",
+        "hot"
+      ],
+      "formality": [
+        2,
+        5
+      ]
+    }
+  }
+]

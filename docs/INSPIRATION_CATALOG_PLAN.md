@@ -1,6 +1,8 @@
 # Inspiration catalog: revised plan
 
-- **Status:** Proposal, December 24, 2026, second revision. Nothing here is built.
+- **Status:** Phase 1 approved and built as drafts, December 25, 2026; its gate waits for
+  the stylist. See [`INSPIRATION_CATALOG.md`](INSPIRATION_CATALOG.md). Phases 2–5 are
+  not built.
   The owner has decided the five points under
   [Decided by the owner](#decided-by-the-owner).
 - **Source:** the owner's brief of the same day. This revises its order, gates and
@@ -84,8 +86,8 @@ flowchart LR
 
 | Component | Owns | Does not own |
 |---|---|---|
-| Catalog (`knowledge/catalog/`, Planned) | Looks, garments, reasons, rights, approval, versions | Photos, trends, people |
-| Retrieval (`src/catalog/`, Planned) | Hard filters, ranking, variety, the reference ids | Prompt wording, taste rules |
+| Catalog (`knowledge/catalog/`) | Looks, garments, reasons, rights, approval, versions | Photos, trends, people |
+| Retrieval (`src/catalog/`) | Hard filters, ranking, variety, the reference ids | Prompt wording, taste rules |
 | App | The page, photos, the Gemini request, the finished-outfit check, analytics, on-device taste | The looks, or a second copy of the filter rules |
 
 **How the app gets it.** Each release is one bundle: the data, a self-contained
@@ -164,6 +166,13 @@ own rules.
 - **Gate:** 60–80 looks from at least 24 ideas approved by the stylist; every pilot request
   returns references from at least three ideas; no filter broken in the full test matrix.
 - **Cost:** no AI cost. The stylist's fee needs a quote and the owner's approval.
+
+**Built December 25, 2026:** 102 draft looks from 34 ideas, the checks, retrieval, the
+review sheet and the preview page. Three changes from the design above:
+
+- Climates and formality are worked out from the garments, not written on each look.
+- Rights and author are recorded once for the whole catalog, because every look is original.
+- The release bundle moves to Phase 2, when there is something approved to release.
 
 ### Phase 2: photos and the Inspiration page
 

@@ -36,9 +36,9 @@ const today = () => new Date().toISOString().slice(0, 10);
 // =============================================================================
 
 /** Code-unit string order: deterministic across locales and ICU versions. */
-const byCodeUnit = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+export const byCodeUnit = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 
-function canonical(value: unknown): unknown {
+export function canonical(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(canonical);
   if (value && typeof value === "object") {
     const obj = value as Record<string, unknown>;

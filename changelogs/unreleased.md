@@ -5,6 +5,17 @@ dev deployment of the legacy API ran until 2026-12-12; see
 `DEPLOYMENT_GUIDE.md` § Deployment record. Each entry names the guard that
 protects it. Newest first.
 
+### Added: inspiration catalog, drafts only (Phase 1)
+
+102 original draft looks from 34 styling ideas, with a review sheet for a stylist and
+retrieval that picks references for a request. **No look is approved, and nothing in the
+engine, API or app reads the catalog,** so no recommendation changes.
+
+- **Commands:** `catalog:status`, `catalog:review`, `catalog:import`. No keys needed.
+- **Shared code:** `src/knowledge/schema.ts` and `store.ts` now export a few helpers the
+  catalog reuses. Their behavior is unchanged.
+- **Doc:** `docs/INSPIRATION_CATALOG.md`. **Guard:** `tests/unit/catalog.test.ts`.
+
 ### Fixed: dislikes that slipped through, and brunch called dinner
 
 Found by reading PR #14's results as the people who would get them, then by an

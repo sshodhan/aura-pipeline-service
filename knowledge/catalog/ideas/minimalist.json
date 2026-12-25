@@ -1,0 +1,1898 @@
+[
+  {
+    "id": "black-by-surface",
+    "title": "All black, three surfaces",
+    "theme": "minimalist",
+    "aesthetic": "artistic-minimal",
+    "colorKind": "tonal",
+    "colorIdea": "Only black, told apart by how each cloth takes the light.",
+    "proportionIdea": "One narrow piece, one wide piece, and nothing in between.",
+    "detail": "Matte wool next to smooth leather next to crepe.",
+    "why": "With color removed, surface is what stops black from looking like an absence.",
+    "principles": [
+      "tp-texture-contrast",
+      "tp-vertical-line",
+      "tp-volume-balance"
+    ],
+    "looks": [
+      {
+        "id": "black-merino-crepe-leather",
+        "title": "Black knit, wide wool and smooth loafers",
+        "presentation": "either",
+        "settings": [
+          "work",
+          "social"
+        ],
+        "note": "Close on top and wide below.",
+        "pieces": [
+          {
+            "garment": "fine-merino-turtleneck",
+            "color": "black",
+            "why": "The softest black, close to the body."
+          },
+          {
+            "garment": "collarless-crepe-jacket",
+            "color": "black",
+            "why": "A dry surface with no collar or lapel."
+          },
+          {
+            "garment": "wide-leg-wool-trousers",
+            "color": "black",
+            "why": "Matte wool in a wide leg absorbs the light."
+          },
+          {
+            "garment": "polished-leather-loafers",
+            "color": "black",
+            "why": "The shiniest point, small and at the floor."
+          }
+        ],
+        "alternatives": [
+          {
+            "weather": "rain",
+            "reason": "A bonded trench adds a fourth black surface.",
+            "changes": [
+              {
+                "with": {
+                  "garment": "bonded-technical-trench",
+                  "color": "black",
+                  "why": "Its flat technical face sits apart from the wool."
+                }
+              },
+              {
+                "replace": "polished-leather-loafers",
+                "with": {
+                  "garment": "rubber-chelsea-rain-boots",
+                  "color": "black",
+                  "why": "Matte rubber is one more black surface."
+                }
+              }
+            ]
+          },
+          {
+            "weather": "cold",
+            "reason": "A longline wool coat takes the jacket's place.",
+            "changes": [
+              {
+                "replace": "collarless-crepe-jacket",
+                "with": {
+                  "garment": "longline-wool-coat",
+                  "color": "black",
+                  "why": "Dense wool gives the third surface, in one long line."
+                }
+              },
+              {
+                "replace": "polished-leather-loafers",
+                "with": {
+                  "garment": "lug-sole-leather-boots",
+                  "color": "black",
+                  "why": "A solid boot for cold ground."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "black-leather-trouser-knit",
+        "title": "Black leather trousers and a soft knit",
+        "presentation": "either",
+        "settings": [
+          "social"
+        ],
+        "note": "The shine moves to the leg.",
+        "pieces": [
+          {
+            "garment": "ribbed-merino-mock-neck-top",
+            "color": "black",
+            "why": "Ribs give the plain knit a fine line."
+          },
+          {
+            "garment": "single-breasted-wool-overcoat",
+            "color": "black",
+            "why": "Dense matte wool frames the leather."
+          },
+          {
+            "garment": "straight-leather-trousers",
+            "color": "black",
+            "why": "A straight leg keeps the leather calm."
+          },
+          {
+            "garment": "treated-leather-chelsea-boots",
+            "color": "black",
+            "why": "The boot disappears into the trouser."
+          }
+        ],
+        "alternatives": [
+          {
+            "weather": "rain",
+            "reason": "A long mac over the leather.",
+            "changes": [
+              {
+                "replace": "single-breasted-wool-overcoat",
+                "with": {
+                  "garment": "water-repellent-cotton-mac",
+                  "color": "black",
+                  "why": "Dry cotton against smooth leather."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "black-column-slip",
+        "title": "Black slip skirt under a square jacket",
+        "presentation": "womens",
+        "settings": [
+          "work",
+          "social"
+        ],
+        "note": "Satin takes the place of leather.",
+        "pieces": [
+          {
+            "garment": "draped-jersey-top",
+            "color": "black",
+            "why": "Soft folds catch light at the chest only."
+          },
+          {
+            "garment": "collarless-crepe-jacket",
+            "color": "black",
+            "why": "Its square edge ends exactly at the waist."
+          },
+          {
+            "garment": "satin-slip-skirt",
+            "color": "black",
+            "why": "Satin moves and reflects as the wearer walks."
+          },
+          {
+            "garment": "block-heel-leather-pumps",
+            "color": "black",
+            "why": "A plain low heel lets the skirt finish."
+          }
+        ],
+        "alternatives": [
+          {
+            "weather": "rain",
+            "reason": "A long trench and tall boots.",
+            "changes": [
+              {
+                "with": {
+                  "garment": "bonded-technical-trench",
+                  "color": "black",
+                  "why": "Covers the satin to the hem."
+                }
+              },
+              {
+                "replace": "block-heel-leather-pumps",
+                "with": {
+                  "garment": "treated-knee-high-leather-boots",
+                  "color": "black",
+                  "why": "Boots meet the skirt and hide the leg."
+                }
+              }
+            ]
+          },
+          {
+            "weather": "cold",
+            "reason": "A long coat, knee boots and a warmer knit.",
+            "changes": [
+              {
+                "replace": "draped-jersey-top",
+                "with": {
+                  "garment": "fine-merino-turtleneck",
+                  "color": "black",
+                  "why": "A wool layer replaces the thin jersey."
+                }
+              },
+              {
+                "replace": "collarless-crepe-jacket",
+                "with": {
+                  "garment": "longline-wool-coat",
+                  "color": "black",
+                  "why": "The only thing visible outdoors is one black line."
+                }
+              },
+              {
+                "replace": "block-heel-leather-pumps",
+                "with": {
+                  "garment": "treated-knee-high-leather-boots",
+                  "color": "black",
+                  "why": "Warmth to the knee under satin."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "stone-to-ecru",
+    "title": "Pale and dry",
+    "theme": "minimalist",
+    "aesthetic": "artistic-minimal",
+    "colorKind": "tonal",
+    "colorIdea": "Stone, ecru and white, with black only on the sole or bag.",
+    "proportionIdea": "Long shirt, straight leg, open front.",
+    "detail": "The shirt hem shows a hand's width below the layer above it.",
+    "why": "Two hems at different heights make a plain pale outfit look measured.",
+    "principles": [
+      "tp-color-temperature",
+      "tp-texture-contrast",
+      "tp-vertical-line"
+    ],
+    "looks": [
+      {
+        "id": "ecru-shirt-stone-jacket",
+        "title": "Long white shirt and a stone jacket",
+        "presentation": "either",
+        "settings": [
+          "work",
+          "everyday"
+        ],
+        "note": "The hem difference, in cotton.",
+        "pieces": [
+          {
+            "garment": "oversized-cotton-poplin-shirt",
+            "color": "white",
+            "why": "Long enough to show under the jacket."
+          },
+          {
+            "garment": "unstructured-cotton-twill-jacket",
+            "color": "stone",
+            "why": "Ends higher than the shirt, which makes the step."
+          },
+          {
+            "garment": "pleated-cotton-twill-trousers",
+            "color": "ecru",
+            "why": "Relaxed pleats sit well under a long shirt."
+          },
+          {
+            "garment": "minimal-leather-sneakers",
+            "color": "white",
+            "why": "A flat pale shoe keeps the ground light."
+          }
+        ],
+        "alternatives": [
+          {
+            "weather": "rain",
+            "reason": "A mac hides the step and keeps the colors.",
+            "changes": [
+              {
+                "replace": "unstructured-cotton-twill-jacket",
+                "with": {
+                  "garment": "water-repellent-cotton-mac",
+                  "color": "stone",
+                  "why": "Longer than the shirt, in the same stone."
+                }
+              },
+              {
+                "replace": "minimal-leather-sneakers",
+                "with": {
+                  "garment": "rubber-chelsea-rain-boots",
+                  "color": "black",
+                  "why": "One dark point that water can't get into."
+                }
+              }
+            ]
+          },
+          {
+            "weather": "cold",
+            "reason": "A pale coat with a fine knit inside.",
+            "changes": [
+              {
+                "replace": "unstructured-cotton-twill-jacket",
+                "with": {
+                  "garment": "double-faced-wool-coat",
+                  "color": "stone",
+                  "why": "Its clean front leaves the collar visible."
+                }
+              },
+              {
+                "with": {
+                  "garment": "merino-v-neck-sweater",
+                  "color": "ecru",
+                  "why": "A warm layer between shirt and coat."
+                }
+              },
+              {
+                "replace": "pleated-cotton-twill-trousers",
+                "with": {
+                  "garment": "drawstring-wool-trousers",
+                  "color": "ecru",
+                  "why": "Wool in the same relaxed shape and color."
+                }
+              },
+              {
+                "replace": "minimal-leather-sneakers",
+                "with": {
+                  "garment": "lug-sole-leather-boots",
+                  "color": "black",
+                  "why": "A dark boot becomes the single anchor."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ecru-knit-stone-skirt",
+        "title": "Ecru knit and a stone column skirt",
+        "presentation": "womens",
+        "settings": [
+          "work",
+          "social"
+        ],
+        "note": "The hems are now knit and skirt.",
+        "pieces": [
+          {
+            "garment": "fine-gauge-knit-top",
+            "color": "ecru",
+            "why": "Worn untucked, it ends just below the waist."
+          },
+          {
+            "garment": "fine-knit-cardigan",
+            "color": "white",
+            "why": "Its longer hem makes the second step."
+          },
+          {
+            "garment": "column-wool-midi-skirt",
+            "color": "stone",
+            "why": "A narrow skirt keeps two hems tidy."
+          },
+          {
+            "garment": "leather-ballet-flats",
+            "color": "black",
+            "why": "One small dark point at the floor."
+          }
+        ],
+        "alternatives": [
+          {
+            "weather": "rain",
+            "reason": "A long technical trench and tall boots.",
+            "changes": [
+              {
+                "with": {
+                  "garment": "bonded-technical-trench",
+                  "color": "stone",
+                  "why": "Covers both hems in one line."
+                }
+              },
+              {
+                "replace": "leather-ballet-flats",
+                "with": {
+                  "garment": "treated-knee-high-leather-boots",
+                  "color": "black",
+                  "why": "The dark point grows into a tall boot."
+                }
+              }
+            ]
+          },
+          {
+            "weather": "cold",
+            "reason": "A stone coat with dark tights and boots.",
+            "changes": [
+              {
+                "with": {
+                  "garment": "longline-wool-coat",
+                  "color": "stone",
+                  "why": "Pale on the outside, like the skirt."
+                }
+              },
+              {
+                "replace": "leather-ballet-flats",
+                "with": {
+                  "garment": "treated-knee-high-leather-boots",
+                  "color": "black",
+                  "why": "Closes the space under the hem."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "white-tee-stone-overshirt",
+        "title": "White tee, stone chore jacket, ecru jeans",
+        "presentation": "menswear",
+        "settings": [
+          "everyday"
+        ],
+        "note": "The easiest version, with denim.",
+        "pieces": [
+          {
+            "garment": "long-sleeve-cotton-tee",
+            "color": "white",
+            "why": "Plain cotton is the lightest layer."
+          },
+          {
+            "garment": "cotton-chore-jacket",
+            "color": "stone",
+            "why": "A square jacket with flat pockets as its only detail."
+          },
+          {
+            "garment": "high-rise-straight-jeans",
+            "color": "ecru",
+            "why": "Undyed denim keeps the leg in the pale range."
+          },
+          {
+            "garment": "suede-low-profile-sneakers",
+            "color": "stone",
+            "why": "Low and soft, it almost disappears."
+          }
+        ],
+        "alternatives": [
+          {
+            "weather": "rain",
+            "reason": "A pale anorak and sealed sneakers.",
+            "changes": [
+              {
+                "replace": "cotton-chore-jacket",
+                "with": {
+                  "garment": "packable-nylon-anorak",
+                  "color": "stone",
+                  "why": "Loose enough to keep the easy shape."
+                }
+              },
+              {
+                "replace": "suede-low-profile-sneakers",
+                "with": {
+                  "garment": "water-resistant-trail-sneakers",
+                  "color": "white",
+                  "why": "A grip sole in the palest color."
+                }
+              }
+            ]
+          },
+          {
+            "weather": "cold",
+            "reason": "A padded car coat with a knit inside.",
+            "changes": [
+              {
+                "replace": "cotton-chore-jacket",
+                "with": {
+                  "garment": "water-resistant-quilted-car-coat",
+                  "color": "stone",
+                  "why": "Straight and pale, with no visible hardware."
+                }
+              },
+              {
+                "replace": "suede-low-profile-sneakers",
+                "with": {
+                  "garment": "treated-leather-chelsea-boots",
+                  "color": "black",
+                  "why": "One dark anchor for cold ground."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "navy-black-together",
+    "title": "Navy and black on purpose",
+    "theme": "minimalist",
+    "aesthetic": "artistic-minimal",
+    "colorKind": "neutral-mix",
+    "colorIdea": "Navy and black in large equal areas, with nothing pale to explain them.",
+    "proportionIdea": "A clean column with one break at the waist.",
+    "detail": "The navy is clearly blue in daylight, so the pairing can't be a mistake.",
+    "why": "Two near-darks side by side look considered when both areas are large and clean.",
+    "principles": [
+      "tp-color-temperature",
+      "tp-texture-contrast",
+      "tp-vertical-line"
+    ],
+    "looks": [
+      {
+        "id": "navy-coat-black-column",
+        "title": "Navy coat over black",
+        "presentation": "either",
+        "settings": [
+          "work",
+          "everyday",
+          "social"
+        ],
+        "note": "The coat is the navy, and all else is black.",
+        "pieces": [
+          {
+            "garment": "fine-gauge-merino-crewneck",
+            "color": "black",
+            "why": "A plain base that hides under the coat."
+          },
+          {
+            "garment": "double-faced-wool-coat",
+            "color": "navy",
+            "why": "A big clean area of blue makes the pairing clear."
+          },
+          {
+            "garment": "slim-wool-cigarette-trousers",
+            "color": "black",
+            "why": "A slim dark leg below a wide block of navy."
+          },
+          {
+            "garment": "treated-leather-chelsea-boots",
+            "color": "black",
+            "why": "Joins the trouser with no gap."
+          }
+        ],
+        "alternatives": [
+          {
+            "weather": "rain",
+            "reason": "A navy car coat holds the same block of color.",
+            "changes": [
+              {
+                "replace": "double-faced-wool-coat",
+                "with": {
+                  "garment": "water-resistant-quilted-car-coat",
+                  "color": "navy",
+                  "why": "Quilted against cold rain, and just as plain."
+                }
+              }
+            ]
+          },
+          {
+            "weather": "mild",
+            "reason": "A navy blazer takes the place of the coat.",
+            "changes": [
+              {
+                "replace": "double-faced-wool-coat",
+                "with": {
+                  "garment": "soft-shouldered-wool-blazer",
+                  "color": "navy",
+                  "why": "Less navy than the coat, but still one clear block."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "navy-trouser-black-knit",
+        "title": "Black knit and navy pleats",
+        "presentation": "menswear",
+        "settings": [
+          "work",
+          "social"
+        ],
+        "note": "The colors swap halves.",
+        "pieces": [
+          {
+            "garment": "merino-roll-neck",
+            "color": "black",
+            "why": "A dense black top edge under the jaw."
+          },
+          {
+            "garment": "knitted-wool-blazer",
+            "color": "black",
+            "why": "Soft and unlined, so it hangs like a knit."
+          },
+          {
+            "garment": "pleated-wool-trousers",
+            "color": "navy",
+            "why": "Pleats give the blue enough area to read."
+          },
+          {
+            "garment": "leather-derby-shoes",
+            "color": "black",
+            "why": "Black returns at the floor and closes the loop."
+          }
+        ],
+        "alternatives": [
+          {
+            "weather": "rain",
+            "reason": "A black car coat and sealed derbies.",
+            "changes": [
+              {
+                "with": {
+                  "garment": "water-resistant-quilted-car-coat",
+                  "color": "black",
+                  "why": "Keeps navy to one place, the trouser."
+                }
+              },
+              {
+                "replace": "leather-derby-shoes",
+                "with": {
+                  "garment": "treated-leather-chelsea-boots",
+                  "color": "black",
+                  "why": "Treated leather in the same shape."
+                }
+              }
+            ]
+          },
+          {
+            "weather": "cold",
+            "reason": "A black overcoat above the navy trouser.",
+            "changes": [
+              {
+                "with": {
+                  "garment": "single-breasted-wool-overcoat",
+                  "color": "black",
+                  "why": "Its hem stops at the knee, so navy still shows."
+                }
+              },
+              {
+                "replace": "leather-derby-shoes",
+                "with": {
+                  "garment": "treated-leather-chelsea-boots",
+                  "color": "black",
+                  "why": "A closed ankle for cold air."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "navy-slip-black-knit",
+        "title": "Navy satin skirt and a black knit",
+        "presentation": "womens",
+        "settings": [
+          "social"
+        ],
+        "note": "The blue gets shine, and the black stays matte.",
+        "pieces": [
+          {
+            "garment": "cropped-buttoned-cardigan",
+            "color": "black",
+            "why": "Short and close, it ends where the satin starts."
+          },
+          {
+            "garment": "satin-slip-skirt",
+            "color": "navy",
+            "why": "Satin makes the navy read as blue at night."
+          },
+          {
+            "garment": "leather-moto-jacket",
+            "color": "black",
+            "why": "A hard short jacket against a soft skirt."
+          },
+          {
+            "garment": "treated-heeled-ankle-boots",
+            "color": "black",
+            "why": "A slim boot keeps the ankle dark."
+          }
+        ],
+        "alternatives": [
+          {
+            "weather": "rain",
+            "reason": "A short trench replaces the leather.",
+            "changes": [
+              {
+                "replace": "leather-moto-jacket",
+                "with": {
+                  "garment": "cropped-cotton-trench-jacket",
+                  "color": "black",
+                  "why": "Same length, in cloth that handles rain."
+                }
+              }
+            ]
+          },
+          {
+            "weather": "cold",
+            "reason": "A long black coat with tights.",
+            "changes": [
+              {
+                "replace": "leather-moto-jacket",
+                "with": {
+                  "garment": "longline-wool-coat",
+                  "color": "black",
+                  "why": "Leaves a narrow strip of navy at the hem."
+                }
+              },
+              {
+                "with": {
+                  "garment": "opaque-knit-tights",
+                  "color": "black",
+                  "why": "Warmth under satin, in the boot color."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "grey-marl-sharp",
+    "title": "Soft grey, sharp shoe",
+    "theme": "minimalist",
+    "aesthetic": "sport-luxe",
+    "colorKind": "contrast",
+    "colorIdea": "Pale grey jersey and knit against one hard black shoe.",
+    "proportionIdea": "Relaxed on top, tapered or straight below, neat at the ankle.",
+    "detail": "A dress shoe where a sneaker is expected.",
+    "why": "The shoe is the only formal piece, so it changes the meaning of everything soft above it.",
+    "principles": [
+      "tp-formality-one-notch",
+      "tp-footwear-register",
+      "tp-volume-balance"
+    ],
+    "looks": [
+      {
+        "id": "grey-sweatshirt-loafer",
+        "title": "Grey sweatshirt, black trousers, loafers",
+        "presentation": "either",
+        "settings": [
+          "everyday"
+        ],
+        "note": "Sweatshirt first, sharpened from below.",
+        "pieces": [
+          {
+            "garment": "boxy-cotton-tee",
+            "color": "white",
+            "why": "A thin white line at the neck."
+          },
+          {
+            "garment": "loopback-crewneck-sweatshirt",
+            "color": "pale grey",
+            "why": "Soft and square, the most casual piece here."
+          },
+          {
+            "garment": "slim-wool-cigarette-trousers",
+            "color": "black",
+            "why": "A narrow wool leg takes the sweatshirt out of the gym."
+          },
+          {
+            "garment": "polished-leather-loafers",
+            "color": "black",
+            "why": "The hard shine the rest of the look lacks."
+          }
+        ],
+        "alternatives": [
+          {
+            "weather": "rain",
+            "reason": "A black shell and a sealed boot.",
+            "changes": [
+              {
+                "with": {
+                  "garment": "technical-shell-jacket",
+                  "color": "black",
+                  "why": "A clean front over a soft sweatshirt."
+                }
+              },
+              {
+                "replace": "polished-leather-loafers",
+                "with": {
+                  "garment": "treated-leather-chelsea-boots",
+                  "color": "black",
+                  "why": "Keeps a hard black shape at the foot."
+                }
+              }
+            ]
+          },
+          {
+            "weather": "cold",
+            "reason": "A long coat over the sweatshirt.",
+            "changes": [
+              {
+                "replace": "boxy-cotton-tee",
+                "with": {
+                  "garment": "long-sleeve-cotton-tee",
+                  "color": "white",
+                  "why": "Long sleeves under the same white neckline."
+                }
+              },
+              {
+                "with": {
+                  "garment": "longline-wool-coat",
+                  "color": "black",
+                  "why": "Formal length over the softest layer."
+                }
+              },
+              {
+                "replace": "polished-leather-loafers",
+                "with": {
+                  "garment": "treated-leather-chelsea-boots",
+                  "color": "black",
+                  "why": "Smooth leather that covers the ankle."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "grey-knit-drawstring",
+        "title": "Grey zip knit and drawstring wool",
+        "presentation": "menswear",
+        "settings": [
+          "work",
+          "everyday"
+        ],
+        "note": "Two soft greys and a proper shoe.",
+        "pieces": [
+          {
+            "garment": "technical-merino-tee",
+            "color": "white",
+            "why": "A thin clean base under the zip."
+          },
+          {
+            "garment": "fine-knit-zip-up-sweater",
+            "color": "pale grey",
+            "why": "A zip front replaces buttons and collar."
+          },
+          {
+            "garment": "drawstring-wool-trousers",
+            "color": "mid grey",
+            "why": "Real wool cloth on a comfortable waist."
+          },
+          {
+            "garment": "leather-derby-shoes",
+            "color": "black",
+            "why": "The one structured piece, at the base."
+          }
+        ],
+        "alternatives": [
+          {
+            "weather": "rain",
+            "reason": "A technical trench in black.",
+            "changes": [
+              {
+                "with": {
+                  "garment": "bonded-technical-trench",
+                  "color": "black",
+                  "why": "A long hard edge around the greys."
+                }
+              },
+              {
+                "replace": "leather-derby-shoes",
+                "with": {
+                  "garment": "rubber-chelsea-rain-boots",
+                  "color": "black",
+                  "why": "The same sharp black, in rubber."
+                }
+              }
+            ]
+          },
+          {
+            "weather": "cold",
+            "reason": "A charcoal overcoat and boots.",
+            "changes": [
+              {
+                "with": {
+                  "garment": "single-breasted-wool-overcoat",
+                  "color": "charcoal",
+                  "why": "Extends the grey range darker."
+                }
+              },
+              {
+                "replace": "leather-derby-shoes",
+                "with": {
+                  "garment": "treated-leather-chelsea-boots",
+                  "color": "black",
+                  "why": "A slim boot under a relaxed hem."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "grey-dress-pointed",
+        "title": "Grey knit dress and a black heel",
+        "presentation": "womens",
+        "settings": [
+          "work",
+          "social"
+        ],
+        "note": "One soft piece and one sharp one.",
+        "pieces": [
+          {
+            "garment": "ribbed-knit-column-dress",
+            "color": "pale grey",
+            "why": "A single soft tube from neck to calf."
+          },
+          {
+            "garment": "quilted-liner-jacket",
+            "color": "charcoal",
+            "why": "Light quilting for warmth, with no collar."
+          },
+          {
+            "garment": "low-slingback-heels",
+            "color": "black",
+            "why": "A point and a thin strap sharpen the knit."
+          },
+          {
+            "garment": "structured-leather-tote",
+            "color": "black",
+            "why": "A hard upright shape beside a soft one."
+          }
+        ],
+        "alternatives": [
+          {
+            "weather": "rain",
+            "reason": "A black trench and tall boots.",
+            "changes": [
+              {
+                "replace": "quilted-liner-jacket",
+                "with": {
+                  "garment": "bonded-technical-trench",
+                  "color": "black",
+                  "why": "Crisp edges around the soft dress."
+                }
+              },
+              {
+                "replace": "low-slingback-heels",
+                "with": {
+                  "garment": "treated-knee-high-leather-boots",
+                  "color": "black",
+                  "why": "Sharp and sealed to the knee."
+                }
+              }
+            ]
+          },
+          {
+            "weather": "cold",
+            "reason": "A long coat with knee boots.",
+            "changes": [
+              {
+                "replace": "quilted-liner-jacket",
+                "with": {
+                  "garment": "longline-wool-coat",
+                  "color": "charcoal",
+                  "why": "Longer than the dress, in a darker grey."
+                }
+              },
+              {
+                "replace": "low-slingback-heels",
+                "with": {
+                  "garment": "treated-knee-high-leather-boots",
+                  "color": "black",
+                  "why": "Leaves no gap below the hem."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "one-long-line",
+    "title": "One color, neck to floor",
+    "theme": "minimalist",
+    "aesthetic": "quiet-luxury",
+    "colorKind": "tonal",
+    "colorIdea": "A single mid-tone, olive, slate or tobacco, worn from neck to hem.",
+    "proportionIdea": "Matching top and bottom with a longer open layer.",
+    "detail": "The shoe stays in the same family, so the line never breaks.",
+    "why": "With no contrast at the waist, the outfit reads as one tall shape.",
+    "principles": [
+      "tp-vertical-line",
+      "tp-color-temperature",
+      "tp-jacket-trouser-length"
+    ],
+    "looks": [
+      {
+        "id": "olive-column",
+        "title": "Olive from neck to hem",
+        "presentation": "either",
+        "settings": [
+          "work",
+          "everyday"
+        ],
+        "note": "Olive in cotton and wool.",
+        "pieces": [
+          {
+            "garment": "band-collar-cotton-shirt",
+            "color": "olive",
+            "why": "No collar points to interrupt the line."
+          },
+          {
+            "garment": "unstructured-cotton-twill-jacket",
+            "color": "olive",
+            "why": "Open and longer, it makes two vertical edges."
+          },
+          {
+            "garment": "tailored-wool-trousers",
+            "color": "dark olive",
+            "why": "Half a shade deeper, to steady the line."
+          },
+          {
+            "garment": "suede-loafers",
+            "color": "tobacco",
+            "why": "A warm brown that sits close to olive."
+          }
+        ],
+        "alternatives": [
+          {
+            "weather": "rain",
+            "reason": "An oiled duster keeps the length.",
+            "changes": [
+              {
+                "replace": "unstructured-cotton-twill-jacket",
+                "with": {
+                  "garment": "oiled-cotton-duster-coat",
+                  "color": "olive",
+                  "why": "Longer still, so the column grows."
+                }
+              },
+              {
+                "replace": "suede-loafers",
+                "with": {
+                  "garment": "rubber-soled-leather-derbies",
+                  "color": "tobacco",
+                  "why": "A sealed sole in the same brown."
+                }
+              }
+            ]
+          },
+          {
+            "weather": "cold",
+            "reason": "A parka in waxed olive cotton.",
+            "changes": [
+              {
+                "replace": "unstructured-cotton-twill-jacket",
+                "with": {
+                  "garment": "insulated-waxed-cotton-parka",
+                  "color": "olive",
+                  "why": "Warm and rainproof in the same tone."
+                }
+              },
+              {
+                "replace": "suede-loafers",
+                "with": {
+                  "garment": "treated-leather-chelsea-boots",
+                  "color": "tobacco",
+                  "why": "Covers the ankle in the same brown."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "slate-column",
+        "title": "Slate blue knit and skirt",
+        "presentation": "womens",
+        "settings": [
+          "work",
+          "social"
+        ],
+        "note": "The line is unbroken in knit and wool.",
+        "pieces": [
+          {
+            "garment": "fine-merino-turtleneck",
+            "color": "slate blue",
+            "why": "The high neck starts the line at the chin."
+          },
+          {
+            "garment": "fine-cashmere-cardigan",
+            "color": "slate blue",
+            "why": "Same color, open, for two long edges."
+          },
+          {
+            "garment": "column-wool-midi-skirt",
+            "color": "slate blue",
+            "why": "Meets the knit with no contrast at the waist."
+          },
+          {
+            "garment": "treated-knee-high-leather-boots",
+            "color": "charcoal",
+            "why": "Dark enough to vanish under the hem."
+          }
+        ],
+        "alternatives": [
+          {
+            "weather": "rain",
+            "reason": "A slate trench over the column.",
+            "changes": [
+              {
+                "with": {
+                  "garment": "bonded-technical-trench",
+                  "color": "slate blue",
+                  "why": "One more layer in the same blue."
+                }
+              }
+            ]
+          },
+          {
+            "weather": "cold",
+            "reason": "A long coat, slightly darker.",
+            "changes": [
+              {
+                "with": {
+                  "garment": "longline-wool-coat",
+                  "color": "charcoal",
+                  "why": "Frames the blue with a dark edge."
+                }
+              },
+              {
+                "with": {
+                  "garment": "opaque-knit-tights",
+                  "color": "charcoal",
+                  "why": "Joins the skirt to the boot."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "tobacco-column",
+        "title": "Tobacco knit, wide trousers, long coat",
+        "presentation": "menswear",
+        "settings": [
+          "work",
+          "social"
+        ],
+        "note": "The warm version, with weight.",
+        "pieces": [
+          {
+            "garment": "fine-gauge-merino-crewneck",
+            "color": "tobacco",
+            "why": "A close knit keeps the top half narrow."
+          },
+          {
+            "garment": "longline-wool-coat",
+            "color": "tobacco",
+            "why": "Falls past the knee and sets the length."
+          },
+          {
+            "garment": "wool-wide-leg-trousers",
+            "color": "dark tobacco",
+            "why": "A wide leg moves inside the open coat."
+          },
+          {
+            "garment": "treated-leather-brogue-boots",
+            "color": "dark brown",
+            "why": "Ends the column one step darker."
+          }
+        ],
+        "alternatives": [
+          {
+            "weather": "rain",
+            "reason": "A long trench in the same brown.",
+            "changes": [
+              {
+                "replace": "longline-wool-coat",
+                "with": {
+                  "garment": "bonded-technical-trench",
+                  "color": "tobacco",
+                  "why": "Holds the long line in bonded cotton."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "white-tee-good-trousers",
+    "title": "A plain tee with serious trousers",
+    "theme": "minimalist",
+    "aesthetic": "artistic-minimal",
+    "colorKind": "contrast",
+    "colorIdea": "White against one deep color, with a small black accent.",
+    "proportionIdea": "A close or square tee tucked into a high, full trouser.",
+    "detail": "A real waistband on show, with no belt.",
+    "why": "All the effort goes into the trouser, and the tee gets out of its way.",
+    "principles": [
+      "tp-formality-one-notch",
+      "tp-fit-shoulder-rise-first",
+      "tp-volume-balance"
+    ],
+    "looks": [
+      {
+        "id": "white-tee-pleats-jacket",
+        "title": "White tee and deep green pleats",
+        "presentation": "menswear",
+        "settings": [
+          "everyday",
+          "social"
+        ],
+        "note": "Pleats carry the color.",
+        "pieces": [
+          {
+            "garment": "boxy-cotton-tee",
+            "color": "white",
+            "why": "Square and thick enough to tuck cleanly."
+          },
+          {
+            "garment": "cotton-harrington-jacket",
+            "color": "black",
+            "why": "Short, so the waistband stays in view."
+          },
+          {
+            "garment": "pleated-wool-trousers",
+            "color": "bottle green",
+            "why": "A rich color in the most shaped piece."
+          },
+          {
+            "garment": "leather-derby-shoes",
+            "color": "black",
+            "why": "Smooth leather under a tapered hem."
+          }
+        ],
+        "alternatives": [
+          {
+            "weather": "rain",
+            "reason": "A short dark rain layer.",
+            "changes": [
+              {
+                "replace": "cotton-harrington-jacket",
+                "with": {
+                  "garment": "waxed-cotton-field-jacket",
+                  "color": "black",
+                  "why": "Waxed cotton at a similar length."
+                }
+              },
+              {
+                "replace": "leather-derby-shoes",
+                "with": {
+                  "garment": "treated-leather-chelsea-boots",
+                  "color": "black",
+                  "why": "Treated and slim under the hem."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "white-tee-wide-crepe",
+        "title": "White tee and wide wine trousers",
+        "presentation": "womens",
+        "settings": [
+          "work",
+          "social"
+        ],
+        "note": "Wide drape replaces the pleat.",
+        "pieces": [
+          {
+            "garment": "technical-merino-tee",
+            "color": "white",
+            "why": "Fine merino tucks flat under a high waist."
+          },
+          {
+            "garment": "collarless-crepe-jacket",
+            "color": "black",
+            "why": "Ends at the waist, just above the band."
+          },
+          {
+            "garment": "fluid-wide-leg-trousers",
+            "color": "wine",
+            "why": "Soft cloth gives a strong color movement."
+          },
+          {
+            "garment": "block-heel-leather-pumps",
+            "color": "black",
+            "why": "Hidden by the hem except when walking."
+          }
+        ],
+        "alternatives": [
+          {
+            "weather": "rain",
+            "reason": "A cropped trench and closed boots.",
+            "changes": [
+              {
+                "replace": "collarless-crepe-jacket",
+                "with": {
+                  "garment": "cropped-cotton-trench-jacket",
+                  "color": "black",
+                  "why": "Holds the short line in the rain."
+                }
+              },
+              {
+                "replace": "block-heel-leather-pumps",
+                "with": {
+                  "garment": "treated-heeled-ankle-boots",
+                  "color": "black",
+                  "why": "Same height, with a sealed upper."
+                }
+              }
+            ]
+          },
+          {
+            "weather": "cold",
+            "reason": "A long coat and a warm knit in white.",
+            "changes": [
+              {
+                "replace": "technical-merino-tee",
+                "with": {
+                  "garment": "fine-gauge-merino-crewneck",
+                  "color": "white",
+                  "why": "Real wool in the same clean white."
+                }
+              },
+              {
+                "replace": "collarless-crepe-jacket",
+                "with": {
+                  "garment": "longline-wool-coat",
+                  "color": "black",
+                  "why": "Covers the wide hem to the calf."
+                }
+              },
+              {
+                "replace": "block-heel-leather-pumps",
+                "with": {
+                  "garment": "treated-heeled-ankle-boots",
+                  "color": "black",
+                  "why": "Boot and hem overlap, so no skin shows."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "white-knit-navy-wide",
+        "title": "White long-sleeve tee and wide navy wool",
+        "presentation": "either",
+        "settings": [
+          "work",
+          "everyday",
+          "social"
+        ],
+        "note": "Sleeves added for ordinary days.",
+        "pieces": [
+          {
+            "garment": "long-sleeve-cotton-tee",
+            "color": "white",
+            "why": "Long sleeves make the tee work at a desk."
+          },
+          {
+            "garment": "fine-cashmere-cardigan",
+            "color": "navy",
+            "why": "Worn on the shoulders or open."
+          },
+          {
+            "garment": "wide-leg-wool-trousers",
+            "color": "navy",
+            "why": "A big dark shape below a small white one."
+          },
+          {
+            "garment": "minimal-leather-sneakers",
+            "color": "white",
+            "why": "Repeats the white at the floor."
+          }
+        ],
+        "alternatives": [
+          {
+            "weather": "rain",
+            "reason": "A navy trench and black boots.",
+            "changes": [
+              {
+                "with": {
+                  "garment": "cotton-gabardine-trench-coat",
+                  "color": "navy",
+                  "why": "Adds length without a third color."
+                }
+              },
+              {
+                "replace": "minimal-leather-sneakers",
+                "with": {
+                  "garment": "rubber-chelsea-rain-boots",
+                  "color": "black",
+                  "why": "Rubber at the ankle keeps a long hem dry."
+                }
+              }
+            ]
+          },
+          {
+            "weather": "cold",
+            "reason": "A navy coat and boots.",
+            "changes": [
+              {
+                "with": {
+                  "garment": "double-faced-wool-coat",
+                  "color": "navy",
+                  "why": "One large dark shape with white at the neck."
+                }
+              },
+              {
+                "replace": "minimal-leather-sneakers",
+                "with": {
+                  "garment": "lug-sole-leather-boots",
+                  "color": "black",
+                  "why": "Enough sole to hold a wide wool hem."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "soft-square",
+    "title": "One square shape at a time",
+    "theme": "minimalist",
+    "aesthetic": "artistic-minimal",
+    "colorKind": "neutral-mix",
+    "colorIdea": "Chalk, taupe and black in three flat blocks.",
+    "proportionIdea": "A square, short top piece over a long narrow or long full line.",
+    "detail": "A clean horizontal edge at the waist, with nothing hanging below it.",
+    "why": "One crisp edge gives the eye a place to measure the whole outfit from.",
+    "principles": [
+      "tp-jacket-trouser-length",
+      "tp-volume-balance",
+      "tp-texture-contrast"
+    ],
+    "looks": [
+      {
+        "id": "taupe-boucle-black",
+        "title": "Square taupe jacket and black trousers",
+        "presentation": "womens",
+        "settings": [
+          "work",
+          "social"
+        ],
+        "note": "The edge is a jacket hem.",
+        "pieces": [
+          {
+            "garment": "collarless-silk-crepe-top",
+            "color": "chalk",
+            "why": "A pale block under the jacket opening."
+          },
+          {
+            "garment": "cropped-boucle-jacket",
+            "color": "taupe",
+            "why": "Ends flat at the waist, which makes the line."
+          },
+          {
+            "garment": "cropped-crepe-trousers",
+            "color": "black",
+            "why": "A straight leg that stops above the ankle."
+          },
+          {
+            "garment": "low-slingback-heels",
+            "color": "black",
+            "why": "Bare instep keeps the cropped hem light."
+          }
+        ],
+        "alternatives": [
+          {
+            "weather": "rain",
+            "reason": "A long trench and closed boots.",
+            "changes": [
+              {
+                "with": {
+                  "garment": "bonded-technical-trench",
+                  "color": "black",
+                  "why": "A flat dark frame around the square jacket."
+                }
+              },
+              {
+                "replace": "low-slingback-heels",
+                "with": {
+                  "garment": "rubber-chelsea-rain-boots",
+                  "color": "black",
+                  "why": "Fills the gap below the cropped hem."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "chalk-chore-black-wide",
+        "title": "Chalk jacket and wide black trousers",
+        "presentation": "either",
+        "settings": [
+          "work",
+          "everyday"
+        ],
+        "note": "The edge is a square cotton jacket.",
+        "pieces": [
+          {
+            "garment": "fine-merino-turtleneck",
+            "color": "taupe",
+            "why": "The middle tone, between pale and dark."
+          },
+          {
+            "garment": "cotton-chore-jacket",
+            "color": "chalk",
+            "why": "Flat patch pockets keep the block graphic."
+          },
+          {
+            "garment": "wide-leg-wool-trousers",
+            "color": "black",
+            "why": "A wide block under a square one, joined at the waist."
+          },
+          {
+            "garment": "leather-derby-shoes",
+            "color": "black",
+            "why": "A thin dark finish under the hem."
+          }
+        ],
+        "alternatives": [
+          {
+            "weather": "rain",
+            "reason": "A cropped trench keeps the square edge.",
+            "changes": [
+              {
+                "replace": "cotton-chore-jacket",
+                "with": {
+                  "garment": "cropped-cotton-trench-jacket",
+                  "color": "chalk",
+                  "why": "Short and pale, with a rainproof face."
+                }
+              },
+              {
+                "replace": "leather-derby-shoes",
+                "with": {
+                  "garment": "rubber-chelsea-rain-boots",
+                  "color": "black",
+                  "why": "A plain dark shape for wet streets."
+                }
+              }
+            ]
+          },
+          {
+            "weather": "cold",
+            "reason": "A peacoat makes the edge at the hip.",
+            "changes": [
+              {
+                "replace": "cotton-chore-jacket",
+                "with": {
+                  "garment": "wool-peacoat",
+                  "color": "black",
+                  "why": "The same hard edge in much heavier cloth."
+                }
+              },
+              {
+                "replace": "leather-derby-shoes",
+                "with": {
+                  "garment": "lug-sole-leather-boots",
+                  "color": "black",
+                  "why": "Heavy enough to match the coat."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "taupe-suede-straight",
+        "title": "Taupe suede jacket and black denim",
+        "presentation": "menswear",
+        "settings": [
+          "everyday",
+          "social"
+        ],
+        "note": "The edge is suede over a straight leg.",
+        "pieces": [
+          {
+            "garment": "long-sleeve-cotton-tee",
+            "color": "chalk",
+            "why": "A plain pale panel inside the jacket."
+          },
+          {
+            "garment": "suede-trucker-jacket",
+            "color": "taupe",
+            "why": "Soft surface in a strict short shape."
+          },
+          {
+            "garment": "high-rise-straight-jeans",
+            "color": "black",
+            "why": "Straight and dark, with no fading."
+          },
+          {
+            "garment": "treated-leather-chelsea-boots",
+            "color": "black",
+            "why": "Continues the leg to the floor."
+          }
+        ],
+        "alternatives": [
+          {
+            "weather": "rain",
+            "reason": "Waxed cotton instead of suede.",
+            "changes": [
+              {
+                "replace": "suede-trucker-jacket",
+                "with": {
+                  "garment": "waxed-cotton-field-jacket",
+                  "color": "taupe",
+                  "why": "The same color, without risking suede in rain."
+                }
+              }
+            ]
+          },
+          {
+            "weather": "cold",
+            "reason": "A dark overcoat over the pale tee and a knit.",
+            "changes": [
+              {
+                "replace": "suede-trucker-jacket",
+                "with": {
+                  "garment": "single-breasted-wool-overcoat",
+                  "color": "black",
+                  "why": "Long where the jacket was short."
+                }
+              },
+              {
+                "with": {
+                  "garment": "merino-v-neck-sweater",
+                  "color": "taupe",
+                  "why": "Keeps the middle tone visible."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quiet-metal",
+    "title": "Plain clothes, one metal point",
+    "theme": "minimalist",
+    "aesthetic": "quiet-luxury",
+    "colorKind": "one-accent",
+    "colorIdea": "Charcoal and chocolate, lit by one piece of brass.",
+    "proportionIdea": "Close at the neck, straight to the floor.",
+    "detail": "A single bold metal shape near the face.",
+    "why": "Metal is the only thing that reflects, so it draws the eye to the face.",
+    "principles": [
+      "tp-neutral-base-one-accent",
+      "tp-vertical-line",
+      "tp-footwear-register"
+    ],
+    "looks": [
+      {
+        "id": "charcoal-knit-brass",
+        "title": "Charcoal knit and sculptural earrings",
+        "presentation": "womens",
+        "settings": [
+          "social"
+        ],
+        "note": "The metal sits at the ear.",
+        "pieces": [
+          {
+            "garment": "merino-roll-neck",
+            "color": "charcoal",
+            "why": "A high plain neck is a background for metal."
+          },
+          {
+            "garment": "knitted-wool-blazer",
+            "color": "chocolate",
+            "why": "Soft shoulders keep the look for evenings, not meetings."
+          },
+          {
+            "garment": "fluid-wide-leg-trousers",
+            "color": "charcoal",
+            "why": "Moves softly under a still top half."
+          },
+          {
+            "garment": "block-heel-leather-pumps",
+            "color": "chocolate",
+            "why": "Dark leather that matches the blazer."
+          },
+          {
+            "garment": "sculptural-metal-earrings",
+            "color": "brass",
+            "why": "The only reflective piece, beside the face."
+          }
+        ],
+        "alternatives": [
+          {
+            "weather": "rain",
+            "reason": "A dark trench and closed boots.",
+            "changes": [
+              {
+                "with": {
+                  "garment": "bonded-technical-trench",
+                  "color": "charcoal",
+                  "why": "Plain enough to leave the brass alone."
+                }
+              },
+              {
+                "replace": "block-heel-leather-pumps",
+                "with": {
+                  "garment": "treated-heeled-ankle-boots",
+                  "color": "chocolate",
+                  "why": "Sealed leather in the blazer's brown."
+                }
+              }
+            ]
+          },
+          {
+            "weather": "cold",
+            "reason": "A long chocolate coat.",
+            "changes": [
+              {
+                "with": {
+                  "garment": "longline-wool-coat",
+                  "color": "chocolate",
+                  "why": "A calm frame for the neck and ear."
+                }
+              },
+              {
+                "replace": "block-heel-leather-pumps",
+                "with": {
+                  "garment": "treated-heeled-ankle-boots",
+                  "color": "chocolate",
+                  "why": "Closed and warm under the hem."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "charcoal-coat-brooch",
+        "title": "Charcoal coat with an enamel brooch",
+        "presentation": "either",
+        "settings": [
+          "work",
+          "social"
+        ],
+        "note": "The metal moves to the lapel.",
+        "pieces": [
+          {
+            "garment": "fine-merino-turtleneck",
+            "color": "chocolate",
+            "why": "Fills the coat opening with one flat color."
+          },
+          {
+            "garment": "single-breasted-wool-overcoat",
+            "color": "charcoal",
+            "why": "A wide plain lapel gives the brooch room."
+          },
+          {
+            "garment": "tailored-wool-trousers",
+            "color": "chocolate",
+            "why": "Joins the knit into one brown column."
+          },
+          {
+            "garment": "leather-derby-shoes",
+            "color": "dark brown",
+            "why": "Quiet leather that ends the column."
+          },
+          {
+            "garment": "enamel-brooch",
+            "color": "brass and green",
+            "why": "One small bright shape, worn high."
+          }
+        ],
+        "alternatives": [
+          {
+            "weather": "rain",
+            "reason": "A gabardine trench wears the brooch.",
+            "changes": [
+              {
+                "replace": "single-breasted-wool-overcoat",
+                "with": {
+                  "garment": "cotton-gabardine-trench-coat",
+                  "color": "charcoal",
+                  "why": "Its broad lapel holds a pin as well."
+                }
+              },
+              {
+                "replace": "leather-derby-shoes",
+                "with": {
+                  "garment": "treated-leather-chelsea-boots",
+                  "color": "dark brown",
+                  "why": "Sealed leather in the same brown."
+                }
+              }
+            ]
+          },
+          {
+            "weather": "mild",
+            "reason": "A soft blazer wears the brooch when a coat is too much.",
+            "changes": [
+              {
+                "replace": "single-breasted-wool-overcoat",
+                "with": {
+                  "garment": "soft-shouldered-wool-blazer",
+                  "color": "charcoal",
+                  "why": "Its lapel holds the pin at the same height."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "charcoal-monk-buckle",
+        "title": "Charcoal knit polo and buckled shoes",
+        "presentation": "menswear",
+        "settings": [
+          "work",
+          "social"
+        ],
+        "note": "The metal is a shoe buckle.",
+        "pieces": [
+          {
+            "garment": "silk-cotton-knit-polo",
+            "color": "charcoal",
+            "why": "A soft collar without a shirt's stiffness."
+          },
+          {
+            "garment": "statement-velvet-blazer",
+            "color": "chocolate",
+            "why": "Deep pile soaks up light around the face."
+          },
+          {
+            "garment": "slim-wool-cigarette-trousers",
+            "color": "charcoal",
+            "why": "A slim hem clears the buckle."
+          },
+          {
+            "garment": "leather-monk-strap-shoes",
+            "color": "dark brown",
+            "why": "One brass buckle, low and unexpected."
+          }
+        ],
+        "alternatives": [
+          {
+            "weather": "rain",
+            "reason": "A long mac over the velvet.",
+            "changes": [
+              {
+                "with": {
+                  "garment": "water-repellent-cotton-mac",
+                  "color": "charcoal",
+                  "why": "Protects a cloth that hates water."
+                }
+              },
+              {
+                "replace": "leather-monk-strap-shoes",
+                "with": {
+                  "garment": "treated-leather-chelsea-boots",
+                  "color": "dark brown",
+                  "why": "The brass gives way to a dry foot."
+                }
+              }
+            ]
+          },
+          {
+            "weather": "cold",
+            "reason": "A wool coat over a warmer knit.",
+            "changes": [
+              {
+                "replace": "silk-cotton-knit-polo",
+                "with": {
+                  "garment": "fine-merino-turtleneck",
+                  "color": "charcoal",
+                  "why": "A wool neck in place of silk."
+                }
+              },
+              {
+                "with": {
+                  "garment": "double-faced-wool-coat",
+                  "color": "charcoal",
+                  "why": "Straight and plain above the velvet."
+                }
+              },
+              {
+                "replace": "leather-monk-strap-shoes",
+                "with": {
+                  "garment": "treated-leather-chelsea-boots",
+                  "color": "dark brown",
+                  "why": "A boot for cold pavements."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

@@ -763,3 +763,9 @@ one's absence. An independent reviewer found it.
 **Guard.** `tests/unit/taste-truth.test.ts`, "a pass covers what a person would
 call that garment"; `tests/unit/outfit-compose.test.ts`, "is never called
 dinner". `REGRESSION_TESTING_CHECKLIST.md` covers the reading a person must do.
+
+**Reinforced (2026-12-25).** The inspiration catalog's filter passed its matrix of
+hundreds of requests. Reading the 12 pilot results found wool overcoats at 19°C, rain
+versions on dry days, and "no heels" looks whose text still described heels. The matrix
+only asked the questions its author had thought of. Each find is now an assertion in
+`tests/unit/catalog.test.ts`.

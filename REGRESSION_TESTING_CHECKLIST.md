@@ -129,3 +129,16 @@ After:
   date, project, stack, what now exists or was removed, and the evidence for
   each.
 - [ ] Re-check the console and Billing → Reports a day later.
+
+## Part 7: Stylist review of the inspiration catalog
+
+**When:** before any catalog look counts as approved, and again for each look
+that `npm run catalog:status` lists as changed since review.
+
+- [ ] A named, working stylist fills in the sheet from `npm run catalog:review`.
+  No model fills in a decision or a reason.
+- [ ] They read each look's reasons and weather changes, not only its garments.
+- [ ] After `npm run catalog:import`, the Phase 1 gate in `catalog:status` is read
+  and any miss is reported.
+- [ ] When the filter, the ranking or the looks change, read the references for
+  all 12 pilot requests as the person asking (LESSON-20261224-e537).

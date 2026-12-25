@@ -16,6 +16,8 @@
 | Refine interaction | Consumer | Consumer UI; service handles refine intent in API | Refine API contract tested |
 | Profile collection, login, Save/Share | Consumer | Consumer | Never migrate |
 | Precompute, cache and batch generation | Service | Service | Cache correctness + demonstrated demand |
+| Inspiration catalog: looks, review decisions, choosing references | Service, drafts only ([`INSPIRATION_CATALOG.md`](INSPIRATION_CATALOG.md)). Nothing reads it yet | Service | A stylist approves 60–80 looks |
+| Inspiration page and its photos | None | Consumer | Owner approves Phase 2 of the plan |
 | Personalization ML | Prototypes in both repos | Future decision | Reliable, consented signals and offline evaluation |
 
 ## Verified gaps and drift

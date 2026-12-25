@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Inspiration catalog drafts</title>
+<meta name="claude:search" content="A lookbook of draft outfit ideas with no photos. Each look is a flat color diagram with its garments, its styling idea and its rain and cold versions. Filter by clothing range, occasion, weather and style, and open a look to read why it works. White page, large garment diagrams on soft grey panels.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141416);--ink:light-dark(#17171a,#f1f0ee);--soft:light-dark(#5d5d64,#aaa9ae);--panel:light-dark(#dfe0e3,#8d8f96);--line:light-dark(#d5d5da,#38383d);--mark:light-dark(#c4260f,#ff8a70)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding-inline:max(4vw,16px);max-width:1400px;margin-inline:auto}
+header{padding-block:28px 14px}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 10px;letter-spacing:-.02em}
+header p{margin:0;max-width:66ch;color:var(--soft)}header b{color:var(--mark)}
+form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding-block:14px}
+label{font-size:13px;color:var(--soft)}
+select{display:block;width:100%;height:44px;margin-top:3px;padding:0 10px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px}
+#count{margin:0 0 14px;font-weight:500}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:26px 16px;padding-bottom:64px}
+.card{appearance:none;border:0;padding:0;background:none;color:inherit;font:inherit;text-align:start;cursor:pointer;display:flex;flex-direction:column}
+.card svg,.big svg{display:block;width:100%;background:var(--panel);border-radius:4px}
+.card strong{display:block;margin-top:9px;line-height:1.25}.card span{font-size:14px;color:var(--soft);line-height:1.35}
+:focus-visible{outline:3px solid var(--mark);outline-offset:3px}
+dialog{width:min(980px,100vw - 24px);max-height:calc(100dvh - 24px);padding:0;border:0;border-radius:8px;background:var(--bg);color:var(--ink);overflow:auto}
+dialog::backdrop{background:#0009}
+.open{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;padding:24px}
+.open h2{font-size:30px;line-height:1.1;margin:0 0 4px;letter-spacing:-.01em;padding-inline-end:48px}
+.open h3{font-size:16px;margin:20px 0 4px}.open p{margin:0 0 6px}.soft{color:var(--soft)}
+dl{margin:0;display:grid;gap:10px}dt{font-weight:700}dd{margin:0}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.tabs button,#close{height:44px;padding:0 14px;font:inherit;font-weight:500;color:var(--ink);background:none;border:1px solid var(--line);border-radius:6px;cursor:pointer}
+.tabs [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#close{position:absolute;inset-block-start:16px;inset-inline-end:16px;background:var(--bg)}
+@media(max-width:700px){form{grid-template-columns:repeat(2,minmax(0,1fr))}#grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}.open{grid-template-columns:minmax(0,1fr);padding:16px}.big svg{max-height:52vh}}
+</style>
+</head>
+<body>
+<header class="band">
+<h1>Inspiration catalog drafts</h1>
+<p id="status"></p>
+</header>
+<main class="band">
+<form id="filters">
+<label>Clothes<select id="range"><option value="">All</option><option value="womens">Women's</option><option value="menswear">Menswear</option></select></label>
+<label>Occasion<select id="setting"><option value="">Any</option><option value="work">Work</option><option value="everyday">Everyday</option><option value="social">Social</option></select></label>
+<label>Weather<select id="climate"><option value="">Any</option></select></label>
+<label>Style<select id="theme"><option value="">All</option><option value="classic">Classic</option><option value="minimalist">Minimalist</option><option value="contemporary">Contemporary casual</option><option value="expressive">Expressive</option></select></label>
+</form>
+<p id="count" aria-live="polite"></p>
+<div id="grid"></div>
+</main>
+<dialog id="look" aria-labelledby="lookTitle"><div id="body"></div></dialog>
+<script>
+{
+const DATA=/*CATALOG*/null;
+const $=i=>document.getElementById(i),F=['range','setting','climate','theme'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const STATUS={draft:'Draft',approved:'Approved',needs_edit:'Needs an edit',rejected:'Rejected'};
+const label=id=>DATA.climates.find(c=>c.id===id).label;
+let n=0;
+// Flat diagrams: one light edge color, garments drawn back to front.
+function draw(pieces,title){
+  const defs=[],EDGE='#0000004d';
+  const fill=d=>{
+    const [a='#999',b]=d.colors;
+    if(d.pattern==='solid'&&!b)return a;
+    const id='p'+(++n),two=b||'#ffffff55',three=d.colors[2];
+    const inner=d.pattern==='stripe'?`<rect y="0" width="8" height="2.4" fill="${two}"/>`
+      :d.pattern==='check'?`<rect width="8" height="2.6" fill="${two}" opacity=".75"/><rect width="2.6" height="8" fill="${two}" opacity=".75"/>`
+      :d.pattern==='texture'?`<path d="M1 2h2M5 4.5h2M2 7h2" stroke="${two}" stroke-width="1.1"/>`
+      :`<circle cx="2.5" cy="2.5" r="2" fill="${two}"/><circle cx="6.4" cy="6.2" r="1.4" fill="${three||two}"/>`;
+    defs.push(`<pattern id="${id}" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="${a}"/>${inner}</pattern>`);
+    return `url(#${id})`;
+  };
+  const path=(p,f)=>`<path d="${p}" fill="${f}" stroke="${EDGE}" stroke-width=".7" stroke-linejoin="round"/>`;
+  const D=pieces.map(p=>p.draw),one=k=>D.find(d=>d.kind===k);
+  const dress=one('dress'),bottom=one('bottom'),shoe=one('footwear');
+  const base=D.find(d=>d.kind==='top'&&d.layer!=='mid'),mids=D.filter(d=>(d.kind==='top'||d.kind==='outerwear')&&d.layer==='mid'),outer=D.find(d=>d.kind==='outerwear'&&d.layer==='outer');
+  const out=[];
+  const sleeve=(d,f,w)=>d.sleeve==='none'?'':d.sleeve==='short'?path(`M44 27L${30-w} 50L${39-w} 55L46 42Z`,f)+path(`M76 27L${90+w} 50L${81+w} 55L74 42Z`,f)
+    :path(`M43 27Q${31-w} 40 ${27-w} 92L${35-w} 94L46 48Z`,f)+path(`M77 27Q${89+w} 40 ${93+w} 92L${85+w} 94L74 48Z`,f);
+  const tights=one('tights'),socks=one('socks');
+  // Legs and shoes
+  if((bottom||dress)?.skirt&&!tights)out.push('<path d="M50 150v40M58 150v40M62 150v40M70 150v40" fill="none" stroke="#0000003d" stroke-width="1"/>');
+  if(tights)out.push(path('M50 100h8v90h-8zM62 100h8v90h-8z',fill(tights)));
+  if(shoe){
+    const f=fill(shoe),top=shoe.shoe==='tall'?146:shoe.shoe==='boot'?174:190;
+    if(socks)out.push(path('M48 172h10v16h-10zM62 172h10v16h-10z',fill(socks)));
+    out.push(path(`M49 ${top}h9v${200-top}h-15q0-6 6-8z`,f)+path(`M71 ${top}h-9v${200-top}h15q0-6-6-8z`,f));
+  }
+  const covered=mids.concat(outer||[]).some(d=>d.sleeve==='long'),under=d=>covered&&d.sleeve==='short'?{...d,sleeve:'none'}:d;
+  const lower=(d,f)=>{
+    if(d.skirt)return path(d.skirt==='narrow'?'M46 86h28l3 74h-34z':'M46 86h28l13 72q-27 7-54 0z',f);
+    const L={wide:'M45 84h30l10 107h-23l-2-72l-2 72h-23z',flared:'M46 84h28l1 60l8 47h-19l-4-70l-4 70h-19l8-47z',barrel:'M45 84h30q16 55 1 104h-13l-3-66l-3 66h-13q-15-49 1-104z',loose:'M45 84h30l5 105h-17l-3-70l-3 70h-17z',slim:'M46 84h28l-1 101h-9l-4-68l-4 68h-9z',straight:'M46 84h28l2 104h-13l-3-70l-3 70h-13z'};
+    return path(L[d.leg],f);
+  };
+  if(bottom)out.push(lower(bottom,fill(bottom)));
+  const torso=(d,hem,w)=>{const f=fill(d);return sleeve(under(d),f,w)+path(`M50 24Q60 32 70 24L79 29L76 ${hem}H44L41 29Z`,f)};
+  if(base)out.push(torso(base,bottom?90:86,0));
+  if(dress){const f=fill(dress);out.push(sleeve(dress,f,0)+path(dress.skirt==='narrow'?'M50 24Q60 32 70 24L78 29L74 84L77 160H43L46 84L42 29Z':'M50 24Q60 32 70 24L78 29L73 80L87 158Q60 165 33 158L47 80L42 29Z',f))}
+  if(base&&dress&&dress.sleeve==='none')out.push(path('M50 24Q60 32 70 24L72 44H48Z',fill(base)));
+  mids.filter(d=>d.closed).forEach(d=>out.push(d.sleeve==='none'?path('M47 25L60 46L73 25L78 30L76 92H44L42 30Z',fill(d)):torso(d,94,1)));
+  const top=base||dress;
+  if(top){const f=fill(top);if(top.neck==='high')out.push(path('M53 15h14l2 11q-9 6-18 0z',f));if(top.neck==='collar')out.push(path('M51 21l9 9l-7 8l-6-13zM69 21l-9 9l7 8l6-13z',f))}
+  if(one('tie'))out.push(path('M58 30h4l2 40l-4 5l-4-5z',fill(one('tie'))));
+  const belt=one('belt');if(belt)out.push(path('M44 82h32v5h-32z',fill(belt)));
+  const open=(d,w,hem)=>{const f=fill(d),x=w*1.2;return sleeve(d,f,w)+path(`M49 23L${41-x} 28L${42-x} ${hem}H${54-x/2}L56 46Z`,f)+path(`M71 23L${79+x} 28L${78+x} ${hem}H${66+x/2}L64 46Z`,f)};
+  mids.filter(d=>!d.closed).forEach((d,i)=>out.push(open(d,1+i,d.kind==='top'?94:Math.min(d.length,106))));
+  if(outer)out.push(open(outer,3+mids.length,outer.length));
+  const scarf=one('scarf');if(scarf)out.push(path('M47 20q13 9 26 0l2 7q-6 6-10 6l1 34h-9l1-34q-6 0-12-6z',fill(scarf)));
+  const hat=one('hat');if(hat)out.push(path('M50 12q0-9 10-9t10 9l10 2q-20 6-40 0z',fill(hat)));
+  const cap=one('beanie');if(cap)out.push(path('M50 13q-1-12 10-12t10 12v3h-20z',fill(cap)));
+  const bag=one('bag');if(bag)out.push(`<path d="M99 92q6-14 12 0" fill="none" stroke="${EDGE}" stroke-width="1.5"/>`+path('M95 92h20v22h-20z',fill(bag)));
+  const point=one('point');if(point)out.push(`<circle cx="46" cy="38" r="3" fill="${fill(point)}" stroke="#fff" stroke-width=".8"/>`);
+  return `<svg viewBox="0 -6 120 214" role="img" aria-label="${esc('Diagram of '+title)}"><defs>${defs.join('')}</defs>${out.join('')}</svg>`;
+}
+const matches=l=>{
+  const v=Object.fromEntries(F.map(i=>[i,$(i).value]));
+  return(!v.range||l.range===v.range||l.range==='either')&&(!v.theme||l.theme===v.theme)&&(!v.setting||l.settings.includes(v.setting))
+    &&(!(v.climate)||l.suits.some(s=>s.climate===v.climate&&(!v.setting||s.setting===v.setting)));
+};
+const versionFor=(l,climate)=>{const s=climate&&l.suits.find(x=>x.climate===climate);return Math.max(0,s?l.versions.findIndex(v=>v.weather===s.alternative):0)};
+function grid(){
+  const c=$('climate').value,shown=DATA.looks.filter(matches);
+  $('count').textContent=`${shown.length} look${shown.length===1?'':'s'} from ${new Set(shown.map(l=>l.idea.id)).size} styling ideas`;
+  $('grid').innerHTML=shown.map(l=>`<button class="card" data-id="${esc(l.id)}">${draw(l.versions[versionFor(l,c)].pieces,l.title)}<strong>${esc(l.title)}</strong><span>${esc(l.idea.title)}</span></button>`).join('');
+}
+function open(l,at){
+  const v=l.versions[at],works=DATA.climates.filter(c=>l.suits.some(s=>s.climate===c.id&&s.alternative===v.weather)).map(c=>c.label);
+  const tab=(x,i)=>`<button data-v="${i}" aria-pressed="${i===at}">${x.weather?{rain:'For rain',cold:'For cold',mild:'For mild days'}[x.weather]:'As designed'}</button>`;
+  $('body').innerHTML=`<div class="open"><div class="big">${draw(v.pieces,l.title)}</div><div><h2 id="lookTitle">${esc(l.title)}</h2><p class="soft">${esc(STATUS[l.status])}. ${esc(l.settings.map(s=>s[0].toUpperCase()+s.slice(1)).join(', '))}. ${works.length?'Works in: '+esc(works.join('; ')):''}</p>
+<h3>${esc(l.idea.title)}</h3><p>${esc(l.idea.color)}</p><p>${esc(l.idea.proportion)}</p><p>The detail: ${esc(l.idea.detail)}</p><p>${esc(l.idea.why)}</p>
+${l.versions.length>1?`<div class="tabs">${l.versions.map(tab).join('')}</div>`:''}${v.changes?`<p>${esc(v.changes)}</p>`:''}
+<h3>What's in it</h3><dl>${v.pieces.map(p=>`<div><dt>${esc(p.name[0].toUpperCase()+p.name.slice(1))}</dt><dd>${esc(p.why)} <span class="soft">(${esc(p.material)}, ${esc(p.fit)})</span></dd></div>`).join('')}</dl></div></div><button id="close">Close</button>`;
+  $('close').onclick=()=>$('look').close();
+  $('body').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{open(l,+b.dataset.v);$('body').querySelector(`[data-v="${b.dataset.v}"]`).focus()});
+  if(!$('look').open)$('look').showModal();
+}
+const approved=DATA.looks.filter(l=>l.status==='approved').length;
+$('status').innerHTML=`<b>${approved?`${approved} of ${DATA.looks.length} looks are approved.`:'No look here is approved yet.'}</b> These are Aura's own drafts, waiting for a stylist. The pictures are diagrams of color and shape, not photos, and nothing here says what people wear or buy.`;
+$('climate').insertAdjacentHTML('beforeend',DATA.climates.map(c=>`<option value="${c.id}">${esc(c.label)}</option>`).join(''));
+$('grid').onclick=e=>{const b=e.target.closest('.card');if(b){const l=DATA.looks.find(x=>x.id===b.dataset.id);open(l,versionFor(l,$('climate').value))}};
+$('look').onclick=e=>{if(e.target===$('look'))$('look').close()};
+$('filters').onsubmit=e=>e.preventDefault();
+const hot=window.claude?.hot,state=()=>Object.fromEntries(F.map(i=>[i,$(i).value]));
+$('filters').onchange=()=>{hot?.snapshot(state);grid()};
+const start=s=>{for(const i of F)if(s?.[i]&&[...$(i).options].some(o=>o.value===s[i]))$(i).value=s[i];grid()};
+hot?.ready?hot.ready(start):start();
+}
+</script>
+</body>
+</html>
