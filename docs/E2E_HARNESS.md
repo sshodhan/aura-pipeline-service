@@ -1,7 +1,7 @@
 # End-to-end validation harness
 
 **Status:** Implemented (`src/harness/`, `npm run e2e`; harness
-`e2e-0.5`). It validates Phases 0–4 together on the 20 benchmark scenarios,
+`e2e-0.6`). It validates Phases 0–4 together on the 20 benchmark scenarios,
 sweeps every scenario with every aesthetic stated as the preference, and
 checks which evidence generation is allowed to consume.
 
@@ -102,6 +102,10 @@ against a store that ignores the approval gate.
   wrong shape is replaced by the template within 4 calls.
 - **Budget.** A budget of 1 call per stage is honored.
 - **Revisions.** A failing draft is revised with issue codes only.
+- **Invented history.** Models at both stages that claim "It follows your 4
+  picks of boots", and repeat it when asked to revise, are rejected for that
+  alone and replaced by the template. The claim never reaches a look
+  (BUG-20261223-6f0d).
 - **Too little knowledge.** With too few aesthetics, the result is an honest
   `insufficient_knowledge`.
 
@@ -145,12 +149,11 @@ against a store that ignores the approval gate.
 
 ---
 
-## Results (template writers, as of 2026-12-13, harness `e2e-0.5`, knowledge `fashion-2026-12.4`, rubric `rubric-0.2`)
+## Results (template writers, as of 2026-12-13, harness `e2e-0.6`, knowledge `fashion-2026-12.4`, rubric `rubric-0.2`)
 
-685 pass, 0 fail, 51 need a person, 1 skipped. `e2e-0.5` adds the
-`stock-phrases` check (20 more in `phase4-quality`) and lets praise lower
-`contextualRelevance` without raising any score. Every other count and every
-measurement is the same as `e2e-0.4` on this date.
+686 pass, 0 fail, 51 need a person, 1 skipped. `e2e-0.6` adds the
+`invented-history` check (1 more in `adversarial`). Every other count is the
+same as `e2e-0.5` on this date.
 
 | Section | Pass | Fail | Needs a person | Skipped |
 |---|---|---|---|---|
@@ -163,7 +166,7 @@ measurement is the same as `e2e-0.4` on this date.
 | preference-sweep | 60 | 0 | 4 | 0 |
 | input-parity | 46 | 0 | 0 | 0 |
 | fixture-expectations | 47 | 0 | 27 | 0 |
-| adversarial | 32 | 0 | 0 | 0 |
+| adversarial | 33 | 0 | 0 | 0 |
 | consumer-adapter | 40 | 0 | 20 | 0 |
 | live-model | 0 | 0 | 0 | 1 |
 
