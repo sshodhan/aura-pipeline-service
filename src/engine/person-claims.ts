@@ -167,6 +167,9 @@ const PREFERENCE = [
 /** Stands in for the person's own words: what they typed is a quote, never a claim ("with <their color> as the accent"). */
 const QUOTE = "statedvalue";
 
+/** A comfort answer that rates instead of naming a wish: "high" would let "you love a high neckline" pass. */
+const RATING = /^(?:very )?(?:high|medium|moderate|low|normal|average|balanced)$/;
+
 /** What the request says about the person. */
 export interface KnownAboutPerson {
   /** The values they stated, as they appear in a text; null when they stated none. */
@@ -178,7 +181,8 @@ export interface KnownAboutPerson {
 }
 
 export function knownAboutPerson(s: Pick<ContextSignals, "preferredColors" | "avoidedColors" | "fit" | "comfortPriority" | "preferredAesthetics" | "unmatchedPreferences" | "taste">): KnownAboutPerson {
-  const values = [...s.preferredColors, ...s.avoidedColors, s.fit ?? "", ...s.preferredAesthetics.flatMap((a) => [a, a.replace(/-/g, " ")]), ...s.unmatchedPreferences]
+  const comfort = s.comfortPriority && !RATING.test(s.comfortPriority) ? s.comfortPriority : "";
+  const values = [...s.preferredColors, ...s.avoidedColors, s.fit ?? "", comfort, ...s.preferredAesthetics.flatMap((a) => [a, a.replace(/-/g, " ")]), ...s.unmatchedPreferences]
     .map((v) => normalize(v).trim())
     .filter(Boolean)
     .sort((a, b) => b.length - a.length);

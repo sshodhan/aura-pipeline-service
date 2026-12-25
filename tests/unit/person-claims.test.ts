@@ -102,6 +102,16 @@ describe("what a text says about the person", () => {
     expect(personClaimIn("The coat is navy. These are the boots you love.", STATED, [])).toBe("preference");
   });
 
+  it("accepts a stated comfort wish by its own words, but a bare rating names nothing", () => {
+    const known = (comfortPriority: string) => knownAboutPerson({ preferredColors: [], avoidedColors: [], fit: null, comfortPriority, preferredAesthetics: [], unmatchedPreferences: [] });
+    const text = "You asked for easy movement, so the trousers have stretch.";
+    expect(personClaimIn(text, known("easy movement"), [])).toBeNull();
+    expect(personClaimIn(text, NOTHING, [])).toBe("preference");
+    expect(personClaimIn("These are the boots you love.", known("easy movement"), [])).toBe("preference");
+    expect(personClaimIn("You asked for high comfort, so the knit is soft.", known("high"), [])).toBeNull();
+    expect(personClaimIn("You love a high neckline.", known("high"), [])).toBe("preference");
+  });
+
   it("treats the person's own words as a quote, and nothing else", () => {
     const known = (color: string) => knownAboutPerson({ preferredColors: [color], avoidedColors: [], fit: null, comfortPriority: null, preferredAesthetics: [], unmatchedPreferences: [] });
     for (const color of ["as always", "the client's favorite navy", "you always love boots", "black (as usual)"]) {
