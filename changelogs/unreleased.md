@@ -5,6 +5,22 @@ dev deployment of the legacy API ran until 2026-12-12; see
 `DEPLOYMENT_GUIDE.md` § Deployment record. Each entry names the guard that
 protects it. Newest first.
 
+### Fixed: a model could invent the person's history
+
+- **A look says about the person only what the request says**
+  (BUG-20261223-6f0d). A model writer could claim "the boots you always choose" with
+  no taste sent, and nothing noticed. Concepts and outfits now reject it as
+  `unsupported_claim`: one revision, then the template. Learned taste has one
+  wording, with its own count, on the garment that shows it.
+- **Prompts:** both now tell the model not to say what the person has picked, wears
+  or loves, with or without learned taste. Template output is unchanged.
+- **Limits:** the check reads wording. It caught 84 of 120 invented lines it hadn't
+  been tuned on, and no real model has been run (`docs/STYLE_DIRECTIONS.md` §6a).
+- **Harness `e2e-0.6`** adds the `invented-history` check.
+- **Filed, not fixed:** BUG-20261225-30de, a stated color such as "Parisian blue"
+  fails the request, because the city check reads the person's own words.
+- **Guard:** `tests/unit/person-claims.test.ts`.
+
 ### Fixed: dislikes that slipped through, and brunch called dinner
 
 Found by reading PR #14's results as the people who would get them, then by an
@@ -43,8 +59,8 @@ Found by testing PR #14. No outfit changes with the template writers.
   owner's decision. Both validators reject one, with or without learned taste,
   and the prompts for these wearers say so. Learned taste now reads the
   validators' list instead of its own. This also closes the gap on `main`.
-- **Filed, not fixed:** BUG-20261223-6f0d, a model writer can invent the person's
-  taste history.
+- **Filed, and fixed above:** BUG-20261223-6f0d, a model writer can invent the
+  person's taste history.
 - **Guards:** `tests/unit/taste-truth.test.ts`, `tests/unit/outfit-model.test.ts`,
   `tests/unit/outfit-validate.test.ts`.
 

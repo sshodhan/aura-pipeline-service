@@ -26,6 +26,7 @@ import { GARMENT_PATTERNS as P, breathesInHeat, climateDistance, garmentIndex, g
 import { compareLeanings, namesATaste, TASTE_AXES, axisField, type TasteAxis, type TasteField, type TasteLeaning, type TasteProfile } from "./taste";
 import { consumerSlots, fieldOf, hasPassedTrait, hasTrait, outfitHas, outfitHasPassed, type GarmentLike } from "./traits";
 import type { ConceptRole, ConstraintCode, ContextSignals } from "./types";
+import { picks } from "./person-claims";
 import { MINOR_UNSAFE } from "./validate";
 
 /** What beat a learned leaning or pass: a constraint, or something the person stated. */
@@ -230,9 +231,6 @@ const REASON_TEXT: Record<TasteReason, string> = {
   performance: "the activity's performance needs win",
   avoid_colors: "the stated avoided colors win",
 };
-
-/** "1 pick", "3 picks". */
-export const picks = (n: number) => `${n} pick${n === 1 ? "" : "s"}`;
 
 /** Interpretation lines for a profile: opportunities (learned, marked as such) and unknowns. Enum values only, no free text. */
 export function describeTaste(t: TasteSignals): { inferredOpportunities: string[]; unknowns: string[] } {

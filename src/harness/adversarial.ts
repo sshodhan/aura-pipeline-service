@@ -9,6 +9,8 @@
  * - a model that throws, returns prose, returns the wrong shape, or breaks a
  *   rule is revised once and then replaced by the template, within 2 calls
  *   per stage and 4 per request;
+ * - a model that invents the person's history, and insists, is replaced by the
+ *   template at both stages: the claim never reaches a look;
  * - injected request text never breaks the final collection's contract.
  */
 
@@ -145,6 +147,33 @@ export async function runAdversarialChecks(base: Scenario, store: KnowledgeStore
       c.status === "ok" && c.diagnostics.outfits?.revisions === 1 && revision.includes("incomplete_outfit") && !revision.includes(MARKER),
       "A failing draft is revised once with issue codes only, never echoing model text",
       `status ${c.status}, revisions ${c.diagnostics.outfits?.revisions}`
+    );
+  }
+
+  // A model that makes up what the person "always" picks, at both stages and again when asked to revise (BUG-20261223-6f0d).
+  {
+    const good = await recommend(base.context, store, { conceptWriter: new TemplateConceptWriter(), outfitWriter: new TemplateOutfitWriter(), asOf });
+    const invented = "It follows your 4 picks of boots.";
+    const concepts = good.recommendations.map(({ concept }) => {
+      const { id: _i, knowledgeVersion: _k, ...rest } = concept;
+      return { ...rest, contextRationale: `${rest.contextRationale} ${invented}` };
+    });
+    const outfits = good.recommendations.map(({ outfit }) => {
+      const { id: _i, conceptId: _c, knowledgeVersion: _k, garments, ...rest } = outfit;
+      return { ...rest, garments: garments.map(({ id: _g, ...g }) => ({ ...g, why: `${g.why} ${invented}` })) };
+    });
+    const c = await recommend(base.context, store, {
+      conceptWriter: new ModelConceptWriter(new ScriptedModel([JSON.stringify({ concepts })]), "m"),
+      outfitWriter: new ModelOutfitWriter(new ScriptedModel([JSON.stringify({ outfits })]), "m"),
+      asOf,
+      sleep: noSleep,
+    });
+    const codes = [...(c.diagnostics.concepts.attempts ?? []), ...(c.diagnostics.outfits?.attempts ?? [])].map((a) => (a.issueCodes ?? []).join());
+    add(
+      "invented-history",
+      c.status === "fallback" && codes.length === 4 && codes.every((x) => x === "unsupported_claim") && !JSON.stringify(c.recommendations).includes("your 4 picks") && contractProblems(c).length === 0,
+      "A model that invents the person's history is rejected for that alone at both stages, and the claim never ships",
+      `status ${c.status}, issue codes ${JSON.stringify(codes)}`
     );
   }
 

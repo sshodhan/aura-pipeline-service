@@ -74,6 +74,9 @@ time, and which files share the risk.
 - **Read the result as the person who gets it.** Every check passed while a
   brunch look said "dinner" and a pass on sneakers returned trail runners
   (LESSON-20261224-e537, BUG-20261224-79c0, BUG-20261224-c993).
+- **Score a wording check on lines you didn't write.** One that caught every
+  example its author thought of caught half of someone else's
+  (LESSON-20261225-a713, BUG-20261223-6f0d).
 
 ---
 
@@ -763,3 +766,32 @@ one's absence. An independent reviewer found it.
 **Guard.** `tests/unit/taste-truth.test.ts`, "a pass covers what a person would
 call that garment"; `tests/unit/outfit-compose.test.ts`, "is never called
 dinner". `REGRESSION_TESTING_CHECKLIST.md` covers the reading a person must do.
+
+## LESSON-20261225-a713: Score a wording check on lines you didn't write
+
+**Context.** BUG-20261223-6f0d needed a check for invented history ("the boots you
+always choose"). The first version was a list of phrases, and it passed all 20 of
+its author's examples:
+- the author's next 42 rewordings: 9 caught;
+- after a rewrite that caught all 42, a hundred lines from a writer who hadn't seen
+  the check: 49 caught;
+- after fixing the causes, a second unseen batch: 84 of 120 caught.
+
+**The pattern.** The person who writes a word list also writes its examples, so
+both share the same blind spots. A perfect score on them says nothing about a
+model's wording. A list of bad phrases also has no end.
+
+**What to do.**
+- Turn the check round where you can: list what is safe, and reject the rest.
+- Have someone, or an agent, who hasn't seen the check write both the bad lines and
+  the harmless ones. Score those once before tuning, and report that number.
+- Fix causes ("she" isn't read as "you"), not the missed lines one by one.
+- After tuning on a batch, call its score a regression floor, not an accuracy.
+- Say in the docs what still gets through.
+
+**Applies to.** `src/engine/person-claims.ts`, `TREND_CLAIM` and `makesLocalClaim`
+(`src/engine/validate.ts`), `src/engine/grounding.ts`, and any new check on model
+prose. The trend and city checks have never been scored this way.
+
+**Guard.** `tests/unit/person-claims.test.ts`, "doesn't get worse on 320 harmless
+and 262 invented lines".
