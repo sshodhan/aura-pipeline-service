@@ -8,6 +8,13 @@ Server-side pipeline for AURA Stylist that pre-computes and caches outfit recomm
 
 ---
 
+## Proposed fashion intelligence work
+
+- [Shared product plan, owners, pilot and costs](docs/plans/fashion-intelligence/Aura-Fashion-Intelligence.md)
+- [Service implementation prompt](docs/plans/fashion-intelligence/Aura-Service-Agent.md) for editorial review and offline releases
+
+The [taste loop status](docs/TASTE_LOOP_SERVICE_PLAN.md#status) tracks what the service already implements.
+
 ## Table of Contents
 
 1. [Executive Summary](#executive-summary)
