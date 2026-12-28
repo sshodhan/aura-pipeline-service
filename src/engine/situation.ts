@@ -40,10 +40,10 @@ const EVENT_OF_KIND: Partial<Record<OccasionKind, SituationValue<"event">>> = {
 
 const DRESS_CODES: Rule<"dressCode">[] = [
   ["black_tie", /\bblack[- ]tie\b/],
-  ["cocktail", /\bcocktail (attire|dress code|wear)\b|\bdress code( is|:)? cocktail\b/],
-  ["business_formal", /\bbusiness (formal|professional)\b/],
-  ["business_casual", /\bbusiness casual\b/],
-  ["smart_casual", /\b(smart|elevated) casual\b/],
+  ["cocktail", /\bcocktail[- ](attire|dress code|wear)\b|\bdress code( is|:)? cocktail\b/],
+  ["business_formal", /\bbusiness[- ](formal|professional)\b/],
+  ["business_casual", /\bbusiness[- ]casual\b/],
+  ["smart_casual", /\b(smart|elevated)[- ]casual\b/],
 ];
 const VENUES: Rule<"venue">[] = [
   ["soft_ground", /\b(lawn|grass|garden|sand|beach|gravel|vineyard|barn|farm|(in|on) (a|the) field)\b/],
@@ -61,7 +61,7 @@ const LIGHT: Rule<"light">[] = [
 ];
 
 /** Text before a match that denies it or only places the plan beside it. */
-const DENIED = /\b(no|not|nothing|isn't|without|never|non|instead of)[- ]((a|an|any|too|very|really|much|on|as|the|going to be) )*$/;
+const DENIED = /\b(no|not|nothing|isn't|without|never|non|instead of|don't want|(doesn't|don't|needn't) (need|have) to be|too casual for)[- ]((a|an|any|too|very|really|quite|much|on|as|the|going to be) )*$/;
 const BESIDE = /\b(near|by|behind|opposite|across from|around the corner from|close to|next to|after|before|from) ((the|a|an|my|our) )?$/;
 
 function stated(text: string, pattern: RegExp): boolean {

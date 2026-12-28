@@ -33,6 +33,12 @@ describe("a stated dress code", () => {
     }
   });
 
+  it("is read however it's written, and not when it's waved off", () => {
+    const code = (occasion: string) => signals(occasion).dressCode ?? null;
+    expect(["Smart-casual dinner", "Business-casual conference", "Cocktail-attire wedding", "Dress code: cocktail", "Black-tie gala"].map(code)).toEqual(["smart_casual", "business_casual", "cocktail", "cocktail", "black_tie"]);
+    expect(["Dinner, not quite black tie", "Dinner, doesn't need to be cocktail attire", "Dinner, I don't want business casual", "No dress code, just dinner"].map(code)).toEqual([null, null, null, null]);
+  });
+
   it("isn't read from an earlier event", () => {
     // The occasion reader still calls this plan formal; only the code is checked here.
     expect(signals("Drinks after a black tie event")).not.toHaveProperty("dressCode");
