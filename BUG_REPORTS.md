@@ -6,7 +6,7 @@ Filed: 2026-11-28
 
 ## Open-Bug Triage Index
 
-**Updated:** 2026-12-28 · **Open:** 18 (of 36 filed)
+**Updated:** 2026-12-28 · **Open:** 19 (of 37 filed)
 
 Aura's promise is a recommendation a person can trust and wear today. AGENTS.md
 puts it as **a compelling stylist before a personalized one**. Open bugs are
@@ -86,7 +86,9 @@ Medium or Low) orders rows within a tier. It never moves a bug across tiers.
 
 ### P0 — Trust-breakers
 
-None open.
+| ID | Sev | Bug | Status note |
+|----|-----|-----|-------------|
+| BUG-20261228-3975 | High | An avoided color sent as the app's color code is ignored: someone avoiding black (`#404040`) gets black boots, and the look is `ok`. "Gray" doesn't rule out "grey" either | Open (Deferred): the owner chose not to fix it on 2026-12-25. Fix before the app sends traffic |
 
 ### P1 — Misled or poorly served
 
@@ -1164,6 +1166,8 @@ and the ML store has no retention.
   from a verified token, closed traits, a consent version, 90-day retention
   and deletion by subject. That waits on the owner's consent decision.
 - Put every route behind the S5 server-to-server credential, or remove it.
+  Since 2026-12-28 that credential exists (`src/api/signature.ts`), but only the
+  new `/v2` route uses it. The routes above are unchanged, on their own server.
 
 ### Regression guard
 
@@ -2041,3 +2045,61 @@ None yet.
 ### References
 
 - BUG-20261216-bdf0; BUG-20261228-5db0.
+
+---
+
+## BUG-20261228-3975: An avoided color sent as a color code is ignored, and the look is still "ok"
+
+**Severity:** High
+**Status:** Open (Deferred)
+**Component:** `src/engine/context.ts` (`avoidedColors`, `preferredColors`), `src/engine/palette.ts` (`colorAvoided`), `src/engine/outfit-validate.ts`, `src/engine/colors.ts`
+
+### Description
+
+The app stores favorite and avoided colors as 12 preset hex codes
+(`docs/CONSUMER_INTEGRATION_CONTRACT.md` A3.1). The engine matches colors as
+words. A code matches no garment, so it does nothing, and the validator reads the
+same list, so the look passes.
+
+Found on 2026-12-25 by calling the engine as the app would, and seen again through
+`POST /v2/recommendations` on 2026-12-28. Ten invented people each avoided each of
+the 12 presets, three looks each:
+
+| Sent as | Looks holding the avoided color, of 360 |
+|---|---|
+| The app's code | 69 (black alone: 22 of 30) |
+| The color's name | 12, all of them "Gray" |
+
+- Every request was `ok`, and nothing said the color wasn't understood.
+- "Gray" fails by name because the vocabulary says "grey".
+- Other wordings fail the same way: "dark blue" doesn't rule out navy.
+- A favorite color sent as a code does nothing either.
+
+Nothing is deployed and the app sends no traffic, so nobody has been given such a
+look.
+
+### Root cause
+
+`colorAvoided` compares words, and no step turns what the request says into the
+engine's color names or reports the ones it can't read. `colors.ts` lists both
+spellings of grey, but only to classify a palette.
+
+### Fix (proposed)
+
+- Turn each stated color into the engine's names in one place, before anything
+  reads it: the app's presets by code, and spelling variants.
+- When an avoided color can't be read, say so in a field the app displays. Never
+  return `ok` as if it had been honored.
+- Decide with the app who translates its codes. If the app does, the engine still
+  needs the second point.
+- PR #16 has its own color families for the catalog. Share one definition
+  (LESSON-20261128-135d).
+
+### Regression guard
+
+None yet. `REGRESSION_TESTING_CHECKLIST.md` Part 4 has the manual check.
+
+### References
+
+- `docs/CONSUMER_INTEGRATION_CONTRACT.md` A3.1, A8.7
+- LESSON-20261128-61fe (test the contract's literal vocabulary)

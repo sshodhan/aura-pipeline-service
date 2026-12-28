@@ -15,6 +15,26 @@ protects it. Newest first.
 - **Guard:** `tests/unit/tryout.test.ts` compares the page's responses with the
   engine's on every benchmark.
 
+### Added (Phase 5, S5): a route for the new engine, local only
+
+- **`POST /v2/recommendations`** returns what `recommend()` returns, over HTTP.
+  Nothing is stored or deployed, and the server listens on this machine only.
+- **Only signed requests are answered:** an HMAC over the method, path, timestamp
+  and body, with a 5-minute window and room to rotate the secret. The app's server
+  can check its own signing against `fixtures/route/signature-vectors.json`.
+- **It never reads an identity.** A field such as `userId` is refused.
+- **Unreadable learned taste costs the person their learned taste, not their look.**
+  `diagnostics.tasteRejected` says why.
+- **Logs** hold ids, counts and timings: no request text, garments or leanings.
+- **Commands:** `npm run serve` and `npm run serve:request`. Neither needs outside
+  keys. The local server uses the template writers, so it makes no model call.
+- **The legacy server no longer sends CORS headers,** in any environment. Its two
+  placeholder origins are gone, and so is the `cors` package.
+- **Filed, not fixed:** BUG-20261228-3975. Colors are matched by name, so an avoided
+  color sent as the app's hex code is ignored. What the app must handle is in
+  `docs/CONSUMER_INTEGRATION_CONTRACT.md` A8.7.
+- **Guard:** `tests/unit/recommendations-route.test.ts`.
+
 ### Added: everyday plans the service didn't know
 
 - **All 60 plans the app offers are recognized**, up from 30 (BUG-20261228-5db0).
