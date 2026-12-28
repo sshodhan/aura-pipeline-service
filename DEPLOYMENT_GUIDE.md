@@ -12,7 +12,10 @@ or teardown, and check it against the provider before repeating it
   one in the console on 2026-12-12, and the Redis deletion was seen in
   progress in a screenshot. It hasn't been re-checked since.
 - Even a fresh deploy would serve only the legacy pipeline. The new engine
-  (`recommend()`, Phases 2–4) has no HTTP route yet; that's Phase 5.
+  (`recommend()`) has a route since 2026-12-28, `POST /v2/recommendations`, but
+  it runs on a developer's machine only (`npm run serve`). The `Dockerfile` and
+  `infra/` don't include it; what's missing is in `docs/TASTE_LOOP_DESIGN.md`
+  § S5, "Before a deploy".
 
 ### History
 
@@ -254,6 +257,7 @@ curl $API_URL/pipeline/status
 | `PORT` | Server port | `3000` |
 | `LOG_LEVEL` | Logging level | `info` |
 | `PIPELINE_MODE` | Pipeline mode | `full` |
+| `AURA_SIGNING_SECRETS` | Signing secret for the `/v2` route (`npm run serve`), or two separated by a comma while rotating. Used by that server only | None: it won't start without one |
 
 ---
 
