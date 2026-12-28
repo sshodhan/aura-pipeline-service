@@ -2,7 +2,7 @@
 
 **Status:** Phase 1 of [`FASHION_INTELLIGENCE_DESIGN.md`](./FASHION_INTELLIGENCE_DESIGN.md).
 
-- **Knowledge version:** `fashion-2026-12.6`, released 2026-12-28. `npm run knowledge:status`
+- **Knowledge version:** `fashion-2026-12.7`, released 2026-12-28. `npm run knowledge:status`
   prints the full ledger; the releases that changed the record model are:
   - `fashion-2026-10.1` (2026-10-09) was the initial corpus.
   - `fashion-2026-10.2` adds planning profiles to the aesthetic references
@@ -17,6 +17,8 @@
   - `fashion-2026-12.5` adds situational guidance (§9).
   - `fashion-2026-12.6` names the shared publisher of the two Google sources, for
     [`GUIDANCE_EXPORT.md`](./GUIDANCE_EXPORT.md).
+  - `fashion-2026-12.7` adds draft eveningwear with an `evening` tag
+    ([`OUTFIT_COMPOSITION.md`](./OUTFIT_COMPOSITION.md) §3).
 - **Corpus:** 33 timeless principles (20 of them situational, §9) and 11 aesthetic references, all
   **provisional** Aura editorial judgment.
 - **Contemporary and regional records:** none (see §1).
@@ -108,10 +110,11 @@ source. Those are not part of this store.
   - `preferenceTerms`: words people use for the aesthetic.
 
   - `garments` (added in `fashion-2026-10.3`): the garment types the
-    aesthetic draws on, 12–21 per aesthetic. Each entry has `category`,
+    aesthetic draws on, 12–30 per aesthetic. Each entry has `category`,
     `type`, `material`, `fit`, an optional `layer` (`base`, `mid`, `outer`),
-    the `climates` and `formality` range it suits, and optional `protects`
-    (`rain`, `wind`, `cold`, `sun`). The coverage rule every aesthetic must
+    the `climates` and `formality` range it suits, optional `protects`
+    (`rain`, `wind`, `cold`, `sun`), and optional `evening` (`black_tie`,
+    `cocktail`; `fashion-2026-12.7`), which keeps a piece for those evenings. The coverage rule every aesthetic must
     meet is in [`OUTFIT_COMPOSITION.md`](./OUTFIT_COMPOSITION.md) §3.
     `protects` is what the template, the coverage rule and the validator all
     read for these garments (`protectsAgainst`), so tag only what the garment

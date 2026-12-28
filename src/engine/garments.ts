@@ -53,6 +53,15 @@ export function dressLevel(s: Pick<ContextSignals, "occasionKind" | "dressCode">
   return s.occasionKind === "formal_event" ? "formal" : s.occasionKind === "business" ? "business" : null;
 }
 
+/** Eveningwear is only for a plan that calls for that kind of evening: a tuxedo is as wrong at the office as a cardigan at a gala. */
+export const suitsEvening = (g: Pick<GarmentOption, "evening">, s: Pick<ContextSignals, "evening">): boolean => !g.evening || (s.evening !== undefined && g.evening.includes(s.evening));
+
+/** Daytime knitwear, which never stands in for a dress shirt or a dinner jacket at black tie. */
+const DAYTIME_KNIT = /\b(crewneck|cardigan|sweater|jumper|pullover|turtleneck|roll-?neck|v-neck|mock-neck|(jacquard|cable|chunky|fine|fine-gauge)[- ]knit)\b/;
+/** Knitwear on top at black tie. The validator reports it, and learned taste never brings it in. */
+export const knitAtBlackTie = (g: { category: string; type: string; material: string; name?: string; details?: string }, s: Pick<ContextSignals, "evening">): boolean =>
+  s.evening === "black_tie" && (g.category === "top" || g.category === "outerwear") && DAYTIME_KNIT.test(garmentText(g));
+
 /**
  * The keyless template never picks these, so it makes no gendered default.
  * They stay in the vocabulary as data for the model writer, which uses them
@@ -120,7 +129,8 @@ const covers = (g: GarmentOption, climate: ClimateBand, formality: number) =>
  * Returns the gaps (empty when covered).
  */
 export function garmentCoverageGaps(profile: AestheticProfile): string[] {
-  const garments = (profile.garments ?? []).filter(templateUsable);
+  // Eveningwear is left out: it is offered only for some plans, so it can't be what covers the rest.
+  const garments = (profile.garments ?? []).filter((g) => templateUsable(g) && !g.evening);
   if (garments.length === 0) return ["no garments"];
   const gaps: string[] = [];
   const [lo, hi] = profile.formality;

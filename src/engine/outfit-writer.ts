@@ -17,7 +17,7 @@ import type { RecommendationContext } from "../baseline/fixtures";
 import type { TextGenerationModel } from "../pipeline/core/generate-outfits";
 import type { GarmentOption, GarmentProtection } from "../knowledge/schema";
 import type { KnowledgeHit, KnowledgeStore } from "../knowledge/store";
-import { GARMENT_PATTERNS as P, breathesInHeat, climateDistance, dressLevel, garmentIndex, protectsAgainst, templateUsable } from "./garments";
+import { GARMENT_PATTERNS as P, breathesInHeat, climateDistance, dressLevel, garmentIndex, protectsAgainst, suitsEvening, templateUsable } from "./garments";
 import { allowedForm, exclusionsOf, type Exclusion } from "./exclusions";
 import { CLIMATE_BANDS } from "../knowledge/schema";
 import { OCCASION_LABEL, capitalize, colorAvoided, composePalette, list } from "./palette";
@@ -122,6 +122,8 @@ export const TASTE_LEANING_WEIGHT = 3;
 export const TASTE_HINT_WEIGHT = 2;
 /** Exploration's push to differ from the best bet on the one unknown axis it varies. */
 export const TASTE_VARY_WEIGHT = 3;
+/** Eveningwear's edge when the plan calls for it. It beats a repeat (−5) and a learned leaning, never a weather need. */
+export const EVENING_WEIGHT = 9;
 
 /** Carried across the three outfits of one write: the best bet's garments, for the exploration look to vary from. */
 interface TasteState {
@@ -137,6 +139,13 @@ const ROLE_NOTE: Record<ConceptRole, string> = {
 /** Neutrals used for footwear, and for any slot when the whole palette is avoided. */
 const FOOTWEAR_NEUTRALS = ["black", "brown", "tan", "white", "grey", "navy"];
 const FALLBACK_NEUTRALS = ["charcoal", "olive", "burgundy", "taupe", "forest green", "rust", "ink blue"];
+/** Evening clothes are dark with a white shirt, in the aesthetic's own dark when it has one. */
+const EVENING_DARKS = ["black", "navy", "charcoal"];
+const EVENING_SHIRTS = ["white", "ivory", "cream"];
+/** From this expressiveness up, the jacket keeps the aesthetic's own color. */
+const STATEMENT = 4;
+/** Up to this expressiveness, cocktail trousers are dark too. */
+const RESTRAINED = 2;
 const SHAPE = /\b(wide-leg|wide|straight|cropped|longline|oversized|boxy|tapered|flared|slim|relaxed|belted|wrapped|loose|pleated|close)\b/;
 const LIGHT_FABRIC = /\b(linen|voile|gauze|chiffon|raffia|mesh)\b/;
 
@@ -220,7 +229,9 @@ export class TemplateOutfitWriter implements OutfitWriter {
       return v;
     };
     const [lo, hi] = s.formalityBand;
+    const worn = (g: GarmentOption) => used.get(g.category)?.has(g.type) ?? false;
     const score = (g: GarmentOption, needs: GarmentProtection[], relax = relaxClimate): number | null => {
+      if (!suitsEvening(g, s)) return null;
       const cd = climateDistance(g, s.climate);
       if (cd > 1 && !relax) return null;
       const overlaps = g.formality[0] <= hi && g.formality[1] >= lo;
@@ -232,7 +243,11 @@ export class TemplateOutfitWriter implements OutfitWriter {
       if (codes.has("performance")) v += (P.technical.test(t) || P.athleticFootwear.test(t) ? 4 : -2) - (P.heavy.test(t) ? 6 : 0);
       if ((s.climate === "warm" || s.climate === "hot") && g.category !== "footwear" && g.category !== "accessory" && P.heavy.test(t)) v -= 6;
       if (s.climate === "cold" && LIGHT_FABRIC.test(t)) v -= 3;
-      if (used.get(g.category)?.has(g.type)) v -= 5;
+      // At a wedding a dressy everyday piece beats the same evening piece twice; black tie has no such stand-in.
+      if (g.evening && !(s.evening === "cocktail" && worn(g))) v += EVENING_WEIGHT;
+      // Over a dinner jacket goes a coat, not an overshirt or a field jacket.
+      if (s.evening && g.layer === "outer" && !/\b(coat|overcoat|trench)\b/.test(g.type)) v -= EVENING_WEIGHT;
+      if (worn(g)) v -= 5;
       if (hint?.avoidTypes?.includes(g.type)) v -= 8;
       return v + tasteBias(g);
     };
@@ -254,6 +269,13 @@ export class TemplateOutfitWriter implements OutfitWriter {
     };
     const chooseForWeather = (pred: (g: GarmentOption) => boolean, needs: GarmentProtection[]): GarmentOption | null => {
       const own = pick(options, pred, needs, relaxClimate);
+      if (s.evening && (!own?.evening || worn(own))) {
+        // A style without its own eveningwear for this slot takes the closest style's, and so does one whose only
+        // piece an earlier look already wears: limits can leave a slot with one, and the three looks must differ.
+        const pool = borrowable(store, concept.aesthetic, exclusions).filter((b) => b.g.evening && !(worn(b.g) && (own?.evening || s.evening === "cocktail")) && meetsWeather(b.g, needs));
+        const dressed = pick(pool.map((b) => b.g), pred, needs, false, (g) => -4 * (pool.find((b) => b.g === g)?.distance ?? 1));
+        if (dressed) return dressed;
+      }
       if (meetsWeather(own, needs)) return own;
       // A limit that took this style's answer away is met from the closest style, for that piece only.
       const before = exclusions.length > 0 ? pick(vocabulary, pred, needs, relaxClimate) : null;
@@ -286,7 +308,7 @@ export class TemplateOutfitWriter implements OutfitWriter {
       if (exclusions.length === 0) return null;
       const misses = (g: GarmentOption) =>
         2 * climateDistance(g, s.climate) + Math.max(0, lo - g.formality[1], g.formality[0] - hi) + (templateUsable(g) ? 0 : menswear ? 10 : 1);
-      return allowedOf([...garmentIndex(store).values()].filter(pred), exclusions).sort((a, b) => misses(a) - misses(b))[0] ?? null;
+      return allowedOf([...garmentIndex(store).values()].filter((g) => pred(g) && suitsEvening(g, s)), exclusions).sort((a, b) => misses(a) - misses(b))[0] ?? null;
     };
 
     // Slots: base top, bottom and footwear always; layers and accessories as the weather asks.
@@ -305,7 +327,8 @@ export class TemplateOutfitWriter implements OutfitWriter {
       take("outer", best((g) => g.category === "outerwear" && g.layer === "outer", ["rain"]));
     }
     // Formal and business occasions, and dressy codes, get a tailored layer even when the weather needs none.
-    if (dressLevel(s) !== null && !picks.some((p) => p.slot === "mid" || p.slot === "outer")) {
+    // An evening jacket is worn under a coat too.
+    if (dressLevel(s) !== null && !picks.some((p) => p.slot === "mid" || (p.slot === "outer" && !s.evening))) {
       const hot = s.climate === "warm" || s.climate === "hot";
       take("mid", best((g) => g.category === "outerwear" && g.layer === "mid" && !(hot && P.heavy.test(`${g.type} ${g.material}`))));
     }
@@ -338,6 +361,15 @@ export class TemplateOutfitWriter implements OutfitWriter {
       footwear: footwearColor,
       accessory: palette.accents[1] ?? palette.accents[0] ?? at(base.length - 1),
     };
+    const dark = EVENING_DARKS.find((c) => base.includes(c)) ?? EVENING_DARKS.find(notAvoided) ?? at(0);
+    if (s.evening && (s.evening === "black_tie" || profile.expressiveness <= RESTRAINED)) colorFor.bottom = dark;
+    if (s.evening === "black_tie") {
+      // A stated color goes on the jacket, and the shirt stays white.
+      colorFor.mid = palette.accents[0] ?? (profile.expressiveness >= STATEMENT ? at(2) : dark);
+      colorFor.top = EVENING_SHIRTS.find(notAvoided) ?? at(1);
+      colorFor.outer = dark;
+    }
+    if (s.evening) colorFor.footwear = EVENING_DARKS.find(notAvoided) ?? footwearColor;
     const choices: Choice[] = picks.map((p) => ({ ...p, color: colorFor[p.slot] }));
     if (hint?.maxAccents !== undefined) {
       // Keep at most maxAccents distinct accent colors (the accessory's first, then the top's); recolor the rest to neutrals.
@@ -430,6 +462,7 @@ export class TemplateOutfitWriter implements OutfitWriter {
       case "top":
         return `The ${g.type} is the base layer; ${g.material} stays ${s.climate === "hot" || s.climate === "warm" ? "breathable" : s.climate === "mild" ? "comfortable" : "warm"} at ${s.temperatureC}°C.`;
       case "mid":
+        if (g.evening) return `The ${g.type} sets the formality for ${OCCASION_LABEL[s.occasionKind]}, so it stays on indoors.`;
         return `The ${g.type} is the removable middle layer at ${s.temperatureC}°C: on outdoors, off indoors.`;
       case "outer":
         return needed.length > 0
@@ -447,7 +480,9 @@ export class TemplateOutfitWriter implements OutfitWriter {
   private layering(find: (slot: Slot) => Choice | undefined): string {
     const [top, mid, outer] = [find("top"), find("mid"), find("outer")];
     const order = [top && `base: ${top.option.type}`, mid && `middle: ${mid.option.type}`, outer && `outer: ${outer.option.type}`].filter(Boolean).join("; ");
-    const off = outer && mid
+    const off = mid?.option.evening
+      ? `${outer ? `The ${outer.option.type} comes off indoors, and the` : "The"} ${mid.option.type} stays on.`
+      : outer && mid
       ? `The ${outer.option.type} comes off indoors, and the ${mid.option.type} works on its own.`
       : mid
         ? `The ${mid.option.type} comes off when it warms up.`
@@ -493,6 +528,8 @@ export class TemplateOutfitWriter implements OutfitWriter {
       return `Size the ${outer.option.type} to close over the ${(mid ?? top)?.option.type ?? "top"} without pulling at the shoulders.`;
     }
     if (codes.has("insulation") && outer) return `Layer thin to thick: the ${topName} first, then ${mid ? `the ${mid.option.type}, then ` : ""}the ${outer.option.type}.`;
+    const bottom = find("bottom");
+    if (mid?.option.evening && bottom) return `Press the ${bottom.option.type} and brush the ${mid.option.type} the day before; evening fabrics show every crease.`;
     if (codes.has("light_layer") && (mid ?? outer)) return `Carry the ${(mid ?? outer)!.option.type} for later; the outfit still works with it off.`;
     if (codes.has("breathable")) return `Leave the ${topName} loosely tucked or untucked so air can move.`;
     return `Keep the ${topName} and ${find("bottom")?.option.type ?? "bottom"} in the same color family and let the footwear set the register.`;

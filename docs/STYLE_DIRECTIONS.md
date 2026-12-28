@@ -132,6 +132,11 @@ in `context.ts`; the levels are Aura's reading, not a standard). It is strict. `
 | Cocktail, business formal | 4–5 | 4 |
 | Business casual, smart casual | 3–4 | 3 |
 
+**Eveningwear.** `eveningLevel` (`situation.ts`) sets `signals.evening`. A stated code decides.
+Without one, a gala, a ball, prom or a "formal" event is dressed as black tie, and a wedding or
+the opera as cocktail. A funeral, a graduation, and a wedding in the daytime or on a lawn or
+beach call for none. This is Aura's reading, not a standard.
+
 Playing a sport keeps sportswear. A denied code is ignored. Semi-formal, white tie, festive
 and a bare "wedding, cocktail" aren't read yet.
 

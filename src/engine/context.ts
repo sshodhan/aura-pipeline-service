@@ -25,7 +25,7 @@ import type { ClimateBand } from "../knowledge/schema";
 import type { SituationValue } from "../knowledge/situations";
 import type { KnowledgeStore } from "../knowledge/store";
 import { readOccasion } from "./occasion";
-import { readSituation } from "./situation";
+import { eveningLevel, readSituation } from "./situation";
 import { tasteHash } from "./taste";
 import { describeTaste, interpretTaste, vocabulary } from "./taste-signals";
 import type { ContextSignals, HardConstraint, InterpretedContext } from "./types";
@@ -215,11 +215,13 @@ export function interpretContext(context: RecommendationContext, store: Knowledg
   }
   const lifestyleAesthetics = matchAesthetics(lifestyle, store);
 
+  const evening = eveningLevel(context.occasion, rule?.kind ?? "unrecognized", dressCode);
   const signals: ContextSignals = {
     occasionKind: rule?.kind ?? "unrecognized",
     formalityBand: band,
     targetFormality,
     ...(dressCode && { dressCode }),
+    ...(evening && { evening }),
     strictFormality: code !== undefined || (rule?.strict ?? false),
     temperatureC,
     climate,
@@ -246,7 +248,7 @@ export function interpretContext(context: RecommendationContext, store: Knowledg
   const constraints: HardConstraint[] = [];
   const add = (code: HardConstraint["code"], text: string) => constraints.push({ code, text });
   const [lo, hi] = band;
-  add("formality", `Formality ${lo === hi ? lo : `${lo}–${hi}`} on a 1–5 scale for ${dressCode ? `the stated dress code (${dressCode.replace(/_/g, " ")})` : `the occasion (${signals.occasionKind})`}, aiming at ${targetFormality}`);
+  add("formality", `Formality ${lo === hi ? lo : `${lo}–${hi}`} on a 1–5 scale for ${dressCode ? `the stated dress code (${dressCode.replace(/_/g, " ")})` : `the occasion (${signals.occasionKind})`}, aiming at ${targetFormality}${evening === "black_tie" ? "; dress it as black tie: eveningwear, never daytime knitwear" : evening === "cocktail" ? "; dressy evening pieces suit it" : ""}`);
   if (precipitation === "snow") add("snow_protection", "Snow: insulated, water-resistant outer layer and footwear with grip");
   if (precipitation === "rain") add("rain_protection", "Rain likely: water-resistant outer layer and footwear");
   if (climate === "cold") add("insulation", `Cold (${temperatureC}°C): insulating layers and warm outerwear`);

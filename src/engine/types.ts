@@ -12,7 +12,7 @@
 
 import { z } from "zod";
 
-import type { ClimateBand, KnowledgeSeason } from "../knowledge/schema";
+import type { ClimateBand, EveningLevel, KnowledgeSeason } from "../knowledge/schema";
 import type { SituationValue } from "../knowledge/situations";
 import type { TasteSignals } from "./taste-signals";
 
@@ -81,6 +81,8 @@ export interface ContextSignals {
   targetFormality: number;
   /** The dress code the plan states, when it sets the formality; absent otherwise. */
   dressCode?: SituationValue<"dressCode">;
+  /** Set when the plan calls for eveningwear (situation.ts); absent otherwise. */
+  evening?: EveningLevel;
   /** Stated dress codes and strict occasions allow no formality stretch (athletic, formal events, business). */
   strictFormality: boolean;
   temperatureC: number;

@@ -17,7 +17,7 @@
  * (src/engine/weather-alternatives.ts). Every other check stays hard.
  */
 
-import { GARMENT_PATTERNS as P, NOT_FORMAL, TOO_CASUAL, dressLevel, garmentText, protectsAgainst, type GarmentIndex } from "./garments";
+import { GARMENT_PATTERNS as P, NOT_FORMAL, TOO_CASUAL, dressLevel, garmentText, knitAtBlackTie, protectsAgainst, type GarmentIndex } from "./garments";
 import { excludedBy, exclusionsOf, namedBy } from "./exclusions";
 import { escapeRegex } from "./palette";
 import { knownAboutPerson, personClaimIn } from "./person-claims";
@@ -231,6 +231,10 @@ export function outfitIssues(o: OutfitDraft, input: OutfitValidationInput): Outf
           add({ code: "occasion_mismatch", role, category: g.category, message: `${g.type} is too casual for the occasion` });
         }
       }
+    }
+
+    for (const g of o.garments.filter((x) => knitAtBlackTie(x, s))) {
+      add({ code: "occasion_mismatch", role, category: g.category, message: `${g.type} is daytime knitwear, and the plan calls for eveningwear` });
     }
 
     // Colors and names.

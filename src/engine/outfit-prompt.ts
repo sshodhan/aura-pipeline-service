@@ -21,15 +21,16 @@ import { AVOIDED_ITEMS_RULE, LEARNED_TASTE_RULE, aboutThePersonRule, renderReque
 import { outfitDraftsSchema, type OutfitDraft } from "./outfit-types";
 import { allowedForm, type Exclusion, exclusionsOf } from "./exclusions";
 import type { FeedbackIssue } from "./outfit-writer";
-import type { InterpretedContext, StyleConcept } from "./types";
+import { suitsEvening } from "./garments";
+import type { ContextSignals, InterpretedContext, StyleConcept } from "./types";
 
 export interface ConceptDataBlock {
   nonce: string;
   text: string;
 }
 
-/** Concepts and their aesthetics' garment options as quoted data. Options the person ruled out are left out. */
-export function renderConceptsAsData(concepts: StyleConcept[], store: KnowledgeStore, nonce: string = randomBytes(12).toString("hex"), exclusions: Exclusion[] = []): ConceptDataBlock {
+/** Concepts and their aesthetics' garment options as quoted data. Options the person ruled out are left out, and so is eveningwear when the plan calls for none. */
+export function renderConceptsAsData(concepts: StyleConcept[], store: KnowledgeStore, nonce: string = randomBytes(12).toString("hex"), exclusions: Exclusion[] = [], signals: Pick<ContextSignals, "evening"> = {}): ConceptDataBlock {
   const records = concepts.map((c) => {
     const reference = store.query({ types: ["aesthetic_reference"], aesthetics: [c.aesthetic], includeExpired: true })[0]?.evidence;
     return {
@@ -43,7 +44,7 @@ export function renderConceptsAsData(concepts: StyleConcept[], store: KnowledgeS
       materialDirection: c.materialDirection,
       definingDetails: c.definingDetails,
       contextRationale: c.contextRationale,
-      garmentOptions: (reference?.profile?.garments ?? []).flatMap((g) => allowedForm(g, exclusions) ?? []),
+      garmentOptions: (reference?.profile?.garments ?? []).filter((g) => suitsEvening(g, signals)).flatMap((g) => allowedForm(g, exclusions) ?? []),
     };
   });
   const json = JSON.stringify(records);
@@ -74,7 +75,7 @@ export function buildOutfitPrompt(input: {
   nonces?: { request?: string; concepts?: string; evidence?: string };
 }): OutfitPrompt {
   const request = renderRequestAsData(input.context, input.interpreted, input.nonces?.request);
-  const concepts = renderConceptsAsData(input.concepts, input.store, input.nonces?.concepts, exclusionsOf(input.interpreted.signals));
+  const concepts = renderConceptsAsData(input.concepts, input.store, input.nonces?.concepts, exclusionsOf(input.interpreted.signals), input.interpreted.signals);
   const evidence = renderEvidenceAsData(input.evidence, input.nonces?.evidence);
   const s = input.interpreted.signals;
   const hasRegional = input.evidence.some((h) => h.evidence.type === "regional_influence");
@@ -101,6 +102,8 @@ export function buildOutfitPrompt(input: {
     aboutThePersonRule([...(s.taste?.confirmed ?? []), ...(s.taste?.tentative ?? [])].map(pickSentence)),
   ];
   if (s.minor) rules.push("The wearer may be under 18: keep every outfit age-appropriate, with no bodysuits and no revealing or sexualized styling.");
+  if (s.evening === "black_tie") rules.push("Dress every outfit as black tie: a dinner jacket, tuxedo or evening gown and evening shoes, with no daytime knitwear.");
+  if (s.evening === "cocktail") rules.push("Give every outfit at least one dressy evening piece, such as satin, velvet or a silk evening shirt.");
   if (s.avoidedItems) rules.push(AVOIDED_ITEMS_RULE);
   if (s.taste) rules.push(LEARNED_TASTE_RULE);
 

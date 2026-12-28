@@ -83,6 +83,9 @@ time, and which files share the risk.
 - **Account for every part of what the person said.** Reading a sentence for one thing
   dropped "no leather, no boots" from the rest of it, and the look was `ok`
   (LESSON-20261228-62bf, BUG-20261228-2397).
+- **A strong preference for a small set makes everything alike.** Eveningwear passed every
+  test until silk and leather were ruled out; then three looks shared one shirt and one shoe
+  (LESSON-20261228-2d15, BUG-20261216-bdf0).
 
 ---
 
@@ -855,3 +858,28 @@ Moving rules up or down can't fix this, because each order breaks other phrases.
 `src/engine/context.ts` (BUG-20261228-bde8); any new keyword table over request text.
 
 **Guard.** `tests/unit/engine-occasion.test.ts`.
+
+## LESSON-20261228-2d15: A strong preference for a small set makes everything alike
+
+**Context.** Draft eveningwear (BUG-20261216-bdf0) got a weight that beat everything else,
+including the penalty for repeating a piece. All 840 tests, the harness and the gap report
+passed. A before-and-after sweep of 1,440 requests, crossing plans with weather, style and
+clothing limits, found 61 that used to work and now failed: without silk and leather, one
+shirt and one pair of shoes were left, so three looks came out nearly the same.
+
+**The pattern.** A tag that puts a few pieces first shrinks the real vocabulary to those
+pieces. It looks fine with nothing ruled out. Limits, weather and the rule that looks must
+differ all draw on the same few pieces.
+
+**What to do.**
+- After adding a preferred set, compare statuses before and after with common limits applied,
+  not only the looks with none.
+- Give each slot two pieces that share no commonly avoided material.
+- Decide what happens when the set runs out, for each case. A wedding takes a dressy
+  everyday piece; black tie has no stand-in.
+
+**Applies to.** `EVENING_WEIGHT` and `chooseForWeather` in `src/engine/outfit-writer.ts`, and any
+later tag that favors pieces, such as swimwear or pieces by plan (BUG-20261228-f5d1).
+
+**Guard.** `tests/unit/eveningwear.test.ts`, "three different looks when limits leave few
+evening pieces".

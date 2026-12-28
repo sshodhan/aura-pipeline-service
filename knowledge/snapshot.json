@@ -1,5 +1,5 @@
 {
-  "knowledgeVersion": "fashion-2026-12.6",
+  "knowledgeVersion": "fashion-2026-12.7",
   "releases": [
     {
       "version": "fashion-2026-10.1",
@@ -60,6 +60,12 @@
       "contentHash": "3ee618bb48c458e04908f6e8228a0e623d62c74ef8de4916d40739011b9f7322",
       "releasedAt": "2026-12-28",
       "notes": "Names Google as the shared publisher of google-trends and google-search-reports, so they never count as two independent sources. No record changes."
+    },
+    {
+      "version": "fashion-2026-12.7",
+      "contentHash": "a0a32a8a075e9ecd7a91138b3d082cb65b19e9d435a939cdc82f87534b8fbee7",
+      "releasedAt": "2026-12-28",
+      "notes": "Adds draft eveningwear (tuxedo shirts, dinner jackets, evening trousers, patent shoes and two gowns) to four aesthetics, each tagged with the evenings it suits: black tie or cocktail. Tags the existing silk gown too. Aura editorial, provisional, not yet read by an editor. Offered only when a plan calls for eveningwear (BUG-20261216-bdf0)."
     }
   ],
   "counts": {

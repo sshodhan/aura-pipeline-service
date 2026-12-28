@@ -234,7 +234,7 @@ describe("service garments in the app's terms", () => {
     const unspecified = vocabulary(store)
       .filter((x) => fieldOf(x) && traitsOf(x, fieldOf(x)!).family === UNSPECIFIED)
       .map((x) => x.type);
-    expect(unspecified).toHaveLength(17);
+    expect(unspecified).toHaveLength(19);
     expect(unspecified).toEqual(expect.arrayContaining(["leather derby shoes", "canvas high-tops", "cashmere crewneck", "water-repellent cotton mac"]));
     expect(unspecified.filter((t) => /jeans|trousers|chinos|shorts/.test(t))).toEqual([]);
   });
@@ -254,6 +254,8 @@ describe("pass-words-1: what a pass covers beyond the app's words", () => {
       "cashmere crewneck": "knit",
       "fine-gauge merino crewneck": "knit",
       "silk bias-cut gown": "dress",
+      "long-sleeve column evening gown": "dress",
+      "asymmetric crepe evening gown": "dress",
       "lightweight linen duster": "coat",
       "water-repellent cotton mac": "coat",
       "water-repellent cotton anorak": "jacket",
