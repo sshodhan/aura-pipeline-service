@@ -47,7 +47,8 @@ The two tracks share only:
 7. **Keyless by default.** Use the template writers. A paid model run needs the
    owner's approval and a stated budget.
 
-S1 to S4 are done in order, as code with tests. S5 to S7 are design documents.
+S1 to S4 are done in order, as code with tests. S5 to S7 started as design documents; the owner
+approved building S5, locally only, on 2026-12-28.
 
 ## S1. The `TasteProfile` v1 contract and the garment classifier
 
@@ -181,7 +182,7 @@ Run every scenario three ways:
 - the model calls each run would make. Real latency waits for an approved paid
   run; the app takes 9–27 seconds per look.
 
-## S5. Route design (document only)
+## S5. The route (built 2026-12-28, runs locally only)
 
 - `recommend()` sits behind a route that receives `taste` and stores nothing.
 - Only the app's server calls it, with a server-to-server credential. The browser
@@ -236,6 +237,6 @@ the owner says so, and link them here.
 | S2 | Done | `src/engine/taste-signals.ts`, `context.ts`, `directions.ts`, `outfit-writer.ts`, `recommend.ts`, prompts; learned-taste tests in `engine-context`, `engine-directions`, `engine-plan`, `taste-outfits` and `taste-truth` |
 | S3 | Done | `src/engine/grounding.ts`, `src/engine/data/phrases-1.json`, `src/engine/quality.ts` (`rubric-0.2`), template rationales in `outfit-writer.ts`, harness `e2e-0.5`; tests in `quality-rubric` and `quality-curate` |
 | S4 | Done | [`TASTE_LOOP_REPORT.md`](./TASTE_LOOP_REPORT.md); `src/harness/taste-report.ts`, `npm run taste:report`, `fixtures/app-scenarios/`, `fixtures/taste/`; `tests/unit/taste-report.test.ts`. All five targets met |
-| S5 | Designed (doc only) | [`TASTE_LOOP_DESIGN.md`](./TASTE_LOOP_DESIGN.md) § S5: `POST /v2/recommendations`, a server-to-server credential, no identity, no storage, CORS closed |
+| S5 | Done, local only | [`TASTE_LOOP_DESIGN.md`](./TASTE_LOOP_DESIGN.md) § S5: `POST /v2/recommendations` for signed requests, no identity, no storage, CORS closed on both servers; `src/api/signature.ts`, `src/api/routes/recommendations.ts`, `src/api/recommendations-app.ts`, `src/api/recommendations-server.ts`, `npm run serve`; `tests/unit/recommendations-route.test.ts` |
 | S6 | Designed (doc only) | [`TASTE_LOOP_DESIGN.md`](./TASTE_LOOP_DESIGN.md) § S6; `ml-service/migrations/002_taste_events.sql` (draft: refuses to run, not mounted; `tests/unit/draft-migrations.test.ts`); `/feedback` v1 marked deprecated |
 | S7 | Designed (doc only) | [`TASTE_LOOP_DESIGN.md`](./TASTE_LOOP_DESIGN.md) § S7: trait affinities that emit a `TasteProfile`, not a re-rank; offline training plan |

@@ -241,7 +241,7 @@ redesign.
 | 7 | Stage 5 scores only the first outfit, using keywords (§6) | `src/pipeline/stages/5-quality-scoring.ts:141, 184-215` |
 | 8 | Entry-level generation failures do not mark the run `partial` | `src/pipeline/stages/4-outfit-generation.ts:113-129`; `src/pipeline/orchestrator.ts` |
 | 9 | `POST /pipeline/trigger` is unauthenticated while Cloud Run allows `allUsers`, so anyone can start an 894-call run | `src/api/routes/pipeline.ts:22`; `infra/components/cloud-run.ts:41, 138-143` |
-| 10 | Production CORS origins are placeholders | `src/api/server.ts:38-39` |
+| 10 | Production CORS origins are placeholders. **Resolved 2026-12-28:** the server sends no CORS headers in any environment | `src/api/server.ts:38-39` |
 | 11 | `package.json` scripts point at missing files; there is no ESLint config | `package.json:13-14, 19` |
 | 12 | README and `SIGNAL_CONTRACT.md` describe endpoints, keys, responses and volumes the code does not have | [`CONSUMER_INTEGRATION_CONTRACT.md`](./CONSUMER_INTEGRATION_CONTRACT.md) §A7.3; §3 above |
 
