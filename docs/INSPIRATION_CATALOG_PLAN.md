@@ -167,8 +167,9 @@ own rules.
   returns references from at least three ideas; no filter broken in the full test matrix.
 - **Cost:** no AI cost. The stylist's fee needs a quote and the owner's approval.
 
-**Built December 25, 2026:** 102 draft looks from 34 ideas, the checks, retrieval, the
-review sheet and the preview page. Three changes from the design above:
+**Built December 25, 2026** (12 looks without leather or wool added December 28): 114 draft
+looks from 40 ideas, the checks, retrieval, the review sheet and the preview page. Three
+changes from the design above:
 
 - Climates and formality are worked out from the garments, not written on each look.
 - Rights and author are recorded once for the whole catalog, because every look is original.

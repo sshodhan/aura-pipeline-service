@@ -1933,5 +1933,353 @@
         ]
       }
     ]
+  },
+  {
+    "id": "canvas-shoe-smart-trouser",
+    "title": "A canvas shoe with smart trousers",
+    "theme": "contemporary",
+    "aesthetic": "sport-luxe",
+    "colorKind": "one-accent",
+    "colorIdea": "Greys, with one small piece in tomato red.",
+    "proportionIdea": "An easy sweater over a clean, full-length leg.",
+    "detail": "The trouser hem just touches the shoe, so the red shows as a small block.",
+    "why": "A bright, flat shoe makes neat trousers look relaxed on purpose.",
+    "principles": [
+      "tp-footwear-register",
+      "tp-neutral-base-one-accent",
+      "tp-volume-balance"
+    ],
+    "looks": [
+      {
+        "id": "grey-cable-red-canvas",
+        "title": "Grey cable sweater and red canvas shoes",
+        "presentation": "either",
+        "settings": [
+          "work",
+          "everyday",
+          "social"
+        ],
+        "note": "The straight version, with a shirt under the sweater.",
+        "pieces": [
+          {
+            "garment": "oxford-cotton-shirt",
+            "color": "white",
+            "why": "A clean collar keeps the outfit fit for a desk."
+          },
+          {
+            "garment": "cotton-cable-knit-sweater",
+            "color": "light grey",
+            "why": "Its cables give the pale grey some depth."
+          },
+          {
+            "garment": "cotton-moleskin-trousers",
+            "color": "charcoal",
+            "why": "A straight, dense leg looks smart above canvas."
+          },
+          {
+            "garment": "low-canvas-sneakers",
+            "color": "tomato red",
+            "why": "The one bright piece, and the least formal."
+          }
+        ],
+        "alternatives": [
+          {
+            "weather": "rain",
+            "reason": "A charcoal trench, dry boots and the red on a beanie.",
+            "changes": [
+              {
+                "with": {
+                  "garment": "bonded-technical-trench",
+                  "color": "charcoal",
+                  "why": "The same dark grey as the trousers."
+                }
+              },
+              {
+                "replace": "low-canvas-sneakers",
+                "with": {
+                  "garment": "water-resistant-sneaker-boots",
+                  "color": "black",
+                  "why": "Canvas soaks through, so a sealed boot replaces it."
+                }
+              },
+              {
+                "with": {
+                  "garment": "ribbed-beanie",
+                  "color": "tomato red",
+                  "why": "The accent moves from the foot to the head."
+                }
+              }
+            ]
+          },
+          {
+            "weather": "cold",
+            "reason": "A padded coat, warm boots and the red on a beanie.",
+            "changes": [
+              {
+                "with": {
+                  "garment": "water-resistant-padded-overcoat",
+                  "color": "charcoal",
+                  "why": "A straight coat keeps the outfit tidy over a sweater."
+                }
+              },
+              {
+                "replace": "low-canvas-sneakers",
+                "with": {
+                  "garment": "water-resistant-sneaker-boots",
+                  "color": "black",
+                  "why": "A padded ankle for cold pavements."
+                }
+              },
+              {
+                "with": {
+                  "garment": "ribbed-beanie",
+                  "color": "tomato red",
+                  "why": "The accent moves up where the coat leaves room for it."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "grey-jersey-fluid-canvas",
+        "title": "Grey jersey, fluid trousers and red canvas",
+        "presentation": "womens",
+        "settings": [
+          "work",
+          "everyday",
+          "social"
+        ],
+        "note": "Soft cloth takes the place of the crisp shirt.",
+        "pieces": [
+          {
+            "garment": "draped-jersey-top",
+            "color": "pale grey",
+            "why": "Its folds soften the front under an open cardigan."
+          },
+          {
+            "garment": "heavy-cotton-cardigan",
+            "color": "mid grey",
+            "why": "One step darker than the top, so the layers separate."
+          },
+          {
+            "garment": "fluid-wide-leg-trousers",
+            "color": "charcoal",
+            "why": "The cloth moves, which a flat shoe shows well."
+          },
+          {
+            "garment": "low-canvas-sneakers",
+            "color": "tomato red",
+            "why": "A small red block under a long grey leg."
+          }
+        ],
+        "alternatives": [
+          {
+            "weather": "rain",
+            "reason": "A charcoal trench, dry boots and a red beanie.",
+            "changes": [
+              {
+                "with": {
+                  "garment": "bonded-technical-trench",
+                  "color": "charcoal",
+                  "why": "Long enough to protect the soft trousers."
+                }
+              },
+              {
+                "replace": "low-canvas-sneakers",
+                "with": {
+                  "garment": "water-resistant-sneaker-boots",
+                  "color": "black",
+                  "why": "A grip sole for wet ground."
+                }
+              },
+              {
+                "with": {
+                  "garment": "ribbed-beanie",
+                  "color": "tomato red",
+                  "why": "The red moves up and stays the only accent."
+                }
+              }
+            ]
+          },
+          {
+            "weather": "cold",
+            "reason": "A roll-neck, a padded coat and a red beanie.",
+            "changes": [
+              {
+                "replace": "draped-jersey-top",
+                "with": {
+                  "garment": "heavy-cotton-roll-neck",
+                  "color": "pale grey",
+                  "why": "Thicker, and closed at the neck."
+                }
+              },
+              {
+                "with": {
+                  "garment": "water-resistant-padded-overcoat",
+                  "color": "charcoal",
+                  "why": "It repeats the trouser color down to the knee."
+                }
+              },
+              {
+                "replace": "low-canvas-sneakers",
+                "with": {
+                  "garment": "water-resistant-sneaker-boots",
+                  "color": "black",
+                  "why": "Padding at the ankle, hidden by the wide hem."
+                }
+              },
+              {
+                "with": {
+                  "garment": "ribbed-beanie",
+                  "color": "tomato red",
+                  "why": "One bright point near the face."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "waxed-cotton-layers",
+    "title": "Waxed cotton over soft layers",
+    "theme": "contemporary",
+    "aesthetic": "rugged-utility",
+    "colorKind": "analogous",
+    "colorIdea": "Olive with tobacco or ochre, and ecru in the middle.",
+    "proportionIdea": "A square, roomy jacket over a leg with some width.",
+    "detail": "A thick ecru sweater showing at the collar and hem of a dark jacket.",
+    "why": "A dry, stiff outer layer makes the soft knit inside look warmer.",
+    "principles": [
+      "tp-layer-light-to-heavy",
+      "tp-fabric-for-weather",
+      "tp-texture-contrast"
+    ],
+    "looks": [
+      {
+        "id": "waxed-quilt-cable-canvas",
+        "title": "Quilted waxed jacket, cable sweater and canvas trousers",
+        "presentation": "either",
+        "settings": [
+          "everyday",
+          "social"
+        ],
+        "note": "A short jacket over tough, straight trousers.",
+        "pieces": [
+          {
+            "garment": "long-sleeve-cotton-tee",
+            "color": "white",
+            "why": "A flat, thin layer under a thick sweater."
+          },
+          {
+            "garment": "cotton-cable-knit-sweater",
+            "color": "ecru",
+            "why": "The pale center of a dark outfit."
+          },
+          {
+            "garment": "quilted-waxed-jacket",
+            "color": "olive",
+            "why": "Its waxed face keeps out rain and wind."
+          },
+          {
+            "garment": "canvas-work-trousers",
+            "color": "tobacco",
+            "why": "Stiff canvas holds a straight line over a boot."
+          },
+          {
+            "garment": "vegan-leather-lace-up-boots",
+            "color": "dark brown",
+            "why": "A laced boot suits the weight of the canvas."
+          }
+        ],
+        "alternatives": [
+          {
+            "weather": "mild",
+            "reason": "A chore jacket and canvas shoes for a mild day.",
+            "changes": [
+              {
+                "replace": "quilted-waxed-jacket",
+                "with": {
+                  "garment": "cotton-chore-jacket",
+                  "color": "olive",
+                  "why": "The same square shape without the padding."
+                }
+              },
+              {
+                "replace": "vegan-leather-lace-up-boots",
+                "with": {
+                  "garment": "low-canvas-sneakers",
+                  "color": "ecru",
+                  "why": "A pale shoe repeats the sweater."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "waxed-parka-check-barrel",
+        "title": "Waxed parka, check shirt and curved jeans",
+        "presentation": "womens",
+        "settings": [
+          "everyday",
+          "social"
+        ],
+        "note": "A longer jacket, with a check and a curved leg.",
+        "pieces": [
+          {
+            "garment": "brushed-check-shirt",
+            "color": "ochre and olive",
+            "why": "Its two colors link the olive parka to the brown boot."
+          },
+          {
+            "garment": "cotton-cable-knit-sweater",
+            "color": "ecru",
+            "why": "A plain panel between the check and the parka."
+          },
+          {
+            "garment": "insulated-waxed-cotton-parka",
+            "color": "olive",
+            "why": "Its length covers the hip and leaves the curve in view."
+          },
+          {
+            "garment": "barrel-leg-jeans",
+            "color": "dark indigo",
+            "why": "The leg narrows at the ankle, just above the boot."
+          },
+          {
+            "garment": "vegan-leather-lace-up-boots",
+            "color": "dark brown",
+            "why": "A solid boot balances the wide knee."
+          }
+        ],
+        "alternatives": [
+          {
+            "weather": "mild",
+            "reason": "A cropped trench and canvas shoes for a mild day.",
+            "changes": [
+              {
+                "replace": "insulated-waxed-cotton-parka",
+                "with": {
+                  "garment": "cropped-cotton-trench-jacket",
+                  "color": "olive",
+                  "why": "A shorter jacket shows more of the curved leg."
+                }
+              },
+              {
+                "replace": "vegan-leather-lace-up-boots",
+                "with": {
+                  "garment": "low-canvas-sneakers",
+                  "color": "ecru",
+                  "why": "A light shoe for a lighter jacket."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
   }
 ]

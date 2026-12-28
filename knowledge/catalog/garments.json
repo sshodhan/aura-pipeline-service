@@ -1983,5 +1983,354 @@
         5
       ]
     }
+  },
+  {
+    "id": "water-resistant-sneaker-boots",
+    "type": "water-resistant sneaker boots",
+    "silhouette": "padded ankle with a grip sole",
+    "pattern": "solid"
+  },
+  {
+    "id": "ribbed-beanie",
+    "type": "ribbed beanie",
+    "silhouette": "close to the head",
+    "pattern": "solid"
+  },
+  {
+    "id": "heavy-cotton-roll-neck",
+    "type": "heavy cotton roll-neck",
+    "silhouette": "close with a rolled neck",
+    "pattern": "solid",
+    "sleeve": "long",
+    "tags": {
+      "category": "top",
+      "material": "heavy cotton knit",
+      "fit": "regular",
+      "layer": "base",
+      "climates": [
+        "cold",
+        "cool",
+        "mild"
+      ],
+      "formality": [
+        2,
+        4
+      ]
+    }
+  },
+  {
+    "id": "cotton-cable-knit-sweater",
+    "type": "cotton cable-knit sweater",
+    "silhouette": "straight with a ribbed hem",
+    "pattern": "texture",
+    "sleeve": "long",
+    "tags": {
+      "category": "top",
+      "material": "cotton knit",
+      "fit": "relaxed",
+      "layer": "mid",
+      "climates": [
+        "cold",
+        "cool",
+        "mild"
+      ],
+      "formality": [
+        2,
+        4
+      ]
+    }
+  },
+  {
+    "id": "heavy-cotton-cardigan",
+    "type": "heavy cotton cardigan",
+    "silhouette": "straight with a buttoned front",
+    "pattern": "solid",
+    "sleeve": "long",
+    "tags": {
+      "category": "top",
+      "material": "heavy cotton knit",
+      "fit": "relaxed",
+      "layer": "mid",
+      "climates": [
+        "cold",
+        "cool",
+        "mild"
+      ],
+      "formality": [
+        2,
+        4
+      ]
+    }
+  },
+  {
+    "id": "corduroy-blazer",
+    "type": "corduroy blazer",
+    "silhouette": "soft shoulder and straight body",
+    "pattern": "texture",
+    "sleeve": "long",
+    "tags": {
+      "category": "outerwear",
+      "material": "cotton corduroy",
+      "fit": "relaxed",
+      "layer": "mid",
+      "climates": [
+        "cold",
+        "cool",
+        "mild"
+      ],
+      "formality": [
+        2,
+        4
+      ]
+    }
+  },
+  {
+    "id": "cotton-moleskin-trousers",
+    "type": "cotton moleskin trousers",
+    "silhouette": "straight leg",
+    "pattern": "solid",
+    "hem": "full",
+    "tags": {
+      "category": "bottom",
+      "material": "cotton moleskin",
+      "fit": "straight",
+      "climates": [
+        "cold",
+        "cool",
+        "mild"
+      ],
+      "formality": [
+        2,
+        4
+      ]
+    }
+  },
+  {
+    "id": "wide-leg-cotton-twill-trousers",
+    "type": "wide-leg cotton-twill trousers",
+    "silhouette": "wide leg from the waist",
+    "pattern": "solid",
+    "hem": "full",
+    "tags": {
+      "category": "bottom",
+      "material": "cotton twill",
+      "fit": "wide",
+      "climates": [
+        "cold",
+        "cool",
+        "mild"
+      ],
+      "formality": [
+        2,
+        4
+      ]
+    }
+  },
+  {
+    "id": "corduroy-midi-skirt",
+    "type": "corduroy midi skirt",
+    "silhouette": "A-line to mid-calf",
+    "pattern": "texture",
+    "hem": "midi",
+    "tags": {
+      "category": "bottom",
+      "material": "cotton corduroy",
+      "fit": "a-line",
+      "climates": [
+        "cold",
+        "cool",
+        "mild"
+      ],
+      "formality": [
+        2,
+        4
+      ]
+    }
+  },
+  {
+    "id": "cotton-knit-column-dress",
+    "type": "cotton-knit column dress",
+    "silhouette": "narrow column to mid-calf",
+    "pattern": "solid",
+    "sleeve": "long",
+    "hem": "midi",
+    "tags": {
+      "category": "dress",
+      "material": "heavy cotton knit",
+      "fit": "close",
+      "climates": [
+        "cold",
+        "cool",
+        "mild"
+      ],
+      "formality": [
+        2,
+        4
+      ]
+    }
+  },
+  {
+    "id": "water-resistant-padded-overcoat",
+    "type": "water-resistant padded overcoat",
+    "silhouette": "straight to the knee",
+    "pattern": "solid",
+    "sleeve": "long",
+    "tags": {
+      "category": "outerwear",
+      "material": "treated cotton with recycled polyester fill",
+      "fit": "straight",
+      "layer": "outer",
+      "climates": [
+        "cold",
+        "cool"
+      ],
+      "formality": [
+        2,
+        4
+      ],
+      "protects": [
+        "rain",
+        "cold",
+        "wind"
+      ]
+    }
+  },
+  {
+    "id": "water-resistant-padded-wrap-coat",
+    "type": "water-resistant padded wrap coat",
+    "silhouette": "wrapped and belted",
+    "pattern": "solid",
+    "sleeve": "long",
+    "tags": {
+      "category": "outerwear",
+      "material": "treated cotton with recycled polyester fill",
+      "fit": "wrapped",
+      "layer": "outer",
+      "climates": [
+        "cold",
+        "cool"
+      ],
+      "formality": [
+        2,
+        4
+      ],
+      "protects": [
+        "rain",
+        "cold",
+        "wind"
+      ]
+    }
+  },
+  {
+    "id": "vegan-leather-chelsea-boots",
+    "type": "vegan leather chelsea boots",
+    "silhouette": "slim ankle boot",
+    "pattern": "solid",
+    "tags": {
+      "category": "footwear",
+      "material": "vegan leather",
+      "fit": "regular",
+      "climates": [
+        "cold",
+        "cool",
+        "mild"
+      ],
+      "formality": [
+        2,
+        4
+      ],
+      "protects": [
+        "rain",
+        "cold"
+      ]
+    }
+  },
+  {
+    "id": "vegan-leather-heeled-ankle-boots",
+    "type": "vegan leather heeled ankle boots",
+    "silhouette": "slim ankle with a block heel",
+    "pattern": "solid",
+    "tags": {
+      "category": "footwear",
+      "material": "vegan leather",
+      "fit": "regular",
+      "climates": [
+        "cold",
+        "cool",
+        "mild"
+      ],
+      "formality": [
+        2,
+        4
+      ],
+      "protects": [
+        "rain",
+        "cold"
+      ]
+    }
+  },
+  {
+    "id": "vegan-leather-loafers",
+    "type": "vegan leather loafers",
+    "silhouette": "slim almond toe",
+    "pattern": "solid",
+    "tags": {
+      "category": "footwear",
+      "material": "vegan leather",
+      "fit": "regular",
+      "climates": [
+        "cool",
+        "mild",
+        "warm"
+      ],
+      "formality": [
+        2,
+        5
+      ]
+    }
+  },
+  {
+    "id": "vegan-leather-lace-up-boots",
+    "type": "vegan leather lace-up boots",
+    "silhouette": "solid ankle boot",
+    "pattern": "solid",
+    "tags": {
+      "category": "footwear",
+      "material": "vegan leather",
+      "fit": "regular",
+      "climates": [
+        "cold",
+        "cool",
+        "mild"
+      ],
+      "formality": [
+        2,
+        3
+      ],
+      "protects": [
+        "rain",
+        "cold"
+      ]
+    }
+  },
+  {
+    "id": "low-canvas-sneakers",
+    "type": "low canvas sneakers",
+    "silhouette": "low and plain",
+    "pattern": "solid",
+    "tags": {
+      "category": "footwear",
+      "material": "canvas",
+      "fit": "regular",
+      "climates": [
+        "cool",
+        "mild",
+        "warm"
+      ],
+      "formality": [
+        2,
+        3
+      ]
+    }
   }
 ]

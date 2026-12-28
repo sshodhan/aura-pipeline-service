@@ -135,6 +135,9 @@ describe("approval", () => {
   });
 });
 
+/** What a garment is called and made of. "Vegan leather" is not leather, and only that exact phrase is excused. */
+const madeOf = (p: ResolvedPiece) => `${p.type} | ${p.material}`.replace(/\bvegan leather\b/g, "");
+
 describe("retrieval", () => {
   // Written from the garments' own fields, not with the filter's code, so a mistake in the filter shows.
   const OCCASIONS: [string, number, number][] = [["office day", 3, 4], ["client meeting", 4, 4], ["weekend errands", 1, 2], ["casual hangout", 2, 3], ["dinner", 2, 4], ["date night", 2, 4], ["graduation", 3, 5], ["concert", 2, 4], ["road trip", 2, 3]];
@@ -144,7 +147,7 @@ describe("retrieval", () => {
   ];
   const LIMITS: { name: string; rest: Omit<CatalogRequest, "context">; avoidedColors?: string[]; avoidedItems?: string[]; bad?: (p: ResolvedPiece) => boolean; says?: RegExp }[] = [
     { name: "none", rest: {} },
-    { name: "no leather", rest: {}, avoidedItems: ["leather"], bad: (p) => /leather|suede|shearling/.test(p.type + p.material), says: /leather|suede/ },
+    { name: "no leather", rest: {}, avoidedItems: ["leather"], bad: (p) => /leather|suede|shearling/.test(madeOf(p)), says: /leather|suede/ },
     { name: "no wool", rest: {}, avoidedItems: ["no wool please"], bad: (p) => /wool|merino|cashmere|tweed|flannel|boucle/.test(p.type + p.material) },
     { name: "no heels, skirts or dresses", rest: {}, avoidedItems: ["heels", "skirts", "dresses"], bad: (p) => /heel|pumps|skirt|dress/.test(p.type), says: /\bheels?\b|\bskirt/ },
     { name: "covered", rest: { coverage: ["arms", "legs"] } },
@@ -265,8 +268,13 @@ describe("exclusions", () => {
     for (const t of ["suede loafers", "slim leather belt", "shearling-lined canvas chore coat"]) expect(removes("no leather")).toContain(t);
     expect(removes("silk")).toContain("embroidered satin bomber"); // the fabric is not stated, so it may be silk
     expect(removes("heels")).toContain("treated heeled ankle boots");
-    expect(removes("cords")).toEqual(new Set(["corduroy trousers", "flared corduroy trousers"]));
+    expect(removes("cords")).toEqual(new Set(["corduroy blazer", "corduroy midi skirt", "corduroy trousers", "flared corduroy trousers"]));
     expect(removes("wool")).not.toContain("cotton poplin shirt");
+  });
+  it("keeps vegan leather for someone who avoids leather, unless they rule that out too", () => {
+    expect(removes("leather")).not.toContain("vegan leather loafers");
+    expect(removes("vegan")).not.toContain("vegan leather loafers");
+    expect(removes("faux leather")).toContain("vegan leather loafers");
   });
   it("doesn't mistake a set phrase for the garment inside it", () => {
     expect(removes("dress shoes")).toEqual(new Set());
@@ -294,7 +302,7 @@ describe("exclusions", () => {
     for (const exclude of [["no wool or leather"], ["wool, leather"], ["Leather/wool"]]) {
       const r = find(ask({ ...rainy, occasion: "dinner", ...without(...exclude) }, { presentation: "any" }), { target: 200 });
       const kept = r.references.flatMap(piecesOf);
-      expect(kept.filter((p) => /wool|merino|cashmere|tweed|leather|suede/.test(p.type + p.material)), exclude.join()).toEqual([]);
+      expect(kept.filter((p) => /wool|merino|cashmere|tweed|leather|suede/.test(madeOf(p))), exclude.join()).toEqual([]);
       expect(r.filteredOut, exclude.join()).toEqual(find(ask({ ...rainy, occasion: "dinner", ...without("wool", "leather") }, { presentation: "any" }), { target: 200 }).filteredOut);
     }
     expect(find(ask(without("wool or toggles"))).exclusionsReadLiterally).toEqual(["toggles"]);
@@ -302,6 +310,17 @@ describe("exclusions", () => {
     expect(removes("leather boots")).toContain("lug-sole leather boots");
     expect(removes("leather boots")).not.toContain("rubber chelsea rain boots");
     expect(removes("leather boots")).not.toContain("slim leather belt");
+  });
+  it("has enough drafts for people who avoid leather, wool or all animal materials", () => {
+    const short: string[] = [];
+    for (const limit of ["leather", "wool", "vegan"])
+      for (const occasion of ["office day", "casual hangout", "dinner"])
+        for (const genderExpression of ["female", "male"])
+          for (const weather of [{ temperatureC: 2, condition: "Cloudy" }, { temperatureC: 16, condition: "Cloudy" }, { temperatureC: 10, condition: "Rainy" }, { temperatureC: 3, condition: "Rainy" }]) {
+            const n = find(ask({ occasion, weather, demographics: { genderExpression }, ...without(limit) })).references.length;
+            if (n < 5) short.push(`${limit}, ${occasion}, ${genderExpression}, ${weather.temperatureC} ${weather.condition}: ${n}`);
+          }
+    expect(short).toEqual([]);
   });
   it("honors a limit said in the occasion", () => {
     const r = find(ask({ occasion: "dinner, no heels, no boots" }, { presentation: "any" }), { target: 200 });

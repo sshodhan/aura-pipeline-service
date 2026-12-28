@@ -11,7 +11,7 @@ color idea, a proportion idea, the detail that makes it, and why it works. It is
 two uses, both **Planned**: people browse and pick from it (Phase 2), and Gemini gets a few
 looks as references (Phase 4, only if Phase 3's test passes).
 
-It holds 102 draft looks from 34 ideas, so a stylist can reject a third and still leave
+It holds 114 draft looks from 40 ideas, so a stylist can reject a third and still leave
 60–80 looks.
 
 ## Commands
@@ -122,26 +122,28 @@ differences in cut don't show.
 
 ## What was measured
 
-| Check | Result, December 25, 2026, drafts included |
+| Check | Result, December 28, 2026, drafts included |
 |---|---|
-| Filter matrix: 9 occasions, 8 kinds of weather, 3 ranges, 6 limits (extended December 28) | 1,296 requests, no rule broken. The test's assertions don't use the filter's code |
-| Pilot requests | 12 of 12 get references, from 6 to 8 ideas each |
-| A stylist rejecting a random third (one-off script, 300 runs) | All 12 requests still served in 297. A real reviewer won't reject at random |
+| Filter matrix: 9 occasions, 8 kinds of weather, 3 ranges, 6 limits | 1,296 requests, no rule broken. The test's assertions don't use the filter's code |
+| Pilot requests | 12 of 12 get references, from 8 ideas each |
+| A stylist rejecting a random third (one-off script, 337 runs) | All 12 requests still served in every run. A real reviewer won't reject at random |
 | Phase 1 gate | **Not met.** It counts approved looks, and there are none |
-| Practice review, December 28 (made-up decisions in a throwaway copy, never committed) | 97 decisions recorded from commas, semicolons, tabs and Windows text. 4,000 random requests returned only approved looks and broke no rule tested |
+| Practice review of the first 102 looks (made-up decisions in a throwaway copy, never committed) | 97 decisions recorded from commas, semicolons, tabs and Windows text. 4,000 random requests returned only approved looks and broke no rule tested |
 
-**The gate can pass with a gap.** In the practice review it was met with 70 approvals, but
-women's office days with rain or snow at 4°C or below fell back. Only 4 draft ideas cover them,
-and 3 are needed. The gate's 12 requests don't include that case, so check it after a real review.
+**The gate can pass with a gap.** Its 12 requests don't cover every case, so after a real
+review also check these two:
+- **Women's office days with rain or snow at 4°C or below.** In the practice review the gate
+  was met with 70 approvals, but these fell back, because only 4 draft ideas covered them. The
+  looks added later raise that to at least 6. A request needs 3.
+- **"No leather", "no wool" and "vegan".** With all drafts counted, each gets at least 5
+  references for office, casual and dinner requests, women's and menswear, dry at 2°C and 16°C
+  and in rain at 3°C and 10°C (a test checks this). With a random third of the looks rejected,
+  15 of 116 runs left at least one such request without references, mostly in menswear.
 
-**Some common limits leave nothing.** Measured December 28 with all drafts counted, at 2°C and
-16°C, dry, for work, everyday and social requests:
-- **"No leather" and "vegan"** always fall back. 100 of the 102 looks include leather or suede,
-  mostly in the shoes. In rain, the rubber boots in the rain versions keep some looks.
-- **"No wool"** falls back at 2°C, and for office days at 16°C too.
-
-The engine offers vegan leather instead. The catalog doesn't, because a stylist approves the
-exact garments.
+These limits depend on 12 looks from 6 ideas, added December 28. Before them, "no leather" and
+"vegan" always fell back on dry days. The other 102 looks nearly all have leather shoes. The 12
+use canvas, rubber and vegan leather shoes, cotton knits and padded cotton coats. **Someone who
+also rules out faux leather still falls back in most cases.**
 
 ## Not built
 

@@ -1894,5 +1894,329 @@
         ]
       }
     ]
+  },
+  {
+    "id": "navy-all-cotton",
+    "title": "Navy, all in cotton",
+    "theme": "minimalist",
+    "aesthetic": "artistic-minimal",
+    "colorKind": "tonal",
+    "colorIdea": "Navy from neck to hem, with black only on the shoe.",
+    "proportionIdea": "One straight line, either wide or narrow, with no break at the waist.",
+    "detail": "Different weights of cotton next to each other in one color.",
+    "why": "With one color, the eye goes to the change in cloth.",
+    "principles": [
+      "tp-vertical-line",
+      "tp-texture-contrast",
+      "tp-neutral-base-one-accent"
+    ],
+    "looks": [
+      {
+        "id": "navy-shirt-cardigan-wide",
+        "title": "Navy shirt, cardigan and wide trousers",
+        "presentation": "either",
+        "settings": [
+          "work",
+          "everyday",
+          "social"
+        ],
+        "note": "The wide version, built from separate pieces.",
+        "pieces": [
+          {
+            "garment": "band-collar-cotton-shirt",
+            "color": "navy",
+            "why": "A smooth, crisp surface next to the face."
+          },
+          {
+            "garment": "heavy-cotton-cardigan",
+            "color": "navy",
+            "why": "Thick knit is the roughest of the three surfaces."
+          },
+          {
+            "garment": "wide-leg-cotton-twill-trousers",
+            "color": "navy",
+            "why": "A full leg gives a plain color some movement."
+          },
+          {
+            "garment": "vegan-leather-loafers",
+            "color": "black",
+            "why": "A slim shoe stops the wide hem from looking heavy."
+          }
+        ],
+        "alternatives": [
+          {
+            "weather": "rain",
+            "reason": "A navy trench keeps the single color.",
+            "changes": [
+              {
+                "with": {
+                  "garment": "bonded-technical-trench",
+                  "color": "navy",
+                  "why": "A flat, technical cloth over three soft ones."
+                }
+              },
+              {
+                "replace": "vegan-leather-loafers",
+                "with": {
+                  "garment": "rubber-chelsea-rain-boots",
+                  "color": "black",
+                  "why": "Plain rubber suits an outfit with no decoration."
+                }
+              }
+            ]
+          },
+          {
+            "weather": "cold",
+            "reason": "A roll-neck inside and a padded coat outside.",
+            "changes": [
+              {
+                "replace": "band-collar-cotton-shirt",
+                "with": {
+                  "garment": "heavy-cotton-roll-neck",
+                  "color": "navy",
+                  "why": "Thicker at the neck, in the same color."
+                }
+              },
+              {
+                "with": {
+                  "garment": "water-resistant-padded-overcoat",
+                  "color": "navy",
+                  "why": "A straight coat adds length without a new line."
+                }
+              },
+              {
+                "replace": "vegan-leather-loafers",
+                "with": {
+                  "garment": "vegan-leather-chelsea-boots",
+                  "color": "black",
+                  "why": "The boot disappears under the wide hem."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "navy-cotton-knit-column",
+        "title": "Navy knit dress and open cardigan",
+        "presentation": "womens",
+        "settings": [
+          "work",
+          "everyday",
+          "social"
+        ],
+        "note": "The narrow version, with one piece doing most of the work.",
+        "pieces": [
+          {
+            "garment": "cotton-knit-column-dress",
+            "color": "navy",
+            "why": "A close column makes the line in one piece."
+          },
+          {
+            "garment": "heavy-cotton-cardigan",
+            "color": "navy",
+            "why": "Worn open, it adds two more vertical edges."
+          },
+          {
+            "garment": "vegan-leather-loafers",
+            "color": "black",
+            "why": "A flat shoe keeps the dress practical."
+          }
+        ],
+        "alternatives": [
+          {
+            "weather": "rain",
+            "reason": "A long trench and rubber boots.",
+            "changes": [
+              {
+                "with": {
+                  "garment": "bonded-technical-trench",
+                  "color": "navy",
+                  "why": "It covers the dress almost to the hem."
+                }
+              },
+              {
+                "replace": "vegan-leather-loafers",
+                "with": {
+                  "garment": "rubber-chelsea-rain-boots",
+                  "color": "black",
+                  "why": "Matte rubber keeps the outfit plain."
+                }
+              }
+            ]
+          },
+          {
+            "weather": "cold",
+            "reason": "Tights, boots and a wrap coat, all dark.",
+            "changes": [
+              {
+                "with": {
+                  "garment": "opaque-knit-tights",
+                  "color": "navy",
+                  "why": "They carry the column on to the boot."
+                }
+              },
+              {
+                "with": {
+                  "garment": "water-resistant-padded-wrap-coat",
+                  "color": "navy",
+                  "why": "Its belt gives the padding a waist."
+                }
+              },
+              {
+                "replace": "vegan-leather-loafers",
+                "with": {
+                  "garment": "vegan-leather-heeled-ankle-boots",
+                  "color": "black",
+                  "why": "A small heel lifts a long coat off the ground."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "taupe-chalk-black",
+    "title": "Taupe, chalk and black",
+    "theme": "minimalist",
+    "aesthetic": "quiet-luxury",
+    "colorKind": "neutral-mix",
+    "colorIdea": "One pale, one middle and one black piece, each in a large plain area.",
+    "proportionIdea": "The top layer is loose and what sits under it is simple.",
+    "detail": "A plain front with no logo, print or bright metal.",
+    "why": "Three clear steps from pale to dark give plain clothes a structure.",
+    "principles": [
+      "tp-volume-balance",
+      "tp-color-temperature",
+      "tp-removable-layers"
+    ],
+    "looks": [
+      {
+        "id": "chalk-roll-neck-taupe-coat",
+        "title": "Chalk roll-neck under a taupe wrap coat",
+        "presentation": "either",
+        "settings": [
+          "work",
+          "everyday",
+          "social"
+        ],
+        "note": "The coat carries the middle color.",
+        "pieces": [
+          {
+            "garment": "heavy-cotton-roll-neck",
+            "color": "chalk",
+            "why": "The palest step, closest to the face."
+          },
+          {
+            "garment": "water-resistant-padded-wrap-coat",
+            "color": "taupe",
+            "why": "A wrapped front has no buttons to break the area."
+          },
+          {
+            "garment": "cotton-moleskin-trousers",
+            "color": "black",
+            "why": "A straight dark leg finishes the three steps."
+          },
+          {
+            "garment": "vegan-leather-chelsea-boots",
+            "color": "black",
+            "why": "The same black as the trousers lengthens the leg."
+          }
+        ],
+        "alternatives": [
+          {
+            "weather": "rain",
+            "reason": "A taupe trench takes the coat's place.",
+            "changes": [
+              {
+                "replace": "water-resistant-padded-wrap-coat",
+                "with": {
+                  "garment": "bonded-technical-trench",
+                  "color": "taupe",
+                  "why": "The same middle color in a cloth that sheds rain."
+                }
+              }
+            ]
+          },
+          {
+            "weather": "mild",
+            "reason": "A thick cotton cardigan takes the coat's place.",
+            "changes": [
+              {
+                "replace": "water-resistant-padded-wrap-coat",
+                "with": {
+                  "garment": "heavy-cotton-cardigan",
+                  "color": "taupe",
+                  "why": "The same color, softer and shorter for a mild day."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "chalk-shirt-dress-blazer",
+        "title": "Chalk shirt dress and taupe blazer",
+        "presentation": "womens",
+        "settings": [
+          "work",
+          "social"
+        ],
+        "note": "A dress carries the pale color from collar to calf.",
+        "pieces": [
+          {
+            "garment": "belted-cotton-shirt-dress",
+            "color": "chalk",
+            "why": "The belt shapes one large pale area."
+          },
+          {
+            "garment": "corduroy-blazer",
+            "color": "taupe",
+            "why": "Its square shoulder steadies the full skirt."
+          },
+          {
+            "garment": "opaque-knit-tights",
+            "color": "black",
+            "why": "They start the darkest step below the hem."
+          },
+          {
+            "garment": "vegan-leather-heeled-ankle-boots",
+            "color": "black",
+            "why": "A dark boot anchors the pale skirt."
+          }
+        ],
+        "alternatives": [
+          {
+            "weather": "rain",
+            "reason": "A long taupe trench over the dress.",
+            "changes": [
+              {
+                "replace": "corduroy-blazer",
+                "with": {
+                  "garment": "bonded-technical-trench",
+                  "color": "taupe",
+                  "why": "It covers the skirt and keeps the middle color."
+                }
+              }
+            ]
+          },
+          {
+            "weather": "cold",
+            "reason": "A padded wrap coat over the blazer.",
+            "changes": [
+              {
+                "with": {
+                  "garment": "water-resistant-padded-wrap-coat",
+                  "color": "taupe",
+                  "why": "Close to the blazer's color, so the two read as one layer."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
   }
 ]

@@ -56,10 +56,12 @@ protects it. Newest first.
 
 ### Added: inspiration catalog, drafts only (Phase 1)
 
-102 original draft looks from 34 styling ideas, with a review sheet for a stylist and
+114 original draft looks from 40 styling ideas, with a review sheet for a stylist and
 retrieval that picks references for a request. **No look is approved, and nothing in the
 engine, API or app reads the catalog,** so no recommendation changes.
 
+- **No leather or wool:** 12 of the looks use no animal materials, so "no leather",
+  "no wool" and "vegan" get references for work, casual and dinner requests.
 - **Commands:** `catalog:status`, `catalog:review`, `catalog:import`. No keys needed.
 - **Privacy:** decisions are recorded under a code such as `stylist-1`. A reviewer's name
   or comments are refused, because this repository is public.
