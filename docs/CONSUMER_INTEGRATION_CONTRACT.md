@@ -577,9 +577,9 @@ request; `fixtures/route/signature-vectors.json` has vectors to test against.
   Celsius, so it's accepted as Celsius.
 - **Send color names, not hex codes.** `preferredColors` and `avoidedColors` are
   matched as words, and the app stores its presets as hex (A3.1). A hex code is
-  accepted and does nothing: an avoided color can still appear in a look. Until
-  that changes, the adapter must translate the presets to names, with "grey"
-  rather than "gray".
+  accepted and does nothing: an avoided color can still appear in a look
+  (BUG-20261228-3975). Until that changes, the adapter must translate the presets
+  to names, with "grey" rather than "gray".
 - The app's persona and style-vibe IDs are read as in "Known contract drift"
   above (BUG-20261221-7b20).
 - If `diagnostics.tasteRejected` is present, the learned taste wasn't used and the

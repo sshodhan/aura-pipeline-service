@@ -1,16 +1,18 @@
 import { spawn, type ChildProcess } from "node:child_process";
-import { readFileSync, readdirSync } from "node:fs";
+import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import pino from "pino";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { ZodArray, ZodBoolean, ZodNumber, ZodObject, ZodOptional, ZodString, type ZodTypeAny } from "zod";
 
 import { createRecommendationsApp } from "../../src/api/recommendations-app";
 import { MAX_BODY_BYTES, MAX_REPORTED_ERRORS, RECOMMENDATIONS_PATH, type RecommendationResponse } from "../../src/api/routes/recommendations";
 import { MAX_CLOCK_SKEW_SECONDS, parseSecrets, signatureFor, signedHeaders } from "../../src/api/signature";
-import type { RecommendationContext } from "../../src/baseline/fixtures";
+import { recommendationContextSchema, type RecommendationContext } from "../../src/baseline/fixtures";
 import { MAX_LIST_ITEMS, MAX_TEXT_LENGTH, parseContext } from "../../src/engine/context";
 import { TemplateOutfitWriter } from "../../src/engine/outfit-writer";
 import { recommend } from "../../src/engine/recommend";
@@ -192,14 +194,18 @@ describe("refused requests", () => {
     const tooLarge = await send(" ".repeat(MAX_BODY_BYTES + 1));
     expect([tooLarge.status, await tooLarge.json()]).toMatchObject([413, { error: { code: "payload_too_large" } }]);
 
+    // Built from the schema, so a field added later counts toward the limit without anyone remembering to add it here.
     const longest = "服".repeat(MAX_TEXT_LENGTH);
-    const list = Array.from({ length: MAX_LIST_ITEMS }, () => longest);
-    const largest = {
-      requestId: longest, city: longest, occasion: longest, lifestyle: longest,
-      weather: { temperatureC: 12, condition: longest, precipitationLikely: false },
-      demographics: { genderExpression: longest, ageRange: longest },
-      preferences: { preferredColors: list, avoidedColors: list, fit: longest, comfortPriority: longest, preferredAesthetics: list },
+    const fill = (type: ZodTypeAny): unknown => {
+      if (type instanceof ZodOptional) return fill(type.unwrap() as ZodTypeAny);
+      if (type instanceof ZodObject) return Object.fromEntries(Object.entries(type.shape as Record<string, ZodTypeAny>).filter(([key]) => key !== "taste").map(([key, t]) => [key, fill(t)]));
+      if (type instanceof ZodArray) return Array.from({ length: MAX_LIST_ITEMS }, () => fill(type.element as ZodTypeAny));
+      if (type instanceof ZodString) return longest;
+      if (type instanceof ZodNumber) return 12;
+      if (type instanceof ZodBoolean) return false;
+      throw new Error(`the size test doesn't know ${type.constructor.name}`);
     };
+    const largest = fill(recommendationContextSchema);
     expect(parseContext(largest).ok).toBe(true);
     // Learned taste adds at most this much on top. Escaped as \uXXXX, this text takes twice the bytes.
     const tasteBytes = (MAX_LEANINGS + MAX_PASSES) * JSON.stringify(leaning("outerwear.silhouette", "x".repeat(MAX_VALUE_LENGTH))).length + 500;
@@ -350,6 +356,13 @@ describe("the local server", () => {
     const client = run("src/scripts/request-recommendation.ts", ["fixtures/app-scenarios/london-work.json", "--url", url!], { AURA_SIGNING_SECRETS: CURRENT });
     expect(await client.exit, client.output()).toBe(0);
     expect(client.output()).toMatch(/^HTTP 200, status ok[\s\S]*best_bet: [\s\S]*adjacent: [\s\S]*exploration: /);
+
+    // A look the person asked for that doesn't suit the weather: the client shows the advice and the options it promises.
+    const snow = join(mkdtempSync(join(tmpdir(), "route-")), "snow.json");
+    writeFileSync(snow, JSON.stringify({ requestId: "snow", city: "Chicago", occasion: "work", lifestyle: "professional", weather: { temperatureC: -8, condition: "Snow" }, preferences: { preferredAesthetics: ["bohemian"] } }));
+    const advised = run("src/scripts/request-recommendation.ts", [snow, "--url", url!], { AURA_SIGNING_SECRETS: CURRENT });
+    expect(await advised.exit, advised.output()).toBe(0);
+    expect(advised.output()).toMatch(/best_bet: Bohemian[^\n]*\n  This is the style you asked for\.[\s\S]*\n  instead, [\s\S]*\nadjacent: /);
 
     server.child.kill("SIGTERM");
     await server.exit;

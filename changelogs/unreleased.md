@@ -20,8 +20,9 @@ protects it. Newest first.
   keys. The local server uses the template writers, so it makes no model call.
 - **The legacy server no longer sends CORS headers,** in any environment. Its two
   placeholder origins are gone, and so is the `cors` package.
-- **Limit, documented for the app** (`docs/CONSUMER_INTEGRATION_CONTRACT.md` A8.7):
-  colors are matched by name, so a hex code does nothing.
+- **Filed, not fixed:** BUG-20261228-3975. Colors are matched by name, so an avoided
+  color sent as the app's hex code is ignored. What the app must handle is in
+  `docs/CONSUMER_INTEGRATION_CONTRACT.md` A8.7.
 - **Guard:** `tests/unit/recommendations-route.test.ts`.
 
 ### Added: everyday plans the service didn't know

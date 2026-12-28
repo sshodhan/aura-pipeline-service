@@ -90,7 +90,7 @@ owner's explicit request).
   unreadable learned taste is handled (`docs/TASTE_LOOP_DESIGN.md` § S5).
 - [ ] The app's own signing code passes `fixtures/route/signature-vectors.json`.
 - [ ] An avoided color picked in the app never appears in a look: the app stores
-  hex codes and the engine reads names (§A8.7).
+  hex codes and the engine reads names (BUG-20261228-3975).
 - [ ] The adapter shows `weatherAdvice` with its look, every time (§A8.6). A
   requested look with weather gaps is status `ok`, so an adapter that drops
   the advice presents a look unsuited to the weather as fine, with no warning.

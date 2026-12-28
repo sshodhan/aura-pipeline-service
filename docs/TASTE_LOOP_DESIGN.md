@@ -1,4 +1,4 @@
-# Taste loop: route, feedback v2 and re-ranker designs (S5–S7)
+# Taste loop: the route (S5), and the feedback v2 and re-ranker designs (S6–S7)
 
 **Status:** Phase 5 taste loop
 ([`TASTE_LOOP_SERVICE_PLAN.md`](./TASTE_LOOP_SERVICE_PLAN.md)). **S5, the route,
@@ -55,7 +55,7 @@ else.
 
 | | |
 |---|---|
-| Body | `RecommendationContext` (`src/baseline/fixtures.ts`), including the optional `taste` (`TasteProfile` v1, `taste-1`). JSON, uncompressed, at most 32 KB. The largest request the schema allows fits, whatever its script |
+| Body | `RecommendationContext` (`src/baseline/fixtures.ts`), including the optional `taste` (`TasteProfile` v1, `taste-1`). JSON, uncompressed, at most 64 KB. The largest request the schema allows fits, whatever its script |
 | Response | `RecommendationCollection` (`src/engine/outfit-types.ts`), exactly as `recommend()` returned it, plus `diagnostics.tasteRejected` when learned taste was unreadable |
 | Caller | **Only the app's server.** The browser never calls the service, and no CORS header is ever sent |
 | Credential | A signed request, checked before the body is parsed |

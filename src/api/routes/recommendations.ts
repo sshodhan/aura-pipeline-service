@@ -26,8 +26,11 @@ import type { KnowledgeStore } from "../../knowledge/store";
 import { SIGNATURE_HEADER, TIMESTAMP_HEADER, signatureProblem } from "../signature";
 
 export const RECOMMENDATIONS_PATH = "/v2/recommendations";
-/** Room for the largest request the schema allows, whatever its script (tests/unit/recommendations-route.test.ts). */
-export const MAX_BODY_BYTES = 32 * 1024;
+/**
+ * The largest request the schema allows is about 26 KB with learned taste. The rest is room for new fields;
+ * the size test fails when they no longer fit.
+ */
+export const MAX_BODY_BYTES = 64 * 1024;
 /** Schema messages returned per request. A broken caller can fail thousands of checks in one body. */
 export const MAX_REPORTED_ERRORS = 20;
 

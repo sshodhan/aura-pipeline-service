@@ -52,6 +52,10 @@ async function main(argv: string[]): Promise<void> {
   for (const e of result.diagnostics?.tasteRejected ?? []) lines.push(`  learned taste set aside: ${e}`);
   for (const r of result.recommendations ?? []) {
     lines.push("", `${r.role}: ${r.outfit.title}`, ...(r.weatherAdvice ? [`  ${r.weatherAdvice.note}`] : []), ...r.outfit.garments.map((g) => `  - ${g.name}`));
+    // The advice above promises these, so they're shown right after the look they follow.
+    for (const w of (result.weatherAlternatives ?? []).filter((alternative) => alternative.follows === r.role)) {
+      lines.push(`  instead, ${w.outfit.title}: ${w.note}`, ...w.outfit.garments.map((g) => `    - ${g.name}`));
+    }
   }
   process.stdout.write(`${lines.join("\n")}\n`);
 }
