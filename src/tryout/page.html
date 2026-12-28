@@ -219,8 +219,11 @@ const store=(async()=>{
     put:a=>db.doc('answers/'+a.id).set(a),drop:id=>db.doc('answers/'+id).delete()};
 })();
 const VERDICT={yes:'Would wear it',change:'Would wear it with a change',no:'Would not wear it'};
+/** A correction changes the tastes, limits or everyday style. Another plan, person, city or weather is a new request. */
+const situation=c=>JSON.stringify([c.occasion,c.city,c.weather,c.demographics??null]);
+const corrects=()=>previous&&current&&previous.key!==current.key&&previous.verdict!=='yes'&&situation(previous.context)===situation(current.context);
 const mine=()=>answers.find(a=>current&&a.key===current.key&&a.commit===D.meta.commit);
-function mark(){const m=mine();for(const b of $('votes').children)b.setAttribute('aria-pressed',m?.verdict===b.dataset.v);if(m&&!$('note').value)$('note').value=m.note;$('said').textContent=m?'Saved.':previous?.plan===current?.context.occasion&&previous.verdict!=='yes'?'You changed the request. Is it right now?':''}
+function mark(){const m=mine();for(const b of $('votes').children)b.setAttribute('aria-pressed',m?.verdict===b.dataset.v);if(m&&!$('note').value)$('note').value=m.note;$('said').textContent=m?'Saved.':corrects()?'You changed the request. Is it right now?':''}
 function renderAnswers(){
   const first=answers.filter(a=>!a.correctionOf),ids=new Set(first.map(a=>a.id)),second=answers.filter(a=>ids.has(a.correctionOf));
   const rate=(l,t)=>`<div><b>${l.length?`${l.filter(a=>a.verdict==='yes').length} of ${l.length}`:'–'}</b>${t}</div>`;
@@ -231,12 +234,12 @@ let saving=Promise.resolve();
 function vote(verdict){
   if(!current)return;
   const m=mine(),{context,result,key}=current,now=new Date().toISOString();
-  const parent=previous&&previous.key!==key&&previous.plan===context.occasion&&previous.verdict!=='yes'?previous.id:null;
+  const parent=corrects()?previous.id:null;
   const a={id:m?.id??now.replace(/\D/g,'')+Math.random().toString(36).slice(2,6),at:m?.at??now,key,plan:context.occasion,verdict,note:$('note').value.trim(),
     correctionOf:m?m.correctionOf:parent,context,status:result.status,look:result.recommendations[0].outfit.garments.map(g=>g.name),others:result.recommendations.slice(1).map(r=>r.outfit.garments.map(g=>g.name).join(', ')),
     engine:D.meta.engineVersion,knowledge:D.meta.knowledgeVersion,commit:D.meta.commit};
   answers=[...answers.filter(x=>x.id!==a.id),a];previous=a;mark();renderAnswers();$('said').textContent='Saving…';
-  saving=saving.then(async()=>{await (await store).put(a);if(current?.key===key)$('said').textContent=verdict==='yes'?'Saved.':'Saved. Change the request above to see if the engine gets it right.'}).catch(e=>{$('said').textContent=`Not saved: ${e.message}. Use Copy all answers to keep it.`});
+  saving=saving.then(async()=>{await (await store).put(a);if(current?.key===key)$('said').textContent=verdict==='yes'?'Saved.':'Saved. Change the tastes or limits above to see if the engine gets it right.'}).catch(e=>{$('said').textContent=`Not saved: ${e.message}. Use Copy all answers to keep it.`});
 }
 async function copy(text,button){const t=button.dataset.t??=button.textContent;try{await navigator.clipboard.writeText(text);button.textContent='Copied'}catch{button.textContent='Copy was blocked'}setTimeout(()=>button.textContent=t,1600)}
 
@@ -246,16 +249,16 @@ $('form').addEventListener('submit',e=>e.preventDefault());
 $('form').addEventListener('input',e=>{
   const id=e.target.id;
   if(id==='pick'){if(!e.target.value)return;$('plan').value=e.target.value}
-  else if(id==='bench'){const b=D.benchmarks.find(x=>x.id===e.target.value);if(!b)return;fill(fromContext(b.context))}
+  else if(id==='bench'){const b=D.benchmarks.find(x=>x.id===e.target.value);if(!b)return;previous=null;fill(fromContext(b.context))}
   else if(id==='plan')$('pick').value='';
   if(id==='unit'&&$('temp').value)$('temp').value=Math.round(e.target.value==='°F'?$('temp').value*9/5+32:($('temp').value-32)*5/9);
   if(id!=='bench')$('bench').value='';
   soon()});
-$('reset').onclick=()=>{fill(START);$('pick').value=$('bench').value='';run()};
+$('reset').onclick=()=>{previous=null;fill(START);$('pick').value=$('bench').value='';run()};
 $('random').onclick=()=>{
   const one=l=>l[Math.floor(Math.random()*l.length)],any=id=>one([...$(id).options].map(o=>o.value).filter(Boolean));
   const sky=any('sky'),[lo,hi]=/snow/i.test(sky)?[14,32]:/rain|storm/i.test(sky)?[38,75]:[25,95];
-  fill({...START,plan:one(D.planGroups.flatMap(g=>g.plans)),gender:any('gender'),age:any('age'),lifestyle:any('lifestyle'),city:one(['Seattle, WA','New York, NY','Los Angeles, CA','Chicago, IL','Austin, TX']),temp:String(lo+Math.floor(Math.random()*(hi-lo+1))),sky});
+  previous=null;fill({...START,plan:one(D.planGroups.flatMap(g=>g.plans)),gender:any('gender'),age:any('age'),lifestyle:any('lifestyle'),city:one(['Seattle, WA','New York, NY','Los Angeles, CA','Chicago, IL','Austin, TX']),temp:String(lo+Math.floor(Math.random()*(hi-lo+1))),sky});
   $('pick').value=$('plan').value;$('bench').value='';run()};
 $('votes').onclick=e=>{const v=e.target.dataset.v;if(v)vote(v)};
 $('note').addEventListener('change',()=>{const m=mine();if(m&&m.note!==$('note').value.trim())vote(m.verdict)});
@@ -263,7 +266,7 @@ $('copy').onclick=e=>copy(JSON.stringify(answers,null,2),e.target);
 $('copyraw').onclick=e=>copy($('raw').textContent,e.target);
 $('list').onclick=async e=>{
   const {open,drop}=e.target.dataset;
-  if(open){fill(fromContext(answers.find(a=>a.id===open).context));$('pick').value=$('bench').value='';await run();scrollTo({top:0})}
+  if(open){previous=answers.find(a=>a.id===open);fill(fromContext(previous.context));$('pick').value=$('bench').value='';await run();scrollTo({top:0})}
   if(drop){try{await (await store).drop(drop);answers=answers.filter(a=>a.id!==drop);if(previous?.id===drop)previous=null;renderAnswers();mark()}catch(err){e.target.textContent='Not deleted'}}};
 $('build').textContent=`Engine ${D.meta.engineVersion}, knowledge ${D.meta.knowledgeVersion}, code ${D.meta.commit??'unknown'}, built ${D.meta.builtOn}.`;
 

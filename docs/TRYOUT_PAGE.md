@@ -20,8 +20,9 @@ falls back to the system's when offline).
    plan was read, the three looks, any weather alternatives, and problems.
 3. Asks "Would you wear the first look as shown?" and keeps the answers.
    - **Right the first time:** "yes" on a request that isn't a correction.
-   - **Right after one correction:** "yes" on the first re-run of the same plan
-     after an answer other than "yes".
+   - **Right after one correction:** "yes" on the first re-run after an answer
+     other than "yes", with only the tastes, limits or everyday style changed.
+     Another plan, person, city or weather is a new request, not a correction.
 
 Answers stay in the browser, or in the page's own store when it is published as
 a private Claude artifact. They never reach the service or its knowledge.
