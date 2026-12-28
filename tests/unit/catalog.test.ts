@@ -281,6 +281,15 @@ describe("exclusions", () => {
     const colors = new Set(catalog.looks.flatMap((l) => l.versions.flatMap((v) => v.pieces)).filter(x.test).map((p) => p.color));
     expect([...colors]).toEqual(expect.arrayContaining(["navy", "indigo", "pale blue"]));
   });
+  it("finds a color in a sentence only as a whole word", () => {
+    for (const word of ["measured", "tapered", "textured", "structured"]) expect(isShadeOf(`a ${word} shape`, "red"), word).toBe(false);
+    expect(isShadeOf("powder pink", "ink")).toBe(false);
+    expect(isShadeOf("it stands apart", "tan")).toBe(false);
+    for (const text of ["two reds together", "a reddish brown", "burgundy at the foot"]) expect(isShadeOf(text, "red"), text).toBe(true);
+    // Only white, stone and ecru, but its reason says "measured".
+    const r = find(ask({ occasion: "office day", preferences: { avoidedColors: ["red"] } }), { target: 200 });
+    expect(r.filteredOut.find((f) => f.lookId === "ecru-shirt-stone-jacket")?.codes ?? []).not.toContain("avoided_color");
+  });
   it("reads a color family from its name, but a shade as itself", () => {
     expect(isShadeOf("dark navy", "blue")).toBe(true);
     expect(isShadeOf("charcoal", "gray")).toBe(true);

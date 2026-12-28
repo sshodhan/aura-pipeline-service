@@ -13,7 +13,7 @@
  * Pure and key-free.
  */
 
-import { colorAvoided, escapeRegex } from "../engine/palette";
+import { escapeRegex } from "../engine/palette";
 import type { ResolvedPiece } from "./store";
 
 type Test = (p: ResolvedPiece) => boolean;
@@ -114,9 +114,12 @@ const COLOR_FAMILIES: Record<string, string[]> = {
 };
 COLOR_FAMILIES["gray"] = COLOR_FAMILIES["grey"]!;
 
-/** Whether a color, or a text about colors, names this one or a shade of it: "blue" covers navy, and "navy" only navy. */
+/**
+ * Whether a color, or a text about colors, names this one or a shade of it: "blue" covers navy, and "navy" only navy.
+ * Whole words, as in the engine's outfit check, because this also reads sentences:
+ * "red" is not in "measured".
+ */
 export function isShadeOf(color: string, named: string): boolean {
-  if (colorAvoided(color, [named])) return true;
-  const family = COLOR_FAMILIES[named] ?? [];
-  return (named === "gray" && /\bgrey\b/.test(color)) || family.some((shade) => new RegExp(`\\b${shade}\\b`).test(color));
+  const names = [named, ...(COLOR_FAMILIES[named] ?? []), ...(named === "gray" ? ["grey"] : named === "grey" ? ["gray"] : [])];
+  return names.some((n) => new RegExp(`\\b${escapeRegex(n)}(s|d?ish)?\\b`).test(color));
 }
