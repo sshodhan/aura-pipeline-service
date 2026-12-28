@@ -12,6 +12,12 @@ import { importGraph } from "./import-graph";
 
 const asOf = "2026-12-28";
 const file = loadGapCases();
+/** The store without rugged-utility's rain shoes for sport: the gap BUG-20261228-b68e reported, kept as a sample of a failing case. */
+const noRainShoes = new KnowledgeStore(
+  store.snapshot,
+  store.sources,
+  store.evidence.map((e) => (e.profile?.garments ? { ...e, profile: { ...e.profile, garments: e.profile.garments.filter((g) => !["water-resistant trail running shoes", "insulated trail hiking boots"].includes(g.type)) } } : e))
+);
 /** A small grid with the same shape, so each test stays quick. */
 const small = (ids: string[], over: Partial<typeof file> = {}) => ({ ...file, cities: ["Seattle", "Unlisted City"], ages: [null, "15-18", "56+"], ...over, cases: file.cases.filter((c) => ids.includes(c.id)) });
 
@@ -30,14 +36,19 @@ describe("gap cases", () => {
 describe("gap report", () => {
   it("is the same for the same date, ranked by tier, and every example reproduces", async () => {
     const grid = small(["gala-black-tie", "game-day-player"]);
-    const [a, b] = [await findGaps(store, grid, asOf), await findGaps(store, grid, asOf)];
+    const [a, b] = [await findGaps(noRainShoes, grid, asOf), await findGaps(noRainShoes, grid, asOf)];
     expect(a).toEqual(b);
     expect(a.gaps.map((g) => g.tier)).toEqual([...a.gaps.map((g) => g.tier)].sort());
     for (const g of a.gaps) expect(g.tier).toBe(GAP_REASONS[g.reason].tier);
     const unmet = a.gaps.find((g) => g.id === "game-day-player:constraints_unmet")!;
-    const again = await recommend(unmet.example, store, { conceptWriter: new TemplateConceptWriter(), outfitWriter: new TemplateOutfitWriter(), asOf });
+    const again = await recommend(unmet.example, noRainShoes, { conceptWriter: new TemplateConceptWriter(), outfitWriter: new TemplateOutfitWriter(), asOf });
     expect(again.status).toBe("constraints_unmet");
     expect(renderGaps(a)).toContain("| gala-black-tie | no_piece_for_dress_code |");
+  });
+
+  it("finds no unmet constraint for sport in cool rain (BUG-20261228-b68e)", async () => {
+    const r = await findGaps(store, small(["game-day-player"]), asOf);
+    expect(r.gaps.map((g) => g.id)).not.toContain("game-day-player:constraints_unmet");
   });
 
   it("finds no age or city that changes the clothes", async () => {
