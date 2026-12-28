@@ -1,0 +1,100 @@
+{
+  "source": "Titles of the consumer app's everyday plans (lib/v2/plans.ts), copied 2026-12-28 as example text only.",
+  "groups": [
+    {
+      "name": "Everyday",
+      "plans": [
+        "Errands",
+        "Class",
+        "Beach day",
+        "Travel day",
+        "Studying",
+        "School run",
+        "Family day",
+        "Weekend market",
+        "Day with the grandkids"
+      ]
+    },
+    {
+      "name": "Hanging out",
+      "plans": [
+        "Coffee",
+        "Brunch",
+        "Mall with friends",
+        "Game day",
+        "Movies with friends",
+        "Kids’ game",
+        "Cookout",
+        "Lunch with friends",
+        "Book club"
+      ]
+    },
+    {
+      "name": "Date",
+      "plans": [
+        "Dinner date",
+        "Movie date",
+        "Drinks date",
+        "Daytime date",
+        "Bowling date",
+        "Weekend away",
+        "Anniversary dinner"
+      ]
+    },
+    {
+      "name": "Night out",
+      "plans": [
+        "Dinner with friends",
+        "Concert",
+        "Party",
+        "Dancing",
+        "Festival",
+        "School dance",
+        "Theater night"
+      ]
+    },
+    {
+      "name": "Work",
+      "plans": [
+        "Office",
+        "Big meeting",
+        "Interview",
+        "Work dinner",
+        "Part-time job",
+        "Volunteering",
+        "Class presentation",
+        "First day at work",
+        "Working from home",
+        "Conference"
+      ]
+    },
+    {
+      "name": "Active",
+      "plans": [
+        "Gym",
+        "Run",
+        "Yoga or Pilates",
+        "Hike",
+        "Team practice",
+        "Run club",
+        "Pickleball",
+        "Long walk"
+      ]
+    },
+    {
+      "name": "Occasions",
+      "plans": [
+        "Wedding guest",
+        "Birthday dinner",
+        "Friendsgiving",
+        "Holiday party",
+        "Christmas",
+        "Prom",
+        "Graduation",
+        "Baby or bridal shower",
+        "School event",
+        "Retirement party"
+      ]
+    }
+  ]
+}
