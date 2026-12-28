@@ -108,6 +108,14 @@ describe("compiler", () => {
     expect(reasons([a, b].map((r) => ({ ...r, trait: undefined })))).toEqual(["no_trait"]);
     expect(reasons([a, b].map((r) => ({ ...r, trait: { ...trait, value: "fitted" } })))).toEqual(["unsupported_trait"]);
   });
+  it("cites at most eight records, and keeps two publishers and an observation among them", () => {
+    const forecast = { sourceCohort: { ...city("seattle-wa"), signal: "forecast" as const } };
+    const many = [...Array.from({ length: 10 }, (_, i) => record(`f${i}`, "example-pub", forecast)), record("z", "second-pub", { validUntil: "2027-01-05" })];
+    const { bundle, report } = compileGuidance(corpus(many), at);
+    expect(bundle.cues[0]!.evidenceIds).toHaveLength(8);
+    expect(bundle.cues[0]!.evidenceIds).toContain("z");
+    expect(report.skipped.map((s) => s.reason)).toEqual(Array(3).fill("enough_evidence"));
+  });
   it("never turns global evidence into a city's cue", () => {
     const global = { level: "global" as const, region: "global", signal: "editorial_observation" as const, limitations: ["Synthetic record for a test, not an observation."] };
     const mixed = [record("a", "example-pub"), record("b", "second-pub", { regions: ["global"], sourceCohort: global })];
@@ -125,6 +133,14 @@ describe("rollback", () => {
     expect(back([a, { ...b, editorialStatus: "historical" }], "2027-01-02")).toBe(0);
     expect(back([a], "2027-01-02")).toBe(0);
     expect(back(good(), "2027-01-02", true)).toBe(0);
+  });
+  it("holds an old cue to today's evidence", () => {
+    const now = (evidence: FashionEvidence[]) => rollbackGuidance(bundle, corpus(evidence), { asOf: "2027-01-02", releaseId: "back-1" }).cues;
+    expect(now(good())[0]!.validUntil).toBe("2027-01-10");
+    const shortened = [good()[0]!, record("b", "second-pub", { validUntil: "2027-01-03" })];
+    expect(now(shortened)[0]!.validUntil).toBe("2027-01-03");
+    expect(now([...good(), record("c", "example-pub", { trait: { ...trait, stance: "contradicts" } })])).toEqual([]);
+    expect(now([good()[0]!, record("b", "second-pub", { trait: undefined })])).toEqual([]);
   });
   it("diffs releases", () => {
     const empty = { ...bundle, cues: [] };
