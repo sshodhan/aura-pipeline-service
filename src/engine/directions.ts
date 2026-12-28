@@ -18,6 +18,7 @@
 
 import { CLIMATE_BANDS, type AestheticProfile } from "../knowledge/schema";
 import type { KnowledgeStore } from "../knowledge/store";
+import { dressesIn } from "./garments";
 import { CHARACTER_RULES, characterMatch } from "./plan-character";
 import type { TasteLeaning } from "./taste";
 import { garmentConflict, type TasteContext } from "./taste-signals";
@@ -119,6 +120,10 @@ function scoreCandidate(p: Profiled, interpreted: InterpretedContext): Aesthetic
   } else if (nearest === 1) {
     climate = 0.45;
     reasons.push(`needs adapting for ${s.climate} weather (stretch)`);
+  } else if (dressesIn(p.profile, s.climate, s.targetFormality)) {
+    // It doesn't claim this weather, but it owns the clothes for this occasion in it (BUG-20261228-8150).
+    climate = 0.45;
+    reasons.push(`has the clothes for this occasion in ${s.climate} weather (stretch)`);
   } else {
     climate = 0;
     eligible = false;

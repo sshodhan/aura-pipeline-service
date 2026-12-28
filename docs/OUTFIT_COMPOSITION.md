@@ -89,9 +89,9 @@ prompts, as they are in the consumer app today.
 
 ---
 
-## 3. Garment vocabularies (knowledge release `fashion-2026-11.1`)
+## 3. Garment vocabularies (knowledge release `fashion-2026-12.8`)
 
-Every aesthetic profile now has `garments[]`: 225 options across the 11
+Every aesthetic profile now has `garments[]`: 233 options across the 11
 aesthetics, Aura editorial and provisional
 ([`FASHION_KNOWLEDGE.md`](./FASHION_KNOWLEDGE.md) §2). Each option gives:
 
@@ -100,7 +100,7 @@ aesthetics, Aura editorial and provisional
 - what weather it `protects` against: `rain`, `wind`, `cold` or `sun`;
 - for eveningwear only, the evenings it is for (`evening`: `black_tie`, `cocktail`).
 
-**Eveningwear** (`fashion-2026-12.7`, 29 new types, drafts). `eveningLevel` (`situation.ts`) says
+**Eveningwear** (`fashion-2026-12.8`, 29 new types, drafts). `eveningLevel` (`situation.ts`) says
 whether a plan calls for it, and `suitsEvening` (`garments.ts`) is the one rule that keeps a
 tagged piece out of every other plan, for the template, learned taste and the options a model
 sees. It doesn't count toward the coverage rule.
@@ -135,8 +135,16 @@ aesthetic claims, it must have:
 - for cold, an outer layer that is both insulating and rain-capable, and
   boots (for snow and cold rain);
 - rain-capable footwear in every claimed climate;
+- if it reaches formality 1, where workouts are dressed: rain-capable **sports**
+  footwear in every claimed climate, and sports boots for snow in the cold
+  (BUG-20261228-8150);
 - a shade accessory for warm and hot;
 - a rain-capable outer layer somewhere.
+
+**Sports kit stays with sport.** A garment tagged for formality 1 only is for
+workouts, errands and days at home dressed at level 1. The template never uses it
+when the look aims higher (`isSportsKitOutOfPlace`), even though it lets other
+garments step one level down.
 
 **Gender expression.** The keyless template never picks dresses, skirts,
 blouses, heels or similar (`TEMPLATE_EXCLUDED`), so it makes no gendered
@@ -241,7 +249,7 @@ has no such field.
 What a garment *is* in the app's terms (its field, family and silhouettes) has
 one definition, `src/engine/traits.ts`, on the versioned classifier
 `garment-families-1`. The writer, the planner, the harness adapter and the
-diagnostics all use it. 17 of the 161 vocabulary garments that fill one of the
+diagnostics all use it. 17 of the 168 vocabulary garments that fill one of the
 app's fields get no family, because the app's word lists don't name them. A
 leaning can't land on those. A pass reads further: `hasPassedTrait` adds the
 service's `pass-words-1`, so a pass on sneakers also covers trail runners

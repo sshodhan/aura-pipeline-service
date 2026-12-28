@@ -12,15 +12,18 @@ import { importGraph } from "./import-graph";
 
 const asOf = "2026-12-28";
 const file = loadGapCases();
-/** A small grid with the same shape, so each test stays quick. */
-const small = (ids: string[], over: Partial<typeof file> = {}) => ({ ...file, cities: ["Seattle", "Unlisted City"], ages: [null, "15-18", "56+"], ...over, cases: file.cases.filter((c) => ids.includes(c.id)) });
-
-/** The vocabulary as it was before eveningwear, so the report still has a missing piece to find. */
-const noEveningwear = new KnowledgeStore(
+/**
+ * The store with two gaps the report once found, kept as samples of a failing case: no rain shoes for sport in
+ * rugged-utility (BUG-20261228-b68e) and no eveningwear (BUG-20261216-bdf0).
+ */
+const RAIN_SHOES = ["water-resistant trail running shoes", "insulated trail hiking boots"];
+const withGaps = new KnowledgeStore(
   store.snapshot,
   store.sources,
-  store.evidence.map((e) => (e.profile?.garments ? { ...e, profile: { ...e.profile, garments: e.profile.garments.filter((g) => !g.evening || g.type === "silk bias-cut gown") } } : e))
+  store.evidence.map((e) => (e.profile?.garments ? { ...e, profile: { ...e.profile, garments: e.profile.garments.filter((g) => !RAIN_SHOES.includes(g.type) && (!g.evening || g.type === "silk bias-cut gown")) } } : e))
 );
+/** A small grid with the same shape, so each test stays quick. */
+const small = (ids: string[], over: Partial<typeof file> = {}) => ({ ...file, cities: ["Seattle", "Unlisted City"], ages: [null, "15-18", "56+"], ...over, cases: file.cases.filter((c) => ids.includes(c.id)) });
 
 describe("gap cases", () => {
   it("cover the pilot cities, a control, all six app age bands and no age", () => {
@@ -37,14 +40,19 @@ describe("gap cases", () => {
 describe("gap report", () => {
   it("is the same for the same date, ranked by tier, and every example reproduces", async () => {
     const grid = small(["gala-black-tie", "game-day-player"]);
-    const [a, b] = [await findGaps(noEveningwear, grid, asOf), await findGaps(noEveningwear, grid, asOf)];
+    const [a, b] = [await findGaps(withGaps, grid, asOf), await findGaps(withGaps, grid, asOf)];
     expect(a).toEqual(b);
     expect(a.gaps.map((g) => g.tier)).toEqual([...a.gaps.map((g) => g.tier)].sort());
     for (const g of a.gaps) expect(g.tier).toBe(GAP_REASONS[g.reason].tier);
     const unmet = a.gaps.find((g) => g.id === "game-day-player:constraints_unmet")!;
-    const again = await recommend(unmet.example, noEveningwear, { conceptWriter: new TemplateConceptWriter(), outfitWriter: new TemplateOutfitWriter(), asOf });
+    const again = await recommend(unmet.example, withGaps, { conceptWriter: new TemplateConceptWriter(), outfitWriter: new TemplateOutfitWriter(), asOf });
     expect(again.status).toBe("constraints_unmet");
     expect(renderGaps(a)).toContain("| gala-black-tie | no_piece_for_dress_code |");
+  });
+
+  it("finds no unmet constraint for sport in cool rain (BUG-20261228-b68e)", async () => {
+    const r = await findGaps(store, small(["game-day-player"]), asOf);
+    expect(r.gaps.map((g) => g.id)).not.toContain("game-day-player:constraints_unmet");
   });
 
   it("finds no age or city that changes the clothes", async () => {
@@ -55,7 +63,7 @@ describe("gap report", () => {
   it("tells a missing piece from a buried one", async () => {
     const grid = small(["gala-black-tie", "wedding-guest-cocktail"]);
     const dressGaps = async (s: KnowledgeStore) => (await findGaps(s, grid, asOf)).gaps.map((g) => g.id).filter((id) => /no_piece_for_dress_code|dressier_piece_not_first/.test(id)).sort();
-    expect(await dressGaps(noEveningwear)).toEqual(["gala-black-tie:no_piece_for_dress_code", "wedding-guest-cocktail:dressier_piece_not_first"]);
+    expect(await dressGaps(withGaps)).toEqual(["gala-black-tie:no_piece_for_dress_code", "wedding-guest-cocktail:dressier_piece_not_first"]);
     // The released vocabulary closes both (BUG-20261216-bdf0, BUG-20261228-cc5d).
     expect(await dressGaps(store)).toEqual([]);
   });
