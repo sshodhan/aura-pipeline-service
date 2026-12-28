@@ -85,7 +85,10 @@ Concept ids are `<fingerprint8>-<role>`.
 
 **Occasion rules.** The occasion maps to a formality band by keyword, first
 match wins (an **Assumption**: a small rule set tuned to the benchmark,
-listed in code):
+listed in `src/engine/occasion.ts`). Before matching, `readOccasion` drops phrases in
+which a rule's word means something else ("running late", "board games"), is denied
+("nothing formal"), or only says when, where or with whom ("after work", "near the
+office"). If nothing is left, the occasion is unrecognized (BUG-20261224-9a08):
 
 | Kind | Band | Strict | Notes |
 |---|---|---|---|
@@ -93,7 +96,7 @@ listed in code):
 | athletic | 1 | yes | Also the consumer's literal value `active` (whole value only) |
 | formal_event | 4–5 | yes | |
 | business | 4 | yes | |
-| home | 1–2 | no | Also the literal value `home` (whole value only), so "dinner at a friend's home" stays dinner |
+| home | 1–2 | no | "Lounge" counts only as something you do, not as a place to go. Also the literal value `home` (whole value only), so "dinner at a friend's home" stays dinner |
 | office | 3–4 | no | |
 | date | 2–4 | no | |
 | brunch | 2–4 | no | Dinner's formality under its own name, because the person reads it back |

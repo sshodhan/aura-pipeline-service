@@ -5,6 +5,21 @@ dev deployment of the legacy API ran until 2026-12-12; see
 `DEPLOYMENT_GUIDE.md` § Deployment record. Each entry names the guard that
 protects it. Newest first.
 
+### Fixed: a place or an idiom read as the plan
+
+- **The occasion is read from what the person is going to do** (BUG-20261224-9a08).
+  "Cocktails at a rooftop lounge" was dressed for a day at home, and "running late to
+  brunch" for exercise. Words used in another sense, denied, or saying only when, where
+  or with whom no longer count. The reader is its own module, `src/engine/occasion.ts`.
+- **More plans say they are unrecognized** instead of getting a wrong kind: "buying
+  running shoes" was exercise. The contract is unchanged, and all 20 fixtures return
+  the same looks.
+- **Limits:** on 160 phrases from someone who hadn't seen the rules, wrong kinds fell
+  from 24 to 10, but 72 are still unrecognized.
+- **Filed, not fixed:** BUG-20261228-5db0, everyday plans the rules don't know;
+  BUG-20261228-bde8, "not oversized" is read as oversized.
+- **Guard:** `tests/unit/engine-occasion.test.ts`.
+
 ### Fixed: a model could invent the person's history
 
 - **A look says about the person only what the request says**
