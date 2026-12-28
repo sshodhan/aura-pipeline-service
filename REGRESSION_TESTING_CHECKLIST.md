@@ -140,8 +140,10 @@ After:
 **When:** before any catalog look counts as approved, and again for each look
 that `npm run catalog:status` lists as changed since review.
 
-- [ ] A named, working stylist fills in the sheet from `npm run catalog:review`.
-  No model fills in a decision or a reason.
+- [ ] A working stylist fills in the sheet from `npm run catalog:review`. No model
+  fills in a decision or a reason.
+- [ ] The owner keeps the completed sheet and the stylist's name private. Neither
+  is committed: this repository is public.
 - [ ] They read each look's reasons and weather changes, not only its garments.
 - [ ] After `npm run catalog:import`, the Phase 1 gate in `catalog:status` is read
   and any miss is reported.

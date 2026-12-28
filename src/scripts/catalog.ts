@@ -3,7 +3,7 @@
  *
  *   npm run catalog:status -- [--json]
  *   npm run catalog:review -- [--out DIR]
- *   npm run catalog:import -- --file SHEET.csv --reviewer "Full Name" [--on YYYY-MM-DD]
+ *   npm run catalog:import -- --file SHEET.csv --reviewer stylist-1 [--on YYYY-MM-DD]
  *
  * status  Checks every look, counts looks by review status, and reports coverage of
  *         the 18 pilot situations, the 12 pilot requests and the Phase 1 gate. Exit 1
@@ -12,6 +12,8 @@
  *         (preview.html). Default folder: baselines/local/catalog (git-ignored).
  * import  Records a stylist's completed sheet in knowledge/catalog/decisions.json.
  *         Refuses the whole sheet if any row has a problem or an out-of-date look.
+ *         Records a reviewer code, never a name, and leaves the reasons in the sheet:
+ *         this repository is public.
  */
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -96,7 +98,7 @@ function review(catalog: Catalog) {
 function importReview(catalog: Catalog) {
   const file = option("--file");
   const reviewer = option("--reviewer");
-  if (!file || !reviewer) throw new Error('usage: npm run catalog:import -- --file SHEET.csv --reviewer "Full Name" [--on YYYY-MM-DD]');
+  if (!file || !reviewer) throw new Error("usage: npm run catalog:import -- --file SHEET.csv --reviewer stylist-1 [--on YYYY-MM-DD]");
   const { decisions, undecided, issues } = readReview(readFileSync(resolve(file), "utf8"), catalog, reviewer, option("--on") ?? today);
   if (issues.length > 0) {
     console.error(`Nothing was recorded. ${issues.length} problem(s) in the sheet:\n- ${issues.join("\n- ")}`);
@@ -106,7 +108,7 @@ function importReview(catalog: Catalog) {
   const existing = JSON.parse(readFileSync(path, "utf8")) as unknown[];
   writeFileSync(path, JSON.stringify([...existing, ...decisions], null, 2) + "\n");
   const count = (d: string) => decisions.filter((x) => x.decision === d).length;
-  console.log(`Recorded ${decisions.length} decisions by ${reviewer}: ${count("approve")} approved, ${count("edit")} to edit, ${count("reject")} rejected. ${undecided} left blank.`);
+  console.log(`Recorded ${decisions.length} decisions by ${reviewer}: ${count("approve")} approved, ${count("edit")} to edit, ${count("reject")} rejected. ${undecided} left blank.\nReasons were not recorded. Keep the sheet somewhere private: it is the only copy.`);
 }
 
 const commands: Record<string, (c: Catalog) => void> = { status, review, import: importReview };

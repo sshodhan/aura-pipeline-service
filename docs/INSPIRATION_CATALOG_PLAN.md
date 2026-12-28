@@ -109,7 +109,7 @@ Extends what exists and adds only what is missing.
 | **Styling idea, new** | the color idea, the proportion idea, the one detail that makes it, and why it works | This is what the failed list lacked |
 | Alternatives, new | swaps that keep the idea, each with its reason | — |
 | Provenance | source type, author, sources read, observation date, region, kind of evidence, rights | Source kinds from the knowledge schema |
-| Approval | status, stylist's name, date | `editorialStatus` in the knowledge schema |
+| Approval | status, a reviewer code (never a name, because this repository is public), date | `editorialStatus` in the knowledge schema |
 | Photo | reference, hash, model, "synthetic" label | The app owns the file |
 
 Observed facts, Aura's judgment and what a person did stay in three separate places.

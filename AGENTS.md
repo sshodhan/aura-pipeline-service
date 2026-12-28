@@ -49,7 +49,7 @@ caching or API shapes:
     [`docs/TASTE_LOOP_DESIGN.md`](docs/TASTE_LOOP_DESIGN.md) holds the S5–S7
     designs (route, feedback v2, re-ranker). Nothing in it is built.
 12. [`docs/INSPIRATION_CATALOG.md`](docs/INSPIRATION_CATALOG.md): the inspiration
-    catalog: draft looks, their review by a named stylist, and retrieval. Nothing is
+    catalog: draft looks, their review by a stylist, and retrieval. Nothing is
     approved and nothing reads it yet. The plan is
     [`docs/INSPIRATION_CATALOG_PLAN.md`](docs/INSPIRATION_CATALOG_PLAN.md).
 

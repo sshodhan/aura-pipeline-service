@@ -93,7 +93,7 @@ describe("the catalog's content", () => {
 
 describe("approval", () => {
   const look = catalog.looks[0]!;
-  const decision = (over = {}) => ({ lookId: look.id, lookHash: look.hash, decision: "approve", reason: "", reviewer: "Test Reviewer", decidedOn: "2026-12-25", ...over });
+  const decision = (over = {}) => ({ lookId: look.id, lookHash: look.hash, decision: "approve", reviewer: "stylist-1", decidedOn: "2026-12-25", ...over });
   const status = (r: ReturnType<typeof readCatalog>) => r.catalog!.looks.find((l) => l.id === look.id)!;
 
   it("retrieves nothing that is not approved unless drafts are asked for", () => {
@@ -119,11 +119,16 @@ describe("approval", () => {
     }
   });
 
-  it("takes the latest decision, and needs a reason to edit or reject", () => {
-    const r = changed((json) => json("decisions.json", (d) => d.push(decision(), decision({ decision: "reject", reason: "Too plain" }))));
+  it("takes the latest decision", () => {
+    const r = changed((json) => json("decisions.json", (d) => d.push(decision(), decision({ decision: "reject" }))));
     expect(status(r).status).toBe("rejected");
     expect(find(ask(), { target: 200 }, r.catalog!).references.some((x) => x.lookId === look.id)).toBe(false);
-    expect(changed((json) => json("decisions.json", (d) => d.push(decision({ decision: "reject" })))).issues.join()).toContain("needs a reason");
+  });
+
+  it("never stores a person's name or comments, because the repository is public", () => {
+    const issues = (over: object) => changed((json) => json("decisions.json", (d) => d.push(decision(over)))).issues.join();
+    expect(issues({ reviewer: "Jane Doe" })).toContain("never a name");
+    expect(issues({ decision: "reject", reason: "Too plain" })).toContain("reason");
   });
 });
 
@@ -286,17 +291,23 @@ describe("exclusions", () => {
 
 describe("the review sheet", () => {
   const rows = parseCsv(reviewSheet(catalog, store));
-  const filled = (fill: (row: string[], i: number) => void) => {
+  const filled = (fill: (row: string[], i: number) => void, reviewer = "stylist-1") => {
     const copy = structuredClone(rows);
     copy.slice(1).forEach(fill);
-    return readReview(toCsv(copy[0]!, copy.slice(1)), catalog, "Test Reviewer", "2026-12-25");
+    return readReview(toCsv(copy[0]!, copy.slice(1)), catalog, reviewer, "2026-12-25");
   };
   it("has one row per look and comes back as decisions", () => {
     expect(rows).toHaveLength(catalog.looks.length + 1);
     const r = filled((row, i) => ([row[0], row[1]] = i === 0 ? ["Approved", ""] : i === 1 ? ["reject", "Shoes, \"too\" heavy\nfor this"] : ["", ""]));
     expect(r.issues).toEqual([]);
-    expect(r.decisions.map((d) => [d.decision, d.reason])).toEqual([["approve", ""], ["reject", "Shoes, \"too\" heavy\nfor this"]]);
+    expect(r.decisions.map((d) => d.decision)).toEqual(["approve", "reject"]);
+    expect(JSON.stringify(r)).not.toContain("heavy");
     expect(r.undecided).toBe(catalog.looks.length - 2);
+  });
+  it("refuses a reviewer's name", () => {
+    const r = filled((row, i) => i === 0 && (row[0] = "approve"), "Jane Doe");
+    expect(r.decisions).toEqual([]);
+    expect(r.issues.join()).toContain("never a name");
   });
   it.each([
     ["an out-of-date look", (row: string[]) => ((row[0] = "approve"), (row[row.length - 1] = "0".repeat(16))), "changed after this sheet"],

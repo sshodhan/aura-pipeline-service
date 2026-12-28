@@ -12,6 +12,8 @@ retrieval that picks references for a request. **No look is approved, and nothin
 engine, API or app reads the catalog,** so no recommendation changes.
 
 - **Commands:** `catalog:status`, `catalog:review`, `catalog:import`. No keys needed.
+- **Privacy:** decisions are recorded under a code such as `stylist-1`. A reviewer's name
+  or comments are refused, because this repository is public.
 - **Shared code:** `src/knowledge/schema.ts` and `store.ts` now export a few helpers the
   catalog reuses. Their behavior is unchanged.
 - **Doc:** `docs/INSPIRATION_CATALOG.md`. **Guard:** `tests/unit/catalog.test.ts`.

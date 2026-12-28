@@ -4,7 +4,8 @@
  * One row per look, with everything the reviewer needs to judge it and two empty
  * columns to fill in: the decision and the reason. The sheet carries each look's
  * hash, so a decision made on an old sheet is refused rather than applied to a look
- * that has since changed.
+ * that has since changed. The reasons are checked for but never recorded, because this
+ * repository is public (src/catalog/schema.ts).
  *
  * Pure and key-free.
  */
@@ -107,8 +108,9 @@ export function readReview(csv: string, catalog: Catalog, reviewer: string, deci
     else if (seen.has(lookId)) issues.push(`${lookId}: decided twice in one sheet`);
     else if (look.hash !== cell(hashAt)) issues.push(`${lookId}: the look changed after this sheet was made; review it again`);
     else {
-      const parsed = decisionSchema.safeParse({ lookId, lookHash: look.hash, decision: DECISIONS.find((d) => word === d || word === `${d}d` || word === `${d}ed`) ?? word, reason: cell(reasonAt), reviewer, decidedOn });
-      if (parsed.success) decisions.push(parsed.data);
+      const parsed = decisionSchema.safeParse({ lookId, lookHash: look.hash, decision: DECISIONS.find((d) => word === d || word === `${d}d` || word === `${d}ed`) ?? word, reviewer, decidedOn });
+      if (parsed.success && parsed.data.decision !== "approve" && cell(reasonAt) === "") issues.push(`${lookId}: an edit or a rejection needs a reason`);
+      else if (parsed.success) decisions.push(parsed.data);
       else issues.push(`${lookId}: ${parsed.error.issues.map((i) => i.message).join("; ")}`);
     }
     seen.add(lookId);

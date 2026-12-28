@@ -143,16 +143,19 @@ export type CatalogManifest = z.infer<typeof manifestSchema>;
 
 export const DECISIONS = ["approve", "edit", "reject"] as const;
 
+/**
+ * One recorded decision. This repository is public, so a decision carries a reviewer
+ * code and no reason: the person's name and comments stay in the sheet the owner keeps.
+ * The schema is strict, so a name or a `reason` in decisions.json fails the check.
+ */
 export const decisionSchema = z
   .object({
     lookId: slug,
     /** Hash of the look as the reviewer read it. A later change to the look voids the decision. */
     lookHash: z.string().regex(/^[0-9a-f]{16}$/),
     decision: z.enum(DECISIONS),
-    reason: z.string().trim().max(600),
-    reviewer: z.string().trim().min(2).max(80),
+    reviewer: z.string().regex(/^stylist-[1-9]\d{0,2}$/, 'the reviewer must be a code such as "stylist-1", never a name'),
     decidedOn: isoDate,
   })
-  .strict()
-  .refine((d) => d.decision === "approve" || d.reason.length > 0, "an edit or a rejection needs a reason");
+  .strict();
 export type CatalogDecision = z.infer<typeof decisionSchema>;

@@ -22,7 +22,7 @@ No keys, network or model calls.
 |---|---|
 | `npm run catalog:status` | Checks every look. Reports approvals, coverage of the 18 situations, the 12 pilot requests and the Phase 1 gate. Exits 1 on a content problem; an unmet gate is only reported |
 | `npm run catalog:review` | Writes the stylist's sheet and the preview page to `baselines/local/catalog/` (git-ignored) |
-| `npm run catalog:import -- --file SHEET.csv --reviewer "Full Name"` | Records the stylist's decisions. One bad row refuses the whole sheet |
+| `npm run catalog:import -- --file SHEET.csv --reviewer stylist-1` | Records the stylist's decisions under a code. One bad row refuses the whole sheet |
 
 ## Who owns what
 
@@ -103,11 +103,17 @@ and why. It gives a **fallback** with no references when:
 
 1. Run `catalog:review`. The stylist fills in two columns: approve, edit or reject, and a
    reason for edit or reject.
-2. Run `catalog:import`. Decisions go to `knowledge/catalog/decisions.json`.
+2. Run `catalog:import` with a reviewer code. Decisions go to
+   `knowledge/catalog/decisions.json`.
+
+**This repository is public,** so it holds each decision, its date and a code such as
+`stylist-1`. It never holds the stylist's name or comments: the check refuses both. The
+owner keeps the completed sheet, and who each code is, somewhere private. The sheet is the
+only copy of the reasons, so never commit it.
 
 A decision covers exactly what the reviewer read: the look, its idea, its garments and its
-weather alternatives. If any of them changes, the look goes back to draft. Approval needs a
-named person. A model must not fill in the sheet.
+weather alternatives. If any of them changes, the look goes back to draft. Approval needs
+a real person the owner can name. A model must not fill in the sheet.
 
 The preview page draws flat diagrams of color and shape. They are not photos, and small
 differences in cut don't show.
