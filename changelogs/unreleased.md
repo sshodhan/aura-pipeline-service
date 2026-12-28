@@ -5,6 +5,71 @@ dev deployment of the legacy API ran until 2026-12-12; see
 `DEPLOYMENT_GUIDE.md` § Deployment record. Each entry names the guard that
 protects it. Newest first.
 
+### Added: a simulation of learning from what people wear
+
+- **`npm run simulate:collective`** tries the method on invented people: only confirmed wear
+  counts, one person has one voice, small groups are hidden, and a gain must hold twice.
+  `docs/COLLECTIVE_LEARNING.md` has the results and the consent, deletion and creator designs.
+- **Nothing is collected,** and the engine never imports `src/simulation/`.
+- **Guard:** `tests/unit/collective-simulation.test.ts`.
+
+### Added: a weekly research dry run
+
+- **`npm run research:weekly`** turns gaps into ranked research tasks, checks proposed records,
+  lists what is new, changed, due, conflicting, rejected or expiring, and estimates the cost.
+  See `docs/WEEKLY_RESEARCH.md`.
+- **It can't approve anything.** The furthest a proposal gets is "ready for an editor", and
+  proposals live outside the knowledge generation reads.
+- **No recommendation or knowledge changes.** Nothing is fetched or scheduled.
+- **Guard:** `tests/unit/research.test.ts`.
+
+### Added: the optional guidance-1 export
+
+- **`npm run guidance`** compiles approved, corroborated, dated traits into a small file the
+  app may pin later, with a report of what was skipped and why. It can roll back or turn
+  every cue off. Today's real export has 0 cues, because nothing dated is approved.
+- **Records can name a `trait`, and sources a `publisher`** (`fashion-2026-12.6`), so two
+  Google sources count as one voice.
+- **No recommendation changes,** and nothing connects to the app.
+- **Guard:** `tests/unit/guidance.test.ts`.
+
+### Fixed: a stated dress code now decides how dressed the looks are
+
+- **"Birthday dinner, cocktail attire" gets tailored clothes.** Before, a casual lifestyle
+  turned it into a technical tee, joggers and a running cap (BUG-20261228-ca7b).
+- **Black tie, cocktail, business formal, business casual and smart casual** in the plan
+  replace the formality the occasion and lifestyle would give. Requests that state no code
+  are unchanged.
+- **Still missing:** real eveningwear (BUG-20261216-bdf0), and dressy pieces first for
+  cocktail (BUG-20261228-cc5d).
+- **Guard:** `tests/unit/dress-code.test.ts`.
+
+### Added: situational guidance and a gap report
+
+- **20 draft principles for situations** (`fashion-2026-12.5`): dress codes, wedding
+  guest, funeral, interview, stadium, concert, theater, travel, long walks and soft
+  ground. Each names when it applies, substitutes, exceptions and what would disprove
+  it. All provisional.
+- **A plan is read as separate facts** (`src/engine/situation.ts`): event, role, dress
+  code, venue, movement and light. What isn't stated stays unknown.
+- **`npm run knowledge:gaps`** ranks where recommendations and knowledge fail, each with
+  a request that reproduces it, and checks that age and city never change the clothes.
+- **No recommendation changes.** Nothing in the engine uses the guidance yet, and
+  `store.query()` leaves it out unless a situation is named.
+- **Filed, not fixed:** BUG-20261228-ca7b (a casual lifestyle lowers a stated dress code)
+  and BUG-20261228-b68e (sport in cool rain).
+- **Guards:** `tests/unit/situations.test.ts`, `tests/unit/gaps.test.ts`.
+
+### Added: a page for trying the engine by hand
+
+- **`npm run tryout`** builds one HTML file that runs the real engine in a browser:
+  enter a plan, person, weather and limits, see the three looks, and record whether
+  you would wear the first one. No keys, server or AI model
+  (`docs/TRYOUT_PAGE.md`). Recommendations are unchanged.
+- **Dev dependency:** `esbuild`, already installed through `tsx`, is now named.
+- **Guard:** `tests/unit/tryout.test.ts` compares the page's responses with the
+  engine's on every benchmark.
+
 ### Added (Phase 5, S5): a route for the new engine, local only
 
 - **`POST /v2/recommendations`** returns what `recommend()` returns, over HTTP.
@@ -89,6 +154,8 @@ engine, API or app reads the catalog,** so no recommendation changes.
   color shades (BUG-20261228-e54d).
 - **Shared code:** `src/knowledge/schema.ts` and `store.ts` now export a few helpers the
   catalog reuses. Their behavior is unchanged.
+- **Filed, not fixed:** BUG-20261228-3fbc. The engine lets track pants and trail runners through for an
+  office day or "smart casual", and the catalog follows its rule.
 - **Doc:** `docs/INSPIRATION_CATALOG.md`. **Guard:** `tests/unit/catalog.test.ts`.
 
 ### Fixed: a model could invent the person's history

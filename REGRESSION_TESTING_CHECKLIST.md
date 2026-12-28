@@ -156,3 +156,15 @@ that `npm run catalog:status` lists as changed since review.
   and any miss is reported.
 - [ ] When the filter, the ranking or the looks change, read the references for
   all 12 pilot requests as the person asking (LESSON-20261224-e537).
+
+## Part 8: An editor's read of situational guidance
+
+**When:** a `situational` record is added or changed, and before the engine starts
+using any of them.
+
+- [ ] Read each record's `change` as the wearer. Is it one visible change they could
+  make today?
+- [ ] Read `exceptions` and `contraryExample`. Is a common case missing where the advice
+  would be wrong, especially a culture's or a family's own custom?
+- [ ] Is `disprovedBy` something wearers could actually tell us?
+- [ ] Approve by name, or mark `historical`. Then release (`docs/FASHION_KNOWLEDGE.md` §6).

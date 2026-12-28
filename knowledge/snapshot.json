@@ -1,5 +1,5 @@
 {
-  "knowledgeVersion": "fashion-2026-12.4",
+  "knowledgeVersion": "fashion-2026-12.6",
   "releases": [
     {
       "version": "fashion-2026-10.1",
@@ -48,10 +48,22 @@
       "contentHash": "6fc25d17238ae9c03460c717e3435502513ccc21e986c4bdd9465265ef82a3bd",
       "releasedAt": "2026-12-13",
       "notes": "Los Angeles ballet-flats search record (la-2026-winter-ballet-flat-searches), measured from the owner's Google Trends export for the Los Angeles CA metro over five years. Provisional: one source so far, so it needs a second, non-Google source before approval."
+    },
+    {
+      "version": "fashion-2026-12.5",
+      "contentHash": "9fc7adcb501e95e923805b91d42b40d0d5acb61e6816a73b39544b9998e36776",
+      "releasedAt": "2026-12-28",
+      "notes": "Adds 20 situational principles (dress codes, wedding guest, funeral, interview, stadium, concert, theater, travel, long walks, soft ground). Each names when it applies, substitutes, exceptions and what would disprove it. Aura editorial, provisional. Returned only to a query that names a matching situation, so recommendations are unchanged."
+    },
+    {
+      "version": "fashion-2026-12.6",
+      "contentHash": "3ee618bb48c458e04908f6e8228a0e623d62c74ef8de4916d40739011b9f7322",
+      "releasedAt": "2026-12-28",
+      "notes": "Names Google as the shared publisher of google-trends and google-search-reports, so they never count as two independent sources. No record changes."
     }
   ],
   "counts": {
-    "timeless_principle": 13,
+    "timeless_principle": 33,
     "contemporary_observation": 6,
     "regional_influence": 0,
     "aesthetic_reference": 11

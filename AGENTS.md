@@ -161,6 +161,9 @@ Run these from the repo root. No API keys, Redis or network are needed:
 | `npm run baseline:volume` | Replays the nightly matrix (call volume, cache-key collisions) |
 | `npm run knowledge:status` | Validates the fashion knowledge corpus and release ledger; exit 1 on any problem |
 | `npm run knowledge:coverage` | Knowledge available to each benchmark scenario (reports gaps; no thresholds) |
+| `npm run knowledge:gaps` | Runs a grid of plans × weather × city × age and ranks what goes wrong, each with a request that reproduces it; exits 1 only if age or city changes the clothes ([`docs/FASHION_KNOWLEDGE.md`](docs/FASHION_KNOWLEDGE.md) §9) |
+| `npm run guidance -- --release-id ID` | Compiles the optional `guidance-1` file from approved, corroborated records, with a report of what was skipped ([`docs/GUIDANCE_EXPORT.md`](docs/GUIDANCE_EXPORT.md)). Writes to `baselines/local/`; `--rollback FILE` re-issues an earlier one |
+| `npm run research:weekly -- --batch ID` | Weekly research dry run: ranked tasks, proposal checks, the diff since last week and a cost estimate ([`docs/WEEKLY_RESEARCH.md`](docs/WEEKLY_RESEARCH.md)). Writes to `baselines/local/`; never approves anything |
 | `npm run knowledge:release -- --version V --notes N` | The only way to release a knowledge change (append-only ledger) |
 | `npm run concepts` | Runs the 20 fixtures through the style direction engine with the template writer and writes to `baselines/local/`. `--writer gemini` needs `GEMINI_API_KEY`. |
 | `npm run recommend` | Runs the 20 fixtures through `recommend()` (concepts, outfits, then curation) with the template writers and writes collections, a summary and the blind calibration CSVs to `baselines/local/`. `--revise-below N` exercises revision; `--no-curate` gives Phase 3 output. `--writer gemini` needs `GEMINI_API_KEY`. |
@@ -168,6 +171,8 @@ Run these from the repo root. No API keys, Redis or network are needed:
 | `npm run catalog:status` | Checks the inspiration catalog and reports approvals, coverage and the Phase 1 gate; exits 1 on a content problem, not on an unmet gate |
 | `npm run catalog:review` / `catalog:import` | Write the stylist's review sheet and preview page to `baselines/local/catalog/`; record a completed sheet. Only a person fills it in |
 | `npm run e2e` | End-to-end harness: every phase, fixture expectations, adversarial input and the consumer contract on the 20 fixtures; exits 1 on any failure. Run it before pushing engine changes. `--writer gemini` needs `GEMINI_API_KEY`. |
+| `npm run simulate:collective` | Tries learning from wear on invented people only ([`docs/COLLECTIVE_LEARNING.md`](docs/COLLECTIVE_LEARNING.md)); exits 1 if a case comes out wrong. Collects nothing |
+| `npm run tryout` | Builds `baselines/local/tryout.html`, a page for trying the engine by hand in a browser and recording "would you wear this?" ([`docs/TRYOUT_PAGE.md`](docs/TRYOUT_PAGE.md)) |
 | `npm run serve` | Serves `POST /v2/recommendations` on this machine only, with the template writers. Needs `AURA_SIGNING_SECRETS` (`openssl rand -hex 32`) and nothing else |
 | `npm run serve:request -- <request.json>` | Sends one signed request to it and prints the looks (`--json` for the whole response) |
 | `npm run bug:id` / `npm run lesson:id` | Print a new collision-free ID for `BUG_REPORTS.md` or `SESSION_LEARNINGS_AND_REGRESSIONS.md` |

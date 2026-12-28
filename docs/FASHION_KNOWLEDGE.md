@@ -2,7 +2,8 @@
 
 **Status:** Phase 1 of [`FASHION_INTELLIGENCE_DESIGN.md`](./FASHION_INTELLIGENCE_DESIGN.md).
 
-- **Knowledge version:** `fashion-2026-11.1`, released 2026-11-28.
+- **Knowledge version:** `fashion-2026-12.6`, released 2026-12-28. `npm run knowledge:status`
+  prints the full ledger; the releases that changed the record model are:
   - `fashion-2026-10.1` (2026-10-09) was the initial corpus.
   - `fashion-2026-10.2` adds planning profiles to the aesthetic references
     (§2).
@@ -13,7 +14,10 @@
     coat and bohemian's wool blanket coat). Garment tags are now the single
     source of truth for a vocabulary garment's protection, so a wrong tag is a
     wrong check ([`OUTFIT_COMPOSITION.md`](./OUTFIT_COMPOSITION.md) §3).
-- **Corpus:** 13 timeless principles and 11 aesthetic references, all
+  - `fashion-2026-12.5` adds situational guidance (§9).
+  - `fashion-2026-12.6` names the shared publisher of the two Google sources, for
+    [`GUIDANCE_EXPORT.md`](./GUIDANCE_EXPORT.md).
+- **Corpus:** 33 timeless principles (20 of them situational, §9) and 11 aesthetic references, all
   **provisional** Aura editorial judgment.
 - **Contemporary and regional records:** none (see §1).
 - **Eligibility:** generation uses contemporary observations and regional
@@ -33,7 +37,7 @@
 
 | Type | Records | Basis | Editorial status | Source-checked |
 |---|---|---|---|---|
-| `timeless_principle` | 13 | Aura editorial judgment | provisional | n/a |
+| `timeless_principle` | 33 | Aura editorial judgment | provisional | n/a |
 | `aesthetic_reference` | 11 | Aura editorial judgment | provisional | n/a |
 | `regional_influence` | **0** | – | – | – |
 | `contemporary_observation` | 6 | 4 external observation (Pinterest Predicts 2027, global forecasts); 2 measured (Google Trends, New York and Los Angeles) | provisional | 6 |
@@ -349,6 +353,7 @@ reviewed pull requests:
 |---|---|
 | `npm run knowledge:status -- [--as-of D] [--json]` | Version and latest release; counts by type, editorial status and source check; expired records; review-due records; content and release validation. Exits 1 on any problem. Local preview of the Planned `GET /v1/knowledge/status`. |
 | `npm run knowledge:release -- --version V --notes N` | Appends a release (§4). |
+| `npm run knowledge:gaps -- [--as-of D] [--json] [--out DIR]` | Ranks where recommendations and knowledge fail over the situation grid (§9). Exits 1 only when an invariant fails. |
 | `npm run knowledge:coverage -- [--as-of D] [--json]` | Knowledge generation may use for each of the 20 benchmark scenarios, by type. No minimums for regional or contemporary evidence; absence is reported as a note. Records awaiting approval are listed per scenario (`awaitingApproval`) but not counted. Records no benchmark city retrieves, such as national evidence, are listed separately with any source age bands. |
 
 **Coverage** (as of 2026-10-14, fall, release `fashion-2026-10.2`):
@@ -402,3 +407,77 @@ network or model calls):
 - no automated ingestion;
 - no migration of the unsourced legacy trend data in `src/data/` or the
   stage-1 defaults.
+
+---
+
+## 9. Situations and gaps
+
+**Status:** Implemented in `fashion-2026-12.5`. The engine doesn't use situational
+guidance yet; using it is **Planned** as its own change, with before-and-after results.
+
+### Layers, not profiles
+
+A situation is a set of independent facts (`src/knowledge/situations.ts`): event, role,
+dress code, venue, movement, light and weather. Guidance is written against the layers
+it depends on and combined. Nothing is written per city, age and event.
+
+- **City and age aren't layers.** A city changes which evidence applies. An age changes
+  safety only.
+- **Unstated means unknown.** "Wedding with cocktail attire" is a wedding with a cocktail
+  dress code, and the role stays unknown.
+- **A dress code counts only when stated as one.** "Cocktails after work" is a plan for
+  drinks.
+
+| Component | Owns | Delegates |
+|---|---|---|
+| `src/knowledge/situations.ts` | The layer vocabulary, matching, and which single unknown fact would decide some guidance | – |
+| `src/engine/situation.ts` | Reading a request's words into layers | The kind of occasion, to `readOccasion`; what a limit rules out, to `exclusions.ts` |
+| `src/harness/gaps.ts` | Measuring and ranking failures | Every rule, to the engine |
+
+### Situational records
+
+A `timeless_principle` may carry `situational`: `appliesWhen`, the visible garment
+`change`, `substitutes`, `exceptions`, a `contraryExample`, and `disprovedBy`. Any listed
+value satisfies a layer, and every listed layer must hold.
+
+`store.query()` returns these records only when it is given a `situation` they apply to.
+A query that names none sees what it always saw, so this release changes no
+recommendation. `situation: "any"` is for editorial tools.
+
+All 20 are provisional Aura judgment drafted by Claude. None cites a source, because no
+page was read for them. An editor should read each `exceptions` and `disprovedBy` first.
+
+### The gap report
+
+`npm run knowledge:gaps` runs 19 plans (`fixtures/situations/cases.json`) in the weather
+each one needs, for Seattle, New York, Los Angeles and an unlisted city, with no age and
+with each of the app's six age bands.
+
+| Tier | Meaning |
+|---|---|
+| 1 infeasible | A broken limit, an unmet constraint, or clothes the vocabulary doesn't have |
+| 2 buried | Something better exists or was asked for and isn't first, or a stated fact was lost |
+| 3 variety | At least three unlike plans share a first look in the same weather |
+| 4 knowledge | No guidance matches, or nothing local or current is approved |
+
+Each entry says who can close it (`engine`, `vocabulary`, `research` or a `decision`)
+and carries a request that reproduces it.
+
+**Results, 2026-12-28 (template writers, 1,050 requests):**
+
+| Measure | Result |
+|---|---|
+| Plans that match some guidance in at least one weather | 15 of 19 (none before this release) |
+| Different first looks | 19 across 35 plan-and-weather pairs |
+| Plans sharing a first look with at least two others | 12 of 19 |
+| Plan-and-weather pairs where stating female or male changes a garment | 0 of 35 |
+| Pilot cities with approved local or current evidence | 0 of 3 |
+| Age bands or cities that changed the clothes | 0 |
+
+Tier 1 holds two plans: a black tie gala, which the vocabulary can't dress
+(BUG-20261216-bdf0), and playing sport in cool rain (BUG-20261228-b68e). Before PR 19
+there was a third, "no boots", so the report shows a fix landing.
+
+**What it can't tell you.** Counts weigh plans equally and say nothing about whether
+anyone would wear a look. The thresholds (2 rubric points for "buried", three plans for
+"shared") are uncalibrated. The dressy-piece check reads garment words.

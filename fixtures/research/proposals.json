@@ -1,0 +1,350 @@
+{
+  "schemaVersion": "research-proposals-1",
+  "batch": "synthetic-week",
+  "proposals": [
+    {
+      "id": "wide-trousers-paper",
+      "gapIds": [
+        "all:no_contemporary_evidence"
+      ],
+      "idea": {
+        "appliesWhen": {
+          "event": [
+            "office"
+          ]
+        },
+        "change": "Swap the slim trouser for a wide one that breaks once at the shoe.",
+        "substitutes": [
+          "a straight trouser with a fuller thigh"
+        ],
+        "exceptions": [
+          "The workplace asks for a uniform or a fitted cut."
+        ],
+        "contraryExample": "A long walk in heavy rain, where a wide hem soaks up water.",
+        "disprovedBy": "Wearers shown both cuts keep choosing the slim one for work."
+      },
+      "record": {
+        "id": "syn-wide-paper",
+        "type": "contemporary_observation",
+        "title": "Wide trousers seen at work",
+        "summary": "A synthetic observation of wide trousers worn to offices, written only for tests.",
+        "basis": "external_observation",
+        "aesthetics": [],
+        "garmentCategories": [
+          "bottom"
+        ],
+        "silhouettes": [
+          "wide"
+        ],
+        "materials": [],
+        "regions": [
+          "seattle-wa"
+        ],
+        "relevantSeasons": [
+          "winter"
+        ],
+        "provenance": [
+          {
+            "sourceId": "synthetic-paper",
+            "sourceUrl": "https://paper.example/work-trousers",
+            "publishedAt": "2026-12-14",
+            "accessedAt": "2026-12-21"
+          }
+        ],
+        "sourceCheck": {
+          "status": "checked_against_source",
+          "checkedAt": "2026-12-21",
+          "method": "full_page_read"
+        },
+        "editorialStatus": "provisional",
+        "editorialReview": {
+          "lastReviewedAt": "2026-12-21",
+          "reviewedBy": "synthetic test"
+        },
+        "validFrom": "2026-12-14",
+        "validUntil": "2027-02-28",
+        "sourceCohort": {
+          "level": "city",
+          "region": "seattle-wa",
+          "signal": "street_style",
+          "limitations": [
+            "Synthetic: nobody was observed."
+          ]
+        },
+        "trait": {
+          "occasionKind": "office",
+          "axis": "lowerBody.silhouette",
+          "value": "wide",
+          "stance": "supports"
+        },
+        "knowledgeVersion": "fashion-2026-12.7"
+      },
+      "newSources": [
+        {
+          "id": "synthetic-paper",
+          "name": "Synthetic paper",
+          "kind": "publication",
+          "url": "https://paper.example/",
+          "usageNote": "Invented for tests. Not a real publication."
+        }
+      ],
+      "rights": "paraphrase_permitted"
+    },
+    {
+      "id": "wide-trousers-journal",
+      "gapIds": [
+        "all:no_contemporary_evidence"
+      ],
+      "idea": {
+        "appliesWhen": {
+          "event": [
+            "office"
+          ]
+        },
+        "change": "Swap the slim trouser for a wide one that breaks once at the shoe.",
+        "substitutes": [
+          "a straight trouser with a fuller thigh"
+        ],
+        "exceptions": [
+          "The workplace asks for a uniform or a fitted cut."
+        ],
+        "contraryExample": "A long walk in heavy rain, where a wide hem soaks up water.",
+        "disprovedBy": "Wearers shown both cuts keep choosing the slim one for work."
+      },
+      "record": {
+        "id": "syn-wide-journal",
+        "type": "contemporary_observation",
+        "title": "Wide trousers seen at work",
+        "summary": "A synthetic observation of wide trousers worn to offices, written only for tests.",
+        "basis": "external_observation",
+        "aesthetics": [],
+        "garmentCategories": [
+          "bottom"
+        ],
+        "silhouettes": [
+          "wide"
+        ],
+        "materials": [],
+        "regions": [
+          "seattle-wa"
+        ],
+        "relevantSeasons": [
+          "winter"
+        ],
+        "provenance": [
+          {
+            "sourceId": "synthetic-journal",
+            "sourceUrl": "https://journal.example/work-trousers",
+            "publishedAt": "2026-12-14",
+            "accessedAt": "2026-12-21"
+          }
+        ],
+        "sourceCheck": {
+          "status": "checked_against_source",
+          "checkedAt": "2026-12-21",
+          "method": "full_page_read"
+        },
+        "editorialStatus": "provisional",
+        "editorialReview": {
+          "lastReviewedAt": "2026-12-21",
+          "reviewedBy": "synthetic test"
+        },
+        "validFrom": "2026-12-14",
+        "validUntil": "2027-02-28",
+        "sourceCohort": {
+          "level": "city",
+          "region": "seattle-wa",
+          "signal": "street_style",
+          "limitations": [
+            "Synthetic: nobody was observed."
+          ]
+        },
+        "trait": {
+          "occasionKind": "office",
+          "axis": "lowerBody.silhouette",
+          "value": "wide",
+          "stance": "supports"
+        },
+        "knowledgeVersion": "fashion-2026-12.7"
+      },
+      "newSources": [
+        {
+          "id": "synthetic-journal",
+          "name": "Synthetic journal",
+          "kind": "publication",
+          "url": "https://journal.example/",
+          "usageNote": "Invented for tests. Not a real publication."
+        }
+      ],
+      "rights": "paraphrase_permitted"
+    },
+    {
+      "id": "unread-guide",
+      "gapIds": [
+        "all:no_contemporary_evidence"
+      ],
+      "idea": {
+        "appliesWhen": {
+          "event": [
+            "office"
+          ]
+        },
+        "change": "Swap the slim trouser for a wide one that breaks once at the shoe.",
+        "substitutes": [
+          "a straight trouser with a fuller thigh"
+        ],
+        "exceptions": [
+          "The workplace asks for a uniform or a fitted cut."
+        ],
+        "contraryExample": "A long walk in heavy rain, where a wide hem soaks up water.",
+        "disprovedBy": "Wearers shown both cuts keep choosing the slim one for work."
+      },
+      "record": {
+        "id": "syn-unread",
+        "type": "contemporary_observation",
+        "title": "Wide trousers seen at work",
+        "summary": "A synthetic observation of wide trousers worn to offices, written only for tests.",
+        "basis": "external_observation",
+        "aesthetics": [],
+        "garmentCategories": [
+          "bottom"
+        ],
+        "silhouettes": [
+          "wide"
+        ],
+        "materials": [],
+        "regions": [
+          "seattle-wa"
+        ],
+        "relevantSeasons": [
+          "winter"
+        ],
+        "provenance": [
+          {
+            "sourceId": "synthetic-paper",
+            "sourceUrl": "https://paper.example/work-trousers",
+            "publishedAt": "2026-12-14",
+            "accessedAt": "2026-12-21"
+          }
+        ],
+        "sourceCheck": {
+          "status": "not_checked"
+        },
+        "editorialStatus": "provisional",
+        "editorialReview": {
+          "lastReviewedAt": "2026-12-21",
+          "reviewedBy": "synthetic test"
+        },
+        "validFrom": "2026-12-14",
+        "validUntil": "2027-02-28",
+        "sourceCohort": {
+          "level": "city",
+          "region": "seattle-wa",
+          "signal": "street_style",
+          "limitations": [
+            "Synthetic: nobody was observed."
+          ]
+        },
+        "knowledgeVersion": "fashion-2026-12.7"
+      },
+      "newSources": [
+        {
+          "id": "synthetic-paper",
+          "name": "Synthetic paper",
+          "kind": "publication",
+          "url": "https://paper.example/",
+          "usageNote": "Invented for tests. Not a real publication."
+        }
+      ],
+      "rights": "paraphrase_permitted"
+    },
+    {
+      "id": "earlier-rejection",
+      "gapIds": [
+        "all:no_contemporary_evidence"
+      ],
+      "idea": {
+        "appliesWhen": {
+          "event": [
+            "office"
+          ]
+        },
+        "change": "Swap the slim trouser for a wide one that breaks once at the shoe.",
+        "substitutes": [
+          "a straight trouser with a fuller thigh"
+        ],
+        "exceptions": [
+          "The workplace asks for a uniform or a fitted cut."
+        ],
+        "contraryExample": "A long walk in heavy rain, where a wide hem soaks up water.",
+        "disprovedBy": "Wearers shown both cuts keep choosing the slim one for work."
+      },
+      "record": {
+        "id": "syn-rejected",
+        "type": "contemporary_observation",
+        "title": "Wide trousers seen at work",
+        "summary": "A synthetic observation of wide trousers worn to offices, written only for tests.",
+        "basis": "external_observation",
+        "aesthetics": [],
+        "garmentCategories": [
+          "bottom"
+        ],
+        "silhouettes": [
+          "wide"
+        ],
+        "materials": [],
+        "regions": [
+          "seattle-wa"
+        ],
+        "relevantSeasons": [
+          "winter"
+        ],
+        "provenance": [
+          {
+            "sourceId": "synthetic-paper",
+            "sourceUrl": "https://paper.example/work-trousers",
+            "publishedAt": "2026-12-14",
+            "accessedAt": "2026-12-21"
+          }
+        ],
+        "sourceCheck": {
+          "status": "checked_against_source",
+          "checkedAt": "2026-12-21",
+          "method": "full_page_read"
+        },
+        "editorialStatus": "provisional",
+        "editorialReview": {
+          "lastReviewedAt": "2026-12-21",
+          "reviewedBy": "synthetic test"
+        },
+        "validFrom": "2026-12-14",
+        "validUntil": "2027-02-28",
+        "sourceCohort": {
+          "level": "city",
+          "region": "seattle-wa",
+          "signal": "street_style",
+          "limitations": [
+            "Synthetic: nobody was observed."
+          ]
+        },
+        "knowledgeVersion": "fashion-2026-12.7"
+      },
+      "newSources": [
+        {
+          "id": "synthetic-paper",
+          "name": "Synthetic paper",
+          "kind": "publication",
+          "url": "https://paper.example/",
+          "usageNote": "Invented for tests. Not a real publication."
+        }
+      ],
+      "rights": "paraphrase_permitted",
+      "decision": {
+        "outcome": "rejected",
+        "by": "synthetic editor",
+        "on": "2026-12-21",
+        "reason": "poor_styling"
+      }
+    }
+  ]
+}

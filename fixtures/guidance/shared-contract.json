@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "guidance-1",
+  "releaseId": "fixture-001",
+  "knowledgeVersion": "fixture-k1",
+  "publishedOn": "2026-12-15",
+  "classifier": "garment-families-1",
+  "cues": [
+    {
+      "id": "fixture-wide-01",
+      "editorialStatus": "approved",
+      "evidenceIds": [
+        "fixture-source-a",
+        "fixture-source-b"
+      ],
+      "region": "seattle-wa",
+      "occasionKind": "office",
+      "role": "exploration",
+      "axis": "lowerBody.silhouette",
+      "value": "wide",
+      "validFrom": "2026-12-15",
+      "validUntil": "2027-01-15"
+    }
+  ]
+}

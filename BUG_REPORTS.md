@@ -6,7 +6,7 @@ Filed: 2026-11-28
 
 ## Open-Bug Triage Index
 
-**Updated:** 2026-12-28 · **Open:** 18 (of 37 filed)
+**Updated:** 2026-12-28 · **Open:** 21 (of 41 filed)
 
 Aura's promise is a recommendation a person can trust and wear today. AGENTS.md
 puts it as **a compelling stylist before a personalized one**. Open bugs are
@@ -95,6 +95,9 @@ Medium or Low) orders rows within a tier. It never moves a bug across tiers.
 | ID | Sev | Bug | Status note |
 |----|-----|-----|-------------|
 | BUG-20261216-bdf0 | High | A black-tie request gets daytime clothes (a cashmere crewneck and cardigan), and every check passes: everyday garments are tagged formality 5 and the vocabulary has almost no eveningwear | Blocked — Needs Decision: an editor's formality review of the garment vocabulary, and whether to add eveningwear (with BUG-20261128-684c) |
+| BUG-20261228-cc5d | Medium | A cocktail wedding's first look has no dressy piece (cashmere crewneck, blazer, wool trousers), although crepe pieces exist in the second look's style | Open: found by `npm run knowledge:gaps` (`dressier_piece_not_first`). Needs an editor to say what makes a piece dressy |
+| BUG-20261228-3fbc | Medium | An office day or a "smart casual" dinner can get track pants and trail runners as the third look: a garment passes when its formality range touches the band at all | Open: found while merging `main` into PR #16. Needs a decision: which clothes are too casual for smart and business casual |
+| BUG-20261228-b68e | Medium | Playing sport in cool rain is `constraints_unmet`: the first look's shoes don't handle rain | Open: found by `npm run knowledge:gaps`. Needs a rain-capable athletic shoe choice |
 | BUG-20261128-29df | Medium | A stated style the occasion's formality rules out is silently not shown first (23 of 220 sweep requests) | Blocked — Needs Decision: does the store-attendant rule extend to the occasion? Options in the entry |
 | BUG-20261221-7b20 | Medium | The app's persona and style-vibe IDs are hyphenated or underscored, and the engine reads them as spaced words: `elevated-casual` gets casual formality (2, not 3), `business-casual` gets professional (4, not 3), teen personas (`party`, `chill-hangout`, `cute-hangout`, `comfy`) and the `laid_back` vibe are not recognized | Open: found by the S4 taste report; fix with the app's ID list as the source, before the app sends traffic |
 | BUG-20261228-24e2 | Medium | Some recognized plans have no right clothes: a funeral's third look is a fuchsia shirt with emerald trousers, prom gets a cardigan and loafers, swim practice gets running shoes | Blocked — Needs Decision: which clothes to add (eveningwear with BUG-20261216-bdf0, swimwear), and a muted-colors rule for mourning |
@@ -2045,6 +2048,148 @@ None yet.
 ### References
 
 - BUG-20261216-bdf0; BUG-20261228-5db0.
+
+---
+
+## BUG-20261228-cc5d: A cocktail look leads with everyday tailoring
+
+**Severity:** Medium
+**Status:** Open
+**Component:** `knowledge/evidence/aesthetics.json` (formality tags), `src/engine/directions.ts`
+
+### Description
+
+"Wedding guest, cocktail attire" gets a cashmere crewneck, a linen-silk blazer, wool trousers
+and loafers first. The second look has a crepe jacket.
+
+### Root cause
+
+Everyday garments carry the top formality tag (BUG-20261216-bdf0), so the engine can't tell
+a crewneck from a dressy top.
+
+### Fix (proposed)
+
+An editor reviews which pieces are dressy, with BUG-20261216-bdf0. Then the first look can
+prefer them.
+
+### Regression guard
+
+`npm run knowledge:gaps`: `dressier_piece_not_first`.
+
+### References
+
+- BUG-20261216-bdf0; BUG-20261228-ca7b.
+
+---
+
+## BUG-20261228-ca7b: A casual lifestyle lowers a stated dress code
+
+**Severity:** Medium
+**Status:** Fixed (2026-12-28)
+**Component:** `src/engine/context.ts` (target formality), `src/engine/outfit-writer.ts`
+
+### Description
+
+Found by the gap report (template writers, lifestyle "casual"):
+- "Black tie gala" aims at formality 4. The dress code asks for 5.
+- "Wedding guest, cocktail attire" gets a cashmere crewneck, a linen-silk blazer, wool
+  trousers and loafers first. Crepe pieces are in the vocabulary and aren't chosen
+  (now BUG-20261228-cc5d).
+- Worse, found while fixing it: "Birthday dinner, cocktail attire" at 24°C got a technical
+  tee, joggers, sneakers and a running cap.
+
+### Root cause
+
+The occasion sets a range (4 to 5) and the everyday lifestyle picks the point inside it.
+The engine doesn't read a dress code as its own fact.
+
+### Fix
+
+A stated dress code (`readSituation`) sets the band and the target, above the occasion and
+the lifestyle, and is strict. `dressLevel` is the one rule the writer and the validator use
+for tailoring and for what is too casual. Black tie still needs eveningwear
+(BUG-20261216-bdf0).
+
+### Regression guard
+
+`tests/unit/dress-code.test.ts`; `npm run knowledge:gaps`: `dress_code_not_used`.
+
+### References
+
+- BUG-20261216-bdf0, BUG-20261228-24e2.
+
+---
+
+## BUG-20261228-b68e: Playing sport in cool rain has no suitable first look
+
+**Severity:** Medium
+**Status:** Open
+**Component:** `src/engine/outfit-writer.ts`, `knowledge/evidence/aesthetics.json`
+
+### Description
+
+"Playing in a soccer match" at 9°C in light rain returns `constraints_unmet`: the first
+look's footwear isn't suited to rain. The failure is reported, not hidden.
+
+### Root cause
+
+Not confirmed. The chosen style's exercise shoes carry no rain protection.
+
+### Fix (proposed)
+
+Check whether a rain-capable trail runner should win here, or whether the direction
+should change. If the vocabulary lacks one, it is an editor's addition.
+
+### Regression guard
+
+`npm run knowledge:gaps`: `game-day-player:constraints_unmet`.
+
+### References
+
+- BUG-20261128-a9a4 is the same kind of gap for business shoes.
+
+---
+
+## BUG-20261228-3fbc: Track pants and trail runners pass for an office day and for "smart casual"
+
+**Severity:** Medium
+**Status:** Open
+**Component:** `src/engine/taste-signals.ts` (`garmentConflicts`), `src/engine/garments.ts` (`dressLevel`, `TOO_CASUAL`), garment formality ranges in `knowledge/`
+
+### Description
+
+Found on 2026-12-28 with the template writers, 18 requests each for "office day",
+"office day, business casual" and "dinner, smart casual" (three lifestyles, women's
+and menswear, three kinds of weather). For all six requests with the lifestyle
+"creative", the third look is sport-luxe with knit track pants, and in the cold or
+rain it adds water-resistant trail runners. The first two looks are not affected.
+
+The inspiration catalog filters with the same rule, so its references for these
+requests can include a hoodie or trail sneakers. Nothing is deployed.
+
+### Root cause
+
+A garment suits the occasion when its formality range overlaps the band. Track pants
+are 1–3 and the band is 3–4, so they meet at 3. The list of too-casual clothes applies
+only when `dressLevel` is "formal" or "business", and an office day, business casual
+and smart casual are neither.
+
+### Fix (proposed)
+
+- Decide which clothes are too casual for an office, business casual and smart casual.
+  Clean sneakers and dark jeans may be fine; track pants, hoodies and trail runners
+  probably aren't. That is an editorial choice.
+- Put the answer in `dressLevel`, so the writer and the validator share it. The
+  catalog calls the engine's validator and would follow.
+
+### Regression guard
+
+None yet.
+
+### References
+
+- BUG-20261228-cc5d and BUG-20261216-bdf0 are the dressier end of the same question.
+- `src/catalog/retrieve.ts` calls `garmentConflicts` and `outfitIssues`.
 
 ---
 

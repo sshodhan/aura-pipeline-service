@@ -1,0 +1,11 @@
+{
+  "schemaVersion": "permitted-sources-1",
+  "listVersion": "2026-w53",
+  "sources": [
+    { "sourceId": "aura-editorial", "status": "permitted", "urlPrefixes": [], "note": "Styling judgment written for Aura. Never evidence of what people wear." },
+    { "sourceId": "pinterest-newsroom", "status": "permitted", "urlPrefixes": ["https://newsroom.pinterest.com/"], "note": "Public pages, paraphrase only. A forecast, not an observation." },
+    { "sourceId": "google-trends", "status": "permitted", "urlPrefixes": ["https://trends.google.com/"], "note": "Exports the owner downloads. Search interest, not what people wear." },
+    { "sourceId": "google-search-reports", "status": "permitted", "urlPrefixes": ["https://blog.google/"], "note": "Public pages, paraphrase only. Search interest." },
+    { "sourceId": "cosmopolitan", "status": "candidate", "urlPrefixes": ["https://www.cosmopolitan.com/style-beauty/fashion/"], "note": "The cocktail-attire guide the brief names. Not read, so no claim is recorded from it. It could support guidance for a dress code, never local adoption." }
+  ]
+}

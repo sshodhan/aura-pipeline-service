@@ -1,0 +1,487 @@
+{
+  "schemaVersion": 1,
+  "cities": [
+    "Seattle",
+    "New York",
+    "Los Angeles",
+    "Unlisted City"
+  ],
+  "ages": [
+    null,
+    "15-18",
+    "18-25",
+    "25-35",
+    "36-45",
+    "46-55",
+    "56+"
+  ],
+  "cases": [
+    {
+      "id": "office-bold-cold-rain",
+      "plan": "Office",
+      "lifestyle": "casual",
+      "weather": [
+        {
+          "label": "cold rain",
+          "temperatureC": 4,
+          "condition": "Rain"
+        },
+        {
+          "label": "mild",
+          "temperatureC": 16,
+          "condition": "Partly cloudy"
+        }
+      ],
+      "expect": {
+        "event": [
+          "office"
+        ]
+      },
+      "preferences": {
+        "preferredAesthetics": [
+          "bold"
+        ]
+      },
+      "note": "A stated bold style at work in cold rain."
+    },
+    {
+      "id": "office-plain",
+      "plan": "Office",
+      "lifestyle": "casual",
+      "weather": [
+        {
+          "label": "cold rain",
+          "temperatureC": 4,
+          "condition": "Rain"
+        },
+        {
+          "label": "mild",
+          "temperatureC": 16,
+          "condition": "Partly cloudy"
+        },
+        {
+          "label": "hot sun",
+          "temperatureC": 31,
+          "condition": "Sunny"
+        }
+      ],
+      "expect": {
+        "event": [
+          "office"
+        ]
+      }
+    },
+    {
+      "id": "office-business-casual",
+      "plan": "Office, business casual",
+      "lifestyle": "casual",
+      "weather": [
+        {
+          "label": "mild",
+          "temperatureC": 16,
+          "condition": "Partly cloudy"
+        }
+      ],
+      "expect": {
+        "event": [
+          "office"
+        ],
+        "dressCode": [
+          "business_casual"
+        ]
+      }
+    },
+    {
+      "id": "game-day-stands",
+      "plan": "Football game at the stadium",
+      "lifestyle": "casual",
+      "weather": [
+        {
+          "label": "cold rain",
+          "temperatureC": 4,
+          "condition": "Rain"
+        },
+        {
+          "label": "snow",
+          "temperatureC": -3,
+          "condition": "Snow"
+        },
+        {
+          "label": "mild",
+          "temperatureC": 16,
+          "condition": "Partly cloudy"
+        },
+        {
+          "label": "hot sun",
+          "temperatureC": 31,
+          "condition": "Sunny"
+        }
+      ],
+      "expect": {
+        "event": [
+          "game_day"
+        ],
+        "role": [
+          "spectator"
+        ],
+        "venue": [
+          "stadium"
+        ]
+      },
+      "note": "A spectator, in four kinds of weather."
+    },
+    {
+      "id": "game-day-player",
+      "plan": "Playing in a soccer match",
+      "lifestyle": "casual",
+      "weather": [
+        {
+          "label": "mild",
+          "temperatureC": 16,
+          "condition": "Partly cloudy"
+        },
+        {
+          "label": "cool rain",
+          "temperatureC": 9,
+          "condition": "Light rain"
+        }
+      ],
+      "expect": {
+        "event": [
+          "exercise"
+        ],
+        "role": [
+          "player"
+        ]
+      },
+      "note": "The player, whose needs differ from the spectator's."
+    },
+    {
+      "id": "walk-to-dinner",
+      "plan": "Walking 20 minutes to dinner",
+      "lifestyle": "casual",
+      "weather": [
+        {
+          "label": "cool rain",
+          "temperatureC": 9,
+          "condition": "Light rain"
+        },
+        {
+          "label": "mild",
+          "temperatureC": 16,
+          "condition": "Partly cloudy"
+        }
+      ],
+      "expect": {
+        "event": [
+          "dinner"
+        ],
+        "movement": [
+          "long_walk"
+        ]
+      }
+    },
+    {
+      "id": "dinner-friends",
+      "plan": "Dinner with friends",
+      "lifestyle": "casual",
+      "weather": [
+        {
+          "label": "cool rain",
+          "temperatureC": 9,
+          "condition": "Light rain"
+        },
+        {
+          "label": "warm",
+          "temperatureC": 24,
+          "condition": "Clear"
+        }
+      ],
+      "expect": {
+        "event": [
+          "dinner"
+        ]
+      }
+    },
+    {
+      "id": "concert-outdoor-walking",
+      "plan": "Outdoor concert, lots of walking, no heels",
+      "lifestyle": "casual",
+      "weather": [
+        {
+          "label": "mild",
+          "temperatureC": 16,
+          "condition": "Partly cloudy"
+        },
+        {
+          "label": "hot sun",
+          "temperatureC": 31,
+          "condition": "Sunny"
+        }
+      ],
+      "expect": {
+        "event": [
+          "concert"
+        ],
+        "venue": [
+          "outdoor"
+        ],
+        "movement": [
+          "long_walk"
+        ]
+      },
+      "never": [
+        "heels",
+        "heeled",
+        "pumps",
+        "stiletto"
+      ]
+    },
+    {
+      "id": "concert-no-boots",
+      "plan": "Concert, standing room, no boots",
+      "lifestyle": "casual",
+      "weather": [
+        {
+          "label": "mild",
+          "temperatureC": 16,
+          "condition": "Partly cloudy"
+        },
+        {
+          "label": "cool rain",
+          "temperatureC": 9,
+          "condition": "Light rain"
+        }
+      ],
+      "expect": {
+        "event": [
+          "concert"
+        ],
+        "movement": [
+          "long_standing"
+        ]
+      },
+      "never": [
+        "boot",
+        "boots"
+      ]
+    },
+    {
+      "id": "wedding-guest-cocktail",
+      "plan": "Wedding guest, cocktail attire",
+      "lifestyle": "casual",
+      "weather": [
+        {
+          "label": "mild",
+          "temperatureC": 16,
+          "condition": "Partly cloudy"
+        },
+        {
+          "label": "warm",
+          "temperatureC": 24,
+          "condition": "Clear"
+        }
+      ],
+      "expect": {
+        "event": [
+          "wedding"
+        ],
+        "role": [
+          "guest"
+        ],
+        "dressCode": [
+          "cocktail"
+        ]
+      },
+      "note": "The wedding is the event. Cocktail is the dress code."
+    },
+    {
+      "id": "wedding-guest-lawn",
+      "plan": "Wedding guest, lawn ceremony",
+      "lifestyle": "casual",
+      "weather": [
+        {
+          "label": "warm",
+          "temperatureC": 24,
+          "condition": "Clear"
+        }
+      ],
+      "expect": {
+        "event": [
+          "wedding"
+        ],
+        "role": [
+          "guest"
+        ],
+        "venue": [
+          "soft_ground",
+          "outdoor"
+        ]
+      }
+    },
+    {
+      "id": "wedding-unstated-role",
+      "plan": "Wedding with cocktail attire",
+      "lifestyle": "casual",
+      "weather": [
+        {
+          "label": "mild",
+          "temperatureC": 16,
+          "condition": "Partly cloudy"
+        }
+      ],
+      "expect": {
+        "event": [
+          "wedding"
+        ],
+        "dressCode": [
+          "cocktail"
+        ]
+      },
+      "note": "No role is stated, so it stays unknown."
+    },
+    {
+      "id": "cocktails-after-work",
+      "plan": "Cocktails after work",
+      "lifestyle": "casual",
+      "weather": [
+        {
+          "label": "cool rain",
+          "temperatureC": 9,
+          "condition": "Light rain"
+        },
+        {
+          "label": "mild",
+          "temperatureC": 16,
+          "condition": "Partly cloudy"
+        }
+      ],
+      "expect": {
+        "event": [
+          "drinks"
+        ]
+      },
+      "note": "A plan for drinks. No dress code is stated."
+    },
+    {
+      "id": "gala-black-tie",
+      "plan": "Black tie gala",
+      "lifestyle": "casual",
+      "weather": [
+        {
+          "label": "cold dry",
+          "temperatureC": 3,
+          "condition": "Cloudy"
+        },
+        {
+          "label": "warm",
+          "temperatureC": 24,
+          "condition": "Clear"
+        }
+      ],
+      "expect": {
+        "event": [
+          "gala"
+        ],
+        "dressCode": [
+          "black_tie"
+        ]
+      }
+    },
+    {
+      "id": "funeral",
+      "plan": "Funeral",
+      "lifestyle": "casual",
+      "weather": [
+        {
+          "label": "cool rain",
+          "temperatureC": 9,
+          "condition": "Light rain"
+        },
+        {
+          "label": "mild",
+          "temperatureC": 16,
+          "condition": "Partly cloudy"
+        }
+      ],
+      "expect": {
+        "event": [
+          "funeral"
+        ]
+      }
+    },
+    {
+      "id": "interview",
+      "plan": "Job interview",
+      "lifestyle": "casual",
+      "weather": [
+        {
+          "label": "cool rain",
+          "temperatureC": 9,
+          "condition": "Light rain"
+        },
+        {
+          "label": "hot sun",
+          "temperatureC": 31,
+          "condition": "Sunny"
+        }
+      ],
+      "expect": {
+        "event": [
+          "interview"
+        ]
+      }
+    },
+    {
+      "id": "theater-night",
+      "plan": "Theater night",
+      "lifestyle": "casual",
+      "weather": [
+        {
+          "label": "cold dry",
+          "temperatureC": 3,
+          "condition": "Cloudy"
+        }
+      ],
+      "expect": {
+        "event": [
+          "theater"
+        ],
+        "light": [
+          "evening"
+        ]
+      }
+    },
+    {
+      "id": "travel-day",
+      "plan": "Travel day",
+      "lifestyle": "casual",
+      "weather": [
+        {
+          "label": "mild",
+          "temperatureC": 16,
+          "condition": "Partly cloudy"
+        }
+      ],
+      "expect": {
+        "event": [
+          "travel"
+        ]
+      }
+    },
+    {
+      "id": "housewarming-unlisted",
+      "plan": "Housewarming",
+      "lifestyle": "casual",
+      "weather": [
+        {
+          "label": "mild",
+          "temperatureC": 16,
+          "condition": "Partly cloudy"
+        }
+      ],
+      "expect": {},
+      "note": "A plan the occasion rules don't list. It should stay unrecognized rather than be guessed."
+    }
+  ]
+}
