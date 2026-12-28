@@ -42,6 +42,7 @@ export function renderRequestAsData(
       knowledgeGaps: interpreted.knowledgeGaps,
       avoidedColors: interpreted.signals.avoidedColors,
       preferredColors: interpreted.signals.preferredColors,
+      ...(interpreted.signals.avoidedItems && { avoidedItems: interpreted.signals.avoidedItems }),
       ...(t && {
         learnedTaste: {
           bestBetLeansToward: t.confirmed.map((l) => `${l.axis}=${l.value}`),
@@ -62,6 +63,12 @@ export function renderRequestAsData(
   ].join("\n");
   return { nonce, text };
 }
+
+/** How a model treats avoidedItems. Added only when the request rules something out, so other prompts are unchanged. */
+export const AVOIDED_ITEMS_RULE =
+  "avoidedItems in the request data are garments and materials this person never wears. Never use or suggest one, in any garment, trim, lining, detail or tip, " +
+  "even where the evidence or garment options name it. A material also rules out its other forms: wool covers merino, cashmere and tweed, and leather covers suede. " +
+  "Meet the weather and the occasion with something else.";
 
 /** How a model uses learnedTaste. Added only when the request carries taste, so cold prompts are unchanged. */
 export const LEARNED_TASTE_RULE =
@@ -133,6 +140,7 @@ export function buildConceptPrompt(input: {
     aboutThePersonRule(),
   ];
   if (s.minor) rules.push("The wearer may be under 18: keep every concept age-appropriate, with no bodysuits and no revealing or sexualized styling.");
+  if (s.avoidedItems) rules.push(AVOIDED_ITEMS_RULE);
   if (s.taste) rules.push(LEARNED_TASTE_RULE);
 
   const feedback =

@@ -17,8 +17,9 @@ import type { RecommendationContext } from "../baseline/fixtures";
 import { renderEvidenceAsData } from "../knowledge/boundary";
 import type { KnowledgeHit, KnowledgeStore } from "../knowledge/store";
 import { pickSentence } from "./person-claims";
-import { LEARNED_TASTE_RULE, aboutThePersonRule, renderRequestAsData } from "./prompt";
+import { AVOIDED_ITEMS_RULE, LEARNED_TASTE_RULE, aboutThePersonRule, renderRequestAsData } from "./prompt";
 import { outfitDraftsSchema, type OutfitDraft } from "./outfit-types";
+import { allowedForm, type Exclusion, exclusionsOf } from "./exclusions";
 import type { FeedbackIssue } from "./outfit-writer";
 import type { InterpretedContext, StyleConcept } from "./types";
 
@@ -27,8 +28,8 @@ export interface ConceptDataBlock {
   text: string;
 }
 
-/** Concepts and their aesthetics' garment options as quoted data. */
-export function renderConceptsAsData(concepts: StyleConcept[], store: KnowledgeStore, nonce: string = randomBytes(12).toString("hex")): ConceptDataBlock {
+/** Concepts and their aesthetics' garment options as quoted data. Options the person ruled out are left out. */
+export function renderConceptsAsData(concepts: StyleConcept[], store: KnowledgeStore, nonce: string = randomBytes(12).toString("hex"), exclusions: Exclusion[] = []): ConceptDataBlock {
   const records = concepts.map((c) => {
     const reference = store.query({ types: ["aesthetic_reference"], aesthetics: [c.aesthetic], includeExpired: true })[0]?.evidence;
     return {
@@ -42,7 +43,7 @@ export function renderConceptsAsData(concepts: StyleConcept[], store: KnowledgeS
       materialDirection: c.materialDirection,
       definingDetails: c.definingDetails,
       contextRationale: c.contextRationale,
-      garmentOptions: reference?.profile?.garments ?? [],
+      garmentOptions: (reference?.profile?.garments ?? []).flatMap((g) => allowedForm(g, exclusions) ?? []),
     };
   });
   const json = JSON.stringify(records);
@@ -73,7 +74,7 @@ export function buildOutfitPrompt(input: {
   nonces?: { request?: string; concepts?: string; evidence?: string };
 }): OutfitPrompt {
   const request = renderRequestAsData(input.context, input.interpreted, input.nonces?.request);
-  const concepts = renderConceptsAsData(input.concepts, input.store, input.nonces?.concepts);
+  const concepts = renderConceptsAsData(input.concepts, input.store, input.nonces?.concepts, exclusionsOf(input.interpreted.signals));
   const evidence = renderEvidenceAsData(input.evidence, input.nonces?.evidence);
   const s = input.interpreted.signals;
   const hasRegional = input.evidence.some((h) => h.evidence.type === "regional_influence");
@@ -100,6 +101,7 @@ export function buildOutfitPrompt(input: {
     aboutThePersonRule([...(s.taste?.confirmed ?? []), ...(s.taste?.tentative ?? [])].map(pickSentence)),
   ];
   if (s.minor) rules.push("The wearer may be under 18: keep every outfit age-appropriate, with no bodysuits and no revealing or sexualized styling.");
+  if (s.avoidedItems) rules.push(AVOIDED_ITEMS_RULE);
   if (s.taste) rules.push(LEARNED_TASTE_RULE);
 
   const feedback =

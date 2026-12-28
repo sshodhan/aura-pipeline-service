@@ -18,6 +18,7 @@
  */
 
 import { GARMENT_PATTERNS as P, NOT_FORMAL, TOO_CASUAL, garmentText, protectsAgainst, type GarmentIndex } from "./garments";
+import { excludedBy, exclusionsOf, namedBy } from "./exclusions";
 import { escapeRegex } from "./palette";
 import { knownAboutPerson, personClaimIn } from "./person-claims";
 import { garmentShowing } from "./traits";
@@ -66,6 +67,9 @@ export function weatherGapsWithin(after: OutfitValidation, before: OutfitValidat
   }
   return true;
 }
+
+/** Whether a limit rules out every boot, whatever it is made of. */
+const SNOW_BOOTS = { category: "footwear", type: "boots", material: "rubber" };
 
 /** The person stated this outfit's aesthetic: their request wins over the weather. */
 const requested = (o: OutfitDraft, input: OutfitValidationInput) => input.interpreted.signals.preferredAesthetics.includes(o.aesthetic);
@@ -158,6 +162,7 @@ export function outfitIssues(o: OutfitDraft, input: OutfitValidationInput): Outf
   const s = input.interpreted.signals;
   const codes = new Set(input.interpreted.constraints.map((c) => c.code));
   const provided = new Set(input.providedEvidenceIds);
+  const exclusions = exclusionsOf(s);
   const add = (issue: OutfitIssue) => issues.push(issue);
   const protects = (gs: GarmentDraft[], need: Parameters<typeof protectsAgainst>[1]) => gs.some((g) => protectsAgainst(g, need, input.garments));
 
@@ -202,7 +207,7 @@ export function outfitIssues(o: OutfitDraft, input: OutfitValidationInput): Outf
       if (codes.has("wind_protection") && !protects(outers, "wind")) missing("wind_protection", "outerwear", "outer layer is not wind-resistant");
     }
     if (codes.has("rain_protection") && !protects(footwear, "rain")) missing("rain_protection", "footwear", "footwear is not suited to rain");
-    if (codes.has("snow_protection") && !P.snowFootwear.test(footText)) missing("snow_protection", "footwear", "snow needs boots");
+    if (codes.has("snow_protection") && !P.snowFootwear.test(footText)) missing("snow_protection", "footwear", exclusions.some((x) => x.test(SNOW_BOOTS)) ? "snow needs boots, which the request rules out" : "snow needs boots");
     if ((codes.has("warm_layer") || codes.has("light_layer")) && !o.garments.some((g) => g.layer === "mid" || g.layer === "outer")) {
       missing(codes.has("warm_layer") ? "warm_layer" : "light_layer", undefined, "needs a removable mid or outer layer");
     }
@@ -241,6 +246,16 @@ export function outfitIssues(o: OutfitDraft, input: OutfitValidationInput): Outf
     }
     for (const color of s.avoidedColors) {
       if (new RegExp(`\\b${escapeRegex(color)}\\b`, "i").test(o.colorStrategy)) add({ code: "avoided_color", role, field: "colorStrategy", constraint: "avoid_colors", message: `color strategy mentions avoided color "${color}"` });
+    }
+
+    // Garments and materials the person ruled out: never worn, and never suggested in the text.
+    for (const g of o.garments) {
+      const hit = excludedBy(g, exclusions) ?? namedBy(g.why, exclusions);
+      if (hit) add({ code: "avoided_item", role, category: g.category, constraint: "avoid_items", message: `${g.type} uses or names something the person ruled out: ${hit.phrase}` });
+    }
+    for (const field of PROSE_FIELDS) {
+      const hit = namedBy(o[field], exclusions);
+      if (hit) add({ code: "avoided_item", role, field, constraint: "avoid_items", message: `${field} names something the person ruled out: ${hit.phrase}` });
     }
 
     // Requested fit.

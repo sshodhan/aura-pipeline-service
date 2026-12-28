@@ -9,6 +9,7 @@
  * it is good. Aesthetic quality and the editorial rubric belong to Phase 4.
  */
 
+import { exclusionsOf, namedBy } from "./exclusions";
 import { knownAboutPerson, personClaimIn } from "./person-claims";
 import type { ConstraintCode, ConceptDraft, ConceptRole, CollectionValidation, DirectionAssignment, InterpretedContext, ValidationIssue } from "./types";
 import { ROLES } from "./types";
@@ -117,6 +118,7 @@ export function validateCollection(drafts: ConceptDraft[], input: ValidationInpu
   const s = interpreted.signals;
   const provided = new Set(input.providedEvidenceIds);
   const known = knownAboutPerson(s);
+  const exclusions = exclusionsOf(s);
 
   // Roles and aesthetics.
   for (const role of ROLES) {
@@ -147,6 +149,12 @@ export function validateCollection(drafts: ConceptDraft[], input: ValidationInpu
         const text = Array.isArray(value) ? value.join(" ") : value;
         if (pattern.test(text)) issues.push({ code: "avoided_color", role, field, constraint: "avoid_colors", message: `${field} mentions avoided color "${color}"` });
       }
+    }
+
+    // Neither do garments and materials the person ruled out.
+    for (const field of LOOK_FIELDS) {
+      const hit = namedBy([d[field]].flat().join("\n"), exclusions);
+      if (hit) issues.push({ code: "avoided_item", role, field, constraint: "avoid_items", message: `${field} names something the person ruled out: ${hit.phrase}` });
     }
 
     // Specific thesis and directions.

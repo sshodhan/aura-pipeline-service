@@ -6,7 +6,7 @@ Filed: 2026-11-28
 
 ## Open-Bug Triage Index
 
-**Updated:** 2026-12-25 · **Open:** 14 (of 29 filed)
+**Updated:** 2026-12-28 · **Open:** 16 (of 32 filed)
 
 Aura's promise is a recommendation a person can trust and wear today. AGENTS.md
 puts it as **a compelling stylist before a personalized one**. Open bugs are
@@ -97,6 +97,7 @@ None open.
 | BUG-20261221-7b20 | Medium | The app's persona and style-vibe IDs are hyphenated or underscored, and the engine reads them as spaced words: `elevated-casual` gets casual formality (2, not 3), `business-casual` gets professional (4, not 3), teen personas (`party`, `chill-hangout`, `cute-hangout`, `comfy`) and the `laid_back` vibe are not recognized | Open: found by the S4 taste report; fix with the app's ID list as the source, before the app sends traffic |
 | BUG-20261224-9a08 | Medium | A place or an idiom in the occasion is read as the occasion: "cocktails at a rooftop lounge" gets clothes for "a day at home", and "running late to brunch" gets sportswear | Open: found in PR #14's review; also on `main`. Its own small PR, before the app sends traffic |
 | BUG-20261216-7e52 | Medium | An occasion the engine doesn't recognize takes its formality from the lifestyle, so "boda en la playa" (a beach wedding) with lifestyle "casual" gets running shorts as the best look | Blocked — Needs Decision: which languages requests may use, and what an unrecognized occasion should aim at |
+| BUG-20261228-3da5 | Medium | "Cover my arms", "cover my knees" and "cover my hair" can't be honored: garments carry no sleeve, hem or coverage data. The response says such a limit was matched word for word | Open: needs coverage tags in the garment vocabulary, an editorial change |
 | BUG-20261225-30de | Low | A stated color that names a city or a trend ("Parisian blue", "trendy brights") marks the whole request `constraints_unmet`: the template repeats it, and the city or trend check rejects the template's own text | Open: found while fixing BUG-20261223-6f0d; also on `main` before it. Its own PR |
 | BUG-20261224-36f6 | Low | Someone who passed on sneakers can get shoes too warm for the day: insulated trail boots at 18°C, leather western boots at 33°C | Open: found in PR #14's review. A tuning choice and an editorial tag, both the owner's |
 | BUG-20261128-a9a4 | Low | Warm rain at a business occasion: classic-prep has no rain-capable shoe formal enough, so the template picks leather loafers | Open (Deferred): owner chose not to fix now, 2026-11-28. Since `recommend-0.3` the gap is advice with a weather-ready alternative |
@@ -115,6 +116,7 @@ None open.
 | BUG-20261212-7d03 | Medium | The documented Google Cloud deploy fails on `main`: a sync commit overwrote the January deploy fixes | Open: fix before any deploy. Nothing is deployed now (`DEPLOYMENT_GUIDE.md` § Deployment record) |
 | BUG-20261212-40e9 | Medium | No observability pipeline: engine diagnostics and service logs are never collected, so fallbacks, errors, cost and latency can't be seen over time | Open: follow-up requested by the owner, 2026-12-12. Build before or with the first deploy of the engine |
 | BUG-20261216-3f6f | Medium | The ML service can't install: `requirements.txt` pins scikit-learn 1.4.1, which was never published, so its Docker build fails | Open: pin `1.4.1.post1` (its 24 tests pass with it under Python 3.11) |
+| BUG-20261228-e54d | Low | PR #16 has its own table of what a limit rules out (`src/catalog/exclusions.ts`), and the engine now has one too | Open: whichever merges second makes the catalog use the engine's |
 | BUG-20261216-f765 | Low | `npm run test:unit` and `npm run test:integration` find no tests and exit 1 (`npm test` works) | Open: use a path filter (`vitest run tests/unit`); remove or fill `test:integration` |
 
 ---
@@ -1753,3 +1755,116 @@ None yet. The four colors above are the test cases.
 ### References
 
 - BUG-20261223-6f0d, whose first version had the same fault.
+
+---
+
+## BUG-20261228-2397: A stated clothing limit was ignored and the look marked ok
+
+**Severity:** Critical
+**Status:** Fixed (2026-12-28)
+**Component:** `src/baseline/fixtures.ts` (request schema), `src/engine/context.ts`, `src/engine/exclusions.ts`, both writers, both validators
+
+### Description
+
+On `main` at `4a82512`, "Dinner, no leather, no boots" (Seattle, 8°C) got leather
+lace-up work boots, clean leather sneakers and suede loafers, with status `ok` and no
+errors. The same limits in `comfortPriority` were ignored too.
+
+### Root cause
+
+The request had nowhere to put a limit, and the strict schema refused an extra field.
+The occasion was read only for its kind, so the rest of the sentence was dropped
+without a word. No check knew what the person had ruled out, so nothing could fail.
+
+### Fix
+
+- **One definition,** `src/engine/exclusions.ts`: what each limit rules out, how it is
+  read from a list or a sentence, and which form of a garment is still allowed.
+- **Everything uses it:** the interpreter, both template writers, the model prompts'
+  garment options, both validators and learned taste (`garmentConflicts`).
+- **The finished look is checked,** so a model that ignores a limit gets one revision
+  and is then replaced by the template.
+
+**Measured** with the template writers, over 11 sets of limits, 6 occasions, 7 kinds of
+weather and 12 style choices (504 requests each): no look broke a limit. Leather, wool,
+denim and vegan limits left as many requests `ok` as no limit (457 of 504). No boots
+left 399, because snow needs boots.
+
+**Reading limits in sentences,** scored on 31 phrases, most of them from the app's own
+tests, before tuning: 6 of 12 limits found, and 3 of 19 harmless phrases misread. After
+fixing the causes: 10 of 12, and none misread. That is a floor, not an accuracy.
+"Flats please" is still missed.
+
+### Regression guard
+
+`tests/unit/exclusions.test.ts`. Its garment checks are written apart from the table.
+
+### References
+
+- LESSON-20261228-62bf, LESSON-20261128-135d, LESSON-20261225-a713.
+
+---
+
+## BUG-20261228-3da5: Limits about coverage can't be honored
+
+**Severity:** Medium
+**Status:** Open
+**Component:** `knowledge/evidence/aesthetics.json` (garment vocabulary), `src/engine/exclusions.ts`
+
+### Description
+
+The app lets a person ask to cover their arms, shoulders, knees, legs or hair. The
+engine can't act on it. In `preferences.avoidedItems` such a phrase is matched word for
+word, which removes nothing, and `unknowns` says so. In the occasion text it isn't
+reported at all.
+
+### Root cause
+
+A garment has no sleeve length, hem or coverage tag, so nothing can be checked.
+
+### Fix (proposed)
+
+Tag the vocabulary for sleeves and hem, as PR #16's catalog does, then add coverage as
+its own request field and hard constraint. The tags are editorial.
+
+### Regression guard
+
+None yet.
+
+### References
+
+- BUG-20261228-2397.
+
+---
+
+## BUG-20261228-e54d: Two tables of what a clothing limit rules out
+
+**Severity:** Low
+**Status:** Open
+**Component:** `src/engine/exclusions.ts`, PR #16 (`src/catalog/exclusions.ts`)
+
+### Description
+
+The inspiration catalog in PR #16 has the first version of this table. The engine
+couldn't use it: it isn't merged, and the engine must not depend on the catalog. Once
+both are on `main` they can drift.
+
+### Root cause
+
+Two branches needed the same rule at the same time.
+
+### Fix (proposed)
+
+Have the catalog import `readExclusion` and `readExclusions` from the engine, and keep
+only its color families. Tried on PR #16's branch: it type-checks, and 40 of its 42
+catalog tests pass. The other two need a decision there:
+- "leather boots" removes leather boots here, and all leather and all boots there;
+- a color in the list of limits is an avoided color here, and a limit there.
+
+### Regression guard
+
+None yet.
+
+### References
+
+- LESSON-20261128-135d.

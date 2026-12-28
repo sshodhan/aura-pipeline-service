@@ -77,6 +77,9 @@ time, and which files share the risk.
 - **Score a wording check on lines you didn't write.** One that caught every
   example its author thought of caught half of someone else's
   (LESSON-20261225-a713, BUG-20261223-6f0d).
+- **Account for every part of what the person said.** Reading a sentence for one thing
+  dropped "no leather, no boots" from the rest of it, and the look was `ok`
+  (LESSON-20261228-62bf, BUG-20261228-2397).
 
 ---
 
@@ -795,3 +798,27 @@ prose. The trend and city checks have never been scored this way.
 
 **Guard.** `tests/unit/person-claims.test.ts`, "doesn't get worse on 320 harmless
 and 262 invented lines".
+
+## LESSON-20261228-62bf: Account for every part of what the person said
+
+**Context.** "Dinner, no leather, no boots" got leather boots with status `ok`
+(BUG-20261228-2397). The occasion reader found "dinner" and stopped. The rest of the
+sentence was dropped without a word, and no check could fail, because no check had been
+told.
+
+**The pattern.** A reader that looks for one thing in free text throws the rest away. The
+status then describes only what was understood, so the worse the reading, the cleaner the
+result looks. A schema with no place for something has the same effect.
+
+**What to do.**
+- For each free-text field, ask what else people put there, and look at what the consumer
+  app accepts in the same box.
+- Turn what matters into a constraint that the finished look is checked against.
+- List what was noticed and not used in `unknowns`, so "not understood" never looks like
+  "satisfied".
+
+**Applies to.** `src/engine/context.ts` (occasion, lifestyle, fit, comfort),
+`src/engine/exclusions.ts` (`limitsIn`), and any new free-text field.
+
+**Guard.** `tests/unit/exclusions.test.ts`, "clothing limits are honored" and "reports a
+refusal it doesn't use".

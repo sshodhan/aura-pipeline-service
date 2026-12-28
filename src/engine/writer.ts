@@ -16,6 +16,7 @@
 import type { RecommendationContext } from "../baseline/fixtures";
 import type { TextGenerationModel } from "../pipeline/core/generate-outfits";
 import type { KnowledgeHit, KnowledgeStore } from "../knowledge/store";
+import { exclusionsOf, namedBy } from "./exclusions";
 import { OCCASION_LABEL, capitalize, composePalette, list, mentionsAny } from "./palette";
 import { buildConceptPrompt, parseConceptResponse } from "./prompt";
 import type { ConceptDraft, ConstraintCode, DirectionAssignment, InterpretedContext, ValidationIssue, WriterAttempt } from "./types";
@@ -57,17 +58,17 @@ const ROLE_ANGLE: Record<DirectionAssignment["role"], string> = {
   exploration: "a broader take that keeps every constraint",
 };
 
-/** Remedy phrases; each satisfies the matching validator pattern. */
-const WEATHER_REMEDY: Partial<Record<ConstraintCode, string>> = {
-  snow_protection: "an insulated, water-resistant outer layer with lug-soled boots for grip",
-  rain_protection: "a water-resistant outer layer and treated or rubber-soled footwear",
-  insulation: "insulating wool or quilted layers under a warm coat",
-  warm_layer: "a warm mid-weight layer such as a fine wool knit or jacket",
-  light_layer: "a light removable layer such as a jacket or cardigan",
-  breathable: "breathable, lightweight fabrics such as linen and cotton",
-  wind_protection: "a closed, wind-resistant outer layer",
-  sun_protection: "a brimmed hat or sunglasses for shade",
-  performance: "technical, moisture-wicking performance layers and running shoes",
+/** Remedy phrases, first choice first; each satisfies the matching validator pattern. The last names no garment or fabric a limit covers. */
+const WEATHER_REMEDY: Partial<Record<ConstraintCode, string[]>> = {
+  snow_protection: ["an insulated, water-resistant outer layer with lug-soled boots for grip", "an insulated, water-resistant outer layer with lug soles for grip"],
+  rain_protection: ["a water-resistant outer layer and treated or rubber-soled footwear"],
+  insulation: ["insulating wool or quilted layers under a warm coat", "insulating, quilted layers under a warm outer layer"],
+  warm_layer: ["a warm mid-weight layer such as a fine wool knit or jacket", "a warm mid-weight layer such as a dense knit or jacket", "a warm mid-weight layer"],
+  light_layer: ["a light removable layer such as a jacket or cardigan", "a light removable layer such as a jacket", "a light removable layer"],
+  breathable: ["breathable, lightweight fabrics such as linen and cotton", "breathable, lightweight fabrics such as cotton", "breathable, lightweight fabrics such as linen", "breathable, lightweight fabrics"],
+  wind_protection: ["a closed, wind-resistant outer layer"],
+  sun_protection: ["a brimmed hat or sunglasses for shade", "sunglasses for shade", "a brimmed hat for shade", "shade from the sun"],
+  performance: ["technical, moisture-wicking performance layers and running shoes", "technical, moisture-wicking performance layers"],
 };
 
 const HEAVY = /\b(tweed|corduroy|fleece|mohair|velvet|waxed|cable knit|shearling|cashmere|suede)\b/;
@@ -102,18 +103,24 @@ export class TemplateConceptWriter implements ConceptWriter {
     const record = request.store.get(assignment.evidenceId)!;
     const profile = record.profile!;
     const avoided = s.avoidedColors;
+    // What the person ruled out is never named, whether it is a color, a garment or a fabric.
+    const exclusions = exclusionsOf(s);
+    const unwanted = (text: string) => mentionsAny(text, avoided) || namedBy(text, exclusions) !== null;
+    const silhouettes = record.silhouettes.filter((x) => !namedBy(x, exclusions));
+    const shapes = list(silhouettes.length > 0 ? silhouettes : ["clean, simple"]);
     const provided = new Set(request.evidence.map((h) => h.evidence.id));
     const codes = new Set(interpreted.constraints.map((c) => c.code));
 
     // Thesis: the reference's own definition, framed for this occasion and role.
     const firstSentence = record.summary.split(/(?<=\.)\s/)[0]!;
-    const base = mentionsAny(firstSentence, avoided)
-      ? `${record.title} built on ${list(record.silhouettes)} shapes in ${list(record.materials.slice(0, 3))}.`
+    const wearable = record.materials.filter((m) => !unwanted(m));
+    const base = unwanted(firstSentence)
+      ? `${record.title} built on ${shapes} shapes${wearable.length > 0 ? ` in ${list(wearable.slice(0, 3))}` : ""}.`
       : firstSentence;
     const aestheticThesis = `${base} For ${OCCASION_LABEL[s.occasionKind]}, it is ${ROLE_ANGLE[assignment.role]}.`;
 
     const silhouetteDirection =
-      `Lead with ${list(record.silhouettes)} shapes` + (s.fit ? `, cut to the requested ${s.fit} fit.` : ".");
+      `Lead with ${shapes} shapes` + (s.fit ? `, cut to the requested ${s.fit} fit.` : ".");
     const full = record.silhouettes.some((x) => FULL_SHAPES.test(x));
     const proportionDirection = full
       ? "Let the fuller piece lead and keep the other half closer to the body so the outline stays clear."
@@ -136,13 +143,13 @@ export class TemplateConceptWriter implements ConceptWriter {
     const climateOk = record.materials.filter((m) =>
       s.climate === "hot" || s.climate === "warm" ? !HEAVY.test(m) : s.climate === "cold" ? !LIGHT.test(m) : true
     );
-    const usable = (climateOk.length > 0 ? climateOk : record.materials).filter((m) => !mentionsAny(m, avoided));
+    const usable = (climateOk.length > 0 ? climateOk : record.materials).filter((m) => !unwanted(m));
     const materials = usable.length > 0 ? usable : ["fabrics suited to the weather"];
-    const remedies = interpreted.constraints.map((c) => WEATHER_REMEDY[c.code]).filter((x): x is string => Boolean(x));
+    const remedies = interpreted.constraints.map((c) => WEATHER_REMEDY[c.code]?.find((r, i, all) => i === all.length - 1 || !namedBy(r, exclusions))).filter((x): x is string => Boolean(x));
     const materialDirection = `${capitalize(list(materials))}` + (remedies.length > 0 ? `, with ${remedies.join("; ")}.` : ".");
 
-    const details = summaryItems(record.summary).filter((d) => !mentionsAny(d, avoided)).slice(0, 3);
-    const definingDetails = details.length >= 2 ? details : [...details, ...record.silhouettes].slice(0, 3);
+    const details = summaryItems(record.summary).filter((d) => !unwanted(d)).slice(0, 3);
+    const definingDetails = details.length >= 2 ? details : [...new Set([...details, ...silhouettes, ...usable, shapes, "clean lines"])].slice(0, 3);
 
     const [lo, hi] = s.formalityBand;
     const contextRationale = [

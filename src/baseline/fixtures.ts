@@ -51,6 +51,8 @@ export const recommendationContextSchema = z
       .object({
         preferredColors: z.array(z.string().min(1)).optional(),
         avoidedColors: z.array(z.string().min(1)).optional(),
+        /** Garments and materials never to use: "leather", "boots", "no heels" (src/engine/exclusions.ts). */
+        avoidedItems: z.array(z.string().min(1)).optional(),
         fit: z.string().min(1).optional(),
         comfortPriority: z.string().min(1).optional(),
         preferredAesthetics: z.array(z.string().min(1)).optional(),

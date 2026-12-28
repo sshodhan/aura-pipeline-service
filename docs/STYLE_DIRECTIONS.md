@@ -81,6 +81,7 @@ Concept ids are `<fingerprint8>-<role>`.
 | `sun_protection` | Clear or sunny condition and warm or hot |
 | `performance` | Athletic occasion |
 | `avoid_colors` | Any avoided colors |
+| `avoid_items` | Any garment or material the person ruled out (below) |
 | `minor_safe` | The age range's lower bound is under 18 |
 
 **Occasion rules.** The occasion maps to a formality band by keyword, first
@@ -140,6 +141,27 @@ aesthetic preference are listed when absent, never defaulted.
   data block, but it never becomes a garment attribute. The end-to-end
   harness found this: free text in these fields used to flow straight into
   garment names.
+
+**Clothing limits** (`src/engine/exclusions.ts`, BUG-20261228-2397). "No leather" and
+"no boots" are hard constraints, like the weather.
+
+- **Where they come from.** `preferences.avoidedItems`, a list of phrases ("leather",
+  "No heels", "vegan"), and plain refusals in the occasion, lifestyle, fit or comfort
+  text ("dinner, no leather, no boots"). One entry may hold several limits, so the cap
+  of 8 entries isn't a cap of 8 limits.
+- **How they are read.** Into `signals.avoidedItems`, absent when there are none. The
+  table errs toward removing: wool covers merino and tweed, leather covers suede. A
+  fabric with a garment means both, so "no leather boots" keeps rubber boots.
+- **Imitations are allowed**, as in the app. Nearly every shoe in the vocabulary is
+  leather, so the template offers the same shoe in vegan leather. "No faux leather"
+  rules that out too.
+- **What isn't understood is said.** An unknown phrase in the list is matched word for
+  word, and an unused refusal in a sentence ("no dress code") is left alone. Both are
+  listed in `unknowns`. A color in the list counts as an avoided color.
+- **A limit always wins**, over the weather, the requested style and learned taste. When
+  no garment can satisfy both (no boots, in snow), the status is `constraints_unmet`
+  and `errors` says why.
+- **Not covered:** limits about coverage, such as "cover my arms" (BUG-20261228-3da5).
 
 **Learned taste (Phase 5, taste loop S2).** A request may carry the app's
 `TasteProfile` v1 (`docs/TASTE_PROFILE_CONTRACT.md`).
@@ -299,7 +321,8 @@ evaluation should judge whether this matters to people.
 
 - composes each concept from the aesthetic record (its definition sentence,
   silhouettes, materials, palette) and the interpreted context;
-- removes avoided colors and climate-inappropriate fabrics, uses preferred
+- removes avoided colors, ruled-out garments and materials, and
+  climate-inappropriate fabrics, uses preferred
   colors as the accent, and adds one remedy per weather constraint;
 - cites the aesthetic's record and the principles it applied.
 
@@ -354,6 +377,7 @@ The checks are deterministic and structural:
 | `aesthetic_mismatch` | Each concept uses its assigned aesthetic |
 | `evidence_not_provided` / `evidence_missing_reference` | Cites only ids the writer was given, and always the aesthetic's own record |
 | `avoided_color` | No avoided color in any field that describes the look (the rationale may explain the avoidance) |
+| `avoided_item` | No garment or material the person ruled out, in the same fields |
 | `generic_thesis` | At least 8 words, names a garment, shape or material, and isn't carried by praise words ("stylish", "elegant", "perfect", …) |
 | `vague_direction` | Each direction has at least 4 words |
 | `missing_constraint` | Each weather or activity constraint is addressed by a remedy term ("water-resistant", "insulating", "linen", "brimmed hat", …). Restating the forecast ("rainy", "windy") does not count. |

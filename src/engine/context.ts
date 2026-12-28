@@ -17,6 +17,8 @@
 import { createHash } from "node:crypto";
 
 import { recommendationContextSchema, type RecommendationContext } from "../baseline/fixtures";
+import { classifyColor } from "./colors";
+import { limitsIn, readExclusion, readExclusions } from "./exclusions";
 import { regionForCity } from "../knowledge/regions";
 import { seasonFor } from "../knowledge/coverage";
 import type { ClimateBand } from "../knowledge/schema";
@@ -205,6 +207,14 @@ export function interpretContext(context: RecommendationContext, store: Knowledg
   const statedFit = preferences?.fit ? normalize(preferences.fit) : null;
   const avoidedColors = (preferences?.avoidedColors ?? []).map(normalize);
 
+  // Clothing limits: the list, and what the person said in passing ("dinner, no leather"). A color in the list is an avoided color.
+  const said = [context.occasion, context.lifestyle, preferences?.fit, preferences?.comfortPriority].filter((t): t is string => Boolean(t)).map(limitsIn);
+  const listed = readExclusions(preferences?.avoidedItems ?? []);
+  const isColor = (x: (typeof listed)[number]) => !x.known && isColorTerm(x.phrase) && classifyColor(x.phrase).role !== "unclassified";
+  for (const x of listed.filter(isColor)) if (!avoidedColors.includes(x.phrase)) avoidedColors.push(x.phrase);
+  const limits = listed.filter((x) => !isColor(x));
+  const avoidedItems = [...new Set([...limits.map((x) => x.phrase), ...said.flatMap((r) => r.limits)])];
+
   const preferredAesthetics: string[] = [];
   const unmatchedPreferences: string[] = [];
   for (const phrase of preferences?.preferredAesthetics ?? []) {
@@ -232,6 +242,7 @@ export function interpretContext(context: RecommendationContext, store: Knowledg
     ageRange: demographics?.ageRange ?? null,
     preferredColors,
     avoidedColors,
+    ...(avoidedItems.length > 0 && { avoidedItems }),
     fit: statedFit ? recognizeFit(statedFit) : null,
     comfortPriority: preferences?.comfortPriority ? normalize(preferences.comfortPriority) : null,
     preferredAesthetics,
@@ -254,6 +265,7 @@ export function interpretContext(context: RecommendationContext, store: Knowledg
   if (sunny) add("sun_protection", "Sun: shade for the head or eyes and light colors");
   if (signals.occasionKind === "athletic") add("performance", "Athletic activity: technical, moisture-wicking garments and performance footwear");
   if (avoidedColors.length > 0) add("avoid_colors", `Avoid these colors entirely: ${avoidedColors.join(", ")}`);
+  if (avoidedItems.length > 0) add("avoid_items", `Never use these garments or materials: ${avoidedItems.join(", ")}`);
   if (minor) add("minor_safe", "Wearer may be under 18: age-appropriate styling, no revealing or sexualized framing");
 
   // Learned taste, read last because every constraint above beats it. Only when sent and only when there's
@@ -293,6 +305,10 @@ export function interpretContext(context: RecommendationContext, store: Knowledg
   if (!signals.genderExpression) unknowns.push("Gender expression not stated: keep every direction open to any expression");
   if (!signals.ageRange) unknowns.push("Age range not stated");
   if (statedColors.length === 0 && avoidedColors.length === 0) unknowns.push("No color preferences stated");
+  for (const phrase of avoidedItems) {
+    if (!readExclusion(phrase).known) unknowns.push(`Limit "${phrase}" is matched word for word: only garments described with those words are left out`);
+  }
+  for (const phrase of said.flatMap((r) => r.unread)) unknowns.push(`Not used as a clothing limit: "${phrase}"`);
   if (!statedFit) unknowns.push("Preferred fit not stated");
   else if (!signals.fit) unknowns.push("Stated fit names no recognized fit term; it is kept as stated in the request");
   if ((preferences?.preferredAesthetics ?? []).length === 0) unknowns.push("No aesthetic preference stated");
