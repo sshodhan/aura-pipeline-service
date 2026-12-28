@@ -1,0 +1,1119 @@
+[
+  {
+    "id": "sp-soft-ground-sole",
+    "type": "timeless_principle",
+    "title": "Spread the weight on soft ground",
+    "summary": "On grass, sand or gravel a narrow heel sinks and a smooth sole slides. A flat or broad sole keeps a dressy outfit steady without lowering its formality.",
+    "basis": "editorial_judgment",
+    "aesthetics": [],
+    "garmentCategories": [
+      "footwear"
+    ],
+    "silhouettes": [],
+    "materials": [],
+    "regions": [
+      "global"
+    ],
+    "relevantSeasons": [
+      "spring",
+      "summer",
+      "fall",
+      "winter"
+    ],
+    "provenance": [
+      {
+        "sourceId": "aura-editorial"
+      }
+    ],
+    "editorialStatus": "provisional",
+    "editorialReview": {
+      "lastReviewedAt": "2026-12-28",
+      "reviewedBy": "claude (draft for human editorial review)"
+    },
+    "situational": {
+      "appliesWhen": {
+        "venue": [
+          "soft_ground"
+        ]
+      },
+      "change": "Swap a narrow heel for a dressy flat or a broad block heel in the same color and finish.",
+      "substitutes": [
+        "polished loafers or lace-ups",
+        "a dressy flat sandal in dry heat",
+        "a low wedge"
+      ],
+      "exceptions": [
+        "A paved or indoor venue removes the concern.",
+        "A wearer who asked for no heels gets only the flat options."
+      ],
+      "contraryExample": "A garden venue where the ceremony and reception are both on a paved terrace: the original shoe is fine.",
+      "disprovedBy": "Wearers at lawn events keep the narrow heel as often as the flat and report no trouble with it."
+    },
+    "knowledgeVersion": "fashion-2026-12.5"
+  },
+  {
+    "id": "sp-cocktail-dressed-piece",
+    "type": "timeless_principle",
+    "title": "Cocktail attire needs one clearly dressy piece",
+    "summary": "Cocktail attire sits between office wear and black tie. One piece should read as evening, through fabric or cut, with everything else simple and polished.",
+    "basis": "editorial_judgment",
+    "aesthetics": [],
+    "garmentCategories": [
+      "top",
+      "bottom",
+      "dress",
+      "outerwear",
+      "footwear"
+    ],
+    "silhouettes": [],
+    "materials": [
+      "satin",
+      "velvet",
+      "crepe"
+    ],
+    "regions": [
+      "global"
+    ],
+    "relevantSeasons": [
+      "spring",
+      "summer",
+      "fall",
+      "winter"
+    ],
+    "provenance": [
+      {
+        "sourceId": "aura-editorial"
+      }
+    ],
+    "editorialStatus": "provisional",
+    "editorialReview": {
+      "lastReviewedAt": "2026-12-28",
+      "reviewedBy": "claude (draft for human editorial review)"
+    },
+    "situational": {
+      "appliesWhen": {
+        "dressCode": [
+          "cocktail"
+        ]
+      },
+      "change": "Make one main piece a dressy fabric such as satin, velvet or fine crepe, and keep the shoes polished.",
+      "substitutes": [
+        "a dark suit with an open-collar shirt",
+        "dressy separates in place of a dress",
+        "a velvet or satin jacket over plain trousers"
+      ],
+      "exceptions": [
+        "The host's own wording wins over this reading.",
+        "A daytime event can use lighter color and less sheen."
+      ],
+      "contraryExample": "Cocktails after work with no stated dress code: that is a plan for drinks, and office clothes are fine.",
+      "disprovedBy": "Guests told cocktail attire say the dressy piece made them feel overdressed."
+    },
+    "knowledgeVersion": "fashion-2026-12.5"
+  },
+  {
+    "id": "sp-black-tie-evening-cloth",
+    "type": "timeless_principle",
+    "title": "Black tie is evening cloth from head to toe",
+    "summary": "Black tie asks for evening clothes in every visible piece: a dinner suit, a long dress or an equally formal pair of separates. Day knits, denim and casual shoes read as a mistake, however fine they are.",
+    "basis": "editorial_judgment",
+    "aesthetics": [],
+    "garmentCategories": [
+      "top",
+      "bottom",
+      "dress",
+      "outerwear",
+      "footwear"
+    ],
+    "silhouettes": [],
+    "materials": [
+      "silk",
+      "satin",
+      "velvet",
+      "barathea wool"
+    ],
+    "regions": [
+      "global"
+    ],
+    "relevantSeasons": [
+      "spring",
+      "summer",
+      "fall",
+      "winter"
+    ],
+    "provenance": [
+      {
+        "sourceId": "aura-editorial"
+      }
+    ],
+    "editorialStatus": "provisional",
+    "editorialReview": {
+      "lastReviewedAt": "2026-12-28",
+      "reviewedBy": "claude (draft for human editorial review)"
+    },
+    "situational": {
+      "appliesWhen": {
+        "dressCode": [
+          "black_tie"
+        ]
+      },
+      "change": "Replace day knits and everyday trousers with a dinner suit, a floor-length dress or formal evening separates.",
+      "substitutes": [
+        "a tuxedo-style jacket with matching trousers",
+        "wide evening trousers with a silk top",
+        "a dark, plain suit when nothing more formal is available"
+      ],
+      "exceptions": [
+        "An invitation that says optional allows a dark suit or a formal midi length.",
+        "Cultural formal dress is formal dress."
+      ],
+      "contraryExample": "A creative black-tie invitation that asks for color or costume: follow the invitation first.",
+      "disprovedBy": "Hosts and wearers accept fine day knitwear at black-tie events as fully dressed."
+    },
+    "knowledgeVersion": "fashion-2026-12.5"
+  },
+  {
+    "id": "sp-business-formal-suit",
+    "type": "timeless_principle",
+    "title": "Business formal means a matched suit or its equal",
+    "summary": "Business formal is the dressiest working code. A matched suit or a structured dress with a jacket sets it, and quiet color and closed shoes hold it together.",
+    "basis": "editorial_judgment",
+    "aesthetics": [],
+    "garmentCategories": [
+      "top",
+      "bottom",
+      "dress",
+      "outerwear",
+      "footwear"
+    ],
+    "silhouettes": [],
+    "materials": [],
+    "regions": [
+      "global"
+    ],
+    "relevantSeasons": [
+      "spring",
+      "summer",
+      "fall",
+      "winter"
+    ],
+    "provenance": [
+      {
+        "sourceId": "aura-editorial"
+      }
+    ],
+    "editorialStatus": "provisional",
+    "editorialReview": {
+      "lastReviewedAt": "2026-12-28",
+      "reviewedBy": "claude (draft for human editorial review)"
+    },
+    "situational": {
+      "appliesWhen": {
+        "dressCode": [
+          "business_formal"
+        ]
+      },
+      "change": "Match the jacket to the trousers or skirt instead of mixing separates, and choose closed, polished shoes.",
+      "substitutes": [
+        "a structured dress with a jacket",
+        "a dark matched trouser suit with a fine knit under it"
+      ],
+      "exceptions": [
+        "A known workplace custom is more specific than the label."
+      ],
+      "contraryExample": "A creative studio that uses the phrase loosely: ask someone who works there.",
+      "disprovedBy": "Wearers in unmatched separates report that nobody at the event was dressed more formally."
+    },
+    "knowledgeVersion": "fashion-2026-12.5"
+  },
+  {
+    "id": "sp-business-casual-one-sharp",
+    "type": "timeless_principle",
+    "title": "Business casual keeps one sharp piece",
+    "summary": "Business casual relaxes the suit but keeps one tailored or crisp piece, so the outfit still reads as work.",
+    "basis": "editorial_judgment",
+    "aesthetics": [],
+    "garmentCategories": [
+      "top",
+      "bottom",
+      "outerwear",
+      "footwear"
+    ],
+    "silhouettes": [],
+    "materials": [],
+    "regions": [
+      "global"
+    ],
+    "relevantSeasons": [
+      "spring",
+      "summer",
+      "fall",
+      "winter"
+    ],
+    "provenance": [
+      {
+        "sourceId": "aura-editorial"
+      }
+    ],
+    "editorialStatus": "provisional",
+    "editorialReview": {
+      "lastReviewedAt": "2026-12-28",
+      "reviewedBy": "claude (draft for human editorial review)"
+    },
+    "situational": {
+      "appliesWhen": {
+        "dressCode": [
+          "business_casual"
+        ]
+      },
+      "change": "Keep one tailored piece, such as pressed trousers or a soft blazer, and relax the rest.",
+      "substitutes": [
+        "a collared knit in place of a shirt",
+        "dark, plain denim where the workplace allows it",
+        "clean leather sneakers where the workplace allows them"
+      ],
+      "exceptions": [
+        "Some workplaces rule out denim or sneakers. Their rule wins."
+      ],
+      "contraryExample": "A site visit that needs safety shoes and hard-wearing trousers.",
+      "disprovedBy": "Wearers change out of the tailored piece as soon as they see what colleagues wear."
+    },
+    "knowledgeVersion": "fashion-2026-12.5"
+  },
+  {
+    "id": "sp-smart-casual-finish",
+    "type": "timeless_principle",
+    "title": "Smart casual is casual with a finish",
+    "summary": "Smart casual allows everyday pieces when they are clean, fitted with intent and finished with one dressier item.",
+    "basis": "editorial_judgment",
+    "aesthetics": [],
+    "garmentCategories": [
+      "top",
+      "bottom",
+      "outerwear",
+      "footwear"
+    ],
+    "silhouettes": [],
+    "materials": [],
+    "regions": [
+      "global"
+    ],
+    "relevantSeasons": [
+      "spring",
+      "summer",
+      "fall",
+      "winter"
+    ],
+    "provenance": [
+      {
+        "sourceId": "aura-editorial"
+      }
+    ],
+    "editorialStatus": "provisional",
+    "editorialReview": {
+      "lastReviewedAt": "2026-12-28",
+      "reviewedBy": "claude (draft for human editorial review)"
+    },
+    "situational": {
+      "appliesWhen": {
+        "dressCode": [
+          "smart_casual"
+        ]
+      },
+      "change": "Raise one everyday piece: loafers for sneakers, a knit polo for a tee, or a jacket over denim.",
+      "substitutes": [
+        "dark denim with a blazer",
+        "a plain dress with flat boots"
+      ],
+      "exceptions": [
+        "A venue rule about sneakers or shorts wins."
+      ],
+      "contraryExample": "A backyard cookout where the host says come as you are.",
+      "disprovedBy": "Venues that ask for smart casual turn away outfits built this way."
+    },
+    "knowledgeVersion": "fashion-2026-12.5"
+  },
+  {
+    "id": "sp-wedding-guest-colour",
+    "type": "timeless_principle",
+    "title": "Leave the wedding white to the couple",
+    "summary": "At a wedding, a guest in head-to-toe white or ivory can look like part of the couple. Color, pattern or a dark neutral avoids the question.",
+    "basis": "editorial_judgment",
+    "aesthetics": [],
+    "garmentCategories": [
+      "top",
+      "bottom",
+      "dress",
+      "outerwear"
+    ],
+    "silhouettes": [],
+    "materials": [],
+    "regions": [
+      "global"
+    ],
+    "relevantSeasons": [
+      "spring",
+      "summer",
+      "fall",
+      "winter"
+    ],
+    "provenance": [
+      {
+        "sourceId": "aura-editorial"
+      }
+    ],
+    "editorialStatus": "provisional",
+    "editorialReview": {
+      "lastReviewedAt": "2026-12-28",
+      "reviewedBy": "claude (draft for human editorial review)"
+    },
+    "situational": {
+      "appliesWhen": {
+        "event": [
+          "wedding"
+        ],
+        "role": [
+          "guest"
+        ]
+      },
+      "change": "Move a full white or ivory outfit into color, print or a darker neutral.",
+      "substitutes": [
+        "white kept to a shirt under a colored suit",
+        "a print with a light ground"
+      ],
+      "exceptions": [
+        "Some couples ask guests to wear white, and traditions differ. Follow the invitation."
+      ],
+      "contraryExample": "A wedding party whose clothes the couple chose.",
+      "disprovedBy": "Couples and guests say an all-white guest outfit would not matter to them."
+    },
+    "knowledgeVersion": "fashion-2026-12.5"
+  },
+  {
+    "id": "sp-funeral-quiet-colour",
+    "type": "timeless_principle",
+    "title": "Keep the palette quiet at a funeral",
+    "summary": "Dark or muted color and simple shapes keep attention on the family. Bright accents and party fabrics pull it away.",
+    "basis": "editorial_judgment",
+    "aesthetics": [],
+    "garmentCategories": [
+      "top",
+      "bottom",
+      "dress",
+      "outerwear",
+      "footwear",
+      "accessory"
+    ],
+    "silhouettes": [],
+    "materials": [],
+    "regions": [
+      "global"
+    ],
+    "relevantSeasons": [
+      "spring",
+      "summer",
+      "fall",
+      "winter"
+    ],
+    "provenance": [
+      {
+        "sourceId": "aura-editorial"
+      }
+    ],
+    "editorialStatus": "provisional",
+    "editorialReview": {
+      "lastReviewedAt": "2026-12-28",
+      "reviewedBy": "claude (draft for human editorial review)"
+    },
+    "situational": {
+      "appliesWhen": {
+        "event": [
+          "funeral"
+        ]
+      },
+      "change": "Replace bright or shiny pieces with dark, muted or matte ones, including the shoes and bag.",
+      "substitutes": [
+        "navy, charcoal, brown or deep green in place of black",
+        "a small personal detail the family would recognize"
+      ],
+      "exceptions": [
+        "Some families and traditions ask for white or bright color. Their request wins."
+      ],
+      "contraryExample": "A celebration of life where the invitation asks for the person's favorite color.",
+      "disprovedBy": "Mourners say muted dress felt out of place at services with no stated wish."
+    },
+    "knowledgeVersion": "fashion-2026-12.5"
+  },
+  {
+    "id": "sp-interview-dressier-end",
+    "type": "timeless_principle",
+    "title": "Dress to the sharper end for an interview",
+    "summary": "An interview is judged quickly. Aim at the dressier end of what the team wears daily, in clothes that need no adjusting.",
+    "basis": "editorial_judgment",
+    "aesthetics": [],
+    "garmentCategories": [
+      "top",
+      "bottom",
+      "outerwear",
+      "footwear"
+    ],
+    "silhouettes": [],
+    "materials": [],
+    "regions": [
+      "global"
+    ],
+    "relevantSeasons": [
+      "spring",
+      "summer",
+      "fall",
+      "winter"
+    ],
+    "provenance": [
+      {
+        "sourceId": "aura-editorial"
+      }
+    ],
+    "editorialStatus": "provisional",
+    "editorialReview": {
+      "lastReviewedAt": "2026-12-28",
+      "reviewedBy": "claude (draft for human editorial review)"
+    },
+    "situational": {
+      "appliesWhen": {
+        "event": [
+          "interview"
+        ]
+      },
+      "change": "Add a jacket or a crisp layer to what the team wears daily, and choose shoes that are clean and quiet.",
+      "substitutes": [
+        "a structured knit jacket in place of a blazer",
+        "dark plain trousers in place of a suit"
+      ],
+      "exceptions": [
+        "A recruiter's instruction wins.",
+        "A trade test needs clothes for the work."
+      ],
+      "contraryExample": "A video interview from home where only the upper half shows.",
+      "disprovedBy": "Candidates one step dressier than the team report feeling out of place."
+    },
+    "knowledgeVersion": "fashion-2026-12.5"
+  },
+  {
+    "id": "sp-office-rain-commute",
+    "type": "timeless_principle",
+    "title": "Let the outer layer and shoes take the rain",
+    "summary": "On a wet office day the coat and shoes meet the weather while the clothes under them meet the workplace, so the outfit still works once the coat is off.",
+    "basis": "editorial_judgment",
+    "aesthetics": [],
+    "garmentCategories": [
+      "outerwear",
+      "footwear"
+    ],
+    "silhouettes": [],
+    "materials": [
+      "treated leather",
+      "cotton gabardine"
+    ],
+    "regions": [
+      "global"
+    ],
+    "relevantSeasons": [
+      "spring",
+      "summer",
+      "fall",
+      "winter"
+    ],
+    "provenance": [
+      {
+        "sourceId": "aura-editorial"
+      }
+    ],
+    "editorialStatus": "provisional",
+    "editorialReview": {
+      "lastReviewedAt": "2026-12-28",
+      "reviewedBy": "claude (draft for human editorial review)"
+    },
+    "situational": {
+      "appliesWhen": {
+        "event": [
+          "office",
+          "client_meeting",
+          "interview"
+        ],
+        "weather": [
+          "rain"
+        ]
+      },
+      "change": "Choose a water-resistant coat long enough to cover the jacket, and polished shoes with a rubber sole.",
+      "substitutes": [
+        "treated leather boots under straight trousers",
+        "a second pair of shoes kept at work"
+      ],
+      "exceptions": [
+        "A covered commute needs only the coat."
+      ],
+      "contraryExample": "Working from home on a rainy day.",
+      "disprovedBy": "Commuters say the weatherproof shoe looked wrong indoors and changed it."
+    },
+    "knowledgeVersion": "fashion-2026-12.5"
+  },
+  {
+    "id": "sp-spectator-not-player",
+    "type": "timeless_principle",
+    "title": "Dress for the stands, not the field",
+    "summary": "Watching a game is hours of sitting, climbing steps and standing up. Everyday clothes with one team touch suit it better than performance kit.",
+    "basis": "editorial_judgment",
+    "aesthetics": [],
+    "garmentCategories": [
+      "top",
+      "bottom",
+      "outerwear",
+      "footwear",
+      "accessory"
+    ],
+    "silhouettes": [],
+    "materials": [],
+    "regions": [
+      "global"
+    ],
+    "relevantSeasons": [
+      "spring",
+      "summer",
+      "fall",
+      "winter"
+    ],
+    "provenance": [
+      {
+        "sourceId": "aura-editorial"
+      }
+    ],
+    "editorialStatus": "provisional",
+    "editorialReview": {
+      "lastReviewedAt": "2026-12-28",
+      "reviewedBy": "claude (draft for human editorial review)"
+    },
+    "situational": {
+      "appliesWhen": {
+        "event": [
+          "game_day"
+        ],
+        "role": [
+          "spectator"
+        ]
+      },
+      "change": "Wear everyday trousers and a comfortable top, and keep team color to one piece.",
+      "substitutes": [
+        "a team cap or scarf with neutral clothes",
+        "a jersey over a plain long-sleeve"
+      ],
+      "exceptions": [
+        "Hospitality seats can have their own dress rule."
+      ],
+      "contraryExample": "Coaching or warming up with the team, which is exercise.",
+      "disprovedBy": "Spectators keep choosing full performance outfits when both are offered."
+    },
+    "knowledgeVersion": "fashion-2026-12.5"
+  },
+  {
+    "id": "sp-stands-cold-sitting",
+    "type": "timeless_principle",
+    "title": "Sitting still feels colder than walking",
+    "summary": "In cold stands the body makes little heat and the seat takes some away. One more layer than a walk would need, and warm feet, matter most.",
+    "basis": "editorial_judgment",
+    "aesthetics": [],
+    "garmentCategories": [
+      "top",
+      "outerwear",
+      "footwear",
+      "accessory"
+    ],
+    "silhouettes": [],
+    "materials": [
+      "down",
+      "wool",
+      "fleece"
+    ],
+    "regions": [
+      "global"
+    ],
+    "relevantSeasons": [
+      "fall",
+      "winter",
+      "spring"
+    ],
+    "provenance": [
+      {
+        "sourceId": "aura-editorial"
+      }
+    ],
+    "editorialStatus": "provisional",
+    "editorialReview": {
+      "lastReviewedAt": "2026-12-28",
+      "reviewedBy": "claude (draft for human editorial review)"
+    },
+    "situational": {
+      "appliesWhen": {
+        "event": [
+          "game_day"
+        ],
+        "role": [
+          "spectator"
+        ],
+        "weather": [
+          "cold",
+          "snow"
+        ]
+      },
+      "change": "Add a mid layer under an insulated coat that covers the hips, with insulated or thick-soled boots.",
+      "substitutes": [
+        "a packable down layer under a roomier coat",
+        "a hat and scarf in the team color"
+      ],
+      "exceptions": [
+        "An indoor arena needs only a coat to carry."
+      ],
+      "contraryExample": "Walking to an indoor arena five minutes away.",
+      "disprovedBy": "Spectators at cold outdoor games take the extra layer off and leave it off."
+    },
+    "knowledgeVersion": "fashion-2026-12.5"
+  },
+  {
+    "id": "sp-stands-sun-heat",
+    "type": "timeless_principle",
+    "title": "Plan for hours in open sun",
+    "summary": "Outdoor stands can mean hours without shade. Cover that breathes is more comfortable than bare skin on a hot seat.",
+    "basis": "editorial_judgment",
+    "aesthetics": [],
+    "garmentCategories": [
+      "top",
+      "bottom",
+      "accessory"
+    ],
+    "silhouettes": [],
+    "materials": [
+      "linen",
+      "cotton"
+    ],
+    "regions": [
+      "global"
+    ],
+    "relevantSeasons": [
+      "spring",
+      "summer",
+      "fall"
+    ],
+    "provenance": [
+      {
+        "sourceId": "aura-editorial"
+      }
+    ],
+    "editorialStatus": "provisional",
+    "editorialReview": {
+      "lastReviewedAt": "2026-12-28",
+      "reviewedBy": "claude (draft for human editorial review)"
+    },
+    "situational": {
+      "appliesWhen": {
+        "event": [
+          "game_day",
+          "festival"
+        ],
+        "weather": [
+          "hot"
+        ]
+      },
+      "change": "Choose a light, loose, breathable top and a brimmed hat or cap.",
+      "substitutes": [
+        "a light overshirt to cover the shoulders",
+        "linen or cotton trousers in place of shorts on hot seats"
+      ],
+      "exceptions": [
+        "A roofed or evening venue removes the need for shade."
+      ],
+      "contraryExample": "A night game after the heat has gone.",
+      "disprovedBy": "Spectators in the sun say the added cover made them hotter."
+    },
+    "knowledgeVersion": "fashion-2026-12.5"
+  },
+  {
+    "id": "sp-long-walk-sole",
+    "type": "timeless_principle",
+    "title": "Let the longest walk choose the shoe",
+    "summary": "When a plan includes a long walk, the shoe has to manage the distance first and the dress code second. A cushioned, secure, already comfortable shoe usually exists at the right formality.",
+    "basis": "editorial_judgment",
+    "aesthetics": [],
+    "garmentCategories": [
+      "footwear"
+    ],
+    "silhouettes": [],
+    "materials": [],
+    "regions": [
+      "global"
+    ],
+    "relevantSeasons": [
+      "spring",
+      "summer",
+      "fall",
+      "winter"
+    ],
+    "provenance": [
+      {
+        "sourceId": "aura-editorial"
+      }
+    ],
+    "editorialStatus": "provisional",
+    "editorialReview": {
+      "lastReviewedAt": "2026-12-28",
+      "reviewedBy": "claude (draft for human editorial review)"
+    },
+    "situational": {
+      "appliesWhen": {
+        "movement": [
+          "long_walk"
+        ]
+      },
+      "change": "Swap a thin, loose or narrow shoe for a secure flat one with a cushioned sole at the same formality.",
+      "substitutes": [
+        "rubber-soled loafers or lace-ups",
+        "flat ankle boots",
+        "plain leather sneakers where the setting allows"
+      ],
+      "exceptions": [
+        "A ride both ways removes the walk.",
+        "A wearer may carry a second pair."
+      ],
+      "contraryExample": "A short walk from the car to the door.",
+      "disprovedBy": "Wearers on long walks keep their original shoes and report no discomfort."
+    },
+    "knowledgeVersion": "fashion-2026-12.5"
+  },
+  {
+    "id": "sp-wet-walk-hem",
+    "type": "timeless_principle",
+    "title": "Keep hems off wet pavement",
+    "summary": "Walking in rain wets a trouser or skirt from the hem up. A shorter or narrower hem over a shoe with grip stays presentable on arrival.",
+    "basis": "editorial_judgment",
+    "aesthetics": [],
+    "garmentCategories": [
+      "bottom",
+      "footwear"
+    ],
+    "silhouettes": [],
+    "materials": [],
+    "regions": [
+      "global"
+    ],
+    "relevantSeasons": [
+      "spring",
+      "summer",
+      "fall",
+      "winter"
+    ],
+    "provenance": [
+      {
+        "sourceId": "aura-editorial"
+      }
+    ],
+    "editorialStatus": "provisional",
+    "editorialReview": {
+      "lastReviewedAt": "2026-12-28",
+      "reviewedBy": "claude (draft for human editorial review)"
+    },
+    "situational": {
+      "appliesWhen": {
+        "movement": [
+          "long_walk"
+        ],
+        "weather": [
+          "rain"
+        ]
+      },
+      "change": "Choose a hem that clears the ground over water-resistant shoes with grip.",
+      "substitutes": [
+        "straight trousers with ankle boots",
+        "a midi length with tall boots"
+      ],
+      "exceptions": [
+        "Covered or door-to-door travel removes the concern."
+      ],
+      "contraryExample": "A wide floor-length trouser worn to a dinner reached by car.",
+      "disprovedBy": "Wearers who walked in rain with long, wide hems say the hem stayed dry."
+    },
+    "knowledgeVersion": "fashion-2026-12.5"
+  },
+  {
+    "id": "sp-standing-crowd",
+    "type": "timeless_principle",
+    "title": "Dress for hours on your feet in a crowd",
+    "summary": "A standing crowd is warm, close and long. Closed, stable shoes, a layer that ties or folds away and free hands suit it.",
+    "basis": "editorial_judgment",
+    "aesthetics": [],
+    "garmentCategories": [
+      "top",
+      "outerwear",
+      "footwear",
+      "accessory"
+    ],
+    "silhouettes": [],
+    "materials": [],
+    "regions": [
+      "global"
+    ],
+    "relevantSeasons": [
+      "spring",
+      "summer",
+      "fall",
+      "winter"
+    ],
+    "provenance": [
+      {
+        "sourceId": "aura-editorial"
+      }
+    ],
+    "editorialStatus": "provisional",
+    "editorialReview": {
+      "lastReviewedAt": "2026-12-28",
+      "reviewedBy": "claude (draft for human editorial review)"
+    },
+    "situational": {
+      "appliesWhen": {
+        "event": [
+          "concert",
+          "festival"
+        ],
+        "movement": [
+          "long_standing",
+          "long_walk"
+        ]
+      },
+      "change": "Choose closed, stable shoes, a thin layer that can be tied or carried, and a small bag worn on the body.",
+      "substitutes": [
+        "pockets in place of a bag where bags are limited",
+        "flat boots in mud"
+      ],
+      "exceptions": [
+        "Reserved seating relaxes the shoe advice.",
+        "Venue bag rules win."
+      ],
+      "contraryExample": "A seated recital in a concert hall.",
+      "disprovedBy": "Wearers at standing shows prefer the open or higher shoe and would choose it again."
+    },
+    "knowledgeVersion": "fashion-2026-12.5"
+  },
+  {
+    "id": "sp-dancing-secure-breathe",
+    "type": "timeless_principle",
+    "title": "Secure shoes and a breathable first layer for dancing",
+    "summary": "Dancing heats the body and tests the shoe. A first layer that breathes and a shoe that stays on matter more than the coat.",
+    "basis": "editorial_judgment",
+    "aesthetics": [],
+    "garmentCategories": [
+      "top",
+      "dress",
+      "footwear"
+    ],
+    "silhouettes": [],
+    "materials": [
+      "cotton",
+      "silk",
+      "crepe"
+    ],
+    "regions": [
+      "global"
+    ],
+    "relevantSeasons": [
+      "spring",
+      "summer",
+      "fall",
+      "winter"
+    ],
+    "provenance": [
+      {
+        "sourceId": "aura-editorial"
+      }
+    ],
+    "editorialStatus": "provisional",
+    "editorialReview": {
+      "lastReviewedAt": "2026-12-28",
+      "reviewedBy": "claude (draft for human editorial review)"
+    },
+    "situational": {
+      "appliesWhen": {
+        "movement": [
+          "dancing"
+        ]
+      },
+      "change": "Choose a secure shoe with a smooth, flexible sole and a breathable layer next to the skin.",
+      "substitutes": [
+        "a strap added to a flat or low heel",
+        "a light top under a jacket that comes off"
+      ],
+      "exceptions": [
+        "A class or competition sets its own shoe."
+      ],
+      "contraryExample": "A dinner with background music and no dancing.",
+      "disprovedBy": "Dancers keep loose shoes or heavy tops on all night by choice."
+    },
+    "knowledgeVersion": "fashion-2026-12.5"
+  },
+  {
+    "id": "sp-theater-seated-layer",
+    "type": "timeless_principle",
+    "title": "Wear layers that work in a seat",
+    "summary": "A theater seat leaves no room for bulk, and the room can run cool or warm. A slim layer that stays on beats a heavy one held on the lap.",
+    "basis": "editorial_judgment",
+    "aesthetics": [],
+    "garmentCategories": [
+      "top",
+      "outerwear"
+    ],
+    "silhouettes": [],
+    "materials": [],
+    "regions": [
+      "global"
+    ],
+    "relevantSeasons": [
+      "spring",
+      "summer",
+      "fall",
+      "winter"
+    ],
+    "provenance": [
+      {
+        "sourceId": "aura-editorial"
+      }
+    ],
+    "editorialStatus": "provisional",
+    "editorialReview": {
+      "lastReviewedAt": "2026-12-28",
+      "reviewedBy": "claude (draft for human editorial review)"
+    },
+    "situational": {
+      "appliesWhen": {
+        "event": [
+          "theater"
+        ]
+      },
+      "change": "Pair a coat that folds small with a slim jacket or knit that stays on through the show.",
+      "substitutes": [
+        "a wrap or fine cardigan",
+        "a compact down coat that packs away"
+      ],
+      "exceptions": [
+        "A cloakroom makes a larger coat easy."
+      ],
+      "contraryExample": "An outdoor stage at night, where the coat stays on.",
+      "disprovedBy": "Audience members say the indoor layer went unused in most venues."
+    },
+    "knowledgeVersion": "fashion-2026-12.5"
+  },
+  {
+    "id": "sp-evening-outdoor-drop",
+    "type": "timeless_principle",
+    "title": "Carry the evening's layer",
+    "summary": "Outdoor evenings can cool after sunset. The layer worn at the end belongs to the outfit from the start.",
+    "basis": "editorial_judgment",
+    "aesthetics": [],
+    "garmentCategories": [
+      "top",
+      "outerwear"
+    ],
+    "silhouettes": [],
+    "materials": [],
+    "regions": [
+      "global"
+    ],
+    "relevantSeasons": [
+      "spring",
+      "summer",
+      "fall",
+      "winter"
+    ],
+    "provenance": [
+      {
+        "sourceId": "aura-editorial"
+      }
+    ],
+    "editorialStatus": "provisional",
+    "editorialReview": {
+      "lastReviewedAt": "2026-12-28",
+      "reviewedBy": "claude (draft for human editorial review)"
+    },
+    "situational": {
+      "appliesWhen": {
+        "venue": [
+          "outdoor",
+          "soft_ground",
+          "stadium"
+        ],
+        "light": [
+          "evening"
+        ]
+      },
+      "change": "Add a light layer in the outfit's own palette that can be worn or carried after dark.",
+      "substitutes": [
+        "a fine knit over the shoulders",
+        "a light jacket in place of a wrap"
+      ],
+      "exceptions": [
+        "A hot night with no expected drop needs no layer."
+      ],
+      "contraryExample": "An outdoor lunch that ends before sunset.",
+      "disprovedBy": "Wearers carry the layer home unworn from most outdoor evenings."
+    },
+    "knowledgeVersion": "fashion-2026-12.5"
+  },
+  {
+    "id": "sp-travel-day-seated",
+    "type": "timeless_principle",
+    "title": "Dress for sitting, then for arriving",
+    "summary": "A travel day is long sitting, changing temperatures and one arrival. Soft waistbands, layers and easy shoes help; one tidy layer makes the arrival.",
+    "basis": "editorial_judgment",
+    "aesthetics": [],
+    "garmentCategories": [
+      "top",
+      "bottom",
+      "outerwear",
+      "footwear"
+    ],
+    "silhouettes": [],
+    "materials": [],
+    "regions": [
+      "global"
+    ],
+    "relevantSeasons": [
+      "spring",
+      "summer",
+      "fall",
+      "winter"
+    ],
+    "provenance": [
+      {
+        "sourceId": "aura-editorial"
+      }
+    ],
+    "editorialStatus": "provisional",
+    "editorialReview": {
+      "lastReviewedAt": "2026-12-28",
+      "reviewedBy": "claude (draft for human editorial review)"
+    },
+    "situational": {
+      "appliesWhen": {
+        "event": [
+          "travel"
+        ]
+      },
+      "change": "Choose soft, crease-resistant trousers, a removable layer and shoes that come off easily.",
+      "substitutes": [
+        "knit trousers under a long shirt jacket",
+        "slip-on shoes with socks"
+      ],
+      "exceptions": [
+        "Going straight to a formal event puts that event first."
+      ],
+      "contraryExample": "A ten-minute train ride to dinner.",
+      "disprovedBy": "Travelers say structured clothes were as comfortable on long trips."
+    },
+    "knowledgeVersion": "fashion-2026-12.5"
+  }
+]

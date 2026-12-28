@@ -141,7 +141,7 @@ describe("evidence schema: source cohort (fashion-2026-12.1)", () => {
   });
 
   it("keeps age cohorts out of title and summary, which reach the writers", () => {
-    const message = "age cohorts belong in sourceCohort.ageBands, not in title or summary (that text reaches the writers)";
+    const message = "age cohorts belong in sourceCohort.ageBands, not in title, summary or guidance (that text can reach the writers)";
     expect(errors(observedRecord({ regions: ["us"], sourceCohort: national, summary: "Bold plaid, led by Gen Z searchers, across outerwear and accessories." }))).toContain(message);
     expect(errors(observedRecord({ regions: ["seattle-wa"], sourceCohort: seattle, title: "Rain shells popular with teenagers" }))).toContain(message);
     expect(errors(editorialRecord({ summary: "Proportion matters most for millennials buying tailoring." }))).toContain(message);

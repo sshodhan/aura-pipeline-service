@@ -17,6 +17,8 @@
 
 import { z } from "zod";
 
+import { appliesWhenSchema } from "./situations";
+
 // =============================================================================
 // Vocabularies
 // =============================================================================
@@ -285,6 +287,26 @@ export const aestheticProfileSchema = z
   .strict();
 export type AestheticProfile = z.infer<typeof aestheticProfileSchema>;
 
+/**
+ * Guidance for a situation (timeless principles only, fashion-2026-12.5 and later): when it applies, the visible
+ * garment change, what can stand in for it, when to set it aside, and what would show it is wrong. A record with
+ * this field is returned only to a query that names a matching situation (store.query).
+ */
+export const situationalSchema = z
+  .object({
+    appliesWhen: appliesWhenSchema,
+    /** The specific, visible change to a garment. */
+    change: plainText(20, 240),
+    substitutes: z.array(plainText(5, 160)).min(1).max(4),
+    exceptions: z.array(plainText(10, 200)).min(1).max(4),
+    /** A case that looks similar and where this advice would be wrong. */
+    contraryExample: plainText(20, 240),
+    /** The outcome that would retire the advice. */
+    disprovedBy: plainText(20, 240),
+  })
+  .strict();
+export type SituationalGuidance = z.infer<typeof situationalSchema>;
+
 const daysBetween = (from: string, to: string) =>
   (Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000;
 
@@ -312,6 +334,8 @@ export const evidenceSchema = z
     sourceCohort: sourceCohortSchema.optional(),
     /** Planning attributes; aesthetic references only. */
     profile: aestheticProfileSchema.optional(),
+    /** Guidance for a situation; timeless principles only. */
+    situational: situationalSchema.optional(),
     /** Release in which this record was added or last changed (see snapshot releases). */
     knowledgeVersion: z.string().min(1),
   })
@@ -358,6 +382,8 @@ export const evidenceSchema = z
     if (e.type === "aesthetic_reference" && e.aesthetics.length !== 1) issue("an aesthetic reference defines exactly one aesthetic", "aesthetics");
     if (e.profile && e.type !== "aesthetic_reference") issue("only aesthetic references carry a profile", "profile");
 
+    if (e.situational && e.type !== "timeless_principle") issue("only timeless principles carry situational guidance", "situational");
+
     // Source cohort: every sourced record about a place or a moment says whose
     // evidence it is, and is retrieved only where its source looked.
     const placeOrMoment = e.type === "contemporary_observation" || e.type === "regional_influence";
@@ -376,10 +402,12 @@ export const evidenceSchema = z
     // Age is context, never taste. Title and summary reach the writers
     // (renderEvidenceAsData) next to the request's age range; sourceCohort does
     // not. So an age cohort is recorded in sourceCohort.ageBands only.
-    const prose = `${e.title} ${e.summary}`;
+    const g = e.situational;
+    const guidance = g ? [g.change, ...g.substitutes, ...g.exceptions, g.contraryExample, g.disprovedBy] : [];
+    const prose = [e.title, e.summary, ...guidance].join(" ");
     const ownBands = (e.sourceCohort?.ageBands ?? []).map((b) => b.label.toLowerCase());
     if (AGE_COHORT_TEXT.test(prose) || ownBands.some((label) => prose.toLowerCase().includes(label))) {
-      issue("age cohorts belong in sourceCohort.ageBands, not in title or summary (that text reaches the writers)", "summary");
+      issue("age cohorts belong in sourceCohort.ageBands, not in title, summary or guidance (that text can reach the writers)", "summary");
     }
   });
 export type FashionEvidence = z.infer<typeof evidenceSchema>;
