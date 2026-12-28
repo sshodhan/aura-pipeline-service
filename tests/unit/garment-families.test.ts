@@ -275,7 +275,7 @@ describe("pass-words-1: what a pass covers beyond the app's words", () => {
     for (const x of nameable) {
       const axis = `${fieldOf(x)!}.family` as const;
       const family = traitsOf(x, fieldOf(x)!).family;
-      if (family !== UNSPECIFIED) expect(covers(x), x.type).toEqual(x.type === "water-resistant sneaker boots" ? ["sneakers", "boots"] : [family]);
+      if (family !== UNSPECIFIED) expect(covers(x), x.type).toEqual(/sneaker boots$/.test(x.type) ? ["sneakers", "boots"] : [family]);
       else for (const f of FAMILIES[fieldOf(x)!]) expect(hasTrait(x, axis, f), `${x.type} ${f}`).toBe(false);
     }
     for (const type of ["water-resistant sneaker boots", "suede sneaker boot"]) {

@@ -124,8 +124,37 @@ export function protectsAgainst(g: GarmentLike | GarmentOption, need: GarmentPro
   }
 }
 
+/** The one level workouts are dressed at (OCCASION_RULES: athletic, strict). */
+const WORKOUT_FORMALITY = 1;
+
+/**
+ * Whether a garment is sports kit on a day that calls for more: tagged for formality 1 only, while the look aims
+ * higher. A step down in formality is fine for a tee, but trail shorts don't belong at a dinner date (BUG-20261228-8150).
+ */
+export const isSportsKitOutOfPlace = (g: GarmentOption, targetFormality: number) => g.formality[1] === WORKOUT_FORMALITY && targetFormality > WORKOUT_FORMALITY;
+
 const covers = (g: GarmentOption, climate: ClimateBand, formality: number) =>
   g.climates.includes(climate) && g.formality[0] <= formality && formality <= g.formality[1];
+
+/** A top worn next to the skin, not a layer over one. */
+export const isBaseTop = (g: GarmentOption) => g.category === "top" && g.layer !== "mid" && g.layer !== "outer";
+
+/** The core pieces a vocabulary lacks for one climate at one formality level. */
+function coreGaps(garments: GarmentOption[], climate: ClimateBand, formality: number): string[] {
+  const here = garments.filter((g) => covers(g, climate, formality));
+  return [
+    ...(here.some(isBaseTop) ? [] : ["base top"]),
+    ...(here.some((g) => g.category === "bottom") ? [] : ["bottom"]),
+    ...(here.some((g) => g.category === "footwear") ? [] : ["footwear"]),
+  ];
+}
+
+/**
+ * Whether an aesthetic owns the clothes for one climate and formality level, even if it doesn't claim that climate
+ * at every level: rugged utility has trail kit for a hot run, but not for a hot day at the office.
+ */
+export const dressesIn = (profile: AestheticProfile, climate: ClimateBand, formality: number): boolean =>
+  coreGaps((profile.garments ?? []).filter(templateUsable), climate, formality).length === 0;
 
 /**
  * What the template needs from an aesthetic's vocabulary so it can dress every
@@ -135,6 +164,7 @@ const covers = (g: GarmentOption, climate: ClimateBand, formality: number) =>
  * - for cold, an outer layer that is both insulating and rain-capable (snow, cold rain);
  * - a rain-capable outer layer somewhere, and rain-capable footwear in every claimed climate;
  * - for cold, boots that handle rain (snow);
+ * - at formality 1, where workouts are dressed, sports footwear for rain, and for snow in the cold;
  * - for warm and hot, a shade accessory.
  * Returns the gaps (empty when covered).
  */
@@ -147,9 +177,7 @@ export function garmentCoverageGaps(profile: AestheticProfile): string[] {
   for (const climate of profile.climates) {
     for (let f = lo; f <= hi; f++) {
       const has = (pred: (g: GarmentOption) => boolean) => garments.some((g) => covers(g, climate, f) && pred(g));
-      if (!has((g) => g.category === "top" && g.layer !== "mid" && g.layer !== "outer")) gaps.push(`${climate} f${f}: base top`);
-      if (!has((g) => g.category === "bottom")) gaps.push(`${climate} f${f}: bottom`);
-      if (!has((g) => g.category === "footwear")) gaps.push(`${climate} f${f}: footwear`);
+      gaps.push(...coreGaps(garments, climate, f).map((gap) => `${climate} f${f}: ${gap}`));
       if ((climate === "cold" || climate === "cool") && !has((g) => g.category === "outerwear" && g.layer === "outer" && protectsAgainst(g, "cold"))) {
         gaps.push(`${climate} f${f}: insulating outer layer`);
       }
@@ -159,6 +187,12 @@ export function garmentCoverageGaps(profile: AestheticProfile): string[] {
     }
     if (!garments.some((g) => g.category === "footwear" && g.climates.includes(climate) && protectsAgainst(g, "rain"))) {
       gaps.push(`${climate}: rain-capable footwear`);
+    }
+    // Exercise is dressed at level 1 exactly and in sports shoes, so a boot for level 2 can't stand in (BUG-20261228-8150).
+    if (lo === WORKOUT_FORMALITY) {
+      const sports = garments.filter((g) => g.category === "footwear" && covers(g, climate, lo) && protectsAgainst(g, "rain") && GARMENT_PATTERNS.athleticFootwear.test(g.type));
+      if (sports.length === 0) gaps.push(`${climate} f${lo}: rain-capable sports footwear`);
+      if (climate === "cold" && !sports.some((g) => GARMENT_PATTERNS.snowFootwear.test(g.type))) gaps.push(`cold f${lo}: sports boots for snow`);
     }
     if (climate === "cold" && !garments.some((g) => g.category === "footwear" && GARMENT_PATTERNS.snowFootwear.test(g.type) && protectsAgainst(g, "rain"))) {
       gaps.push("cold: boots for snow");

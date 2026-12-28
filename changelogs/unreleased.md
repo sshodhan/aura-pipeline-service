@@ -13,7 +13,7 @@ protects it. Newest first.
 - **Everyone else's looks are unchanged,** including when no gender is stated.
 - **What she says wins.** "No dresses" leaves a skirt, "no skirts" leaves a dress, and both leave
   neither. None for exercise, snow or a plan nobody recognized.
-- **23 new garment types** (`fashion-2026-12.8`): 20 skirts, dresses and gowns, evening ballet
+- **23 new garment types** (`fashion-2026-12.9`): 20 skirts, dresses and gowns, evening ballet
   flats, a handbag and a clutch. They are drafts nobody has approved.
 - **Evening plans:** a gown replaces the jacket and trousers instead of joining them.
 - **Guard:** `tests/unit/skirts-and-dresses.test.ts`.
@@ -24,7 +24,7 @@ protects it. Newest first.
   trousers and a dress shirt in all three looks. Before, it led with a cashmere crewneck and
   a cardigan (BUG-20261216-bdf0). **A wedding, the opera or a cocktail code** gets silk,
   velvet and evening tailoring (BUG-20261228-cc5d).
-- **29 new garment types carry an `evening` tag** (`fashion-2026-12.7`). They are drafts nobody
+- **29 new garment types carry an `evening` tag** (`fashion-2026-12.8`). They are drafts nobody
   has approved.
 - **No other plan gets eveningwear.** Funerals, daytime and beach weddings, and a wedding with
   a stated casual or business code are unchanged. So are 18 of the 20 benchmarks; the two
@@ -35,6 +35,24 @@ protects it. Newest first.
 - **Gowns:** the template offers one only through the entry above; everyone else gets jackets
   and trousers.
 - **Guard:** `tests/unit/eveningwear.test.ts`.
+
+### Fixed: workouts in the heat, rain and snow (`fashion-2026-12.7`)
+
+- **A workout gets three suitable looks in any weather** (BUG-20261228-8150). At 28°C and above it
+  got no looks at all. In warm weather, rain or snow, at least one look had the wrong
+  shoes or fabric. This includes sport in cool rain (BUG-20261228-b68e).
+- **Knowledge:** eight garments, Aura editorial and provisional. Rugged-utility gains a
+  trail tee, shorts, rain shell, two trail running shoes, trail boots and a cap.
+  Streetwear gains a trail sneaker boot.
+- **Selection:** a style that doesn't claim today's weather can still be chosen, as a
+  stretch, when it owns the clothes for the occasion in it.
+- **Garments tagged for sport only** are no longer used on days that call for more.
+- **What else changes:** rugged-utility on "active" errands and days at home wears
+  trail shoes instead of work boots. A stated rugged-utility or streetwear look can
+  change on the same kind of day, or lose a running top at a rainy dinner.
+- **Guard:** `tests/unit/workout-weather.test.ts`, `tests/unit/gaps.test.ts`.
+- **Logged, not fixed:** sport-luxe wears running shorts to the office and to dinner on
+  hot days (BUG-20261228-3be9).
 
 ### Added: a simulation of learning from what people wear
 
