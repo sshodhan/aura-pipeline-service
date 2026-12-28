@@ -166,6 +166,7 @@ Run these from the repo root. No API keys, Redis or network are needed:
 | `npm run taste:report` | Runs the app's six scenarios cold, with the lean profile and with the three conflict profiles (template writers, scripted models) and writes the S4 taste report to `baselines/local/`; exits 1 if a target is missed ([`docs/TASTE_LOOP_REPORT.md`](docs/TASTE_LOOP_REPORT.md)) |
 | `npm run e2e` | End-to-end harness: every phase, fixture expectations, adversarial input and the consumer contract on the 20 fixtures; exits 1 on any failure. Run it before pushing engine changes. `--writer gemini` needs `GEMINI_API_KEY`. |
 | `npm run simulate:collective` | Tries learning from wear on invented people only ([`docs/COLLECTIVE_LEARNING.md`](docs/COLLECTIVE_LEARNING.md)); exits 1 if a case comes out wrong. Collects nothing |
+| `npm run tryout` | Builds `baselines/local/tryout.html`, a page for trying the engine by hand in a browser and recording "would you wear this?" ([`docs/TRYOUT_PAGE.md`](docs/TRYOUT_PAGE.md)) |
 | `npm run serve` | Serves `POST /v2/recommendations` on this machine only, with the template writers. Needs `AURA_SIGNING_SECRETS` (`openssl rand -hex 32`) and nothing else |
 | `npm run serve:request -- <request.json>` | Sends one signed request to it and prints the looks (`--json` for the whole response) |
 | `npm run bug:id` / `npm run lesson:id` | Print a new collision-free ID for `BUG_REPORTS.md` or `SESSION_LEARNINGS_AND_REGRESSIONS.md` |
