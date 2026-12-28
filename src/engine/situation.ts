@@ -117,8 +117,9 @@ export function readSituation(occasion: string, signals?: Pick<ContextSignals, "
  */
 export function eveningLevel(occasion: string, kind: OccasionKind, dressCode?: SituationValue<"dressCode">): EveningLevel | undefined {
   const text = plainText(occasion);
-  if (/\b(funeral|memorial)\b/.test(text)) return undefined;
   if (dressCode) return dressCode === "black_tie" || dressCode === "cocktail" ? dressCode : undefined;
+  // The event itself, not a word beside it: "gala at Memorial Hall", "not a funeral".
+  if (stated(text, /\bfuneral\b|\bmemorial( service| for\b|$)/)) return undefined;
   if (kind !== "formal_event") return undefined;
   if (stated(text, /\b(gala|ball|prom|formal)\b/)) return "black_tie";
   // A daytime wedding, or one on a lawn or a beach, is dressed for the day.
