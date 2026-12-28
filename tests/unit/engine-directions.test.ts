@@ -114,18 +114,20 @@ describe("direction selection: learned taste", () => {
   const selectFor = (context: Parameters<typeof interpretContext>[0]) => selectDirections(interpretContext(context, store, { asOf: AS_OF }), store, AS_OF);
   const roles = (sel: ReturnType<typeof selectDirections>) => Object.fromEntries(sel.assignments.map((a) => [a.role, a.aesthetic]));
 
+  /** The plan favors classic prep, and streetwear closely behind it. */
+  const classDay = { requestId: "class", city: "New York, NY", occasion: "Class", lifestyle: "casual", weather: { temperatureC: 18, condition: "Clear" } };
+
   it("settles a close best bet toward a direction whose garments can follow the confirmed leanings, and says so", () => {
-    const s = loadAppScenarios().find((x) => x.id === "nyc-unknown-taste")!;
-    const cold = selectFor(s.context);
-    const warm = selectFor(withTaste(s.context, "lean"));
-    expect(roles(cold).best_bet).toBe("rugged-utility");
+    const cold = selectFor(classDay);
+    const warm = selectFor(withTaste(classDay, "lean"));
+    expect(roles(cold).best_bet).toBe("classic-prep");
     expect(roles(warm).best_bet).toBe("streetwear");
     expect(warm.assignments[0]!.reasons[0]).toBe("a close fit for the context that learned taste favors; its garments can follow 2 learned leaning(s): lowerBody.family=trousers, lowerBody.silhouette=wide");
   });
 
   it("never hides the context's own best: when taste moves the best bet it becomes the adjacent look", () => {
     let moved = 0;
-    for (const s of [...scenarios, ...loadAppScenarios()]) {
+    for (const s of [...scenarios, ...loadAppScenarios(), { id: "class", context: classDay }]) {
       const cold = selectFor(s.context);
       const warm = selectFor(withTaste(s.context, "lean"));
       if (cold.status !== "ok" || roles(warm).best_bet === roles(cold).best_bet) continue;

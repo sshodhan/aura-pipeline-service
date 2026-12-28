@@ -65,7 +65,7 @@ const LIGHT: Rule<"light">[] = [
 const DENIED = /\b(no|not|nothing|isn't|without|never|non|instead of|don't want|(doesn't|don't|needn't) (need|have) to be|too casual for)[- ]((a|an|any|too|very|really|quite|much|on|as|the|going to be) )*$/;
 const BESIDE = /\b(near|by|behind|opposite|across from|around the corner from|close to|next to|after|before|from) ((the|a|an|my|our) )?$/;
 
-function stated(text: string, pattern: RegExp): boolean {
+export function stated(text: string, pattern: RegExp): boolean {
   const all = new RegExp(pattern.source, "g");
   for (const m of text.matchAll(all)) {
     const before = text.slice(0, m.index);
