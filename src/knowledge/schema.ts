@@ -293,7 +293,7 @@ export const aestheticProfileSchema = z
     /** Words people use for this aesthetic; matched against stated aesthetic preferences and lifestyle. */
     preferenceTerms: z.array(term).max(12),
     /** Garment types the aesthetic draws on (fashion-2026-10.3 and later). */
-    garments: z.array(garmentOptionSchema).max(30).optional(),
+    garments: z.array(garmentOptionSchema).max(40).optional(),
   })
   .strict();
 export type AestheticProfile = z.infer<typeof aestheticProfileSchema>;

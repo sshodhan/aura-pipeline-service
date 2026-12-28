@@ -5,6 +5,19 @@ dev deployment of the legacy API ran until 2026-12-12; see
 `DEPLOYMENT_GUIDE.md` § Deployment record. Each entry names the guard that
 protects it. Newest first.
 
+### Added: a skirt or a dress in one of a woman's three looks
+
+- **When the request states a woman,** the second look (or the third, if the second style has
+  nothing that suits) is built on a skirt or a dress. The first look never is. This is the
+  owner's decision (BUG-20261228-26f1); before, men and women got identical looks.
+- **Everyone else's looks are unchanged,** including when no gender is stated.
+- **What she says wins.** "No dresses" leaves a skirt, "no skirts" leaves a dress, and both leave
+  neither. None for exercise, snow or a plan nobody recognized.
+- **23 new garment types** (`fashion-2026-12.8`): 20 skirts, dresses and gowns, evening ballet
+  flats, a handbag and a clutch. They are drafts nobody has approved.
+- **Evening plans:** a gown replaces the jacket and trousers instead of joining them.
+- **Guard:** `tests/unit/skirts-and-dresses.test.ts`.
+
 ### Added: draft eveningwear for black tie, weddings and prom
 
 - **Black tie, a gala, prom or anything called formal** now gets a dinner jacket, evening
@@ -19,8 +32,8 @@ protects it. Newest first.
 - **New check:** daytime knitwear at black tie is reported as `occasion_mismatch`.
 - **Known limit:** black tie or prom in extreme heat with both silk and leather ruled out
   returns `constraints_unmet`: too few pieces are left for three different looks.
-- **Not changed:** stated gender still changes nothing. The template offers everyone jackets
-  and trousers; the gowns are for the model writer only.
+- **Gowns:** the template offers one only through the entry above; everyone else gets jackets
+  and trousers.
 - **Guard:** `tests/unit/eveningwear.test.ts`.
 
 ### Added: a simulation of learning from what people wear

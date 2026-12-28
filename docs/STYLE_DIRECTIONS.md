@@ -143,7 +143,9 @@ and a bare "wedding, cocktail" aren't read yet.
 **What is never used for taste.** Gender expression, age and city never pick
 an aesthetic. A test changes them and checks that the selection is identical.
 
-- Gender expression reaches the writer as context.
+- Gender expression reaches the writer as context. The outfit writer uses it once,
+  for garments and not for the style: one of a woman's three looks has a skirt or a
+  dress ([`OUTFIT_COMPOSITION.md`](./OUTFIT_COMPOSITION.md) §3).
 - Age only triggers `minor_safe`.
 - City only selects the knowledge region, through `regionForCity`
   (`src/knowledge/regions.ts`). "Seattle", "Seattle, WA" and "seattle" all

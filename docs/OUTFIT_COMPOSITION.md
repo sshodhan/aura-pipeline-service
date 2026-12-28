@@ -91,7 +91,7 @@ prompts, as they are in the consumer app today.
 
 ## 3. Garment vocabularies (knowledge release `fashion-2026-11.1`)
 
-Every aesthetic profile now has `garments[]`: 225 options across the 11
+Every aesthetic profile now has `garments[]`: 259 options across the 11
 aesthetics, Aura editorial and provisional
 ([`FASHION_KNOWLEDGE.md`](./FASHION_KNOWLEDGE.md) §2). Each option gives:
 
@@ -138,10 +138,28 @@ aesthetic claims, it must have:
 - a shade accessory for warm and hot;
 - a rain-capable outer layer somewhere.
 
-**Gender expression.** The keyless template never picks dresses, skirts,
-blouses, heels or similar (`TEMPLATE_EXCLUDED`), so it makes no gendered
-default; every template outfit works for any expression. Those options stay
-in the vocabulary as data for the model writer. The model is told to use
+**Gender expression.** Left to itself the keyless template never picks
+dresses, skirts, blouses, heels or similar (`TEMPLATE_EXCLUDED`), so it makes
+no gendered default. The one exception is the owner's decision of 2026-12-28
+(BUG-20261228-26f1): when the request states a woman (`statesWoman`), **one of
+the three looks is built on a skirt or a dress.**
+
+- **Who.** A stated woman only. Unstated, non-binary, negated and mixed
+  answers get the same looks a man gets.
+- **Which look.** `skirtLookRole` (`outfit-writer.ts`): the adjacent look, or
+  the exploration look when the adjacent style has nothing that suits. Never
+  the best bet, and never a weather alternative.
+- **What suits.** `skirtsFor` asks for the exact climate and an overlapping
+  formality, with no stretching. It leaves out what the person ruled out or
+  passed on, slips and bias cuts for someone who may be under 18, and festive
+  prints at a funeral. Only eveningwear may come from another style.
+- **When not.** Exercise, snow, and a plan nobody recognized.
+- **A dress** fills the top slot and leaves the bottom empty. Only a layer that
+  opens at the front goes over it, and no evening jacket goes over an evening
+  dress. A handbag or clutch makes up the third piece in warm weather.
+
+The 20 skirts, dresses and gowns added in `fashion-2026-12.8` are drafts no
+editor has read. Those options are also data for the model writer. The model is told to use
 garments consistent with a stated gender expression, without stereotyped
 defaults.
 
@@ -397,7 +415,8 @@ relaxed metropolitan tailoring:
 
 - **Exploration repeats.** Phase 2's exploration concentration carries
   through: eclectic-maximalist exploration outfits repeat across scenarios.
-- **Gender-neutral only.** Template outfits never include dresses or skirts.
+- **Skirts and dresses repeat.** Each style has one to four, so a woman sees the
+  same few across plans. The first look never has one, even if she asks for it.
 - **Color assignment is mechanical.** Palette order sets each garment's
   color, so color harmony is not judged.
 - **Real-model results are pending.** This environment has no

@@ -1,5 +1,5 @@
 {
-  "knowledgeVersion": "fashion-2026-12.7",
+  "knowledgeVersion": "fashion-2026-12.8",
   "releases": [
     {
       "version": "fashion-2026-10.1",
@@ -66,6 +66,12 @@
       "contentHash": "a0a32a8a075e9ecd7a91138b3d082cb65b19e9d435a939cdc82f87534b8fbee7",
       "releasedAt": "2026-12-28",
       "notes": "Adds draft eveningwear (tuxedo shirts, dinner jackets, evening trousers, patent shoes and two gowns) to four aesthetics, each tagged with the evenings it suits: black tie or cocktail. Tags the existing silk gown too. Aura editorial, provisional, not yet read by an editor. Offered only when a plan calls for eveningwear (BUG-20261216-bdf0)."
+    },
+    {
+      "version": "fashion-2026-12.8",
+      "contentHash": "22d51dd6af862107f0ffff8a1bcd57c114c36cf0ba191375c3a148fa9d025483",
+      "releasedAt": "2026-12-28",
+      "notes": "Adds 22 draft skirts and dresses across the 11 aesthetics, evening ballet flats, and a handbag and clutch to finish a dress in warm weather. The keyless writer offers a skirt or dress in one of three looks when the wearer states she is a woman (owner's decision, 2026-12-28). Aura editorial, provisional, not yet read by an editor."
     }
   ],
   "counts": {

@@ -335,6 +335,53 @@
           "protects": [
             "sun"
           ]
+        },
+        {
+          "category": "bottom",
+          "type": "pleated wool midi skirt",
+          "material": "wool",
+          "fit": "a-line",
+          "climates": [
+            "cold",
+            "cool",
+            "mild"
+          ],
+          "formality": [
+            2,
+            4
+          ]
+        },
+        {
+          "category": "dress",
+          "type": "belted poplin shirt dress",
+          "material": "cotton poplin",
+          "fit": "relaxed",
+          "climates": [
+            "mild",
+            "warm",
+            "hot"
+          ],
+          "formality": [
+            2,
+            4
+          ]
+        },
+        {
+          "category": "accessory",
+          "type": "small structured handbag",
+          "material": "leather",
+          "fit": "compact",
+          "climates": [
+            "cold",
+            "cool",
+            "mild",
+            "warm",
+            "hot"
+          ],
+          "formality": [
+            2,
+            5
+          ]
         }
       ]
     },
@@ -693,6 +740,37 @@
           ],
           "protects": [
             "cold"
+          ]
+        },
+        {
+          "category": "bottom",
+          "type": "denim midi skirt",
+          "material": "denim",
+          "fit": "straight",
+          "climates": [
+            "cool",
+            "mild"
+          ],
+          "formality": [
+            2,
+            3
+          ]
+        },
+        {
+          "category": "accessory",
+          "type": "small structured handbag",
+          "material": "leather",
+          "fit": "compact",
+          "climates": [
+            "cold",
+            "cool",
+            "mild",
+            "warm",
+            "hot"
+          ],
+          "formality": [
+            2,
+            5
           ]
         }
       ]
@@ -1221,6 +1299,53 @@
             "black_tie",
             "cocktail"
           ]
+        },
+        {
+          "category": "bottom",
+          "type": "column wool midi skirt",
+          "material": "wool",
+          "fit": "straight",
+          "climates": [
+            "cold",
+            "cool",
+            "mild"
+          ],
+          "formality": [
+            2,
+            4
+          ]
+        },
+        {
+          "category": "dress",
+          "type": "sculptural crepe midi dress",
+          "material": "crepe",
+          "fit": "relaxed",
+          "climates": [
+            "mild",
+            "warm",
+            "hot"
+          ],
+          "formality": [
+            2,
+            4
+          ]
+        },
+        {
+          "category": "accessory",
+          "type": "small structured handbag",
+          "material": "leather",
+          "fit": "compact",
+          "climates": [
+            "cold",
+            "cool",
+            "mild",
+            "warm",
+            "hot"
+          ],
+          "formality": [
+            2,
+            5
+          ]
         }
       ]
     },
@@ -1578,6 +1703,52 @@
           ],
           "protects": [
             "sun"
+          ]
+        },
+        {
+          "category": "bottom",
+          "type": "pleated wool midi skirt",
+          "material": "wool",
+          "fit": "a-line",
+          "climates": [
+            "cold",
+            "cool",
+            "mild"
+          ],
+          "formality": [
+            2,
+            4
+          ]
+        },
+        {
+          "category": "dress",
+          "type": "striped cotton shirt dress",
+          "material": "cotton poplin",
+          "fit": "relaxed",
+          "climates": [
+            "mild",
+            "warm"
+          ],
+          "formality": [
+            2,
+            3
+          ]
+        },
+        {
+          "category": "accessory",
+          "type": "small structured handbag",
+          "material": "leather",
+          "fit": "compact",
+          "climates": [
+            "cold",
+            "cool",
+            "mild",
+            "warm",
+            "hot"
+          ],
+          "formality": [
+            2,
+            5
           ]
         }
       ]
@@ -2101,6 +2272,116 @@
             "black_tie",
             "cocktail"
           ]
+        },
+        {
+          "category": "dress",
+          "type": "velvet cocktail midi dress",
+          "material": "velvet",
+          "fit": "close",
+          "climates": [
+            "cold",
+            "cool"
+          ],
+          "formality": [
+            4,
+            5
+          ],
+          "evening": [
+            "cocktail"
+          ]
+        },
+        {
+          "category": "dress",
+          "type": "silk cocktail midi dress",
+          "material": "silk",
+          "fit": "fluid",
+          "climates": [
+            "mild",
+            "warm",
+            "hot"
+          ],
+          "formality": [
+            4,
+            5
+          ],
+          "evening": [
+            "cocktail"
+          ]
+        },
+        {
+          "category": "dress",
+          "type": "long-sleeve velvet evening gown",
+          "material": "velvet",
+          "fit": "close",
+          "climates": [
+            "cold",
+            "cool"
+          ],
+          "formality": [
+            4,
+            5
+          ],
+          "evening": [
+            "black_tie"
+          ]
+        },
+        {
+          "category": "footwear",
+          "type": "satin evening ballet flats",
+          "material": "silk satin",
+          "fit": "close",
+          "climates": [
+            "cool",
+            "mild",
+            "warm",
+            "hot"
+          ],
+          "formality": [
+            4,
+            5
+          ],
+          "evening": [
+            "black_tie",
+            "cocktail"
+          ]
+        },
+        {
+          "category": "accessory",
+          "type": "small structured handbag",
+          "material": "leather",
+          "fit": "compact",
+          "climates": [
+            "cold",
+            "cool",
+            "mild",
+            "warm",
+            "hot"
+          ],
+          "formality": [
+            2,
+            5
+          ]
+        },
+        {
+          "category": "accessory",
+          "type": "satin evening clutch",
+          "material": "silk satin",
+          "fit": "compact",
+          "climates": [
+            "cold",
+            "cool",
+            "mild",
+            "warm",
+            "hot"
+          ],
+          "formality": [
+            4,
+            5
+          ],
+          "evening": [
+            "black_tie",
+            "cocktail"
+          ]
         }
       ]
     },
@@ -2534,6 +2815,52 @@
           "protects": [
             "cold"
           ]
+        },
+        {
+          "category": "bottom",
+          "type": "denim maxi skirt",
+          "material": "denim",
+          "fit": "straight",
+          "climates": [
+            "cool",
+            "mild",
+            "warm"
+          ],
+          "formality": [
+            2,
+            3
+          ]
+        },
+        {
+          "category": "dress",
+          "type": "cotton jersey tee dress",
+          "material": "cotton jersey",
+          "fit": "boxy",
+          "climates": [
+            "warm",
+            "hot"
+          ],
+          "formality": [
+            2,
+            3
+          ]
+        },
+        {
+          "category": "accessory",
+          "type": "small structured handbag",
+          "material": "leather",
+          "fit": "compact",
+          "climates": [
+            "cold",
+            "cool",
+            "mild",
+            "warm",
+            "hot"
+          ],
+          "formality": [
+            2,
+            5
+          ]
         }
       ]
     },
@@ -2895,6 +3222,51 @@
           "protects": [
             "cold"
           ]
+        },
+        {
+          "category": "bottom",
+          "type": "ribbed-knit midi skirt",
+          "material": "stretch jersey",
+          "fit": "straight",
+          "climates": [
+            "cool",
+            "mild"
+          ],
+          "formality": [
+            2,
+            3
+          ]
+        },
+        {
+          "category": "dress",
+          "type": "jersey midi dress",
+          "material": "stretch cotton",
+          "fit": "relaxed",
+          "climates": [
+            "warm",
+            "hot"
+          ],
+          "formality": [
+            2,
+            3
+          ]
+        },
+        {
+          "category": "accessory",
+          "type": "small structured handbag",
+          "material": "leather",
+          "fit": "compact",
+          "climates": [
+            "cold",
+            "cool",
+            "mild",
+            "warm",
+            "hot"
+          ],
+          "formality": [
+            2,
+            5
+          ]
         }
       ]
     },
@@ -3254,6 +3626,37 @@
           ],
           "protects": [
             "sun"
+          ]
+        },
+        {
+          "category": "bottom",
+          "type": "corduroy midi skirt",
+          "material": "corduroy",
+          "fit": "a-line",
+          "climates": [
+            "cool",
+            "mild"
+          ],
+          "formality": [
+            2,
+            3
+          ]
+        },
+        {
+          "category": "accessory",
+          "type": "small structured handbag",
+          "material": "leather",
+          "fit": "compact",
+          "climates": [
+            "cold",
+            "cool",
+            "mild",
+            "warm",
+            "hot"
+          ],
+          "formality": [
+            2,
+            5
           ]
         }
       ]
@@ -3862,6 +4265,66 @@
             "black_tie",
             "cocktail"
           ]
+        },
+        {
+          "category": "bottom",
+          "type": "tailored wool midi skirt",
+          "material": "wool",
+          "fit": "straight",
+          "climates": [
+            "cold",
+            "cool",
+            "mild"
+          ],
+          "formality": [
+            3,
+            5
+          ]
+        },
+        {
+          "category": "dress",
+          "type": "merino knit midi dress",
+          "material": "merino",
+          "fit": "close",
+          "climates": [
+            "cold",
+            "cool"
+          ],
+          "formality": [
+            3,
+            4
+          ]
+        },
+        {
+          "category": "bottom",
+          "type": "fluid satin midi skirt",
+          "material": "silk satin",
+          "fit": "fluid",
+          "climates": [
+            "mild",
+            "warm"
+          ],
+          "formality": [
+            3,
+            4
+          ]
+        },
+        {
+          "category": "accessory",
+          "type": "small structured handbag",
+          "material": "leather",
+          "fit": "compact",
+          "climates": [
+            "cold",
+            "cool",
+            "mild",
+            "warm",
+            "hot"
+          ],
+          "formality": [
+            2,
+            5
+          ]
         }
       ]
     },
@@ -4115,6 +4578,37 @@
           ],
           "protects": [
             "sun"
+          ]
+        },
+        {
+          "category": "bottom",
+          "type": "linen midi skirt",
+          "material": "linen",
+          "fit": "a-line",
+          "climates": [
+            "warm",
+            "hot"
+          ],
+          "formality": [
+            2,
+            3
+          ]
+        },
+        {
+          "category": "accessory",
+          "type": "small structured handbag",
+          "material": "leather",
+          "fit": "compact",
+          "climates": [
+            "cold",
+            "cool",
+            "mild",
+            "warm",
+            "hot"
+          ],
+          "formality": [
+            2,
+            5
           ]
         }
       ]
@@ -4645,6 +5139,52 @@
           "evening": [
             "black_tie",
             "cocktail"
+          ]
+        },
+        {
+          "category": "bottom",
+          "type": "jacquard midi skirt",
+          "material": "jacquard",
+          "fit": "a-line",
+          "climates": [
+            "cold",
+            "cool",
+            "mild"
+          ],
+          "formality": [
+            2,
+            4
+          ]
+        },
+        {
+          "category": "bottom",
+          "type": "printed satin midi skirt",
+          "material": "silk satin",
+          "fit": "fluid",
+          "climates": [
+            "mild",
+            "warm"
+          ],
+          "formality": [
+            2,
+            4
+          ]
+        },
+        {
+          "category": "accessory",
+          "type": "small structured handbag",
+          "material": "leather",
+          "fit": "compact",
+          "climates": [
+            "cold",
+            "cool",
+            "mild",
+            "warm",
+            "hot"
+          ],
+          "formality": [
+            2,
+            5
           ]
         }
       ]
