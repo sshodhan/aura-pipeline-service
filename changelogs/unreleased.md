@@ -5,6 +5,22 @@ dev deployment of the legacy API ran until 2026-12-12; see
 `DEPLOYMENT_GUIDE.md` § Deployment record. Each entry names the guard that
 protects it. Newest first.
 
+### Added: situational guidance and a gap report
+
+- **20 draft principles for situations** (`fashion-2026-12.5`): dress codes, wedding
+  guest, funeral, interview, stadium, concert, theater, travel, long walks and soft
+  ground. Each names when it applies, substitutes, exceptions and what would disprove
+  it. All provisional.
+- **A plan is read as separate facts** (`src/engine/situation.ts`): event, role, dress
+  code, venue, movement and light. What isn't stated stays unknown.
+- **`npm run knowledge:gaps`** ranks where recommendations and knowledge fail, each with
+  a request that reproduces it, and checks that age and city never change the clothes.
+- **No recommendation changes.** Nothing in the engine uses the guidance yet, and
+  `store.query()` leaves it out unless a situation is named.
+- **Filed, not fixed:** BUG-20261228-ca7b (a casual lifestyle lowers a stated dress code)
+  and BUG-20261228-b68e (sport in cool rain).
+- **Guards:** `tests/unit/situations.test.ts`, `tests/unit/gaps.test.ts`.
+
 ### Added: a page for trying the engine by hand
 
 - **`npm run tryout`** builds one HTML file that runs the real engine in a browser:

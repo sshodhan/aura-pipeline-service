@@ -157,6 +157,7 @@ Run these from the repo root. No API keys, Redis or network are needed:
 | `npm run baseline:volume` | Replays the nightly matrix (call volume, cache-key collisions) |
 | `npm run knowledge:status` | Validates the fashion knowledge corpus and release ledger; exit 1 on any problem |
 | `npm run knowledge:coverage` | Knowledge available to each benchmark scenario (reports gaps; no thresholds) |
+| `npm run knowledge:gaps` | Runs a grid of plans × weather × city × age and ranks what goes wrong, each with a request that reproduces it; exits 1 only if age or city changes the clothes ([`docs/FASHION_KNOWLEDGE.md`](docs/FASHION_KNOWLEDGE.md) §9) |
 | `npm run knowledge:release -- --version V --notes N` | The only way to release a knowledge change (append-only ledger) |
 | `npm run concepts` | Runs the 20 fixtures through the style direction engine with the template writer and writes to `baselines/local/`. `--writer gemini` needs `GEMINI_API_KEY`. |
 | `npm run recommend` | Runs the 20 fixtures through `recommend()` (concepts, outfits, then curation) with the template writers and writes collections, a summary and the blind calibration CSVs to `baselines/local/`. `--revise-below N` exercises revision; `--no-curate` gives Phase 3 output. `--writer gemini` needs `GEMINI_API_KEY`. |
