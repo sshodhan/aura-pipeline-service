@@ -48,7 +48,7 @@ import { runPreferenceSweep } from "./preferences";
 import { runQualityChecks } from "./quality";
 import { HARNESS_SECTIONS, type CheckStatus, type HarnessCheck, type HarnessReport, type HarnessSection } from "./types";
 
-export const HARNESS_VERSION = "e2e-0.6";
+export const HARNESS_VERSION = "e2e-0.7";
 /** The date PHASE_0_BASELINE.md was measured on; Phase 0 claims are checked at that date. */
 export const PHASE0_DOC_DATE = "2026-10-09";
 
@@ -193,6 +193,7 @@ export async function runHarness(options: HarnessOptions): Promise<HarnessReport
         : field === "demographics.ageRange" ? s?.ageRange === ctx.demographics?.ageRange
         : field === "preferences.preferredColors" ? (ctx.preferences?.preferredColors ?? []).every((x) => s?.preferredColors.includes(x.toLowerCase()))
         : field === "preferences.avoidedColors" ? (ctx.preferences?.avoidedColors ?? []).every((x) => s?.avoidedColors.includes(x.toLowerCase()))
+        : field === "preferences.avoidedItems" ? Boolean(s?.avoidedItems?.length)
         : field === "preferences.fit" ? s?.fit === ctx.preferences?.fit?.toLowerCase()
         : field === "preferences.comfortPriority" ? Boolean(c.interpreted?.explicitPreferences.some((p) => p.startsWith("Comfort:")))
         : field.startsWith("preferences.preferredAesthetics") ? (ctx.preferences?.preferredAesthetics ?? []).every((a) => c.interpreted?.explicitPreferences.some((p) => p.includes(`"${a.toLowerCase()}"`)))

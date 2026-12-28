@@ -27,7 +27,7 @@ import { SIGNATURE_HEADER, TIMESTAMP_HEADER, signatureProblem } from "../signatu
 
 export const RECOMMENDATIONS_PATH = "/v2/recommendations";
 /**
- * The largest request the schema allows is about 26 KB with learned taste. The rest is room for new fields;
+ * The largest request the schema allows is about 32 KB with learned taste. The rest is room for new fields;
  * the size test fails when they no longer fit.
  */
 export const MAX_BODY_BYTES = 64 * 1024;

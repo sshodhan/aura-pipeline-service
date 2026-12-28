@@ -482,6 +482,14 @@ whenever the same recommendation is fetched again.
     `primaryPersona`
 
   (`gemini-actions.ts:329-350`)
+- **Clothing limits.** The app's saved notes ("No denim", "No heels", "Vegan") and
+  limits typed with a plan. The service accepts them as
+  `preferences.avoidedItems` (Implemented, 2026-12-28), at most 8 entries of up to
+  120 characters; one entry may hold several ("no denim, no wool"). A sentence such
+  as "dinner, no leather" also works as the occasion. Notes about coverage ("Cover my
+  arms") are not honored yet, and `interpreted.unknowns` says so
+  (BUG-20261228-3da5). Avoided items come back as issue code `avoided_item` when a
+  look breaks one.
 - **Aisle alternatives.** These add `directionId` and `previousOutfits` (one to
   three sets of four garments, each at most 240 characters;
   `aisleInspiration.ts:15-18, 50-69`). The service must either guarantee that

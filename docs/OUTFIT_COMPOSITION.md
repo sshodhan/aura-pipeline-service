@@ -157,6 +157,11 @@ defaults.
   Weather needs (`protects`) are a hard filter whenever some option meets
   them. In the heat, heavy fabrics are penalized. A garment type already used
   by an earlier role is penalized, so the three outfits differ.
+- **Clothing limits** (`src/engine/exclusions.ts`). What the person ruled out is removed
+  before anything is scored, so no weather need or hint can bring it back. Leather
+  pieces come back in vegan leather. When a limit takes the style's answer for a slot,
+  that piece comes from the closest style. If no style has one that suits the day, the
+  nearest allowed garment is used and the checks report what it misses.
 - **Colors.** It uses the concept template's palette helper
   (`composePalette`, `src/engine/palette.ts`): avoided colors are removed, a
   stated preferred color becomes the top's color, and footwear stays neutral.
@@ -250,6 +255,7 @@ The checks are deterministic and structural:
 | `missing_constraint` | Each weather need is met **on the garment that handles it**: a water-resistant outer layer and rain-capable footwear; boots for snow; an insulating outer layer for cold; a wind-resistant outer layer; a mid or outer layer for cool or mild; nothing heavy and something breathable in the heat; a hat or sunglasses in strong sun; running footwear and technical fabrics for athletic activity |
 | `occasion_mismatch` | Nothing too casual (hoodies, joggers, shorts, graphic tees, trainers, …) for formal or business occasions; no sneakers, tees or denim at formal events |
 | `avoided_color` | No avoided color in any garment's color, name or details, or in the color strategy |
+| `avoided_item` | No garment is, is made of or is trimmed with something the person ruled out, and no text suggests it. Saying it was left out ("instead of leather") is fine |
 | `name_format` | The name contains its color word, has no period and is at most 80 characters (the consumer shows text before the first `.`) |
 | `generic_why` | Each garment's reason has at least 5 words and isn't carried by praise words |
 | `fit_not_honored` | A requested fit appears on a main garment |

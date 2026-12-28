@@ -56,6 +56,24 @@ protects it. Newest first.
   BUG-20261228-bde8, "not oversized" is read as oversized.
 - **Guard:** `tests/unit/engine-occasion.test.ts`.
 
+### Added: clothing limits ("no leather", "no boots")
+
+- **What a person rules out is never in a look** (BUG-20261228-2397). "Dinner, no
+  leather, no boots" used to get leather work boots with status `ok`, and the request
+  had nowhere to put a limit. Limits are now hard constraints, in every look and in the
+  weather alternatives.
+- **Request:** new optional `preferences.avoidedItems`, a list of phrases. Plain
+  refusals in the occasion, lifestyle, fit or comfort text count too.
+- **Response:** new constraint code `avoid_items`, issue code `avoided_item`, and
+  `signals.avoidedItems`, only when there are limits.
+- **Vegan leather** versions of leather garments appear when leather is ruled out.
+- **Prompts:** both model prompts get the limits as data and one rule, only when there
+  are limits. All 20 fixtures return the same looks.
+- **Harness `e2e-0.7`** sends the injection through the new field.
+- **Filed, not fixed:** BUG-20261228-3da5, "cover my arms"; BUG-20261228-e54d, the
+  catalog's own table in PR #16.
+- **Guard:** `tests/unit/exclusions.test.ts`.
+
 ### Fixed: a model could invent the person's history
 
 - **A look says about the person only what the request says**

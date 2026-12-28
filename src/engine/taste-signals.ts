@@ -23,6 +23,7 @@
 import type { ClimateBand, GarmentOption } from "../knowledge/schema";
 import type { KnowledgeStore } from "../knowledge/store";
 import { GARMENT_PATTERNS as P, breathesInHeat, climateDistance, garmentIndex, garmentText, protectsAgainst } from "./garments";
+import { allowedForm, exclusionsOf } from "./exclusions";
 import { compareLeanings, namesATaste, TASTE_AXES, axisField, type TasteAxis, type TasteField, type TasteLeaning, type TasteProfile } from "./taste";
 import { consumerSlots, fieldOf, hasPassedTrait, hasTrait, outfitHas, outfitHasPassed, type GarmentLike } from "./traits";
 import type { ConceptRole, ConstraintCode, ContextSignals } from "./types";
@@ -73,7 +74,7 @@ export interface TasteApplied {
 
 /** The parts of an interpreted request that can rule a garment out. */
 export interface TasteContext {
-  signals: Pick<ContextSignals, "formalityBand" | "targetFormality" | "climate" | "fit" | "minor" | "preferredAesthetics">;
+  signals: Pick<ContextSignals, "formalityBand" | "targetFormality" | "climate" | "fit" | "minor" | "preferredAesthetics" | "avoidedItems">;
   codes: ReadonlySet<ConstraintCode>;
 }
 
@@ -87,9 +88,9 @@ export type TasteStrictness = "leaning" | "alternative";
 /** The constraint a climate mismatch breaks. */
 const CLIMATE_CODE: Record<ClimateBand, ConstraintCode> = { cold: "insulation", cool: "warm_layer", mild: "light_layer", warm: "breathable", hot: "breathable" };
 
-/** Which conflict to report first when a garment has several: what the day needs, then the occasion, then comfort. */
+/** Which conflict to report first when a garment has several: what the person ruled out, then what the day needs, then the occasion, then comfort. */
 const REPORT_ORDER: ConstraintCode[] = [
-  "rain_protection", "snow_protection", "insulation", "wind_protection", "performance", "formality", "breathable", "warm_layer", "light_layer",
+  "avoid_items", "rain_protection", "snow_protection", "insulation", "wind_protection", "performance", "formality", "breathable", "warm_layer", "light_layer",
 ];
 
 /**
@@ -103,6 +104,7 @@ export function garmentConflicts(g: GarmentOption, ctx: TasteContext, strictness
   const out: ConstraintCode[] = [];
   const add = (code: ConstraintCode) => !out.includes(code) && out.push(code);
   const { signals: s, codes } = ctx;
+  if (allowedForm(g, exclusionsOf(s)) === null) add("avoid_items");
   const [lo, hi] = strictness === "leaning" ? [s.targetFormality, s.targetFormality] : s.formalityBand;
   if (g.formality[0] > hi || g.formality[1] < lo) add("formality");
   if (climateDistance(g, s.climate) > (strictness === "leaning" ? 0 : 1)) add(CLIMATE_CODE[s.climate]);
@@ -230,6 +232,7 @@ const REASON_TEXT: Record<TasteReason, string> = {
   breathable: "breathability in the heat wins",
   performance: "the activity's performance needs win",
   avoid_colors: "the stated avoided colors win",
+  avoid_items: "what the person ruled out wins",
 };
 
 /** Interpretation lines for a profile: opportunities (learned, marked as such) and unknowns. Enum values only, no free text. */
