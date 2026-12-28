@@ -6,7 +6,7 @@ Filed: 2026-11-28
 
 ## Open-Bug Triage Index
 
-**Updated:** 2026-12-25 · **Open:** 14 (of 29 filed)
+**Updated:** 2026-12-28 · **Open:** 15 (of 31 filed)
 
 Aura's promise is a recommendation a person can trust and wear today. AGENTS.md
 puts it as **a compelling stylist before a personalized one**. Open bugs are
@@ -95,7 +95,8 @@ None open.
 | BUG-20261216-bdf0 | High | A black-tie request gets daytime clothes (a cashmere crewneck and cardigan), and every check passes: everyday garments are tagged formality 5 and the vocabulary has almost no eveningwear | Blocked — Needs Decision: an editor's formality review of the garment vocabulary, and whether to add eveningwear (with BUG-20261128-684c) |
 | BUG-20261128-29df | Medium | A stated style the occasion's formality rules out is silently not shown first (23 of 220 sweep requests) | Blocked — Needs Decision: does the store-attendant rule extend to the occasion? Options in the entry |
 | BUG-20261221-7b20 | Medium | The app's persona and style-vibe IDs are hyphenated or underscored, and the engine reads them as spaced words: `elevated-casual` gets casual formality (2, not 3), `business-casual` gets professional (4, not 3), teen personas (`party`, `chill-hangout`, `cute-hangout`, `comfy`) and the `laid_back` vibe are not recognized | Open: found by the S4 taste report; fix with the app's ID list as the source, before the app sends traffic |
-| BUG-20261224-9a08 | Medium | A place or an idiom in the occasion is read as the occasion: "cocktails at a rooftop lounge" gets clothes for "a day at home", and "running late to brunch" gets sportswear | Open: found in PR #14's review; also on `main`. Its own small PR, before the app sends traffic |
+| BUG-20261228-5db0 | Medium | Many everyday plans are not recognized ("spin class", "movie night on the couch", "speaking on a panel"): 72 of 160 phrases written by someone who hadn't seen the rules. They get the 2–4 default, so exercise gets ordinary clothes | Open: found while fixing BUG-20261224-9a08; also on `main` before it. Linked to BUG-20261216-7e52's decision |
+| BUG-20261228-bde8 | Low | A denied fit is read as the wish: "not oversized" asks for oversized, "nothing fitted" for fitted. "Not formal" as a lifestyle is read as formal | Open: found in BUG-20261224-9a08's sibling sweep; also on `main`. Its own small PR |
 | BUG-20261216-7e52 | Medium | An occasion the engine doesn't recognize takes its formality from the lifestyle, so "boda en la playa" (a beach wedding) with lifestyle "casual" gets running shorts as the best look | Blocked — Needs Decision: which languages requests may use, and what an unrecognized occasion should aim at |
 | BUG-20261225-30de | Low | A stated color that names a city or a trend ("Parisian blue", "trendy brights") marks the whole request `constraints_unmet`: the template repeats it, and the city or trend check rejects the template's own text | Open: found while fixing BUG-20261223-6f0d; also on `main` before it. Its own PR |
 | BUG-20261224-36f6 | Low | Someone who passed on sneakers can get shoes too warm for the day: insulated trail boots at 18°C, leather western boots at 33°C | Open: found in PR #14's review. A tuning choice and an editorial tag, both the owner's |
@@ -1644,36 +1645,55 @@ other garments are passed too".
 ## BUG-20261224-9a08: A place or an idiom in the occasion is read as the occasion
 
 **Severity:** Medium
-**Status:** Open
-**Component:** `src/engine/context.ts` (`OCCASION_RULES`)
+**Status:** Fixed (2026-12-28)
+**Component:** `src/engine/occasion.ts` (`OCCASION_RULES`, then in `src/engine/context.ts`)
 
 ### Description
 
-Found by an independent review of PR #14. It is also on `main`.
+Found by an independent review of PR #14, and reproduced on `main` at `4a82512`.
 
-- "Cocktails at a rooftop lounge" and "drinks at a hotel lounge" are read as `home`
+- "Cocktails at a rooftop lounge" and "drinks at a hotel lounge" were read as `home`
   ("for a day at home"), at formality 1–2.
-- "Running late to brunch" is read as `athletic`, so every garment must be
+- "Running late to brunch" was read as `athletic`, so every garment had to be
   sportswear.
+- The same cause misread "drinks after work" (office), "board game night" (business),
+  "brunch near the gym" and "buying running shoes" (both athletic), "a wedding gift"
+  and "dinner, nothing too formal" (both a formal event).
 
 ### Root cause
 
-The first matching word wins. "Lounge" is meant as a day of lounging and "running"
-as exercise, and neither rule looks at the words around it.
+A rule's word counted wherever it appeared. Nothing asked whether it was used in the
+rule's sense, was denied, or only said when, where or with whom.
 
-### Fix (proposed)
+### Fix
 
-In its own PR. Match "lounge" only as an activity ("lounging", "a lounge day"), not
-as a place, and leave "running late" out of the athletic rule. Then sweep a list of
-realistic occasion phrases and read each label.
+`readOccasion` (`src/engine/occasion.ts`) removes those phrases before the rules are
+matched. "Lounge" counts only as something you do. If nothing else is left, the
+occasion is unrecognized, which the response already states as an unknown. The rules'
+order, bands and formality are unchanged.
+
+Scored on 160 phrases from a writer who hadn't seen the rules:
+
+| | Right | Unrecognized | Wrong kind |
+|---|---|---|---|
+| Before | 74 | 62 | 24 |
+| First version, before any tuning | 76 | 63 | 21 |
+| Final | 78 | 72 | 10 |
+
+The second half of the phrases was not read until the rules were nearly done: wrong
+kinds there went from 9 to 6, and two of those causes were then fixed. The final row
+is a regression floor, not an accuracy (LESSON-20261225-a713). No phrase that was read
+correctly before is now wrong.
 
 ### Regression guard
 
-None yet. The three phrases above are the test cases.
+`tests/unit/engine-occasion.test.ts`: a table of phrases per cause, including the ones
+that must still be read as before ("running a marathon", "charity ball").
 
 ### References
 
-- BUG-20261224-c993, the same kind of mistake.
+- LESSON-20261228-6e11; BUG-20261224-c993, the same kind of mistake.
+- BUG-20261228-5db0 (what is still unrecognized), BUG-20261228-bde8 (the sibling).
 
 ---
 
@@ -1753,3 +1773,73 @@ None yet. The four colors above are the test cases.
 ### References
 
 - BUG-20261223-6f0d, whose first version had the same fault.
+
+---
+
+## BUG-20261228-5db0: Many everyday plans are not recognized
+
+**Severity:** Medium
+**Status:** Open
+**Component:** `src/engine/occasion.ts` (`OCCASION_RULES`)
+
+### Description
+
+Found while fixing BUG-20261224-9a08. Of 160 phrases written by someone who hadn't
+seen the rules, 72 come back `unrecognized` and 10 as the wrong kind. Examples:
+- exercise: "spin class before work" (read as office), "playing pickup basketball at
+  the park" (hangout), "swimming laps at lunch";
+- home: "movie night on the couch", "staying in with the flu";
+- business: "speaking on a panel about climate", "career fair on campus";
+- errands: "taking the dog to the vet", "quick stop at the hardware store".
+
+An unrecognized plan gets formality 2–4 and says so in `unknowns`. For exercise that
+means ordinary clothes, not sportswear.
+
+### Root cause
+
+The rules know a few words per kind, tuned to the benchmark fixtures.
+
+### Fix (proposed)
+
+Add the common activities per kind, exercise first because its clothes differ most.
+Score on newly written phrases, not on these. What to do with a plan nobody can place
+is BUG-20261216-7e52's decision.
+
+### Regression guard
+
+None yet.
+
+### References
+
+- BUG-20261224-9a08; BUG-20261216-7e52; LESSON-20261225-a713.
+
+---
+
+## BUG-20261228-bde8: A denied fit is read as the wish
+
+**Severity:** Low
+**Status:** Open
+**Component:** `src/engine/context.ts` (`recognizeFit`, `LIFESTYLE_FORMALITY`)
+
+### Description
+
+Found in BUG-20261224-9a08's sibling sweep. A stated fit of "not oversized" gives the
+fit `oversized`, and "nothing fitted" gives `fitted`. A lifestyle of "not formal" aims
+at formality 4 for dinner, the top of its band.
+
+### Root cause
+
+As in BUG-20261224-9a08: a listed word counts wherever it appears, denied or not.
+
+### Fix (proposed)
+
+Share one "is this word denied" helper between the fit, the lifestyle and
+`src/engine/occasion.ts`. A denied fit names no fit, so it stays an unknown.
+
+### Regression guard
+
+None yet. The phrases above are the test cases.
+
+### References
+
+- LESSON-20261228-6e11.
