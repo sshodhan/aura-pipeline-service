@@ -1784,6 +1784,9 @@ without a word. No check knew what the person had ruled out, so nothing could fa
   garment options, both validators and learned taste (`garmentConflicts`).
 - **The finished look is checked,** so a model that ignores a limit gets one revision
   and is then replaced by the template.
+- **Found in review of PR #19:** "vegan" and "polyester" now also read a garment's details
+  ("leather trim"), as "leather" already did, and "no leather, wool and boots" is read as
+  one list. "No heels, sneakers and jeans" is read the same way, which errs toward removing.
 
 **Measured** with the template writers, over 11 sets of limits, 6 occasions, 7 kinds of
 weather and 12 style choices (504 requests each): no look broke a limit. Leather, wool,

@@ -116,6 +116,7 @@ const LEATHER = /\b(?:leather|suede|nubuck|nappa|calfskin|cowhide|snakeskin|shea
 const SILK = /\bsilk\b|(?<!\b(?:viscose|cotton|polyester|acetate)[- ])\bsatin\b(?! \| [^|]*\b(?:viscose|cotton|polyester|acetate)\b)/;
 const DOWN = /(?<!\b(?:button|turn|fold|pull)(?:ed)?[- ])\bdown\b/;
 const DOWN_PROSE = /\b(?:goose|duck|feather|and) down\b|(?<!\bbutton[- ])\bdown[- ](?:coat|jacket|puffer|parka|vest|fill(?:ed)?|lined|lining|insulation)\b/;
+const ANIMAL_PROSE = new RegExp([WOOL, LEATHER, /\b(?:silk|fur)\b/, DOWN_PROSE].map((p) => p.source).join("|"));
 const NOT_TROUSERS = /\b(?:skirt|shorts|skort)\b/;
 
 const ALL = ["top", "outerwear", "bottom", "dress", "footwear", "accessory"];
@@ -135,8 +136,8 @@ const TERMS: Term[] = [
     id: "animal materials",
     group: "material",
     says: /\bvegan\b|\banimal(?:s|(?: products?| materials?| fib(?:er|re)s?))?\b(?! prints?)/,
-    test: (g) => [WOOL, LEATHER, SILK, DOWN, /\b(?:fur|felt)\b/].some((p) => uses(label(g).replace(IMITATION, " "), p)),
-    prose: new RegExp([WOOL, LEATHER, /\bsilk\b/, DOWN_PROSE].map((p) => p.source).join("|")),
+    test: (g) => [WOOL, LEATHER, SILK, DOWN, /\b(?:fur|felt)\b/].some((p) => uses(label(g).replace(IMITATION, " "), p)) || uses(lower(g.details ?? "").replace(IMITATION, " "), ANIMAL_PROSE),
+    prose: ANIMAL_PROSE,
   },
   material("fur", /\b(?:fur|shearling)\b/, /\b(?:fur|shearling)\b/),
   material("wool", /\b(?:wool|woolen|woollen|merino|lambswool|cashmere|mohair|tweed)\b/, new RegExp(`${WOOL.source}|\\bfelt\\b`), WOOL),
@@ -155,7 +156,7 @@ const TERMS: Term[] = [
     group: "material",
     says: /\b(?:synthetics?|polyester|nylon|plastic|acrylic)\b/,
     // Read with imitations left in: vegan leather is usually plastic.
-    test: (g) => /\b(?:synthetic|technical|polyester|nylon|acetate|acrylic|fleece|ripstop|stretch jersey|faux|vegan)\b/.test(label(g)),
+    test: (g) => /\b(?:synthetic|technical|polyester|nylon|acetate|acrylic|fleece|ripstop|stretch jersey|faux|vegan)\b/.test(label(g)) || uses(lower(g.details ?? ""), /\b(?:synthetic|polyester|nylon|plastic|acetate|acrylic|fleece|ripstop|faux|vegan)\b/),
   },
   {
     id: "pearls",
@@ -298,6 +299,8 @@ const plainly = (text: string) =>
   text
     .replace(/((?:[\w-]+ )?[\w-]+) (?:(?:are|is) (?:not|never)|aren't|isn't) (?:ok|okay|fine|good|allowed|for me|an option)\b/g, "no $1")
     .replace(/\b(?:only (?:in )?(?:flats|flat shoes)|(?:in )?(?:flats|flat shoes) only)\b/g, "no heels");
+/** An item they will wear, after a refusal: "no heels, just sneakers", "sneakers and jeans are fine". */
+const WANTED = /^(?:just|only|my|with|in|wearing|i|we|prefer|maybe|yes)\b|\b(?:is|are) (?:fine|ok|okay|good|great|welcome)\b/;
 /** What may follow the last item without changing what it is about: "no heels for dinner", not "no boots party". */
 const TAIL = /\s+(?:(?:for|at|on|to|because|since|due|as|tonight|today|this|please|thanks|when|if|so|with|in|i|we|my|it)\b.*)$/;
 
@@ -315,8 +318,14 @@ export function limitsIn(text: string): { limits: string[]; unread: string[] } {
       const body = clause.slice(m.index! + m[0].length, starts[i + 1]?.index ?? clause.length);
       if (body.trim() === "") return;
       const parts = body.split(/(,|\/|&|\+|\b(?:and|or|nor)\b)/);
-      // "No heels, sneakers" may name what they will wear; "no wool, leather or heels" is one list.
-      const commasJoin = parts.some((p) => /^(?:or|nor)$/.test(p.trim()));
+      // "No heels, sneakers" may name what they will wear; "no wool, leather or heels" is one list, up to its last
+      // "or" or "and", unless something in it is wanted. "No heels, sneakers and a dress" wants the dress.
+      let listEnd = -1;
+      parts.forEach((p, j) => {
+        const items = parts.slice(2, j + 2).map((x) => x.trim());
+        const joins = /^(?:or|nor)$/.test(p.trim()) || (p.trim() === "and" && !items.some((x) => /^an? /.test(x)));
+        if (joins && !items.some((x) => WANTED.test(x))) listEnd = j;
+      });
       for (let p = 0; p < parts.length; p += 2) {
         const separator = parts[p - 1];
         const words = parts[p]!.trim();
@@ -324,7 +333,7 @@ export function limitsIn(text: string): { limits: string[]; unread: string[] } {
           if (separator === "," || p === 0) continue; // ", or": the item comes after the word
           break;
         }
-        if (separator === "," && parts[p - 2]!.trim() !== "" && !commasJoin) break;
+        if (separator === "," && parts[p - 2]!.trim() !== "" && p > listEnd) break;
         const said = trimmed(words.replace(TAIL, ""));
         const { terms, rest } = match(said);
         // The refusal is about its last word: "no skinny jeans" is about jeans, "no boots party" is not.

@@ -147,6 +147,16 @@ describe("reading a limit", () => {
     expect(removes("animal print")).not.toContain("wool scarf");
     expect(removes("mini skirts")).not.toContain("pleated midi skirt");
   });
+  it.each([
+    ["vegan", "leather trim and wool lining", true],
+    ["vegan", "fur collar", true],
+    ["vegan", "goose down fill", true],
+    ["vegan", "vegan leather trim, button-down collar", false],
+    ["leather", "leather trim", true],
+    ["polyester", "polyester lining", true],
+    ["polyester", "technical seams", false],
+  ])("%s, on a cotton jacket with %s: %s", (limit, details, removed) =>
+    expect(readExclusion(limit).test({ category: "outerwear", type: "cotton jacket", material: "cotton", details })).toBe(removed));
   it("allows imitations unless they are ruled out too", () => {
     const loafers = vocabulary.find((g) => g.type === "leather penny loafers")!;
     expect(allowedForm(loafers, readExclusions(["leather"]))!.type).toBe("vegan leather penny loafers");
@@ -171,6 +181,15 @@ describe("reading a limit", () => {
     ["dinner, no leather, no boots", ["leather", "boots"]],
     ["office, no wool, leather or heels", ["wool", "leather", "heels"]],
     ["no heels, sneakers", ["heels"]],
+    ["dinner, no leather, wool and boots", ["leather", "wool", "boots"]],
+    ["no leather, wool, and boots", ["leather", "wool", "boots"]],
+    ["no heels, just sneakers and jeans", ["heels"]],
+    ["no heels, just sneakers or loafers", ["heels"]],
+    ["no blazer, a hat or a scarf", ["blazers", "hats", "scarves"]],
+    ["no heels, sneakers and a dress", ["heels"]],
+    ["no heels, sneakers and jeans are fine", ["heels"]],
+    ["no wool or leather, sneakers", ["wool", "leather"]],
+    ["no wool and leather, sneakers", ["wool", "leather"]],
     ["dinner without leather", ["leather"]],
     ["I can't wear wool", ["wool"]],
     ["party, no skinny jeans tonight", ["jeans"]],
