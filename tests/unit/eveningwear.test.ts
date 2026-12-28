@@ -36,6 +36,11 @@ describe("which plans call for eveningwear", () => {
     ["Beach wedding", null],
     ["Funeral", null],
     ["Formal funeral", null],
+    ["Formal memorial", null],
+    // The word beside the event isn't the event.
+    ["Black tie gala at Memorial Hall", "black_tie"],
+    ["Gala at Memorial Hall", "black_tie"],
+    ["Gala, not a funeral", "black_tie"],
     ["Graduation ceremony", null],
     ["Wedding, not black tie", "cocktail"],
     ["Cocktails after work", null],
