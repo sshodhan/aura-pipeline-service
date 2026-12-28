@@ -2,8 +2,8 @@
 
 **Status:** Phase 1 of [`FASHION_INTELLIGENCE_DESIGN.md`](./FASHION_INTELLIGENCE_DESIGN.md).
 
-- **Knowledge version:** `fashion-2026-12.6`, released 2026-12-28. `npm run knowledge:status`
-  prints the full ledger; the releases that changed the record model are:
+- **Knowledge version:** `fashion-2026-12.7`, released 2026-12-28. `npm run knowledge:status`
+  prints the full ledger. The releases that matter most here are:
   - `fashion-2026-10.1` (2026-10-09) was the initial corpus.
   - `fashion-2026-10.2` adds planning profiles to the aesthetic references
     (§2).
@@ -17,9 +17,12 @@
   - `fashion-2026-12.5` adds situational guidance (§9).
   - `fashion-2026-12.6` names the shared publisher of the two Google sources, for
     [`GUIDANCE_EXPORT.md`](./GUIDANCE_EXPORT.md).
+  - `fashion-2026-12.7` adds eight workout garments to rugged-utility and
+    streetwear, for heat, rain and snow (BUG-20261228-8150).
 - **Corpus:** 33 timeless principles (20 of them situational, §9) and 11 aesthetic references, all
   **provisional** Aura editorial judgment.
-- **Contemporary and regional records:** none (see §1).
+- **Contemporary and regional records:** six contemporary observations, all
+  provisional, so generation doesn't use them; no regional influences (§1).
 - **Eligibility:** generation uses contemporary observations and regional
   influences only once a human editor approves them. Provisional timeless
   principles and aesthetic references stay usable (§3).
@@ -108,7 +111,7 @@ source. Those are not part of this store.
   - `preferenceTerms`: words people use for the aesthetic.
 
   - `garments` (added in `fashion-2026-10.3`): the garment types the
-    aesthetic draws on, 12–21 per aesthetic. Each entry has `category`,
+    aesthetic draws on, 12–24 per aesthetic. Each entry has `category`,
     `type`, `material`, `fit`, an optional `layer` (`base`, `mid`, `outer`),
     the `climates` and `formality` range it suits, and optional `protects`
     (`rain`, `wind`, `cold`, `sun`). The coverage rule every aesthetic must
@@ -463,20 +466,20 @@ with each of the app's six age bands.
 Each entry says who can close it (`engine`, `vocabulary`, `research` or a `decision`)
 and carries a request that reproduces it.
 
-**Results, 2026-12-28 (template writers, 1,050 requests):**
+**Results, 2026-12-28 (template writers, 1,050 requests, `fashion-2026-12.7`):**
 
 | Measure | Result |
 |---|---|
 | Plans that match some guidance in at least one weather | 15 of 19 (none before this release) |
-| Different first looks | 19 across 35 plan-and-weather pairs |
-| Plans sharing a first look with at least two others | 12 of 19 |
+| Different first looks | 21 across 35 plan-and-weather pairs |
+| Plans sharing a first look with at least two others | 10 of 19 |
 | Plan-and-weather pairs where stating female or male changes a garment | 0 of 35 |
 | Pilot cities with approved local or current evidence | 0 of 3 |
 | Age bands or cities that changed the clothes | 0 |
 
-Tier 1 holds two plans: a black tie gala, which the vocabulary can't dress
-(BUG-20261216-bdf0), and playing sport in cool rain (BUG-20261228-b68e). Before PR 19
-there was a third, "no boots", so the report shows a fix landing.
+Tier 1 holds one plan: a black tie gala, which the vocabulary can't dress
+(BUG-20261216-bdf0). Two others left it when their fixes landed: "no boots" (PR 19) and
+playing sport in cool rain (BUG-20261228-b68e).
 
 **What it can't tell you.** Counts weigh plans equally and say nothing about whether
 anyone would wear a look. The thresholds (2 rubric points for "buried", three plans for

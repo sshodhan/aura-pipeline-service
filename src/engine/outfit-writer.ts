@@ -17,7 +17,7 @@ import type { RecommendationContext } from "../baseline/fixtures";
 import type { TextGenerationModel } from "../pipeline/core/generate-outfits";
 import type { GarmentOption, GarmentProtection } from "../knowledge/schema";
 import type { KnowledgeHit, KnowledgeStore } from "../knowledge/store";
-import { GARMENT_PATTERNS as P, breathesInHeat, climateDistance, dressLevel, garmentIndex, protectsAgainst, templateUsable } from "./garments";
+import { GARMENT_PATTERNS as P, breathesInHeat, climateDistance, dressLevel, garmentIndex, isBaseTop, isSportsKitOutOfPlace, protectsAgainst, templateUsable } from "./garments";
 import { allowedForm, exclusionsOf, type Exclusion } from "./exclusions";
 import { CLIMATE_BANDS } from "../knowledge/schema";
 import { OCCASION_LABEL, capitalize, colorAvoided, composePalette, list } from "./palette";
@@ -223,6 +223,7 @@ export class TemplateOutfitWriter implements OutfitWriter {
     const score = (g: GarmentOption, needs: GarmentProtection[], relax = relaxClimate): number | null => {
       const cd = climateDistance(g, s.climate);
       if (cd > 1 && !relax) return null;
+      if (isSportsKitOutOfPlace(g, s.targetFormality)) return null;
       const overlaps = g.formality[0] <= hi && g.formality[1] >= lo;
       const gap = overlaps ? 0 : g.formality[1] < lo ? lo - g.formality[1] : g.formality[0] - hi;
       if (gap > (s.strictFormality ? 0 : 1)) return null;
@@ -292,7 +293,6 @@ export class TemplateOutfitWriter implements OutfitWriter {
     // Slots: base top, bottom and footwear always; layers and accessories as the weather asks.
     const picks: { slot: Slot; option: GarmentOption }[] = [];
     const take = (slot: Slot, g: GarmentOption | null) => g && picks.push({ slot, option: g });
-    const isBaseTop = (g: GarmentOption) => g.category === "top" && g.layer !== "mid" && g.layer !== "outer";
     const isBottom = (g: GarmentOption) => g.category === "bottom";
     const isFootwear = (g: GarmentOption) => g.category === "footwear";
     take("top", best(isBaseTop) ?? nearest(isBaseTop));

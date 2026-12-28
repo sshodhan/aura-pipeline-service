@@ -1,5 +1,5 @@
 {
-  "knowledgeVersion": "fashion-2026-12.6",
+  "knowledgeVersion": "fashion-2026-12.7",
   "releases": [
     {
       "version": "fashion-2026-10.1",
@@ -60,6 +60,12 @@
       "contentHash": "3ee618bb48c458e04908f6e8228a0e623d62c74ef8de4916d40739011b9f7322",
       "releasedAt": "2026-12-28",
       "notes": "Names Google as the shared publisher of google-trends and google-search-reports, so they never count as two independent sources. No record changes."
+    },
+    {
+      "version": "fashion-2026-12.7",
+      "contentHash": "cebf40d8863028e0e56e29f6ef1bfd4612d8b454566f263697d412b6ce837e82",
+      "releasedAt": "2026-12-28",
+      "notes": "Workout clothes for every weather (BUG-20261228-8150): rugged-utility gains trail wear for heat (tee, shorts, shell, shoes, cap), rain (trail running shoes) and snow (trail boots); streetwear gains insulated trail sneaker boots. All are tagged for formality 1 only, and no existing garment changes. Aura editorial, provisional."
     }
   ],
   "counts": {
