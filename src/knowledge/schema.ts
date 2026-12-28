@@ -108,9 +108,9 @@ const plainText = (min: number, max: number) =>
     .refine((t) => !/https?:\/\//i.test(t), "URLs belong in provenance, not in text")
     .refine((t) => findInstructionLikeText(t) === null, "Instruction-like text is not allowed in evidence");
 
-const slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "lowercase-hyphenated slug");
+export const slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "lowercase-hyphenated slug");
 /** A real calendar date: "2026-13-01" and "2026-02-30" are rejected (Date.parse yields NaN or rolls over). */
-const isoDate = z
+export const isoDate = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}$/, "YYYY-MM-DD")
   .refine((d) => {
@@ -129,6 +129,11 @@ export const sourceSchema = z
     name: z.string().min(1).max(120),
     kind: z.enum(SOURCE_KINDS),
     url: z.string().url().optional(),
+    /**
+     * Who publishes it, when several sources share an owner ("google"). Two sources with one publisher are not
+     * independent evidence. Absent means the source is its own publisher.
+     */
+    publisher: slug.optional(),
     /** How the source may be used (paraphrase only, licensing, caveats). */
     usageNote: z.string().min(1).max(400),
   })
@@ -307,6 +312,19 @@ export const situationalSchema = z
   .strict();
 export type SituationalGuidance = z.infer<typeof situationalSchema>;
 
+/**
+ * The one garment trait a dated record speaks to, set by an editor (guidance.ts lists the supported pairs). A record
+ * that contradicts a trait blocks its export until an editor settles it.
+ */
+export const traitSchema = z
+  .object({
+    occasionKind: z.string().regex(/^[a-z_]+$/).max(40),
+    axis: z.string().regex(/^[a-zA-Z]+\.(family|silhouette)$/).max(40),
+    value: z.string().regex(/^[a-z-]+$/).max(40),
+    stance: z.enum(["supports", "contradicts"]),
+  })
+  .strict();
+
 const daysBetween = (from: string, to: string) =>
   (Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000;
 
@@ -334,6 +352,8 @@ export const evidenceSchema = z
     sourceCohort: sourceCohortSchema.optional(),
     /** Planning attributes; aesthetic references only. */
     profile: aestheticProfileSchema.optional(),
+    /** The trait this dated record speaks to; contemporary and regional records only. */
+    trait: traitSchema.optional(),
     /** Guidance for a situation; timeless principles only. */
     situational: situationalSchema.optional(),
     /** Release in which this record was added or last changed (see snapshot releases). */
@@ -383,6 +403,8 @@ export const evidenceSchema = z
     if (e.profile && e.type !== "aesthetic_reference") issue("only aesthetic references carry a profile", "profile");
 
     if (e.situational && e.type !== "timeless_principle") issue("only timeless principles carry situational guidance", "situational");
+
+    if (e.trait && DURABLE_TYPES.includes(e.type)) issue("only contemporary and regional records speak to a dated trait", "trait");
 
     // Source cohort: every sourced record about a place or a moment says whose
     // evidence it is, and is retrieved only where its source looked.

@@ -20,6 +20,7 @@
     "knowledge:release": "tsx src/scripts/knowledge.ts release",
     "knowledge:coverage": "tsx src/scripts/knowledge.ts coverage",
     "knowledge:gaps": "tsx src/scripts/gaps.ts",
+    "guidance": "tsx src/scripts/guidance.ts",
     "concepts": "tsx src/scripts/run-concepts.ts",
     "recommend": "tsx src/scripts/run-recommend.ts",
     "e2e": "tsx src/scripts/e2e.ts",
