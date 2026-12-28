@@ -22,6 +22,12 @@ describe("collective learning on invented people", () => {
     expect(ask(repeats, QUESTION)).toEqual(before);
   });
 
+  it("gives one prolific person one voice in the answer rate too", () => {
+    const one = strong.find((e) => e.offered === "boots" && e.wore === "as_shown" && e.activity === QUESTION.activity && e.condition === QUESTION.condition)!;
+    const many = Array.from({ length: 1000 }, (_, i): WearEvent => ({ ...one, eventId: `${one.eventId}-more-${i}` }));
+    expect(ask([...strong, ...many], QUESTION)).toEqual(ask(strong, QUESTION));
+  });
+
   it("treats a switch as a reason to test, and hides it when few people made it", () => {
     const [first] = worthTesting(strong, QUESTION);
     expect(first!.family).toBe("boots");
@@ -55,6 +61,22 @@ describe("creator looks on invented people", () => {
     expect(results.filter((r) => r.status === "ranked").map((r) => r.lookId)).toEqual(["worn-often", "good-idea-wrong-shoe", "rarely-worn"]);
     expect(by["not-reviewed"]!.status).toBe("not_accepted");
     for (const id of ["popular-clicks", "three-lucky-answers", "self-promoted"]) expect(by[id]).toEqual({ lookId: id, status: "too_few_people" });
+  });
+
+  // A batch of answers for one look at one position.
+  const answers = (lookId: string, position: 1 | 2 | 3, worn: number, total: number) =>
+    Array.from({ length: total }, (_, i) => ({ lookId, subject: `${lookId}-${position}-${i}`, day: 1, position, outcome: i < worn ? ("as_shown" as const) : ("did_not_wear" as const) }));
+  const [a, b, c] = ["a", "b", "c"].map((id) => ({ ...looks[0]!, id }));
+  const order = (outcomes: ReturnType<typeof answers>) => rankLooks([a!, b!, c!], outcomes, "2026-12-28").filter((r) => r.status === "ranked").map((r) => r.lookId);
+
+  it("doesn't let how often a look was shown change its rank", () => {
+    expect(order([...answers("a", 1, 70, 100), ...answers("b", 1, 6000, 10000), ...answers("c", 1, 0, 10000)])).toEqual(["a", "b", "c"]);
+  });
+
+  it("allows for position: a look mostly shown third beats one with the same wear mostly shown first", () => {
+    // "c" was shown everywhere and lost 30 points between first and third.
+    const shared = [...answers("c", 1, 250, 500), ...answers("c", 3, 100, 500)];
+    expect(order([...answers("a", 1, 270, 450), ...answers("a", 3, 15, 50), ...answers("b", 1, 40, 50), ...answers("b", 3, 225, 450), ...shared])).toEqual(["b", "a", "c"]);
   });
 
   it("credits an idea kept through an edit apart from a look worn as shown", () => {

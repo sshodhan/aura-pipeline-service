@@ -89,7 +89,8 @@ A `creator-look-1` submission carries credit, rights, the whole look, the slot t
 idea, a rationale, substitutes, limits, an expiry date and a moderation state. Its idea has the
 same shape as our own situational guidance, so an editor reviews both in the same way.
 
-- Looks rank by the cautious end of "worn as shown", against others at the same position.
+- Looks rank by the cautious end of "worn as shown", allowing for position with one
+  estimate shared by every look. So each look must be shown in more than one position.
 - **Idea credit is separate.** If people change the shoes and keep the jacket, the jacket idea
   gets credit and the whole look doesn't.
 - The contributor's known accounts don't count. Unknown ones need abuse controls that this

@@ -137,9 +137,15 @@ export function ask(events: readonly WearEvent[], q: Question): Finding {
   const [found, check] = [half(false), half(true)];
   if (!found || !check) return { ...base, status: "too_few_people" };
 
+  // Each person's own answer rate, then the average, so one prolific person can't tip this check either.
   const response = (family: string) => {
-    const shown = here.filter((e) => e.offered === family && e.wore !== "canceled");
-    return shown.filter(answered).length / shown.length;
+    const by = new Map<string, { shown: number; answered: number }>();
+    for (const e of here) {
+      if (e.offered !== family || e.wore === "canceled") continue;
+      const own = by.get(e.subject) ?? { shown: 0, answered: 0 };
+      by.set(e.subject, { shown: own.shown + 1, answered: own.answered + Number(answered(e)) });
+    }
+    return [...by.values()].reduce((s, own) => s + own.answered / own.shown, 0) / by.size;
   };
   const round = (n: number) => Math.round(n * 1000) / 1000;
   const low = found.gain - Z * found.se;

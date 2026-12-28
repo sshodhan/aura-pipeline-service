@@ -54,8 +54,31 @@ export interface LookResult {
   asShown?: number;
   /** Worn after an edit that left the idea in place. Credit for the idea, not for the whole look. */
   ideaKept?: number;
-  /** Lower bound of worn-as-shown, against what others got at the same positions. Zero is average. */
+  /** Lower bound of worn-as-shown, allowing for the positions it was shown in, against the average answer. */
   low?: number;
+}
+
+/**
+ * How much each position adds to or takes from wear, judged within looks shown in more than one position. One set of
+ * numbers serves every look, so their scores compare. Looks that never share a position can't be told apart from it.
+ */
+function positionEffects(rows: readonly LookOutcome[]): (position: number) => number {
+  const cells = new Map<string, { look: string; position: number; n: number; worn: number }>();
+  for (const o of rows) {
+    const key = `${o.lookId}|${o.position}`;
+    const cell = cells.get(key) ?? { look: o.lookId, position: o.position, n: 0, worn: 0 };
+    cells.set(key, { ...cell, n: cell.n + 1, worn: cell.worn + Number(o.outcome === "as_shown") });
+  }
+  const list = [...cells.values()];
+  const look = new Map<string, number>();
+  const effect = new Map<number, number>();
+  const mean = (of: typeof list, minus: (c: (typeof list)[number]) => number) => of.reduce((s, c) => s + c.worn - c.n * minus(c), 0) / of.reduce((s, c) => s + c.n, 0);
+  // Least squares for look + position, by fitting each in turn.
+  for (let i = 0; i < 200; i++) {
+    for (const id of new Set(list.map((c) => c.look))) look.set(id, mean(list.filter((c) => c.look === id), (c) => effect.get(c.position) ?? 0));
+    for (const p of new Set(list.map((c) => c.position))) effect.set(p, mean(list.filter((c) => c.position === p), (c) => look.get(c.look)!));
+  }
+  return (position) => effect.get(position) ?? 0;
 }
 
 /** Ranks looks by the cautious end of their wear, so a few lucky answers can't lead. */
@@ -76,6 +99,9 @@ export function rankLooks(looks: readonly CreatorLook[], outcomes: readonly Look
   const rates = [...live].map((id) => all.filter((o) => o.lookId === id)).filter((r) => r.filter(responded).length >= MIN_PEOPLE).map((r) => r.filter(responded).length / r.length).sort((a, b) => a - b);
   const typical = rates[Math.floor(rates.length / 2)] ?? 0;
   const round = (n: number) => Math.round(n * 1000) / 1000;
+  const answers = all.filter(responded);
+  const average = answers.filter((o) => o.outcome === "as_shown").length / answers.length;
+  const effect = positionEffects(answers);
 
   return looks
     .map((l): LookResult => {
@@ -87,13 +113,7 @@ export function rankLooks(looks: readonly CreatorLook[], outcomes: readonly Look
       if (n < MIN_PEOPLE) return { lookId: l.id, status: "too_few_people" };
       const worn = rows.filter((o) => o.outcome === "as_shown").length;
       const kept = rows.filter((o) => o.outcome === "edited" && o.changed !== undefined && !o.changed.includes(l.ideaSlot)).length;
-      // What everyone else's looks got at the positions this one was shown in.
-      const others = all.filter((o) => o.lookId !== l.id && responded(o));
-      const usual = (position: number) => {
-        const at = others.filter((o) => o.position === position);
-        return (at.filter((o) => o.outcome === "as_shown").length + 1) / (at.length + 2);
-      };
-      const expected = rows.reduce((s, o) => s + usual(o.position), 0) / n;
+      const expected = average + rows.reduce((s, o) => s + effect(o.position), 0) / n;
       const p = (worn + 1) / (n + 2);
       const low = p - 1.96 * Math.sqrt((p * (1 - p)) / n) - expected;
       const uneven = Math.abs(n / mine.length - typical) > MAX_RESPONSE_GAP;
