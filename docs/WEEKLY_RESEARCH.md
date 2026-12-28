@@ -56,5 +56,5 @@ time the first four weeks before setting a budget.
 
 ## Not built
 
-- Submissions from stylists and creators (see the plan's collective learning section).
+- Submissions from stylists and creators (simulated only: `COLLECTIVE_LEARNING.md`).
 - Two owners: no source owner or approval owner is named yet.

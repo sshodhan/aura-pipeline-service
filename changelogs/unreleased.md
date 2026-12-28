@@ -5,6 +5,14 @@ dev deployment of the legacy API ran until 2026-12-12; see
 `DEPLOYMENT_GUIDE.md` § Deployment record. Each entry names the guard that
 protects it. Newest first.
 
+### Added: a simulation of learning from what people wear
+
+- **`npm run simulate:collective`** tries the method on invented people: only confirmed wear
+  counts, one person has one voice, small groups are hidden, and a gain must hold twice.
+  `docs/COLLECTIVE_LEARNING.md` has the results and the consent, deletion and creator designs.
+- **Nothing is collected,** and the engine never imports `src/simulation/`.
+- **Guard:** `tests/unit/collective-simulation.test.ts`.
+
 ### Added: a weekly research dry run
 
 - **`npm run research:weekly`** turns gaps into ranked research tasks, checks proposed records,
