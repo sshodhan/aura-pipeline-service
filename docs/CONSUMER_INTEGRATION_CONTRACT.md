@@ -20,7 +20,10 @@
 | Context | Reduced persona/occasion/vibe | Consumer handles richer demographic, fit, colors and refinement |
 | Persona and vibe IDs (engine, Verified 2026-12-21) | The app sends `elevated-casual`, `business-casual`, teen personas and `laid_back` | The engine reads spaced phrases: `elevated-casual` gets casual formality, `business-casual` professional; teen personas and `laid_back` aren't recognized (BUG-20261221-7b20) |
 
-## Proposed versioned service contract (Planned)
+## Proposed versioned service contract
+
+**Status (2026-12-28):** the route exists and runs locally only (A8.7). Integration is Planned.
+
 Request must support city/location, normalized weather in Celsius, occasion, lifestyle/persona, optional vibe/color, explicit demographic context, fit and avoided-color preferences, and optional refine instructions. Unknown inputs remain unknown; no synthetic user-history requirement.
 
 Response: `schemaVersion`, stable `collectionId`, `knowledgeVersion`, `engineVersion`, context fingerprint, up to three `recommendations` with roles `best_bet` / `adjacent` / `exploration`, style concept, complete garment specification, rationale, fashion evidence IDs, validity status, and diagnostics. A consumer adapter (future, owned by consumer) should convert this response to its existing `OutfitSuggestion` without another garment recommendation call. Preserve the ten core fields the Aisle snapshot requires; `*Why` fields strongly recommended.
@@ -555,6 +558,32 @@ every time (`REGRESSION_TESTING_CHECKLIST.md` Part 4).
 first and unchanged, with its advice, then the alternatives. Never put an
 alternative in its place. How the app shows them (a fourth card, a "ready for
 the weather?" row, a toggle) is the consumer's choice and is listed in A9.
+
+#### A8.7 Calling the route (Implemented in the service, not deployed)
+
+`POST /v2/recommendations` takes the request and returns the collection. The
+HTTP contract, the signature and the status codes are in
+[`TASTE_LOOP_DESIGN.md`](./TASTE_LOOP_DESIGN.md) § S5. The app's server signs each
+request; `fixtures/route/signature-vectors.json` has vectors to test against.
+
+**What the caller must handle (Verified 2026-12-28):**
+
+- Read `status` in the body, not only the HTTP code. `insufficient_knowledge` is
+  a `200` with no looks, and `constraints_unmet` is a `200` whose looks miss
+  something.
+- Send only the schema's fields. An extra one (`styleVibes`, `unit`, `userId`)
+  gets a `400` that names it.
+- Send Celsius. A Fahrenheit value of 55 or less can't be told apart from
+  Celsius, so it's accepted as Celsius.
+- **Send color names, not hex codes.** `preferredColors` and `avoidedColors` are
+  matched as words, and the app stores its presets as hex (A3.1). A hex code is
+  accepted and does nothing: an avoided color can still appear in a look. Until
+  that changes, the adapter must translate the presets to names, with "grey"
+  rather than "gray".
+- The app's persona and style-vibe IDs are read as in "Known contract drift"
+  above (BUG-20261221-7b20).
+- If `diagnostics.tasteRejected` is present, the learned taste wasn't used and the
+  app has a bug to fix.
 
 ### A9. Open questions (Assumptions to resolve before any integration)
 

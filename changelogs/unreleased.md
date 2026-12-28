@@ -5,6 +5,25 @@ dev deployment of the legacy API ran until 2026-12-12; see
 `DEPLOYMENT_GUIDE.md` § Deployment record. Each entry names the guard that
 protects it. Newest first.
 
+### Added (Phase 5, S5): a route for the new engine, local only
+
+- **`POST /v2/recommendations`** returns what `recommend()` returns, over HTTP.
+  Nothing is stored or deployed, and the server listens on this machine only.
+- **Only signed requests are answered:** an HMAC over the method, path, timestamp
+  and body, with a 5-minute window and room to rotate the secret. The app's server
+  can check its own signing against `fixtures/route/signature-vectors.json`.
+- **It never reads an identity.** A field such as `userId` is refused.
+- **Unreadable learned taste costs the person their learned taste, not their look.**
+  `diagnostics.tasteRejected` says why.
+- **Logs** hold ids, counts and timings: no request text, garments or leanings.
+- **Commands:** `npm run serve` and `npm run serve:request`. Neither needs outside
+  keys. The local server uses the template writers, so it makes no model call.
+- **The legacy server no longer sends CORS headers,** in any environment. Its two
+  placeholder origins are gone, and so is the `cors` package.
+- **Limit, documented for the app** (`docs/CONSUMER_INTEGRATION_CONTRACT.md` A8.7):
+  colors are matched by name, so a hex code does nothing.
+- **Guard:** `tests/unit/recommendations-route.test.ts`.
+
 ### Fixed: a model could invent the person's history
 
 - **A look says about the person only what the request says**

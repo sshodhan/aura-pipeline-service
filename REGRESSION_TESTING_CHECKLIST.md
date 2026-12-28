@@ -86,6 +86,11 @@ owner's explicit request).
   slot, and showing scores or `low_confidence`.
 - [ ] How the app shows `constraints_unmet`, and the weather alternatives from
   BUG-20261128-d915, is decided and documented.
+- [ ] The owner has confirmed the signed request as the credential, and how
+  unreadable learned taste is handled (`docs/TASTE_LOOP_DESIGN.md` § S5).
+- [ ] The app's own signing code passes `fixtures/route/signature-vectors.json`.
+- [ ] An avoided color picked in the app never appears in a look: the app stores
+  hex codes and the engine reads names (§A8.7).
 - [ ] The adapter shows `weatherAdvice` with its look, every time (§A8.6). A
   requested look with weather gaps is status `ok`, so an adapter that drops
   the advice presents a look unsuited to the weather as fine, with no warning.
@@ -125,6 +130,8 @@ Before:
   registry Pulumi creates.
 - [ ] `POST /pipeline/trigger` is authenticated, or the service isn't public
   (`docs/PHASE_0_BASELINE.md` defect 9).
+- [ ] If the deploy includes `POST /v2/recommendations`, every item in
+  `docs/TASTE_LOOP_DESIGN.md` § S5, "Before a deploy", is done.
 - [ ] You're on the intended project and a stack whose state matches it. The
   two January stacks don't match it; see the record.
 

@@ -1,11 +1,12 @@
 # Taste loop: route, feedback v2 and re-ranker designs (S5–S7)
 
-**Status:** Planned. Design only, Phase 5 taste loop
-([`TASTE_LOOP_SERVICE_PLAN.md`](./TASTE_LOOP_SERVICE_PLAN.md)). Nothing here is
-built, deployed, applied or trained.
+**Status:** Phase 5 taste loop
+([`TASTE_LOOP_SERVICE_PLAN.md`](./TASTE_LOOP_SERVICE_PLAN.md)). **S5, the route,
+is built and runs locally only** (2026-12-28). S6 and S7 are Planned: design
+only. Nothing here is deployed, applied or trained.
 
 - **What exists:**
-  - this document;
+  - the S5 route, its local server and client;
   - one draft migration, `ml-service/migrations/002_taste_events.sql`. It is
     not applied, it refuses to run, and `docker-compose.yml` doesn't mount it;
   - a deprecation note on `/feedback` v1.
@@ -13,7 +14,7 @@ built, deployed, applied or trained.
   - redeploying (the deployment came down 2026-12-12; `DEPLOYMENT_GUIDE.md`
     § Deployment record);
   - the consent decision and an opt-in in the app, before any event is stored;
-  - a server-to-server credential, before the route is built.
+  - confirming the signed request as the credential, before the app uses it.
 
 The rule from S2 holds everywhere below: **learned taste always loses**.
 Stated preferences, weather, occasion formality and `minor_safe` beat a
@@ -24,59 +25,100 @@ route nor the ML service gets a second copy of that rule.
 
 ## S5. A route for `recommend()` with taste
 
-### Current state (Verified at `af8e3b1`)
+### Current state (Verified 2026-12-28)
 
-- `src/api/server.ts` serves the legacy pipeline: `GET /outfits/:cityId`
-  (cache lookup), `/cities`, `/health`, `POST /pipeline/trigger`, `/feedback`
-  and `/users/:userId/profile`. `recommend()` has no route.
-- **No route checks a credential.**
-  - `POST /pipeline/trigger` starts an 894-call run for anyone
-    (`docs/PHASE_0_BASELINE.md` defect 9).
-  - `/feedback` takes `userId` from the body, and `/users/:userId/profile`
-    returns any user's profile (BUG-20261221-8b50).
-- **CORS** allows `*` outside production, and two placeholder origins
-  (`https://your-frontend-domain.com`, `…vercel.app`) in production.
+**`POST /v2/recommendations`** is implemented: one request in, one collection
+out, nothing stored. It runs on this machine only.
 
-### Design
+| File | Job |
+|---|---|
+| `src/api/signature.ts` | The one definition of the request signature |
+| `src/api/routes/recommendations.ts` | The route |
+| `src/api/recommendations-app.ts` | The Express app: security headers, 404s, errors |
+| `src/api/recommendations-server.ts` | `npm run serve`: listens on `127.0.0.1`, port 8090 |
+| `src/scripts/request-recommendation.ts` | `npm run serve:request`: a signed client |
+| `fixtures/route/signature-vectors.json` | Signing vectors for the app's own implementation |
 
-**`POST /v2/recommendations`**: one request in, one collection out, nothing
-stored.
+```bash
+export AURA_SIGNING_SECRETS=$(openssl rand -hex 32)
+npm run serve
+# in another terminal, with the same secret
+npm run serve:request -- fixtures/app-scenarios/london-work.json
+```
+
+**It has its own server.** The legacy one (`src/api/server.ts`) needs Gemini and
+weather keys and Redis, and none of its routes checks a credential
+(BUG-20261221-8b50). The new server needs no outside keys and serves nothing
+else.
+
+### Contract
 
 | | |
 |---|---|
-| Body | `RecommendationContext` (`src/baseline/fixtures.ts`), including the optional `taste` (`TasteProfile` v1, `taste-1`). Size-limited: `express.json({ limit })` sized to the schema, a few KB |
-| Response | `RecommendationCollection` (`src/engine/outfit-types.ts`): the three looks, `quality`, weather advice and alternatives, and `diagnostics` (with `tasteApplied` when taste was sent). Versioned by `engineVersion` |
-| Caller | **Only the app's server.** The browser never calls the service |
-| Credential | A server-to-server credential checked on every request; see the options below |
-| Identity | **None needed, and never from the body.** The route serves the request it gets. Taste arrives inline, so the service doesn't need to know who the person is. A future per-person need, such as rate limits, takes the subject from a signed token (S6), never from a body field |
-| Storage | None. No profile, no taste, no look is written |
-| Logs | The request id, `tasteHash` (`src/engine/taste.ts`), the counts of leanings, passes and unknown axes, status, calls and latency. Never the leanings, passes, garment names or free text |
-| Budget | Unchanged: at most 5 model calls per request (`MAX_REQUEST_CALLS`). Taste adds no call (S4) |
+| Body | `RecommendationContext` (`src/baseline/fixtures.ts`), including the optional `taste` (`TasteProfile` v1, `taste-1`). JSON, uncompressed, at most 32 KB. The largest request the schema allows fits, whatever its script |
+| Response | `RecommendationCollection` (`src/engine/outfit-types.ts`), exactly as `recommend()` returned it, plus `diagnostics.tasteRejected` when learned taste was unreadable |
+| Caller | **Only the app's server.** The browser never calls the service, and no CORS header is ever sent |
+| Credential | A signed request, checked before the body is parsed |
+| Identity | **None needed, and never from the body.** A field such as `userId` is an unknown key, so the request gets `400`. A future per-person need, such as rate limits, takes the subject from a signed token (S6) |
+| Storage | None. No profile, no taste, no look is written. Responses carry `Cache-Control: no-store` |
+| Logs | The request id (only when it looks like an id), `tasteHash`, the counts of leanings, passes and unknown axes, status, versions, model calls and latency. Never the leanings, passes, garment names, free text, or an error's message |
+| Budget | The local server uses the template writers, so a request makes no model call. With model writers it's still at most 5 (`MAX_REQUEST_CALLS`) |
 | Cache | None now. If one is added, its key is `contextFingerprint`, which already includes `tasteHash` |
 
-**Credential options** (the owner picks one when the route is built):
+**HTTP status** says whether the request could be read. How the recommendation
+went is `status` in the body.
 
-| Option | Fits when | Cost |
+| HTTP | Meaning | Body |
 |---|---|---|
-| **Signed request (recommended).** An HMAC over method, path, timestamp and body hash, with a shared secret in Secret Manager and the app's server environment. Reject a timestamp older than a few minutes | The app's server runs outside Google Cloud (Vercel today) | One secret to rotate; replay window bounded by the timestamp |
-| Google-signed ID token. Cloud Run IAM with the app's service account as the only invoker | The app's server can mint Google ID tokens (workload identity federation from Vercel) | No shared secret; more setup on the app's side |
-| Static API key header | Prototype only | A leaked key works until rotated; no replay protection |
+| 200 | The request was read. `status` is `ok`, `fallback`, `constraints_unmet` or `insufficient_knowledge` (no looks) | The collection |
+| 400 | The request doesn't fit the schema | The collection, `status: "invalid_request"`, up to 20 reasons in `errors` |
+| 400 | The body isn't JSON, or couldn't be read | `{error: {code, message}}` |
+| 401 | Not signed correctly. The caller isn't told why; the log says `missing`, `malformed`, `expired` or `mismatch` | `{error}` |
+| 413, 415 | Too large; not JSON, or compressed | `{error}` |
+| 500 | Something failed here. Safe to retry | `{error}` |
 
-**CORS.** When the route is built:
+### The signature
 
-- set `cors({ origin: false })` for `/v2`, so no browser origin is allowed;
-- delete the placeholder origin list in `src/api/server.ts`;
-- give the legacy routes the same treatment, or remove them, in the same
-  change. No browser has a reason to call this service.
+HMAC-SHA256, hex, over five lines joined by a newline: `v1`, the method, the path
+with its query string, the timestamp in Unix seconds, and the hex SHA-256 of the
+raw body.
 
-**Invalid taste.** Two options:
+- **Headers:** `X-Aura-Timestamp`, and `X-Aura-Signature: v1=<hex>`.
+- **Window:** 5 minutes either side of the service's clock. A captured request
+  can be replayed inside it. It gets the same answer and stores nothing.
+- **Secret:** at least 32 characters, in `AURA_SIGNING_SECRETS`. To rotate, set the
+  new secret and the old one separated by a comma, move the app to the new one,
+  then drop the old. The server won't start without one.
+- **Vectors:** computed with Python, not with this repo's code, so a passing test
+  means two implementations agree.
 
-- **Recommended:** serve the cold request and add a `tasteRejected`
-  diagnostic, with the schema's messages. They never quote values.
-- Fail the request with `400`.
+**Why this one.** The other options the design listed:
 
-Taste is optional, and a person should still get a look. The diagnostic keeps
-an app bug visible. This is an owner question.
+| Option | Why not |
+|---|---|
+| Google-signed ID token (Cloud Run IAM) | No shared secret, but it needs Google Cloud on both sides. Nothing is deployed there now. It can still replace this at a deploy |
+| Static API key header | A leaked key works until it's rotated, and there's no replay protection |
+
+### Unreadable learned taste
+
+The person still gets their look, without the learned taste, and
+`diagnostics.tasteRejected` lists the schema's reasons (up to 20). They never
+quote a value. A request that has another problem as well still gets `400`.
+
+The route doesn't check taste itself. It asks `parseContext` about the request
+with and without the block, so the engine stays the only judge.
+
+### Before a deploy (Planned)
+
+None of this is done, because the route runs locally only:
+
+- the server listens on `127.0.0.1`; a container needs it opened deliberately;
+- the `Dockerfile` starts the legacy server and doesn't copy `knowledge/`, which the
+  engine reads at startup;
+- the secret goes in Secret Manager and the app's server environment;
+- a health check, request limits and log collection (BUG-20261212-40e9);
+- model writers, if wanted, are an owner decision: each request could then spend
+  up to 5 calls.
 
 **The adapter belongs to the app.** The app maps the collection onto its
 `OutfitSuggestion` and four garment slots
@@ -88,7 +130,8 @@ client).
 
 | Component | Owns | Delegates |
 |---|---|---|
-| The route (new, `src/api/routes/recommendations.ts`) | Transport: the credential check, body size, schema validation, serialization, logging the hash and counts | Everything about the recommendation, to `recommend()` |
+| The route (`src/api/routes/recommendations.ts`) | Transport: body size, JSON, status codes, setting unreadable taste aside, logging the hash and counts | Everything about the recommendation, to `recommend()`; what a valid request is, to `parseContext`; the credential, to `signature.ts` |
+| The signature (`src/api/signature.ts`) | How a request is signed and checked | Nothing |
 | `recommend()` (`src/engine/recommend.ts`) | The recommendation, and the rule that learned taste loses | Nothing to the route |
 | The app's server | Identity, consent, the taste profile (capture and storage), the adapter, retries and the person-facing timeout | — |
 
@@ -142,7 +185,7 @@ question (a trait, or parsed from names).
 - The service verifies signature, audience and expiry, then takes `sub`.
 - A body that carries `userId`, `subject` or `sub` is rejected, not ignored.
 
-**Route** (when built, behind the S5 credential):
+**Route** (when built, behind the S5 signature):
 
 - `POST /v2/taste-events` takes 1–50 events and returns per-event `accepted` or
   `duplicate`.
@@ -285,10 +328,12 @@ path into recommendations.
 
 ## Questions for the owner
 
-- **S5:**
-  - which credential;
-  - degrade to cold or `400` on invalid taste;
-  - remove the legacy routes, or lock them down, when `/v2` is built.
+- **S5** (built with the recommended answers; confirm or change them before the app
+  uses the route):
+  - the credential: a signed request;
+  - unreadable taste: serve the look without it, and say so;
+  - the legacy routes: still there, on their own server, now closed to browsers.
+    Remove them, or put them behind the signature?
 - **S6:**
   - the consent text and its versioning;
   - whether exposure (`shown`) events may be collected;

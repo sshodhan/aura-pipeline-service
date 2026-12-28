@@ -58,7 +58,8 @@ Compare direct Gemini (A), existing pipeline (B) and redesigned service (C) on e
 4. **Curation and quality:** constraint validation, rubric, collection ranking, bounded revision.
 5. **Independent API/storage:** versioned routes, optional cache, standalone runner, batch. **Approved 2026-12-21 and extended with the taste loop** ([`TASTE_LOOP_SERVICE_PLAN.md`](./TASTE_LOOP_SERVICE_PLAN.md)):
    - code with tests: S1, the `TasteProfile` v1 contract mirrored from the app; S2, an optional `taste` block in the engine request; S3, grounded rationales (`rubric-0.2`); S4, an offline evaluation on the app's six scenarios;
-   - design documents only: S5, the route with taste; S6, feedback contract v2 with an unapplied migration; S7, a re-ranker on garment traits;
+   - S5, the route with taste: built 2026-12-28 with the owner's approval, runs locally only;
+   - design documents only: S6, feedback contract v2 with an unapplied migration; S7, a re-ranker on garment traits;
    - nothing is deployed, no user data is stored, and taste adds no model calls.
 6. **Evaluation/release:** blind comparisons, latency and budget gates, explicit promotion.
 

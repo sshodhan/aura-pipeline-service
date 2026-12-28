@@ -1160,6 +1160,8 @@ and the ML store has no retention.
   from a verified token, closed traits, a consent version, 90-day retention
   and deletion by subject. That waits on the owner's consent decision.
 - Put every route behind the S5 server-to-server credential, or remove it.
+  Since 2026-12-28 that credential exists (`src/api/signature.ts`), but only the
+  new `/v2` route uses it. The routes above are unchanged, on their own server.
 
 ### Regression guard
 
