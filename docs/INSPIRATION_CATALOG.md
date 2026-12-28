@@ -152,3 +152,5 @@ also rules out faux leather still falls back in most cases.**
   like `renderEvidenceAsData`.
 - **Hot days, formal events and sport.** Few or no looks; requests fall back.
 - **Necklines** as something a person can ask to cover.
+- **Colors sent as codes.** The app stores colors as hex codes. Like the engine, retrieval matches
+  names, so an avoided `#000000` is ignored (BUG-20261228-3975, open). Fix it before the app uses this.

@@ -5,7 +5,6 @@
  */
 
 import express from "express";
-import cors from "cors";
 import helmet from "helmet";
 import morgan from "morgan";
 
@@ -30,19 +29,8 @@ const app = express();
 // Security middleware
 app.use(helmet());
 
-// CORS
-app.use(
-  cors({
-    origin: config.isProduction
-      ? [
-          "https://your-frontend-domain.com",
-          "https://your-frontend-domain.vercel.app",
-        ]
-      : "*",
-    methods: ["GET", "POST"],
-    allowedHeaders: ["Content-Type", "Authorization"],
-  })
-);
+// No CORS headers: only servers call this service, so no browser origin is allowed
+// (docs/TASTE_LOOP_DESIGN.md § S5).
 
 // Request logging
 app.use(

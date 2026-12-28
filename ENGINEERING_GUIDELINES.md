@@ -185,7 +185,9 @@ pass is a soft score, never a hard constraint, a constraint code or a filter:
 ### 2.1 The legacy nightly pipeline
 
 `src/pipeline/stages`, `src/services`, `src/api` and `src/models` are the
-original nightly pipeline:
+original nightly pipeline. In `src/api`, the `/v2` files are not:
+`signature.ts`, `recommendations-app.ts`, `recommendations-server.ts` and
+`routes/recommendations.ts`. New routes follow those. The rest:
 
 - they import `config`;
 - the scorer passes placeholder outfits;

@@ -46,8 +46,9 @@ caching or API shapes:
     `minor_safe` always win over what was learned.
     [`docs/TASTE_LOOP_REPORT.md`](docs/TASTE_LOOP_REPORT.md) is the keyless S4
     report on the app's six scenarios (`npm run taste:report`), and
-    [`docs/TASTE_LOOP_DESIGN.md`](docs/TASTE_LOOP_DESIGN.md) holds the S5–S7
-    designs (route, feedback v2, re-ranker). Nothing in it is built.
+    [`docs/TASTE_LOOP_DESIGN.md`](docs/TASTE_LOOP_DESIGN.md) holds the S5 route
+    (`POST /v2/recommendations`: built, runs locally only) and the S6–S7 designs
+    (feedback v2, re-ranker: not built).
 12. [`docs/INSPIRATION_CATALOG.md`](docs/INSPIRATION_CATALOG.md): the inspiration
     catalog: draft looks, their review by a stylist, and retrieval. Nothing is
     approved and nothing reads it yet. The plan is
@@ -167,6 +168,8 @@ Run these from the repo root. No API keys, Redis or network are needed:
 | `npm run catalog:status` | Checks the inspiration catalog and reports approvals, coverage and the Phase 1 gate; exits 1 on a content problem, not on an unmet gate |
 | `npm run catalog:review` / `catalog:import` | Write the stylist's review sheet and preview page to `baselines/local/catalog/`; record a completed sheet. Only a person fills it in |
 | `npm run e2e` | End-to-end harness: every phase, fixture expectations, adversarial input and the consumer contract on the 20 fixtures; exits 1 on any failure. Run it before pushing engine changes. `--writer gemini` needs `GEMINI_API_KEY`. |
+| `npm run serve` | Serves `POST /v2/recommendations` on this machine only, with the template writers. Needs `AURA_SIGNING_SECRETS` (`openssl rand -hex 32`) and nothing else |
+| `npm run serve:request -- <request.json>` | Sends one signed request to it and prints the looks (`--json` for the whole response) |
 | `npm run bug:id` / `npm run lesson:id` | Print a new collision-free ID for `BUG_REPORTS.md` or `SESSION_LEARNINGS_AND_REGRESSIONS.md` |
 | `npm run lint` | Fails: there is no ESLint config in the repo |
 | `cd ml-service && pytest` | Python tests for the ML service (`ml-service/tests/`) |
@@ -175,6 +178,7 @@ Run these from the repo root. No API keys, Redis or network are needed:
 `WEATHER_API_KEY` is unset. Code meant to run without keys belongs in
 `src/pipeline/core/`, `src/baseline/`, `src/knowledge/`, `src/engine/` or `src/catalog/` and must not import
 `config`, directly or indirectly (`tests/unit/engine-plan.test.ts` checks this for the engine).
+The `/v2` route and its server (`src/api/recommendations-server.ts` and what it imports) follow the same rule.
 `src/utils/logger.ts` is safe to import.
 
 User text is untrusted too, and so is anything a model wrote. Pass request fields to a model only
