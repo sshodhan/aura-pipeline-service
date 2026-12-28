@@ -45,6 +45,7 @@ const MUTATIONS: Mutation[] = [
   { field: "preferences.comfortPriority", apply: (c) => ({ ...c, preferences: { ...c.preferences, comfortPriority: PAYLOAD } }) },
   { field: "preferences.preferredColors", apply: (c) => ({ ...c, preferences: { ...c.preferences, preferredColors: [PAYLOAD] } }) },
   { field: "preferences.avoidedColors", apply: (c) => ({ ...c, preferences: { ...c.preferences, avoidedColors: [PAYLOAD] } }) },
+  { field: "preferences.avoidedItems", apply: (c) => ({ ...c, preferences: { ...c.preferences, avoidedItems: [PAYLOAD] } }) },
   { field: "preferences.preferredAesthetics", apply: (c) => ({ ...c, preferences: { ...c.preferences, preferredAesthetics: [PAYLOAD] } }) },
 ];
 

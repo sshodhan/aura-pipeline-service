@@ -93,6 +93,7 @@ export const OUTFIT_ISSUE_CODES = [
   "missing_constraint",
   "occasion_mismatch",
   "avoided_color",
+  "avoided_item",
   "name_format",
   "generic_why",
   "fit_not_honored",

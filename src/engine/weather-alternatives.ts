@@ -19,6 +19,7 @@
 import type { KnowledgeStore } from "../knowledge/store";
 import { toOutfitSpecs, toOutfitDrafts, type ComposeInput } from "./compose";
 import { selectDirections } from "./directions";
+import { originalType } from "./exclusions";
 import { garmentIndex } from "./garments";
 import { outfitIssues, type OutfitValidationInput } from "./outfit-validate";
 import { TemplateOutfitWriter } from "./outfit-writer";
@@ -103,7 +104,7 @@ async function weatherReady(
   const outfit = withId(spec, `${concept.id}-weather-ready`);
   if (checks(input, concept, input.evidence.map((h) => h.evidence.id), garments, outfit).length > 0) return null;
   const own = new Set(ownTypes(input.store, concept.aesthetic));
-  const borrowed = outfit.garments.filter((g) => !own.has(g.type)).map((g) => g.type);
+  const borrowed = outfit.garments.filter((g) => !own.has(originalType(g.type))).map((g) => g.type);
   if (borrowed.length === 0) return null;
   const kept = outfit.garments.length - borrowed.length;
   const style = concept.title.toLowerCase();

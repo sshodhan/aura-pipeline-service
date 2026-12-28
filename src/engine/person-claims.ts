@@ -180,9 +180,9 @@ export interface KnownAboutPerson {
   taste: boolean;
 }
 
-export function knownAboutPerson(s: Pick<ContextSignals, "preferredColors" | "avoidedColors" | "fit" | "comfortPriority" | "preferredAesthetics" | "unmatchedPreferences" | "taste">): KnownAboutPerson {
+export function knownAboutPerson(s: Pick<ContextSignals, "preferredColors" | "avoidedColors" | "avoidedItems" | "fit" | "comfortPriority" | "preferredAesthetics" | "unmatchedPreferences" | "taste">): KnownAboutPerson {
   const comfort = s.comfortPriority && !RATING.test(s.comfortPriority) ? s.comfortPriority : "";
-  const values = [...s.preferredColors, ...s.avoidedColors, s.fit ?? "", comfort, ...s.preferredAesthetics.flatMap((a) => [a, a.replace(/-/g, " ")]), ...s.unmatchedPreferences]
+  const values = [...s.preferredColors, ...s.avoidedColors, ...(s.avoidedItems ?? []), s.fit ?? "", comfort, ...s.preferredAesthetics.flatMap((a) => [a, a.replace(/-/g, " ")]), ...s.unmatchedPreferences]
     .map((v) => normalize(v).trim())
     .filter(Boolean)
     .sort((a, b) => b.length - a.length);
