@@ -262,6 +262,24 @@ describe("exclusions", () => {
     expect(removes("cords")).toEqual(new Set(["corduroy trousers", "flared corduroy trousers"]));
     expect(removes("wool")).not.toContain("cotton poplin shirt");
   });
+  it("doesn't mistake a set phrase for the garment inside it", () => {
+    expect(removes("dress shoes")).toEqual(new Set());
+    expect(removes("button-down shirts")).toEqual(new Set());
+    expect(removes("cap sleeves")).toEqual(new Set());
+    expect(removes("tie-dye")).toEqual(new Set());
+    expect(removes("animal print")).not.toContain("wool peacoat");
+    expect(removes("shorts")).toEqual(new Set());
+    expect(find(ask({}, { exclude: ["dress shoes"] })).exclusionsReadLiterally).toEqual(["dress shoes"]);
+    // The plain words still work.
+    expect(removes("dresses")).toContain("jersey wrap dress");
+    expect(removes("no dress")).toContain("jersey wrap dress");
+    expect(removes("down")).toContain("bonded technical down coat");
+    expect(removes("caps")).toContain("ribbed wool beanie");
+    expect(removes("animal products")).toContain("wool peacoat");
+    expect(removes("turtle necks")).toContain("fine merino turtleneck");
+    expect(removes("hooded jackets")).toContain("water-resistant hooded puffer jacket");
+    expect(removes("t-shirts")).toContain("boxy cotton tee");
+  });
   it("says when a phrase was read word for word", () => {
     expect(find(ask({}, { exclude: ["wool", "toggles"] })).exclusionsReadLiterally).toEqual(["toggles"]);
   });
@@ -312,6 +330,17 @@ describe("the review sheet", () => {
     expect(r.decisions.map((d) => d.decision)).toEqual(["approve", "reject"]);
     expect(JSON.stringify(r)).not.toContain("heavy");
     expect(r.undecided).toBe(catalog.looks.length - 2);
+  });
+  it.each([[";"], ["\t"]])("reads a sheet saved with %j between cells", (separator) => {
+    const copy = rows.map((r) => [...r]);
+    copy[1]![0] = "approve";
+    copy[2]!.splice(0, 2, "reject", 'Too "plain"; and, dull');
+    const text = copy.map((r) => r.map((c) => (/["\n;\t]/.test(c) ? `"${c.replace(/"/g, '""')}"` : c)).join(separator)).join("\r\n");
+    const r = readReview(text, catalog, "stylist-1", "2026-12-25");
+    expect([r.issues, r.decisions.map((d) => d.decision), r.undecided]).toEqual([[], ["approve", "reject"], catalog.looks.length - 2]);
+  });
+  it("says what to do with a spreadsheet file that isn't CSV", () => {
+    expect(readReview("PK\u0003\u0004", catalog, "stylist-1", "2026-12-25").issues.join()).toContain("save it as CSV");
   });
   it("refuses a reviewer's name", () => {
     const r = filled((row, i) => i === 0 && (row[0] = "approve"), "Jane Doe");

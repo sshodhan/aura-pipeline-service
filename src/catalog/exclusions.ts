@@ -29,14 +29,17 @@ const LEATHER = says(/\b(leather|suede|shearling)\b/);
 const SILK: Test = (p) => /\bsilk\b/.test(text(p)) || (/\bsatin\b/.test(p.material) && !/\bviscose\b/.test(p.material));
 const DOWN = says(/\bdown\b/);
 
-/** What each word a person may use rules out. */
+/**
+ * What each word a person may use rules out. Some words mean something else inside a set
+ * phrase ("dress shoes", "button-down", "cap sleeves"), so the pattern steps around it.
+ */
 const TERMS: [RegExp, Test][] = [
-  [/\b(vegan|animal)\b/, anyOf(WOOL, LEATHER, SILK, DOWN)],
+  [/\b(vegan|animal(?! prints?))\b/, anyOf(WOOL, LEATHER, SILK, DOWN)],
   [/\b(fur|shearling)\b/, says(/\b(fur|shearling)\b/)],
   [/\b(wool|woolen|woollen|merino|cashmere)\b/, WOOL],
   [/\b(leather|suede)\b/, LEATHER],
   [/\b(silk|satin)\b/, (p) => SILK(p) || /\bsatin\b/.test(text(p))],
-  [/\b(down|feathers?)\b/, DOWN],
+  [/(?<!\bbutton[ -])\b(down|feathers?)\b/, DOWN],
   [/\blinen\b/, says(/\blinen\b/)],
   [/\bvelvet\b/, says(/\bvelvet\b/)],
   [/\b(corduroy|cords)\b/, says(/\bcorduroy\b/)],
@@ -45,19 +48,21 @@ const TERMS: [RegExp, Test][] = [
   [/\b(synthetics?|polyester|nylon|plastic)\b/, says(/\b(synthetic|technical|nylon|acetate|acrylic|viscose|satin)\b/)],
   [/\b(heels?|high heels|pumps)\b/, (p) => p.category === "footwear" && /\b(heel(s|ed)?|pumps|block-heel)\b/.test(`${p.type} ${p.silhouette}`)],
   [/\bskirts?\b/, (p) => /\bskirt\b/.test(p.type)],
-  [/\bdress(es)?\b/, isCategory("dress")],
+  [/\bdress(es)?\b(?![ -](shoes?|shirts?|pants|trousers|boots?|socks|codes?)\b)/, isCategory("dress")],
+  [/\bshorts\b/, says(/\bshorts\b/)],
+  [/\bt-?shirts?\b|\btees?\b/, says(/\btee\b/)],
   [/\bjeans\b/, says(/\bjeans\b/)],
   [/\b(sneakers?|trainers?)\b/, says(/\b(sneakers|high-tops|runners|running shoes)\b/)],
   [/\bboots?\b/, says(/\bboots\b/)],
   [/\bloafers?\b/, says(/\bloafers\b/)],
-  [/\b(hats?|caps?|beanies?)\b/, says(/\b(hat|cap|beanie)\b/)],
+  [/\b(hats?|caps?|beanies?)\b(?![ -](sleeves?|sleeved|toes?)\b)/, says(/\b(hat|cap|beanie)\b/)],
   [/\bscar(f|ves)\b/, says(/\b(scarf|neckerchief)\b/)],
   [/\bbelts?\b/, says(/\bbelt\b/)],
-  [/\bties?\b/, says(/\b(knit tie|tie-neck)\b/)],
+  [/\bties?\b(?![ -](dye|dyed)\b)/, says(/\b(knit tie|tie-neck)\b/)],
   [/\b(jewel(le)?ry|earrings?|brooch(es)?)\b/, says(/\b(earrings|brooch)\b/)],
-  [/\b(turtlenecks?|roll-?necks?|high necks?)\b/, says(/\b(turtleneck|roll-neck|mock-neck)\b/)],
+  [/\b(turtle[ -]?necks?|roll-?necks?|high necks?)\b/, says(/\b(turtleneck|roll-neck|mock-neck)\b/)],
   [/\bblazers?\b/, says(/\bblazer\b/)],
-  [/\bhoodies?\b/, says(/\b(hoodie|hooded)\b/)],
+  [/\b(hood(ie)?s?|hooded)\b/, says(/\b(hoodie|hooded)\b/)],
   [/\b(stripes?|striped)\b/, (p) => p.pattern === "stripe"],
   [/\b(checks?|checked|plaid|tartan)\b/, (p) => p.pattern === "check" || /\bcheck\b/.test(p.color)],
   [/\b(florals?|flowers)\b/, (p) => p.pattern === "floral"],

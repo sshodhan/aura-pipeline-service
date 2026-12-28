@@ -103,7 +103,8 @@ and why. It gives a **fallback** with no references when:
 
 1. Run `catalog:review`. The stylist fills in two columns: approve, edit or reject, and a
    reason for edit or reject.
-2. Run `catalog:import` with a reviewer code. Decisions go to
+2. Run `catalog:import` with a reviewer code. The sheet must be CSV, separated by commas,
+   semicolons or tabs. Decisions go to
    `knowledge/catalog/decisions.json`.
 
 **This repository is public,** so it holds each decision, its date and a code such as
@@ -126,6 +127,11 @@ differences in cut don't show.
 | Pilot requests | 12 of 12 get references, from 6 to 8 ideas each |
 | A stylist rejecting a random third (one-off script, 300 runs) | All 12 requests still served in 297. A real reviewer won't reject at random |
 | Phase 1 gate | **Not met.** It counts approved looks, and there are none |
+| Practice review, December 28 (made-up decisions in a throwaway copy, never committed) | 97 decisions recorded from commas, semicolons, tabs and Windows text. 4,000 random requests returned only approved looks and broke no rule tested |
+
+**The gate can pass with a gap.** In the practice review it was met with 70 approvals, but
+women's office days with rain or snow at 4°C or below fell back. Only 4 draft ideas cover them,
+and 3 are needed. The gate's 12 requests don't include that case, so check it after a real review.
 
 ## Not built
 

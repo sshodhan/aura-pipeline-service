@@ -48,7 +48,7 @@ export function reviewSheet(catalog: Catalog, knowledge: KnowledgeStore): string
 }
 
 /** Parses CSV with quoted cells, as spreadsheets export it. */
-export function parseCsv(text: string): string[][] {
+export function parseCsv(text: string, separator = ","): string[][] {
   const rows: string[][] = [];
   let row: string[] = [];
   let cell = "";
@@ -61,7 +61,7 @@ export function parseCsv(text: string): string[][] {
       else if (s[i + 1] === '"') cell += s[++i]!;
       else quoted = false;
     } else if (c === '"') quoted = true;
-    else if (c === ",") (row.push(cell), (cell = ""));
+    else if (c === separator) (row.push(cell), (cell = ""));
     else if (c === "\n" || c === "\r") {
       if (c === "\r" && s[i + 1] === "\n") i++;
       rows.push([...row, cell]);
@@ -80,9 +80,16 @@ export interface ImportedReview {
   issues: string[];
 }
 
+/** Excel separates cells with semicolons in many countries, and with tabs in its text format. */
+function readSheet(text: string): string[][] {
+  const read = [",", ";", "\t"].map((separator) => parseCsv(text, separator));
+  return read.find(([header = []]) => header.some((h) => h.trim().toLowerCase() === "look id")) ?? read[0]!;
+}
+
 /** Reads a completed sheet. Nothing is applied when any row has a problem. */
 export function readReview(csv: string, catalog: Catalog, reviewer: string, decidedOn: string): ImportedReview {
-  const [header = [], ...rows] = parseCsv(csv);
+  if (csv.startsWith("PK")) return { decisions: [], undecided: 0, issues: ["this is a spreadsheet file; open it and save it as CSV first"] };
+  const [header = [], ...rows] = readSheet(csv);
   const issues: string[] = [];
   const at = (prefix: string) => {
     const i = header.findIndex((h) => h.trim().toLowerCase().startsWith(prefix));

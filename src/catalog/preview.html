@@ -33,7 +33,7 @@ dl{margin:0;display:grid;gap:10px}dt{font-weight:700}dd{margin:0}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
 .tabs button,#close{height:44px;padding:0 14px;font:inherit;font-weight:500;color:var(--ink);background:none;border:1px solid var(--line);border-radius:6px;cursor:pointer}
 .tabs [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-#close{position:absolute;inset-block-start:16px;inset-inline-end:16px;background:var(--bg)}
+.shut{position:sticky;inset-block-start:0;height:0;z-index:1}#close{position:absolute;inset-block-start:16px;inset-inline-end:16px;background:var(--bg)}
 @media(max-width:700px){form{grid-template-columns:repeat(2,minmax(0,1fr))}#grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}.open{grid-template-columns:minmax(0,1fr);padding:16px}.big svg{max-height:52vh}}
 </style>
 </head>
@@ -131,13 +131,13 @@ function grid(){
 function open(l,at){
   const v=l.versions[at],works=DATA.climates.filter(c=>l.suits.some(s=>s.climate===c.id&&s.alternative===v.weather)).map(c=>c.label);
   const tab=(x,i)=>`<button data-v="${i}" aria-pressed="${i===at}">${x.weather?{rain:'For rain',cold:'For cold',mild:'For mild days'}[x.weather]:'As designed'}</button>`;
-  $('body').innerHTML=`<div class="open"><div class="big">${draw(v.pieces,l.title)}</div><div><h2 id="lookTitle">${esc(l.title)}</h2><p class="soft">${esc(STATUS[l.status])}. ${esc(l.settings.map(s=>s[0].toUpperCase()+s.slice(1)).join(', '))}. ${works.length?'Works in: '+esc(works.join('; ')):''}</p>
+  $('body').innerHTML=`<div class="shut"><button id="close" autofocus>Close</button></div><div class="open"><div class="big">${draw(v.pieces,l.title)}</div><div><h2 id="lookTitle">${esc(l.title)}</h2><p class="soft">${esc(STATUS[l.status])}. ${esc(l.settings.map(s=>s[0].toUpperCase()+s.slice(1)).join(', '))}. ${works.length?'Works in: '+esc(works.join('; ')):''}</p>
 <h3>${esc(l.idea.title)}</h3><p>${esc(l.idea.color)}</p><p>${esc(l.idea.proportion)}</p><p>The detail: ${esc(l.idea.detail)}</p><p>${esc(l.idea.why)}</p>
 ${l.versions.length>1?`<div class="tabs">${l.versions.map(tab).join('')}</div>`:''}${v.changes?`<p>${esc(v.changes)}</p>`:''}
-<h3>What's in it</h3><dl>${v.pieces.map(p=>`<div><dt>${esc(p.name[0].toUpperCase()+p.name.slice(1))}</dt><dd>${esc(p.why)} <span class="soft">(${esc(p.material)}, ${esc(p.fit)})</span></dd></div>`).join('')}</dl></div></div><button id="close">Close</button>`;
+<h3>What's in it</h3><dl>${v.pieces.map(p=>`<div><dt>${esc(p.name[0].toUpperCase()+p.name.slice(1))}</dt><dd>${esc(p.why)} <span class="soft">(${esc(p.material)}, ${esc(p.fit)})</span></dd></div>`).join('')}</dl></div></div>`;
   $('close').onclick=()=>$('look').close();
   $('body').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{open(l,+b.dataset.v);$('body').querySelector(`[data-v="${b.dataset.v}"]`).focus()});
-  if(!$('look').open)$('look').showModal();
+  if(!$('look').open){$('look').showModal();$('look').scrollTop=0}
 }
 const approved=DATA.looks.filter(l=>l.status==='approved').length;
 $('status').innerHTML=`<b>${approved?`${approved} of ${DATA.looks.length} looks are approved.`:'No look here is approved yet.'}</b> These are Aura's own drafts, waiting for a stylist. The pictures are diagrams of color and shape, not photos, and nothing here says what people wear or buy.`;
