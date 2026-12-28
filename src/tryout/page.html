@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Aura look tester</title>
+<meta name="claude:search" content="A tester for an outfit recommendation engine. Enter a plan, a person, the weather and any limits, see the three looks the engine returns as sketches with reasons, and record whether you would wear the first one as shown. Large color panels, one per look. Also called a test harness or try-out page.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#191417);--ink:light-dark(#221a1e,#f6eef1);--soft:light-dark(#665a60,#bcaeb4);--line:light-dark(#d9cfd3,#4a3f44);--field:light-dark(#fff,#241d21);--act:light-dark(#c22f1b,#ff8a73);--on-act:light-dark(#fff,#2a0d07);--a:light-dark(#f6c9d0,#5a2f3a);--b:light-dark(#f4df93,#564817);--c:light-dark(#d3c8f0,#3f3563);--warn:light-dark(#ffe9e3,#4b231b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Familjen Grotesk",system-ui,sans-serif;overflow-x:clip}
+main>*{padding:0 max(16px,calc((100vw - 1240px)/2))}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:28px 0 18px}
+h2{font-size:28px;line-height:1.1;margin:0 0 12px}h3{font-size:23px;line-height:1.15;margin:0}p{margin:0 0 10px;max-width:68ch}
+label,legend{font-size:14px;font-weight:600;display:block}
+label input,label select{margin-top:4px;font-weight:400}
+input,select,textarea,button{font:inherit;font-size:16px;color:inherit;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--field);padding:8px 12px;width:100%}
+button{width:auto;cursor:pointer;font-weight:600}button:hover{border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+#plan{font-size:22px;min-height:56px}
+.row{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:14px}
+.top{display:grid;gap:14px;grid-template-columns:minmax(0,2fr) minmax(0,1fr);align-items:end}
+.btns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:6px}
+details{margin-top:14px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;gap:8px}summary::before{content:"+";width:1em}[open]>summary::before{content:"–"}
+#read{margin:22px 0 0;padding-block:14px;border-top:1px solid var(--line)}#read p{margin:0 0 4px}
+.bad{background:var(--warn);padding:10px 14px;border-radius:8px;max-width:none}
+#looks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:0}
+.look{padding:24px max(16px,2vw) 20px}.look:nth-child(3n+1){background:var(--a)}.look:nth-child(3n+2){background:var(--b)}.look:nth-child(3n){background:var(--c)}
+.look>p:first-child{font-weight:600;font-size:15px;margin:0 0 2px}
+.flat{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:16px 0}.flat svg{width:100%;height:auto;display:block;grid-column:span 2}.flat .big{grid-column:span 3}
+.look ul{list-style:none;margin:0;padding:0}.look li{padding:7px 0;border-top:1px solid color-mix(in srgb,var(--ink) 22%,transparent)}
+.look li small{display:block;font-size:14px}
+#judge{background:var(--ink);color:var(--bg);padding-block:28px}#judge input{color:var(--ink)}
+#judge button{background:transparent;border-color:var(--bg);min-width:120px}#judge button[aria-pressed=true]{background:var(--act);color:var(--on-act);border-color:var(--act)}
+#judge label{margin-top:14px;max-width:640px}#said{min-height:24px;margin:10px 0 0}
+#past{padding-block:32px}.score{display:flex;flex-wrap:wrap;gap:12px 48px;margin:0 0 18px}.score b{display:block;font-size:38px;line-height:1.1}
+#past ol{list-style:none;padding:0;margin:14px 0}#past li{border-top:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start}
+#past small,.soft{color:var(--soft);font-size:14px}
+pre{overflow:auto;max-height:420px;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:12px}
+footer{padding-bottom:36px!important}
+@media(max-width:820px){#looks{grid-template-columns:minmax(0,1fr)}.top{grid-template-columns:minmax(0,1fr)}.flat{max-width:420px}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>What would Aura dress you in?</h1></header>
+<form id="form">
+  <div class="top">
+    <label>The plan, in your own words<input id="plan" autocomplete="off" maxlength="200"></label>
+    <label>Or pick one<select id="pick"></select></label>
+  </div>
+  <div class="row">
+    <label>Dressing as<select id="gender"><option value="">Not stated</option><option value="female">Woman</option><option value="male">Man</option><option value="non-binary">Non-binary</option></select></label>
+    <label>Age<select id="age"><option value="">Not stated</option><option>15-18</option><option>18-25</option><option>26-35</option><option>36-45</option><option>46-55</option><option>56+</option></select></label>
+    <label>Everyday style<select id="lifestyle"><option>casual</option><option>elevated casual</option><option>business casual</option><option>professional</option><option>athleisure</option><option>street style</option></select></label>
+    <label>City<input id="city" autocomplete="off"></label>
+    <div><label for="temp">Temperature</label><div class="pair" style="margin-top:4px"><input id="temp" type="number" step="1"><select id="unit" aria-label="Temperature unit"><option>°F</option><option>°C</option></select></div></div>
+    <label>Sky<select id="sky"><option>Clear</option><option>Partly Cloudy</option><option>Cloudy</option><option>Foggy</option><option>Windy</option><option>Light Rain</option><option>Rainy</option><option>Thunderstorms</option><option>Snow</option></select></label>
+  </div>
+  <details id="more"><summary>Tastes and limits</summary>
+    <div class="row">
+      <label>Style they asked for<select id="style"></select></label>
+      <label>Fit<select id="fit"><option value="">Not stated</option><option>relaxed</option><option>structured</option><option>slim</option><option>oversized</option></select></label>
+      <label>Colors they like<input id="likes" placeholder="navy, rust" autocomplete="off"></label>
+      <label>Colors to avoid<input id="avoid" placeholder="white, cream" autocomplete="off"></label>
+      <label>Never wears<input id="never" placeholder="leather, heels" autocomplete="off"></label>
+      <label>Comfort<input id="comfort" placeholder="lots of walking" autocomplete="off"></label>
+    </div>
+  </details>
+  <div class="row" style="align-items:end">
+    <label>Load a benchmark person<select id="bench"></select></label>
+    <div class="btns"><button type="button" id="random">Surprise me</button><button type="button" id="reset">Start over</button></div>
+  </div>
+</form>
+<section id="read" aria-live="polite"></section>
+<section id="looks" aria-label="Looks"></section>
+<section id="judge">
+  <h2>Would you wear the first look as shown?</h2>
+  <div class="btns" id="votes"><button type="button" data-v="yes">Yes</button><button type="button" data-v="change">With a change</button><button type="button" data-v="no">No</button></div>
+  <label>What would you change? (optional)<input id="note" autocomplete="off" maxlength="500"></label>
+  <p id="said" role="status"></p>
+</section>
+<section id="past">
+  <h2>Your answers</h2>
+  <div class="score" id="score"></div>
+  <div class="btns"><button type="button" id="copy">Copy all answers</button><span class="soft" id="where"></span></div>
+  <ol id="list"></ol>
+  <details><summary>Exact request and response</summary><div class="btns"><button type="button" id="copyraw">Copy both</button></div><pre id="raw"></pre></details>
+</section>
+<footer class="soft"><p>This runs the service's own engine with its built-in rules. No AI model writes these looks, so wording and variety are plainer than a model's would be. Sketches show garment type and color only.</p><p id="build"></p></footer>
+</main>
+<script>/*{{ENGINE}}*/</script>
+<script type="application/json" id="data">/*{{DATA}}*/</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const D=JSON.parse($('data').textContent);
+const engine=AuraEngine.createEngine(D.knowledge);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const words=s=>s.split(',').map(x=>x.trim()).filter(Boolean);
+const today=()=>{const d=new Date();return [d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-')};
+const disk={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}};
+
+// ---- The form ----
+const FIELDS=['plan','gender','age','lifestyle','city','temp','unit','sky','style','fit','likes','avoid','never','comfort'];
+const START={plan:'Dinner with friends',gender:'female',age:'36-45',lifestyle:'casual',city:'Seattle, WA',temp:'48',unit:'°F',sky:'Cloudy',style:'',fit:'',likes:'',avoid:'',never:'',comfort:''};
+const option=(v,t=v)=>`<option value="${esc(v)}">${esc(t)}</option>`;
+$('pick').innerHTML=option('','Choose a plan')+D.planGroups.map(g=>`<optgroup label="${esc(g.name)}">${g.plans.map(p=>option(p)).join('')}</optgroup>`).join('');
+$('style').innerHTML=option('','Not stated')+D.styles.map(s=>option(s)).join('');
+$('bench').innerHTML=option('','Choose one of '+D.benchmarks.length)+D.benchmarks.map(b=>option(b.id,b.title)).join('');
+/** A value the list doesn't have (from a benchmark) is added, so it is never silently dropped. */
+const put=(id,v)=>{const e=$(id);if(e.tagName==='SELECT'&&![...e.options].some(o=>o.value===v))e.add(new Option(v,v));e.value=v};
+const read=()=>Object.fromEntries(FIELDS.map(f=>[f,$(f).value]));
+const fill=v=>{for(const f of FIELDS)put(f,v[f]??START[f]);$('more').open=['style','fit','likes','avoid','never','comfort'].some(f=>$(f).value)};
+
+function toContext(v){
+  const c=v.temp===''?undefined:v.unit==='°F'?Math.round((v.temp-32)*50/9)/10:+v.temp; // a blank is refused, never read as 0
+  const demographics={...(v.gender&&{genderExpression:v.gender}),...(v.age&&{ageRange:v.age})};
+  const preferences={
+    ...(v.style&&{preferredAesthetics:words(v.style)}),...(v.fit&&{fit:v.fit}),
+    ...(words(v.likes).length&&{preferredColors:words(v.likes)}),...(words(v.avoid).length&&{avoidedColors:words(v.avoid)}),
+    ...(words(v.never).length&&{avoidedItems:words(v.never)}),...(v.comfort.trim()&&{comfortPriority:v.comfort.trim()})};
+  return {requestId:'tryout',city:v.city.trim(),occasion:v.plan.trim(),lifestyle:v.lifestyle,
+    weather:{temperatureC:c,condition:v.sky,precipitationLikely:/rain|storm|snow/i.test(v.sky)},
+    ...(Object.keys(demographics).length&&{demographics}),...(Object.keys(preferences).length&&{preferences})};
+}
+const fromContext=c=>({plan:c.occasion,city:c.city,lifestyle:c.lifestyle,temp:String(c.weather.temperatureC),unit:'°C',sky:c.weather.condition,
+  gender:c.demographics?.genderExpression??'',age:c.demographics?.ageRange??'',style:(c.preferences?.preferredAesthetics??[]).join(', '),fit:c.preferences?.fit??'',
+  likes:(c.preferences?.preferredColors??[]).join(', '),avoid:(c.preferences?.avoidedColors??[]).join(', '),never:(c.preferences?.avoidedItems??[]).join(', '),comfort:c.preferences?.comfortPriority??''});
+
+// ---- Sketches: one simple shape per kind of garment, in the garment's color ----
+const HEX={'optic white':'#fff',white:'#fbfbf8',cream:'#f3e9d2',ivory:'#f6efdf',ecru:'#e9dfc8',stone:'#c9c1b3',sand:'#d9c4a0','natural linen':'#dccdb2',oatmeal:'#ddd0ba',beige:'#d8c5a5',taupe:'#9a8c7e',camel:'#c1935b',tan:'#c69c6d',cognac:'#9a5325',khaki:'#a99a6b',brown:'#6d4a32',chocolate:'#4a2e22',black:'#1b1a1c',charcoal:'#3d3f45',grey:'#8d9096',gray:'#8d9096',silver:'#bfc3c9',slate:'#5d6a78',navy:'#1f2d50',indigo:'#33416f','ink blue':'#22304f',denim:'#4b6b93','sky blue':'#9cc5e6','powder blue':'#b6cde3',cobalt:'#1f49b6',blue:'#3565b0',teal:'#1f7a7a','washed olive':'#8a8a63',olive:'#6b6b3a','forest green':'#24492f',sage:'#a3b18f',emerald:'#0f7a55',green:'#3b7a47',rust:'#a9482a',terracotta:'#c4664a',ochre:'#c98f2b',mustard:'#d3a02a',gold:'#c9a13c',yellow:'#ecc93f',orange:'#e27a2c',coral:'#ef7f6b','varsity red':'#b3202c',red:'#b8252b',burgundy:'#6b1a2c',blush:'#ecc2bd',pink:'#e79ab0',fuchsia:'#c4217f',lavender:'#b9a7d9',lilac:'#c5aedb',purple:'#6b3f94'};
+const NAMES=Object.keys(HEX).sort((a,b)=>b.length-a.length);
+const hex=color=>HEX[NAMES.find(n=>color.toLowerCase().includes(n))];
+const SHAPES={
+  coat:'<path d="M36 12 20 22 10 74l12 4 5-24v58h46V54l5 24 12-4-10-52-16-10-14 10z"/><path d="M50 22v90M36 12l14 22 14-22" fill="none"/>',
+  jacket:'<path d="M35 14 19 24 9 76l13 4 5-24v36h46V56l5 24 13-4-10-52-16-10-15 9z"/><path d="M50 23v69M35 14l15 24 15-24" fill="none"/>',
+  shirt:'<path d="M37 14 20 23 8 66l13 5 6-19v48h46V52l6 19 13-5-12-43-17-9-13 10z"/><path d="M50 24v76M37 14l13 10 13-10" fill="none"/>',
+  knit:'<path d="M37 16 20 24 8 72l13 4 6-22v44h46V54l6 22 13-4-12-48-17-8q-13 10-26 0z"/><path d="M27 91h46" fill="none"/>',
+  tee:'<path d="M37 16 19 25 9 50l14 7 5-9v52h44V48l5 9 14-7-10-25-18-9q-13 10-26 0z"/>',
+  trousers:'<path d="M31 10h38l7 104H56L50 40l-6 74H24z"/><path d="M31 18h38" fill="none"/>',
+  wide:'<path d="M32 10h36l15 104H54L50 42l-4 72H17z"/><path d="M32 18h36" fill="none"/>',
+  shorts:'<path d="M28 34h44l9 48H54l-4-22-4 22H19z"/><path d="M28 42h44" fill="none"/>',
+  skirt:'<path d="M35 14h30l19 92H16z"/><path d="M42 16 32 106M50 16v90M58 16l10 90" fill="none"/>',
+  dress:'<path d="M37 8 33 30l6 18-20 66h62L61 48l6-18-4-22-13 13z"/><path d="M39 48h22" fill="none"/>',
+  boot:'<path d="M30 24h26v44l28 14q6 4 5 12H30z"/><path d="M30 88h59" fill="none"/>',
+  shoe:'<path d="M12 58q14 8 28-4l24 18 20 5q8 4 6 13H12z"/><path d="M12 83h78" fill="none"/>',
+  sandal:'<path d="M10 82h80v8H10z"/><path d="M26 82q12-30 28 0M54 82q10-22 24 0" fill="none" stroke-width="6"/>',
+  scarf:'<path d="M30 22q20 16 40 0l6 14q-10 10-18 11l8 58H48l-4-58q-12-3-20-11z"/>',
+  hat:'<path d="M32 66q0-34 18-34t18 34z"/><ellipse cx="50" cy="70" rx="42" ry="9"/>',
+  cap:'<path d="M24 68q0-34 27-34t27 34h14q2 6-6 7H24z"/>',
+  beanie:'<path d="M26 66q0-38 24-38t24 38z"/><rect x="23" y="64" width="54" height="16" rx="5"/>',
+  glasses:'<circle cx="30" cy="62" r="17"/><circle cx="70" cy="62" r="17"/><path d="M46 58q4-5 8 0" fill="none"/>',
+  other:'<rect x="24" y="36" width="52" height="52" rx="10"/>'};
+function shape(g){
+  const t=(g.type+' '+g.name).toLowerCase(),has=r=>r.test(t);
+  switch(g.category){
+    case 'outerwear':return has(/coat|trench|parka|duster|mac\b/)?'coat':'jacket';
+    case 'bottom':return has(/skirt/)?'skirt':has(/shorts/)?'shorts':has(/wide|flare/)?'wide':'trousers';
+    case 'dress':return 'dress';
+    case 'footwear':return has(/sandal|slide/)?'sandal':has(/boot|high-top/)&&!has(/boat/)?'boot':'shoe';
+    case 'accessory':return has(/scarf/)?'scarf':has(/beanie/)?'beanie':has(/cap\b/)?'cap':has(/hat/)?'hat':has(/glasses/)?'glasses':'other';
+    default:return has(/tee\b|t-shirt/)?'tee':has(/shirt|blouse|henley|polo/)?'shirt':'knit';
+  }}
+const dark=h=>h.length===7&&[1,3,5].reduce((n,i)=>n+parseInt(h.slice(i,i+2),16),0)<260;
+const sketch=g=>{const h=hex(g.color);
+  return `<svg class="${/top|outerwear|bottom|dress/.test(g.category)?'big':''}" viewBox="0 0 100 124" role="img" aria-label="${esc(g.name)}" fill="${h??'none'}" stroke="${h&&dark(h)?'#a9a0a4':'#3a3034'}" stroke-width="1.8" stroke-linejoin="round" ${h?'':'stroke-dasharray="4 3"'}>${SHAPES[shape(g)]}</svg>`};
+
+// ---- Results ----
+const ROLE={best_bet:'First look',adjacent:'Second look',exploration:'Something different'};
+function lookCard(label,x,note){
+  const o=x.outfit,q=x.quality?.editorialAssessment;
+  return `<article class="look"><p>${esc(label)}</p><h3>${esc(o.title)}</h3>
+  <div class="flat">${o.garments.map(sketch).join('')}</div>
+  ${note?`<p class="bad">${esc(note)}</p>`:''}
+  <ul>${o.garments.map(g=>`<li><strong>${esc(cap(g.name))}</strong><small>${esc([g.material,g.fit].join(', '))}</small></li>`).join('')}</ul>
+  <details><summary>Why this look</summary><p>${esc(o.stylingRationale)}</p><p>${esc(o.weatherNotes)}</p><p>Tip: ${esc(o.proTip)}</p>
+  <ul>${o.garments.map(g=>`<li><strong>${esc(cap(g.type))}</strong><small>${esc(g.why)}</small></li>`).join('')}</ul>
+  ${q?`<p style="margin-top:10px">The engine's own score, out of 5, not checked against people: outfit ${q.composition}, fits the day ${q.contextualRelevance}, differs from the others ${q.distinctiveness}, detail ${q.visualPotential}.</p>`:''}</details></article>`}
+const PROBLEM={fallback:'The engine fell back to its simplest version for this request.',constraints_unmet:'These looks break at least one of the rules for this request:',invalid_request:'The engine refused this request:',insufficient_knowledge:'The engine does not know enough to answer this:'};
+function show(r){
+  const i=r.interpreted,s=i?.signals;
+  $('read').innerHTML=(PROBLEM[r.status]?`<p class="bad"><strong>${esc(PROBLEM[r.status])}</strong> ${esc(r.errors.join(' '))}</p>`:'')+
+   (s?`<p><strong>${s.occasionKind==='unrecognized'?'The engine did not recognize this plan.':`Read as: ${esc(s.occasionKind.replace(/_/g,' '))}.`}</strong> Dressiness ${s.formalityBand[0]===s.formalityBand[1]?s.formalityBand[0]:s.formalityBand.join(' to ')} of 5, ${esc(s.climate)} weather.</p>
+   <details><summary>Everything it understood</summary>${[['Rules it must follow',i.hardConstraints],['Tastes it noted',i.explicitPreferences],['Unsure about',i.unknowns],['Missing knowledge',i.knowledgeGaps]].filter(x=>x[1].length).map(([t,l])=>`<p><strong>${t}</strong></p><ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('')}</details>`:'');
+  $('looks').innerHTML=r.recommendations.map(x=>lookCard(ROLE[x.role],x,x.weatherAdvice?.note)).join('')+r.weatherAlternatives.map(x=>lookCard('Better for the weather',x,x.note)).join('');
+}
+let current=null,runs=0;
+async function run(){
+  const v=read(),n=++runs,context=toContext(v),key=JSON.stringify(context);
+  disk.set('aura-tryout-form',v);
+  let result;
+  try{result=await engine.recommend(context,today())}
+  catch(e){if(n!==runs)return;current=null;$('looks').innerHTML='';$('judge').hidden=true;$('read').innerHTML=`<p class="bad"><strong>The engine crashed on this request:</strong> ${esc(e.message)}</p>`;$('raw').textContent=JSON.stringify(context,null,2);return}
+  if(n!==runs)return;
+  if(current?.key!==key)$('note').value='';
+  current={key,context,result};
+  show(result);
+  $('judge').hidden=!result.recommendations.length;
+  $('raw').textContent=JSON.stringify({request:context,response:result},null,2);
+  mark();
+}
+
+// ---- Answers: kept with the page where it has a store, otherwise in this browser ----
+let answers=[],previous=null;
+const local={where:'Saved in this browser only.',async all(){return disk.get('aura-tryout-answers')??[]},
+  async put(a){const l=(await this.all()).filter(x=>x.id!==a.id);if(!disk.set('aura-tryout-answers',[...l,a]))throw Error('this browser blocks saving')},
+  async drop(id){disk.set('aura-tryout-answers',(await this.all()).filter(x=>x.id!==id))}};
+const store=(async()=>{
+  const db=window.claude?.use&&await Promise.race([window.claude.use('db').catch(()=>null),new Promise(r=>setTimeout(r,10000,null))]);
+  if(!db)return local;
+  return {where:'Saved with this page, so Claude can read them too.',
+    async all(){return (await db.collection('answers').limit(1000).get()).docs.map(d=>d.data())},
+    put:a=>db.doc('answers/'+a.id).set(a),drop:id=>db.doc('answers/'+id).delete()};
+})();
+const VERDICT={yes:'Would wear it',change:'Would wear it with a change',no:'Would not wear it'};
+const mine=()=>answers.find(a=>current&&a.key===current.key&&a.commit===D.meta.commit);
+function mark(){const m=mine();for(const b of $('votes').children)b.setAttribute('aria-pressed',m?.verdict===b.dataset.v);if(m&&!$('note').value)$('note').value=m.note;$('said').textContent=m?'Saved.':previous?.plan===current?.context.occasion&&previous.verdict!=='yes'?'You changed the request. Is it right now?':''}
+function renderAnswers(){
+  const first=answers.filter(a=>!a.correctionOf),ids=new Set(first.map(a=>a.id)),second=answers.filter(a=>ids.has(a.correctionOf));
+  const rate=(l,t)=>`<div><b>${l.length?`${l.filter(a=>a.verdict==='yes').length} of ${l.length}`:'–'}</b>${t}</div>`;
+  $('score').innerHTML=rate(first,'right the first time')+rate(second,'right after one correction');
+  $('list').innerHTML=[...answers].sort((a,b)=>b.at.localeCompare(a.at)).map(a=>`<li><div><strong>${esc(a.plan)}: ${esc(VERDICT[a.verdict]??a.verdict)}</strong>${a.note?`<br>${esc(a.note)}`:''}<br><small>${esc(a.look.join(', '))}</small></div><div class="btns"><button type="button" data-open="${esc(a.id)}">Open</button><button type="button" data-drop="${esc(a.id)}">Delete</button></div></li>`).join('')||'<li class="soft">None yet. Answer the question above and it shows up here.</li>';
+}
+let saving=Promise.resolve();
+function vote(verdict){
+  if(!current)return;
+  const m=mine(),{context,result,key}=current,now=new Date().toISOString();
+  const parent=previous&&previous.key!==key&&previous.plan===context.occasion&&previous.verdict!=='yes'?previous.id:null;
+  const a={id:m?.id??now.replace(/\D/g,'')+Math.random().toString(36).slice(2,6),at:m?.at??now,key,plan:context.occasion,verdict,note:$('note').value.trim(),
+    correctionOf:m?m.correctionOf:parent,context,status:result.status,look:result.recommendations[0].outfit.garments.map(g=>g.name),others:result.recommendations.slice(1).map(r=>r.outfit.garments.map(g=>g.name).join(', ')),
+    engine:D.meta.engineVersion,knowledge:D.meta.knowledgeVersion,commit:D.meta.commit};
+  answers=[...answers.filter(x=>x.id!==a.id),a];previous=a;mark();renderAnswers();$('said').textContent='Saving…';
+  saving=saving.then(async()=>{await (await store).put(a);if(current?.key===key)$('said').textContent=verdict==='yes'?'Saved.':'Saved. Change the request above to see if the engine gets it right.'}).catch(e=>{$('said').textContent=`Not saved: ${e.message}. Use Copy all answers to keep it.`});
+}
+async function copy(text,button){const t=button.dataset.t??=button.textContent;try{await navigator.clipboard.writeText(text);button.textContent='Copied'}catch{button.textContent='Copy was blocked'}setTimeout(()=>button.textContent=t,1600)}
+
+// ---- Events ----
+let timer;const soon=()=>{clearTimeout(timer);timer=setTimeout(run,200)};
+$('form').addEventListener('submit',e=>e.preventDefault());
+$('form').addEventListener('input',e=>{
+  const id=e.target.id;
+  if(id==='pick'){if(!e.target.value)return;$('plan').value=e.target.value}
+  else if(id==='bench'){const b=D.benchmarks.find(x=>x.id===e.target.value);if(!b)return;fill(fromContext(b.context))}
+  else if(id==='plan')$('pick').value='';
+  if(id==='unit'&&$('temp').value)$('temp').value=Math.round(e.target.value==='°F'?$('temp').value*9/5+32:($('temp').value-32)*5/9);
+  if(id!=='bench')$('bench').value='';
+  soon()});
+$('reset').onclick=()=>{fill(START);$('pick').value=$('bench').value='';run()};
+$('random').onclick=()=>{
+  const one=l=>l[Math.floor(Math.random()*l.length)],any=id=>one([...$(id).options].map(o=>o.value).filter(Boolean));
+  const sky=any('sky'),[lo,hi]=/snow/i.test(sky)?[14,32]:/rain|storm/i.test(sky)?[38,75]:[25,95];
+  fill({...START,plan:one(D.planGroups.flatMap(g=>g.plans)),gender:any('gender'),age:any('age'),lifestyle:any('lifestyle'),city:one(['Seattle, WA','New York, NY','Los Angeles, CA','Chicago, IL','Austin, TX']),temp:String(lo+Math.floor(Math.random()*(hi-lo+1))),sky});
+  $('pick').value=$('plan').value;$('bench').value='';run()};
+$('votes').onclick=e=>{const v=e.target.dataset.v;if(v)vote(v)};
+$('note').addEventListener('change',()=>{const m=mine();if(m&&m.note!==$('note').value.trim())vote(m.verdict)});
+$('copy').onclick=e=>copy(JSON.stringify(answers,null,2),e.target);
+$('copyraw').onclick=e=>copy($('raw').textContent,e.target);
+$('list').onclick=async e=>{
+  const {open,drop}=e.target.dataset;
+  if(open){fill(fromContext(answers.find(a=>a.id===open).context));$('pick').value=$('bench').value='';await run();scrollTo({top:0})}
+  if(drop){try{await (await store).drop(drop);answers=answers.filter(a=>a.id!==drop);if(previous?.id===drop)previous=null;renderAnswers();mark()}catch(err){e.target.textContent='Not deleted'}}};
+$('build').textContent=`Engine ${D.meta.engineVersion}, knowledge ${D.meta.knowledgeVersion}, code ${D.meta.commit??'unknown'}, built ${D.meta.builtOn}.`;
+
+const start=s=>{fill(s?.form??disk.get('aura-tryout-form')??START);run().then(()=>{if(s?.note)$('note').value=s.note})};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({form:read(),note:$('note').value}));
+if(hot?.ready)hot.ready(start);else start(hot?.data);
+renderAnswers();
+store.then(async s=>{const saved=await s.all();const have=new Set(answers.map(a=>a.id));answers=[...saved.filter(a=>!have.has(a.id)),...answers];$('where').textContent=s.where;renderAnswers();if(current)mark()}).catch(e=>{$('where').textContent='Could not load earlier answers: '+e.message});
+}
+</script>
+</body>
+</html>

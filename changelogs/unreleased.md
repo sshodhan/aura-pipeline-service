@@ -5,6 +5,16 @@ dev deployment of the legacy API ran until 2026-12-12; see
 `DEPLOYMENT_GUIDE.md` § Deployment record. Each entry names the guard that
 protects it. Newest first.
 
+### Added: a page for trying the engine by hand
+
+- **`npm run tryout`** builds one HTML file that runs the real engine in a browser:
+  enter a plan, person, weather and limits, see the three looks, and record whether
+  you would wear the first one. No keys, server or AI model
+  (`docs/TRYOUT_PAGE.md`). Recommendations are unchanged.
+- **Dev dependency:** `esbuild`, already installed through `tsx`, is now named.
+- **Guard:** `tests/unit/tryout.test.ts` compares the page's responses with the
+  engine's on every benchmark.
+
 ### Added: everyday plans the service didn't know
 
 - **All 60 plans the app offers are recognized**, up from 30 (BUG-20261228-5db0).
