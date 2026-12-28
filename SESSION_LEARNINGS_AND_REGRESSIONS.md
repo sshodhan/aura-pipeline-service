@@ -24,7 +24,7 @@ time, and which files share the risk.
   share one predicate (LESSON-20261128-135d, BUG-20261128-386c).
 - **Check combinations, not dimensions.** A rule checked one dimension at a
   time misses the combination the engine actually meets (LESSON-20261128-2ed4,
-  BUG-20261128-a9a4).
+  BUG-20261128-a9a4, BUG-20261228-8150).
 - **An override keeps the person's choice and still reports the gap.** Offer
   the better option after it, like a good store attendant
   (LESSON-20261128-3828, BUG-20261128-d915).
@@ -171,11 +171,18 @@ item at a time.
 on trenches and coats together, it called coats an alternative the person had
 also ruled out (BUG-20261224-450f).
 
+**Reinforced (2026-12-28).** "Is there a rain shoe, at any formality?" was answered by
+work boots, so nobody saw that a run in the rain had none (BUG-20261228-8150). A check that
+accepts any level hides the level that needs it. The sweep over stated styles missed it
+too, because the fixtures have one workout, on a cool day. Sweep each occasion kind
+over every weather.
+
 **Applies to.** `src/engine/garments.ts` (`garmentCoverageGaps`),
 `src/harness/index.ts` (`phase1-knowledge` coverage checks), any new
 vocabulary or rule table.
 
-**Guard.** The e2e `preference-sweep` section (`src/harness/preferences.ts`),
+**Guard.** `tests/unit/workout-weather.test.ts` (every occasion kind × climate ×
+condition). The e2e `preference-sweep` section (`src/harness/preferences.ts`),
 which runs every scenario × stated aesthetic, 220 requests, on every
 `npm test`.
 

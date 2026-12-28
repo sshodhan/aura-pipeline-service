@@ -82,15 +82,15 @@ regular expressions at `18386df`. That comparison was a one-off, because this
 repository can't depend on the app's. The standing guard is the table-driven
 test.
 
-**Known gap (a question for the app).** 17 of the 161 garments in the service's
+**Known gap (a question for the app).** 17 of the 168 garments in the service's
 vocabulary that fill one of the four fields are `unspecified`, because the app's
 lists don't name them. A leaning can never land on them. A pass can land on 10 of
 them (below):
 
-- base layer (6 of 38): a henley, two crewnecks, a bias-cut gown, a merino base
+- base layer (6 of 39): a henley, two crewnecks, a bias-cut gown, a merino base
   layer, a technical long-sleeve;
-- outerwear (5 of 54): a duster, two anoraks, a mac, a half-zip;
-- footwear (6 of 34): "derby shoes" (the lists have only "derbies"), boat shoes,
+- outerwear (5 of 55): a duster, two anoraks, a mac, a half-zip;
+- footwear (6 of 38): "derby shoes" (the lists have only "derbies"), boat shoes,
   espadrilles, deck shoes, trail runners, high-tops.
 
 **What a pass covers.** Someone who passed on sneakers doesn't want trail runners

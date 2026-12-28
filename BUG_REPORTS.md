@@ -6,7 +6,7 @@ Filed: 2026-11-28
 
 ## Open-Bug Triage Index
 
-**Updated:** 2026-12-28 · **Open:** 19 (of 37 filed)
+**Updated:** 2026-12-28 · **Open:** 20 (of 39 filed)
 
 Aura's promise is a recommendation a person can trust and wear today. AGENTS.md
 puts it as **a compelling stylist before a personalized one**. Open bugs are
@@ -98,6 +98,7 @@ Medium or Low) orders rows within a tier. It never moves a bug across tiers.
 | BUG-20261128-29df | Medium | A stated style the occasion's formality rules out is silently not shown first (23 of 220 sweep requests) | Blocked — Needs Decision: does the store-attendant rule extend to the occasion? Options in the entry |
 | BUG-20261221-7b20 | Medium | The app's persona and style-vibe IDs are hyphenated or underscored, and the engine reads them as spaced words: `elevated-casual` gets casual formality (2, not 3), `business-casual` gets professional (4, not 3), teen personas (`party`, `chill-hangout`, `cute-hangout`, `comfy`) and the `laid_back` vibe are not recognized | Open: found by the S4 taste report; fix with the app's ID list as the source, before the app sends traffic |
 | BUG-20261228-24e2 | Medium | Some recognized plans have no right clothes: a funeral's third look is a fuchsia shirt with emerald trousers, prom gets a cardigan and loafers, swim practice gets running shoes | Blocked — Needs Decision: which clothes to add (eveningwear with BUG-20261216-bdf0, swimwear), and a muted-colors rule for mourning |
+| BUG-20261228-3be9 | Medium | On a hot day sport-luxe wears running shorts to the office, dinner dates and parties: 700 of 1,200 hot requests that aren't workouts, and the first look in 592 | Open: found in BUG-20261228-8150's sweep; older than that fix. An editorial retag, the owner's call |
 | BUG-20261228-bde8 | Low | A denied fit is read as the wish: "not oversized" asks for oversized, "nothing fitted" for fitted. "Not formal" as a lifestyle is read as formal | Open: found in BUG-20261224-9a08's sibling sweep; also on `main`. Its own small PR |
 | BUG-20261216-7e52 | Medium | An occasion the engine doesn't recognize takes its formality from the lifestyle, so "boda en la playa" (a beach wedding) with lifestyle "casual" gets running shorts as the best look | Blocked — Needs Decision: which languages requests may use, and what an unrecognized occasion should aim at |
 | BUG-20261228-3da5 | Medium | "Cover my arms", "cover my knees" and "cover my hair" can't be honored: garments carry no sleeve, hem or coverage data. The response says such a limit was matched word for word | Open: needs coverage tags in the garment vocabulary, an editorial change |
@@ -2103,3 +2104,101 @@ None yet. `REGRESSION_TESTING_CHECKLIST.md` Part 4 has the manual check.
 
 - `docs/CONSUMER_INTEGRATION_CONTRACT.md` A3.1, A8.7
 - LESSON-20261128-61fe (test the contract's literal vocabulary)
+
+## BUG-20261228-8150: Workouts get no looks in the heat, and unsuitable ones in rain and snow
+
+**Severity:** High
+**Status:** Fixed (2026-12-28)
+**Component:** `knowledge/evidence/aesthetics.json` (rugged-utility, streetwear), `src/engine/directions.ts`, `src/engine/garments.ts`, `src/engine/outfit-writer.ts`
+
+### Description
+
+Found while testing the `/v2` route as a client. "A run" at 31°C returned
+`insufficient_knowledge` and **no looks at all**.
+
+A sweep of 6,732 requests (66 plans × 3 lifestyles × 8 temperatures × 4 conditions,
+plus snow below 5°C) showed that every shortfall was a workout, 858 in all:
+
+| Weather | What a workout got |
+|---|---|
+| 28°C and up, any condition | No looks (312 requests) |
+| 21–28°C | Three looks, one of them too warm and, in the sun, without a hat or sunglasses |
+| Rain, any temperature below 28°C | A look with shoes not suited to rain, often the first |
+| Snow | A look without boots, and another without sports footwear |
+
+Nothing is deployed, so nobody was given these.
+
+### Root cause
+
+- **Too few styles.** Only sport-luxe, streetwear and rugged-utility dress a workout,
+  and the engine needs three. Rugged-utility doesn't claim hot weather, so two were left.
+- **A check that let another level answer.** The vocabulary check asked for rain
+  footwear in each climate at any formality. Rugged-utility's work boots are level 2,
+  so they passed it, although a workout is dressed at level 1 in sports shoes.
+- **Two definitions of a snow boot for sport.** Streetwear's "sneaker boots" don't
+  count as sports footwear in the validator.
+
+### Fix
+
+- **Clothes** (`fashion-2026-12.7`, editorial, provisional): seven trail pieces for
+  rugged-utility and one trail boot for streetwear, all tagged formality 1 only. No
+  existing garment changed.
+- **Selection.** A style that doesn't claim today's weather is a stretch, not ruled
+  out, when it owns the clothes for this occasion in it (`dressesIn`).
+- **Sports kit stays with sport.** The template no longer uses a garment tagged for
+  formality 1 only when the day calls for more (`isSportsKitOutOfPlace`). Without this,
+  someone who asked for rugged-utility got trail shorts at a dinner date.
+- **The check** (`garmentCoverageGaps`) now requires sports shoes for rain, and sports
+  boots for snow, at the level workouts are dressed.
+
+After the fix all 6,732 requests return three looks that pass. Outside workouts, 36
+changed: "active" errands and days at home, where rugged-utility's work boots became
+trail shoes, or trail boots in snow.
+
+### Regression guard
+
+`tests/unit/workout-weather.test.ts`: every occasion kind in every climate and
+condition, workouts in each stated style and for a teen, sports kit staying out of
+other days, and the check failing without the new shoes. Undoing each part of the fix
+fails it.
+
+### References
+
+- Lesson: LESSON-20261128-2ed4 (reinforced).
+- `docs/OUTFIT_COMPOSITION.md` §3, `docs/STYLE_DIRECTIONS.md` (climate scores).
+
+---
+
+## BUG-20261228-3be9: Sport-luxe wears running shorts to the office and to dinner on a hot day
+
+**Severity:** Medium
+**Status:** Open
+**Component:** `knowledge/evidence/aesthetics.json` (`ar-sport-luxe` garments)
+
+### Description
+
+Found by reading the looks in BUG-20261228-8150's sweep. It is older than that fix, and the fix
+doesn't change it. At 28°C and above, 700 of the 1,200 requests that aren't workouts,
+errands or days at home have a look with "technical running shorts", and in 592 it is
+the first look. Every one is sport-luxe. A casual dinner date at 31°C gets a breathable
+technical tee, running shorts, running shoes and a running cap, and the look is `ok`.
+
+### Root cause
+
+Sport-luxe tags its running shorts for formality 1–2. Streetwear tags the same garment
+1 only. So they count as casual clothes, and score best for the heat.
+
+### Fix (proposed)
+
+Tag them formality 1 only. `isSportsKitOutOfPlace` then keeps them to workouts, and
+sport-luxe's lightweight drawstring trousers take over on other hot days. Whether a
+hot casual day should offer shorts of another kind is the owner's editorial call.
+
+### Regression guard
+
+None yet. "Sports kit stays with sport" in `tests/unit/workout-weather.test.ts` covers
+the shorts as soon as they are retagged.
+
+### References
+
+- BUG-20261228-8150; BUG-20261216-7e52 (a beach wedding in running shorts, by another route).

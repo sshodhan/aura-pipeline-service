@@ -2,7 +2,7 @@
 
 **Status:** Phase 1 of [`FASHION_INTELLIGENCE_DESIGN.md`](./FASHION_INTELLIGENCE_DESIGN.md).
 
-- **Knowledge version:** `fashion-2026-11.1`, released 2026-11-28.
+- **Knowledge version:** `fashion-2026-12.7`, released 2026-12-28.
   - `fashion-2026-10.1` (2026-10-09) was the initial corpus.
   - `fashion-2026-10.2` adds planning profiles to the aesthetic references
     (§2).
@@ -13,9 +13,15 @@
     coat and bohemian's wool blanket coat). Garment tags are now the single
     source of truth for a vocabulary garment's protection, so a wrong tag is a
     wrong check ([`OUTFIT_COMPOSITION.md`](./OUTFIT_COMPOSITION.md) §3).
+  - `fashion-2026-12.1` to `12.4` add the six researched records (§1) and keep
+    age cohorts out of rendered text.
+  - `fashion-2026-12.7` adds eight workout garments to rugged-utility and
+    streetwear, for heat, rain and snow (BUG-20261228-8150). `12.5` and `12.6`
+    are skipped: open PRs use them.
 - **Corpus:** 13 timeless principles and 11 aesthetic references, all
   **provisional** Aura editorial judgment.
-- **Contemporary and regional records:** none (see §1).
+- **Contemporary and regional records:** six contemporary observations, all
+  provisional, so generation doesn't use them; no regional influences (§1).
 - **Eligibility:** generation uses contemporary observations and regional
   influences only once a human editor approves them. Provisional timeless
   principles and aesthetic references stay usable (§3).
@@ -104,7 +110,7 @@ source. Those are not part of this store.
   - `preferenceTerms`: words people use for the aesthetic.
 
   - `garments` (added in `fashion-2026-10.3`): the garment types the
-    aesthetic draws on, 12–21 per aesthetic. Each entry has `category`,
+    aesthetic draws on, 12–24 per aesthetic. Each entry has `category`,
     `type`, `material`, `fit`, an optional `layer` (`base`, `mid`, `outer`),
     the `climates` and `formality` range it suits, and optional `protects`
     (`rain`, `wind`, `cold`, `sun`). The coverage rule every aesthetic must

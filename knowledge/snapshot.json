@@ -1,5 +1,5 @@
 {
-  "knowledgeVersion": "fashion-2026-12.4",
+  "knowledgeVersion": "fashion-2026-12.7",
   "releases": [
     {
       "version": "fashion-2026-10.1",
@@ -48,6 +48,12 @@
       "contentHash": "6fc25d17238ae9c03460c717e3435502513ccc21e986c4bdd9465265ef82a3bd",
       "releasedAt": "2026-12-13",
       "notes": "Los Angeles ballet-flats search record (la-2026-winter-ballet-flat-searches), measured from the owner's Google Trends export for the Los Angeles CA metro over five years. Provisional: one source so far, so it needs a second, non-Google source before approval."
+    },
+    {
+      "version": "fashion-2026-12.7",
+      "contentHash": "0f03fc00f0cf04ea6d0c13eef534c78de6679ddf3cd12888f18ea5981ac0416e",
+      "releasedAt": "2026-12-28",
+      "notes": "Workout clothes for every weather (BUG-20261228-8150): rugged-utility gains trail wear for heat (tee, shorts, shell, shoes, cap), rain (trail running shoes) and snow (trail boots); streetwear gains insulated trail sneaker boots. All are tagged for formality 1 only, and no existing garment changes. Aura editorial, provisional. Versions 12.5 and 12.6 are left for open PRs 23 and 25."
     }
   ],
   "counts": {

@@ -384,7 +384,7 @@
     ],
     "editorialStatus": "provisional",
     "editorialReview": {
-      "lastReviewedAt": "2026-10-18",
+      "lastReviewedAt": "2026-12-28",
       "reviewedBy": "claude (draft for human editorial review)"
     },
     "profile": {
@@ -457,6 +457,21 @@
           "formality": [
             2,
             3
+          ]
+        },
+        {
+          "category": "top",
+          "type": "lightweight trail tee",
+          "material": "technical jersey",
+          "fit": "regular",
+          "layer": "base",
+          "climates": [
+            "warm",
+            "hot"
+          ],
+          "formality": [
+            1,
+            1
           ]
         },
         {
@@ -588,6 +603,25 @@
           ]
         },
         {
+          "category": "outerwear",
+          "type": "packable trail rain shell",
+          "material": "technical nylon",
+          "fit": "regular",
+          "layer": "outer",
+          "climates": [
+            "warm",
+            "hot"
+          ],
+          "formality": [
+            1,
+            1
+          ],
+          "protects": [
+            "rain",
+            "wind"
+          ]
+        },
+        {
           "category": "bottom",
           "type": "dark selvedge straight jeans",
           "material": "denim",
@@ -645,6 +679,20 @@
           ]
         },
         {
+          "category": "bottom",
+          "type": "lightweight trail shorts",
+          "material": "ripstop nylon",
+          "fit": "relaxed",
+          "climates": [
+            "warm",
+            "hot"
+          ],
+          "formality": [
+            1,
+            1
+          ]
+        },
+        {
           "category": "footwear",
           "type": "leather lace-up work boots",
           "material": "leather",
@@ -679,6 +727,58 @@
           ]
         },
         {
+          "category": "footwear",
+          "type": "lightweight trail running shoes",
+          "material": "technical mesh",
+          "fit": "regular",
+          "climates": [
+            "warm",
+            "hot"
+          ],
+          "formality": [
+            1,
+            1
+          ]
+        },
+        {
+          "category": "footwear",
+          "type": "water-resistant trail running shoes",
+          "material": "synthetic",
+          "fit": "regular",
+          "climates": [
+            "cold",
+            "cool",
+            "mild",
+            "warm",
+            "hot"
+          ],
+          "formality": [
+            1,
+            1
+          ],
+          "protects": [
+            "rain"
+          ]
+        },
+        {
+          "category": "footwear",
+          "type": "insulated trail hiking boots",
+          "material": "synthetic",
+          "fit": "regular",
+          "climates": [
+            "cold",
+            "cool"
+          ],
+          "formality": [
+            1,
+            1
+          ],
+          "protects": [
+            "rain",
+            "cold"
+          ]
+        },
+        {
           "category": "accessory",
           "type": "ribbed wool beanie",
           "material": "wool",
@@ -694,10 +794,27 @@
           "protects": [
             "cold"
           ]
+        },
+        {
+          "category": "accessory",
+          "type": "packable trail cap",
+          "material": "technical nylon",
+          "fit": "regular",
+          "climates": [
+            "warm",
+            "hot"
+          ],
+          "formality": [
+            1,
+            1
+          ],
+          "protects": [
+            "sun"
+          ]
         }
       ]
     },
-    "knowledgeVersion": "fashion-2026-10.3"
+    "knowledgeVersion": "fashion-2026-12.7"
   },
   {
     "id": "ar-artistic-minimal",
@@ -1869,7 +1986,7 @@
     ],
     "editorialStatus": "provisional",
     "editorialReview": {
-      "lastReviewedAt": "2026-10-18",
+      "lastReviewedAt": "2026-12-28",
       "reviewedBy": "claude (draft for human editorial review)"
     },
     "profile": {
@@ -2220,6 +2337,24 @@
           ]
         },
         {
+          "category": "footwear",
+          "type": "insulated trail sneaker boots",
+          "material": "synthetic",
+          "fit": "regular",
+          "climates": [
+            "cold",
+            "cool"
+          ],
+          "formality": [
+            1,
+            1
+          ],
+          "protects": [
+            "rain",
+            "cold"
+          ]
+        },
+        {
           "category": "accessory",
           "type": "cotton baseball cap",
           "material": "cotton",
@@ -2257,7 +2392,7 @@
         }
       ]
     },
-    "knowledgeVersion": "fashion-2026-10.3"
+    "knowledgeVersion": "fashion-2026-12.7"
   },
   {
     "id": "ar-sport-luxe",
