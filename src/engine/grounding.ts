@@ -55,7 +55,15 @@ const OCCASION_TERMS: Record<OccasionKind, string> = {
   brunch: "brunch|restaurant|daytime",
   drinks: "drinks|cocktails?|evening",
   meal_out: "meal|restaurant",
+  celebration: "celebration|celebrating|party|festive|gathering",
+  party: "party|festive|evening",
+  night_out: "night out|dancing|evening",
+  live_event: "event|show|concert|theat(?:er|re)|evening",
+  casual_work: "shift|volunteering|on your feet",
   errands: "errands?|running around|shopping",
+  travel: "travel|travell?ing|trip|journey|flight",
+  study: "school|study|studying|class|classes|campus",
+  outing: "outing|coffee|walk|stroll|daytime|weekend",
   hangout: "hangout|hanging out|casual|friends|weekend",
   unrecognized: "occasion",
 };
@@ -95,7 +103,7 @@ export function ties(text: string, facts: GroundingFact[], garmentNames: string[
   return facts.filter((f) => f.terms.some((p) => p.test(rest))).length;
 }
 
-const DRESSED: OccasionKind[] = ["office", "business", "formal_event", "dinner", "brunch", "drinks", "meal_out", "date"];
+const DRESSED: OccasionKind[] = ["office", "business", "formal_event", "dinner", "brunch", "drinks", "meal_out", "date", "celebration", "party", "night_out", "live_event"];
 
 /**
  * A context unlike this one, for the swap test when no other scenario is at hand: the opposite weather (a hot,

@@ -6,7 +6,7 @@ Filed: 2026-11-28
 
 ## Open-Bug Triage Index
 
-**Updated:** 2026-12-28 · **Open:** 15 (of 31 filed)
+**Updated:** 2026-12-28 · **Open:** 15 (of 32 filed)
 
 Aura's promise is a recommendation a person can trust and wear today. AGENTS.md
 puts it as **a compelling stylist before a personalized one**. Open bugs are
@@ -95,7 +95,7 @@ None open.
 | BUG-20261216-bdf0 | High | A black-tie request gets daytime clothes (a cashmere crewneck and cardigan), and every check passes: everyday garments are tagged formality 5 and the vocabulary has almost no eveningwear | Blocked — Needs Decision: an editor's formality review of the garment vocabulary, and whether to add eveningwear (with BUG-20261128-684c) |
 | BUG-20261128-29df | Medium | A stated style the occasion's formality rules out is silently not shown first (23 of 220 sweep requests) | Blocked — Needs Decision: does the store-attendant rule extend to the occasion? Options in the entry |
 | BUG-20261221-7b20 | Medium | The app's persona and style-vibe IDs are hyphenated or underscored, and the engine reads them as spaced words: `elevated-casual` gets casual formality (2, not 3), `business-casual` gets professional (4, not 3), teen personas (`party`, `chill-hangout`, `cute-hangout`, `comfy`) and the `laid_back` vibe are not recognized | Open: found by the S4 taste report; fix with the app's ID list as the source, before the app sends traffic |
-| BUG-20261228-5db0 | Medium | Many everyday plans are not recognized ("spin class", "movie night on the couch", "speaking on a panel"): 72 of 160 phrases written by someone who hadn't seen the rules. They get the 2–4 default, so exercise gets ordinary clothes | Open: found while fixing BUG-20261224-9a08; also on `main` before it. Linked to BUG-20261216-7e52's decision |
+| BUG-20261228-24e2 | Medium | Some recognized plans have no right clothes: a funeral's third look is a fuchsia shirt with emerald trousers, prom gets a cardigan and loafers, swim practice gets running shoes | Blocked — Needs Decision: which clothes to add (eveningwear with BUG-20261216-bdf0, swimwear), and a muted-colors rule for mourning |
 | BUG-20261228-bde8 | Low | A denied fit is read as the wish: "not oversized" asks for oversized, "nothing fitted" for fitted. "Not formal" as a lifestyle is read as formal | Open: found in BUG-20261224-9a08's sibling sweep; also on `main`. Its own small PR |
 | BUG-20261216-7e52 | Medium | An occasion the engine doesn't recognize takes its formality from the lifestyle, so "boda en la playa" (a beach wedding) with lifestyle "casual" gets running shorts as the best look | Blocked — Needs Decision: which languages requests may use, and what an unrecognized occasion should aim at |
 | BUG-20261225-30de | Low | A stated color that names a city or a trend ("Parisian blue", "trendy brights") marks the whole request `constraints_unmet`: the template repeats it, and the city or trend check rejects the template's own text | Open: found while fixing BUG-20261223-6f0d; also on `main` before it. Its own PR |
@@ -1779,39 +1779,49 @@ None yet. The four colors above are the test cases.
 ## BUG-20261228-5db0: Many everyday plans are not recognized
 
 **Severity:** Medium
-**Status:** Open
+**Status:** Fixed (2026-12-28)
 **Component:** `src/engine/occasion.ts` (`OCCASION_RULES`)
 
 ### Description
 
-Found while fixing BUG-20261224-9a08. Of 160 phrases written by someone who hadn't
-seen the rules, 72 come back `unrecognized` and 10 as the wrong kind. Examples:
-- exercise: "spin class before work" (read as office), "playing pickup basketball at
-  the park" (hangout), "swimming laps at lunch";
-- home: "movie night on the couch", "staying in with the flu";
-- business: "speaking on a panel about climate", "career fair on campus";
-- errands: "taking the dog to the vet", "quick stop at the hardware store".
-
-An unrecognized plan gets formality 2–4 and says so in `unknowns`. For exercise that
-means ordinary clothes, not sportswear.
+Found while fixing BUG-20261224-9a08. Of the 60 plans the app offers, 30 came back
+`unrecognized`, among them coffee, concert, graduation and prom. An unrecognized plan
+gets formality 2–4, so exercise such as pickleball got ordinary clothes.
 
 ### Root cause
 
-The rules know a few words per kind, tuned to the benchmark fixtures.
+The rules knew a few words per kind, tuned to the benchmark fixtures. Several everyday
+plans also had no kind whose name would be true for them.
 
-### Fix (proposed)
+### Fix
 
-Add the common activities per kind, exercise first because its clothes differ most.
-Score on newly written phrases, not on these. What to do with a plan nobody can place
-is BUG-20261216-7e52's decision.
+New words, and eight new kinds with their own names: `celebration`, `party`, `night_out`,
+`live_event`, `casual_work`, `travel`, `study`, `outing`. `errands` now covers appointments
+and chores. Playing a sport is exercise; watching one is an
+outing.
+
+- All 60 app plans are read as intended.
+- 200 new phrases from a writer who hadn't seen the rules, scored once before tuning:
+
+| | Right | Unrecognized | Wrong kind |
+|---|---|---|---|
+| Before | 51 | 138 | 11 |
+| After, first score | 139 | 44 | 17 |
+| After tuning (a floor, not an accuracy) | 150 | 38 | 12 |
+
+Recognizing a plan doesn't always change the look. With a casual lifestyle in Seattle
+at 8°C, 40 of the 60 plans still share one first look (46 before), because the
+lifestyle sets the formality inside the band.
 
 ### Regression guard
 
-None yet.
+`tests/unit/engine-occasion.test.ts`, "recognizes every plan the app offers" and the
+phrase tables.
 
 ### References
 
-- BUG-20261224-9a08; BUG-20261216-7e52; LESSON-20261225-a713.
+- BUG-20261224-9a08; LESSON-20261225-a713; BUG-20261228-24e2 (plans that need clothes
+  the vocabulary lacks); BUG-20261216-7e52 (what a plan nobody can place should aim at).
 
 ---
 
@@ -1843,3 +1853,42 @@ None yet. The phrases above are the test cases.
 ### References
 
 - LESSON-20261228-6e11.
+
+---
+
+## BUG-20261228-24e2: Some recognized plans have no right clothes
+
+**Severity:** Medium
+**Status:** Blocked — Needs Decision
+**Component:** `knowledge/evidence/aesthetics.json` (garment vocabulary), `src/engine/palette.ts`
+
+### Description
+
+Found while fixing BUG-20261228-5db0, by reading the looks (template writers, 18°C,
+lifestyle "casual"):
+- **funeral:** the third look is a fuchsia silk shirt with emerald trousers;
+- **prom:** the best bet is a cashmere crewneck, a cardigan and loafers;
+- **swim practice:** running shoes and trail pants. There is no swimwear.
+
+Every check passes.
+
+### Root cause
+
+- The vocabulary has almost no eveningwear (BUG-20261216-bdf0) and no swimwear.
+- Nothing says that mourning calls for muted colors. A funeral is read as any formal
+  event.
+
+### Fix (proposed)
+
+Decisions for the owner and an editor:
+1. Add eveningwear, with BUG-20261216-bdf0. Prom and black tie need it.
+2. Add swimwear, or say that swimming isn't covered.
+3. A constraint for mourning that keeps colors dark and prints out.
+
+### Regression guard
+
+None yet.
+
+### References
+
+- BUG-20261216-bdf0; BUG-20261228-5db0.
