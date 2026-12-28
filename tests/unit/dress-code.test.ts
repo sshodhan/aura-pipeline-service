@@ -65,5 +65,8 @@ describe("a stated dress code", () => {
     expect(dressLevel({ occasionKind: "dinner", dressCode: "business_formal" })).toBe("business");
     expect(dressLevel({ occasionKind: "formal_event" })).toBe("formal");
     expect(dressLevel({ occasionKind: "office", dressCode: "business_casual" })).toBeNull();
+    // A stated code replaces the occasion here too, up or down.
+    expect(dressLevel({ occasionKind: "formal_event", dressCode: "smart_casual" })).toBeNull();
+    expect(dressLevel({ occasionKind: "formal_event", dressCode: "business_formal" })).toBe("business");
   });
 });
