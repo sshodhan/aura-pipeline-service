@@ -22,8 +22,10 @@ import { limitsIn, readExclusion, readExclusions } from "./exclusions";
 import { regionForCity } from "../knowledge/regions";
 import { seasonFor } from "../knowledge/coverage";
 import type { ClimateBand } from "../knowledge/schema";
+import type { SituationValue } from "../knowledge/situations";
 import type { KnowledgeStore } from "../knowledge/store";
 import { readOccasion } from "./occasion";
+import { readSituation } from "./situation";
 import { tasteHash } from "./taste";
 import { describeTaste, interpretTaste, vocabulary } from "./taste-signals";
 import type { ContextSignals, HardConstraint, InterpretedContext } from "./types";
@@ -100,6 +102,18 @@ const LIFESTYLE_FORMALITY: [RegExp, number][] = [
   [/\b(casual|street|relaxed|laid[- ]back)\b/, 2],
 ];
 
+/**
+ * What a stated dress code asks for: the range it allows and where to aim. The host's code is more specific than the
+ * occasion or the lifestyle, so it replaces both. Aura's reading of the 1–5 scale, not a published standard.
+ */
+const DRESS_CODE_FORMALITY: Record<SituationValue<"dressCode">, { band: [number, number]; target: number }> = {
+  black_tie: { band: [4, 5], target: 5 },
+  cocktail: { band: [4, 5], target: 4 },
+  business_formal: { band: [4, 5], target: 4 },
+  business_casual: { band: [3, 4], target: 3 },
+  smart_casual: { band: [3, 4], target: 3 },
+};
+
 const RAIN = /\b(rain|rainy|drizzle|shower|showers|storm|storms|thunderstorms?|thunder)\b/i;
 const SNOW = /\b(snow|snowy|sleet|blizzard|flurries)\b/i;
 const WIND = /\b(wind|windy|gust|gusty|gale)\b/i;
@@ -158,9 +172,12 @@ export function interpretContext(context: RecommendationContext, store: Knowledg
   const region = options.region ?? regionForCity(context.city);
 
   const rule = readOccasion(occasion);
-  const band: [number, number] = rule?.band ?? [2, 4];
+  // Sport keeps its own clothes: "tennis, smart casual" is still played in sportswear.
+  const dressCode = rule?.kind === "athletic" ? undefined : readSituation(context.occasion).dressCode?.[0];
+  const code = dressCode && DRESS_CODE_FORMALITY[dressCode];
+  const band: [number, number] = code?.band ?? rule?.band ?? [2, 4];
   const lifestyleFormality = LIFESTYLE_FORMALITY.find(([p]) => p.test(lifestyle))?.[1];
-  const targetFormality = clamp(lifestyleFormality ?? rule?.target ?? 3, band);
+  const targetFormality = code?.target ?? clamp(lifestyleFormality ?? rule?.target ?? 3, band);
 
   const temperatureC = weather.temperatureC;
   const climate = climateBand(temperatureC);
@@ -202,7 +219,8 @@ export function interpretContext(context: RecommendationContext, store: Knowledg
     occasionKind: rule?.kind ?? "unrecognized",
     formalityBand: band,
     targetFormality,
-    strictFormality: rule?.strict ?? false,
+    ...(dressCode && { dressCode }),
+    strictFormality: code !== undefined || (rule?.strict ?? false),
     temperatureC,
     climate,
     season,
@@ -228,7 +246,7 @@ export function interpretContext(context: RecommendationContext, store: Knowledg
   const constraints: HardConstraint[] = [];
   const add = (code: HardConstraint["code"], text: string) => constraints.push({ code, text });
   const [lo, hi] = band;
-  add("formality", `Formality ${lo === hi ? lo : `${lo}–${hi}`} on a 1–5 scale for the occasion (${signals.occasionKind}), aiming at ${targetFormality}`);
+  add("formality", `Formality ${lo === hi ? lo : `${lo}–${hi}`} on a 1–5 scale for ${dressCode ? `the stated dress code (${dressCode.replace(/_/g, " ")})` : `the occasion (${signals.occasionKind})`}, aiming at ${targetFormality}`);
   if (precipitation === "snow") add("snow_protection", "Snow: insulated, water-resistant outer layer and footwear with grip");
   if (precipitation === "rain") add("rain_protection", "Rain likely: water-resistant outer layer and footwear");
   if (climate === "cold") add("insulation", `Cold (${temperatureC}°C): insulating layers and warm outerwear`);
@@ -253,7 +271,7 @@ export function interpretContext(context: RecommendationContext, store: Knowledg
   const explicitPreferences: string[] = [`Lifestyle: ${lifestyle}`];
   if (lifestyleFormality !== undefined && (lifestyleFormality < lo || lifestyleFormality > hi)) {
     explicitPreferences.push(
-      `The everyday lifestyle (formality ${lifestyleFormality}) sits outside the occasion's range; the occasion wins, aiming at ${targetFormality}`
+      `The everyday lifestyle (formality ${lifestyleFormality}) sits outside the ${dressCode ? "dress code's range; the dress code" : "occasion's range; the occasion"} wins, aiming at ${targetFormality}`
     );
   }
   if (preferredColors.length > 0) explicitPreferences.push(`Preferred colors: ${preferredColors.join(", ")}`);
@@ -286,7 +304,7 @@ export function interpretContext(context: RecommendationContext, store: Knowledg
   if (!statedFit) unknowns.push("Preferred fit not stated");
   else if (!signals.fit) unknowns.push("Stated fit names no recognized fit term; it is kept as stated in the request");
   if ((preferences?.preferredAesthetics ?? []).length === 0) unknowns.push("No aesthetic preference stated");
-  if (!rule) unknowns.push(`Occasion not recognized: assuming formality ${band[0]}–${band[1]}`);
+  if (!rule) unknowns.push(dressCode ? "Occasion not recognized: the stated dress code sets the formality" : `Occasion not recognized: assuming formality ${band[0]}–${band[1]}`);
   if (lifestyleFormality === undefined) unknowns.push("Lifestyle formality not recognized");
   if (learned) unknowns.push(...learned.unknowns);
 

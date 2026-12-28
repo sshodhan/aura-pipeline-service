@@ -13,6 +13,7 @@
 import { z } from "zod";
 
 import type { ClimateBand, KnowledgeSeason } from "../knowledge/schema";
+import type { SituationValue } from "../knowledge/situations";
 import type { TasteSignals } from "./taste-signals";
 
 export const ENGINE_VERSION = "concepts-0.1";
@@ -76,9 +77,11 @@ export interface ContextSignals {
   occasionKind: OccasionKind;
   /** Acceptable formality for the occasion, 1 athletic/lounge … 5 formal. */
   formalityBand: [number, number];
-  /** Where in the band to aim: the lifestyle's usual formality, clamped to the band. */
+  /** Where in the band to aim: the stated dress code's level, or else the lifestyle's usual formality clamped to the band. */
   targetFormality: number;
-  /** Strict occasions allow no formality stretch (athletic, formal events, business). */
+  /** The dress code the plan states, when it sets the formality; absent otherwise. */
+  dressCode?: SituationValue<"dressCode">;
+  /** Stated dress codes and strict occasions allow no formality stretch (athletic, formal events, business). */
   strictFormality: boolean;
   temperatureC: number;
   climate: ClimateBand;

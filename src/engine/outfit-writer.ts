@@ -17,7 +17,7 @@ import type { RecommendationContext } from "../baseline/fixtures";
 import type { TextGenerationModel } from "../pipeline/core/generate-outfits";
 import type { GarmentOption, GarmentProtection } from "../knowledge/schema";
 import type { KnowledgeHit, KnowledgeStore } from "../knowledge/store";
-import { GARMENT_PATTERNS as P, breathesInHeat, climateDistance, garmentIndex, isBaseTop, isSportsKitOutOfPlace, protectsAgainst, templateUsable } from "./garments";
+import { GARMENT_PATTERNS as P, breathesInHeat, climateDistance, dressLevel, garmentIndex, isBaseTop, isSportsKitOutOfPlace, protectsAgainst, templateUsable } from "./garments";
 import { allowedForm, exclusionsOf, type Exclusion } from "./exclusions";
 import { CLIMATE_BANDS } from "../knowledge/schema";
 import { OCCASION_LABEL, capitalize, colorAvoided, composePalette, list } from "./palette";
@@ -304,8 +304,8 @@ export class TemplateOutfitWriter implements OutfitWriter {
     } else if (rain) {
       take("outer", best((g) => g.category === "outerwear" && g.layer === "outer", ["rain"]));
     }
-    // Formal and business occasions get a tailored layer even when the weather needs none.
-    if ((s.occasionKind === "formal_event" || s.occasionKind === "business") && !picks.some((p) => p.slot === "mid" || p.slot === "outer")) {
+    // Formal and business occasions, and dressy codes, get a tailored layer even when the weather needs none.
+    if (dressLevel(s) !== null && !picks.some((p) => p.slot === "mid" || p.slot === "outer")) {
       const hot = s.climate === "warm" || s.climate === "hot";
       take("mid", best((g) => g.category === "outerwear" && g.layer === "mid" && !(hot && P.heavy.test(`${g.type} ${g.material}`))));
     }

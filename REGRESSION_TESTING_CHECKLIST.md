@@ -141,3 +141,15 @@ After:
   date, project, stack, what now exists or was removed, and the evidence for
   each.
 - [ ] Re-check the console and Billing → Reports a day later.
+
+## Part 8: An editor's read of situational guidance
+
+**When:** a `situational` record is added or changed, and before the engine starts
+using any of them. (Part 7 belongs to the inspiration catalog, PR 16.)
+
+- [ ] Read each record's `change` as the wearer. Is it one visible change they could
+  make today?
+- [ ] Read `exceptions` and `contraryExample`. Is a common case missing where the advice
+  would be wrong, especially a culture's or a family's own custom?
+- [ ] Is `disprovedBy` something wearers could actually tell us?
+- [ ] Approve by name, or mark `historical`. Then release (`docs/FASHION_KNOWLEDGE.md` §6).

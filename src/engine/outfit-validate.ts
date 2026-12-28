@@ -17,7 +17,7 @@
  * (src/engine/weather-alternatives.ts). Every other check stays hard.
  */
 
-import { GARMENT_PATTERNS as P, NOT_FORMAL, TOO_CASUAL, garmentText, protectsAgainst, type GarmentIndex } from "./garments";
+import { GARMENT_PATTERNS as P, NOT_FORMAL, TOO_CASUAL, dressLevel, garmentText, protectsAgainst, type GarmentIndex } from "./garments";
 import { excludedBy, exclusionsOf, namedBy } from "./exclusions";
 import { escapeRegex } from "./palette";
 import { knownAboutPerson, personClaimIn } from "./person-claims";
@@ -223,10 +223,11 @@ export function outfitIssues(o: OutfitDraft, input: OutfitValidationInput): Outf
     }
 
     // Occasion.
-    if (s.occasionKind === "formal_event" || s.occasionKind === "business") {
+    const level = dressLevel(s);
+    if (level !== null) {
       for (const g of o.garments) {
         const t = garmentText(g);
-        if (TOO_CASUAL.test(t) || (s.occasionKind === "formal_event" && NOT_FORMAL.test(t))) {
+        if (TOO_CASUAL.test(t) || (level === "formal" && NOT_FORMAL.test(t))) {
           add({ code: "occasion_mismatch", role, category: g.category, message: `${g.type} is too casual for the occasion` });
         }
       }

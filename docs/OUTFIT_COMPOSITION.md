@@ -158,7 +158,7 @@ defaults.
   - an outer layer when the context has rain, snow, cold, wind or a cool
     "warm layer" need;
   - a light layer in mild weather;
-  - a tailored layer for formal and business occasions;
+  - a tailored layer for formal and business occasions, and for black tie, cocktail and business formal codes;
   - a shade accessory in strong sun, or a warm one in the cold.
 - **Choice.** For each slot it picks the vocabulary option that best fits the
   climate band, the occasion's formality band and target, and athletic needs.

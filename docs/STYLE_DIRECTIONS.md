@@ -121,6 +121,20 @@ office"). If nothing is left, the occasion is unrecognized (BUG-20261224-9a08):
 The occasion always wins: the Portland gala with a "casual" lifestyle aims at
 4, not 2.
 
+**Dress code.** A code stated in the plan ("birthday dinner, cocktail attire") is more
+specific than the occasion or the lifestyle, so it replaces both (`DRESS_CODE_FORMALITY`
+in `context.ts`; the levels are Aura's reading, not a standard). It is strict. `dressLevel`
+(`garments.ts`) decides what counts as too casual and whether a tailored layer is needed.
+
+| Code | Band | Target |
+|---|---|---|
+| Black tie | 4–5 | 5 |
+| Cocktail, business formal | 4–5 | 4 |
+| Business casual, smart casual | 3–4 | 3 |
+
+Playing a sport keeps sportswear. A denied code is ignored. Semi-formal, white tie, festive
+and a bare "wedding, cocktail" aren't read yet.
+
 **What is never used for taste.** Gender expression, age and city never pick
 an aesthetic. A test changes them and checks that the selection is identical.
 

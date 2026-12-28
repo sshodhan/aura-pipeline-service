@@ -1,0 +1,9 @@
+{
+  "schemaVersion": "research-cost-1",
+  "basis": "Hypothetical rates and volumes from docs/plans/fashion-intelligence/Aura-Fashion-Intelligence.md. Not prices anyone quoted. Replace them with invoices and timed reviews.",
+  "rates": { "inputPerMillionTokens": 1.5, "outputPerMillionTokens": 7.5, "perThousandSearches": 5, "perJobMinute": 0.006, "perStorageGbMonth": 0.02, "perReviewHour": 60 },
+  "perDocument": { "inputTokens": 8000, "outputTokens": 1000, "searches": 1.25 },
+  "batch": { "documentsPerTask": 3, "minutesPerTask": 10, "minutesPerRecordReview": 6, "jobMinutes": 30, "storageGb": 0.01 },
+  "pilotMonth": { "documents": 400, "jobMinutes": 120, "storageGb": 0.05, "reviewMinutes": 360 },
+  "oneTime": ["Agree the permitted source list and name the two owners", "Read the backlog of records nobody has approved", "Any licence a publisher asks for"]
+}

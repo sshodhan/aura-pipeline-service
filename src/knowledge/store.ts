@@ -25,6 +25,7 @@ import {
   type KnowledgeSnapshot,
   type KnowledgeSource,
 } from "./schema";
+import { matchSituation, type Situation } from "./situations";
 import { assessFreshness, type Freshness } from "./freshness";
 
 export const DEFAULT_KNOWLEDGE_DIR = resolve(__dirname, "../../knowledge");
@@ -36,9 +37,9 @@ const today = () => new Date().toISOString().slice(0, 10);
 // =============================================================================
 
 /** Code-unit string order: deterministic across locales and ICU versions. */
-const byCodeUnit = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+export const byCodeUnit = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 
-function canonical(value: unknown): unknown {
+export function canonical(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(canonical);
   if (value && typeof value === "object") {
     const obj = value as Record<string, unknown>;
@@ -285,6 +286,12 @@ export interface KnowledgeQuery {
    * statuses explicitly to see pending or historical records.
    */
   statuses?: EditorialStatus[];
+  /**
+   * What the wearer is dressing for. Situational guidance is returned only when it applies to this situation;
+   * without one it is left out, so a query that names none sees the same records it always did. "any" returns
+   * all of it, for editorial tools.
+   */
+  situation?: Situation | "any";
   /** Date for freshness checks (YYYY-MM-DD); defaults to today. */
   asOf?: string;
   /** Include expired and not-yet-valid time-sensitive records (excluded by default). */
@@ -357,6 +364,7 @@ export class KnowledgeStore {
     return this.evidence
       .filter((e) => !q.types || q.types.includes(e.type))
       .filter((e) => (q.statuses ?? DEFAULT_QUERY_STATUSES[e.type]).includes(e.editorialStatus))
+      .filter((e) => !e.situational || q.situation === "any" || (q.situation !== undefined && matchSituation(e.situational.appliesWhen, q.situation).result === "applies"))
       .filter((e) => !q.aesthetics || e.aesthetics.some((a) => q.aesthetics!.includes(a)))
       .filter(
         (e) =>

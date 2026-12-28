@@ -9,20 +9,74 @@ protects it. Newest first.
 
 - **A workout gets three suitable looks in any weather** (BUG-20261228-8150). At 28°C and above it
   got no looks at all. In warm weather, rain or snow, at least one look had the wrong
-  shoes or fabric.
+  shoes or fabric. This includes sport in cool rain (BUG-20261228-b68e).
 - **Knowledge:** eight garments, Aura editorial and provisional. Rugged-utility gains a
   trail tee, shorts, rain shell, two trail running shoes, trail boots and a cap.
-  Streetwear gains a trail sneaker boot. Versions 12.5 and 12.6 are skipped because
-  open PRs use them.
+  Streetwear gains a trail sneaker boot.
 - **Selection:** a style that doesn't claim today's weather can still be chosen, as a
   stretch, when it owns the clothes for the occasion in it.
 - **Garments tagged for sport only** are no longer used on days that call for more.
 - **What else changes:** rugged-utility on "active" errands and days at home wears
   trail shoes instead of work boots. A stated rugged-utility or streetwear look can
   change on the same kind of day, or lose a running top at a rainy dinner.
-- **Guard:** `tests/unit/workout-weather.test.ts`.
+- **Guard:** `tests/unit/workout-weather.test.ts`, `tests/unit/gaps.test.ts`.
 - **Logged, not fixed:** sport-luxe wears running shorts to the office and to dinner on
   hot days (BUG-20261228-3be9).
+
+### Added: a simulation of learning from what people wear
+
+- **`npm run simulate:collective`** tries the method on invented people: only confirmed wear
+  counts, one person has one voice, small groups are hidden, and a gain must hold twice.
+  `docs/COLLECTIVE_LEARNING.md` has the results and the consent, deletion and creator designs.
+- **Nothing is collected,** and the engine never imports `src/simulation/`.
+- **Guard:** `tests/unit/collective-simulation.test.ts`.
+
+### Added: a weekly research dry run
+
+- **`npm run research:weekly`** turns gaps into ranked research tasks, checks proposed records,
+  lists what is new, changed, due, conflicting, rejected or expiring, and estimates the cost.
+  See `docs/WEEKLY_RESEARCH.md`.
+- **It can't approve anything.** The furthest a proposal gets is "ready for an editor", and
+  proposals live outside the knowledge generation reads.
+- **No recommendation or knowledge changes.** Nothing is fetched or scheduled.
+- **Guard:** `tests/unit/research.test.ts`.
+
+### Added: the optional guidance-1 export
+
+- **`npm run guidance`** compiles approved, corroborated, dated traits into a small file the
+  app may pin later, with a report of what was skipped and why. It can roll back or turn
+  every cue off. Today's real export has 0 cues, because nothing dated is approved.
+- **Records can name a `trait`, and sources a `publisher`** (`fashion-2026-12.6`), so two
+  Google sources count as one voice.
+- **No recommendation changes,** and nothing connects to the app.
+- **Guard:** `tests/unit/guidance.test.ts`.
+
+### Fixed: a stated dress code now decides how dressed the looks are
+
+- **"Birthday dinner, cocktail attire" gets tailored clothes.** Before, a casual lifestyle
+  turned it into a technical tee, joggers and a running cap (BUG-20261228-ca7b).
+- **Black tie, cocktail, business formal, business casual and smart casual** in the plan
+  replace the formality the occasion and lifestyle would give. Requests that state no code
+  are unchanged.
+- **Still missing:** real eveningwear (BUG-20261216-bdf0), and dressy pieces first for
+  cocktail (BUG-20261228-cc5d).
+- **Guard:** `tests/unit/dress-code.test.ts`.
+
+### Added: situational guidance and a gap report
+
+- **20 draft principles for situations** (`fashion-2026-12.5`): dress codes, wedding
+  guest, funeral, interview, stadium, concert, theater, travel, long walks and soft
+  ground. Each names when it applies, substitutes, exceptions and what would disprove
+  it. All provisional.
+- **A plan is read as separate facts** (`src/engine/situation.ts`): event, role, dress
+  code, venue, movement and light. What isn't stated stays unknown.
+- **`npm run knowledge:gaps`** ranks where recommendations and knowledge fail, each with
+  a request that reproduces it, and checks that age and city never change the clothes.
+- **No recommendation changes.** Nothing in the engine uses the guidance yet, and
+  `store.query()` leaves it out unless a situation is named.
+- **Filed, not fixed:** BUG-20261228-ca7b (a casual lifestyle lowers a stated dress code)
+  and BUG-20261228-b68e (sport in cool rain).
+- **Guards:** `tests/unit/situations.test.ts`, `tests/unit/gaps.test.ts`.
 
 ### Added: a page for trying the engine by hand
 

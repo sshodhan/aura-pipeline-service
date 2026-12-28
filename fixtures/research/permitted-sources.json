@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "permitted-sources-1",
+  "listVersion": "synthetic",
+  "sources": [
+    {
+      "sourceId": "synthetic-paper",
+      "status": "permitted",
+      "urlPrefixes": [
+        "https://paper.example/"
+      ],
+      "note": "Invented for tests."
+    },
+    {
+      "sourceId": "synthetic-journal",
+      "status": "permitted",
+      "urlPrefixes": [
+        "https://journal.example/"
+      ],
+      "note": "Invented for tests."
+    }
+  ]
+}
