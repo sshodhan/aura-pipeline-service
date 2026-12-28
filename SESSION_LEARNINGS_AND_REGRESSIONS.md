@@ -77,6 +77,9 @@ time, and which files share the risk.
 - **Score a wording check on lines you didn't write.** One that caught every
   example its author thought of caught half of someone else's
   (LESSON-20261225-a713, BUG-20261223-6f0d).
+- **A keyword counts only in the sense and role it was used in.** "Lounge" was a
+  bar, "running" was late, and "work" was only what came before the drinks
+  (LESSON-20261228-6e11, BUG-20261224-9a08).
 - **Account for every part of what the person said.** Reading a sentence for one thing
   dropped "no leather, no boots" from the rest of it, and the look was `ok`
   (LESSON-20261228-62bf, BUG-20261228-2397).
@@ -355,8 +358,8 @@ from a city, a season from a date), tests and harnesses must not pass that
 value in. And check the derivation against an independent list, not against
 the same function the code uses.
 
-**Applies to.** `src/engine/context.ts` (`OCCASION_RULES`,
-`LIFESTYLE_FORMALITY`, fit and color recognition), `src/knowledge/regions.ts`
+**Applies to.** `src/engine/occasion.ts` (`OCCASION_RULES`),
+`src/engine/context.ts` (`LIFESTYLE_FORMALITY`, fit and color recognition), `src/knowledge/regions.ts`
 (city to region), every runner and harness section that calls the engine, and
 any future request field listed in `docs/CONSUMER_INTEGRATION_CONTRACT.md`.
 
@@ -763,7 +766,7 @@ one's absence. An independent reviewer found it.
   with it.
 
 **Applies to.** `src/engine/traits.ts`, `src/engine/taste-signals.ts`,
-`src/engine/context.ts` (`OCCASION_RULES`, see BUG-20261224-9a08), `src/engine/palette.ts`
+`src/engine/occasion.ts` (`OCCASION_RULES`, see BUG-20261224-9a08), `src/engine/palette.ts`
 (`OCCASION_LABEL`), and any new occasion kind or classifier.
 
 **Guard.** `tests/unit/taste-truth.test.ts`, "a pass covers what a person would
@@ -822,3 +825,32 @@ result looks. A schema with no place for something has the same effect.
 
 **Guard.** `tests/unit/exclusions.test.ts`, "clothing limits are honored" and "reports a
 refusal it doesn't use".
+
+## LESSON-20261228-6e11: A keyword counts only in the sense and role it was used in
+
+**Context.** The occasion rules looked for a word anywhere in the text, first match
+wins. "Cocktails at a rooftop lounge" was dressed for a day at home, and "running late
+to brunch" for exercise (BUG-20261224-9a08). The filed fix was to patch those two
+words. Phrases from a writer who hadn't seen the rules showed the same mistake in
+"work", "wedding", "meeting", "board" and "formal".
+
+**The pattern.** A word in a list is a guess about meaning. It is wrong when the word:
+- has another sense ("board games", "running shoes");
+- is denied ("nothing formal");
+- is only the setting: when, where or with whom ("after work", "near the office").
+
+Moving rules up or down can't fix this, because each order breaks other phrases.
+
+**What to do.**
+- Remove those three uses before matching, in one place, not with an exception inside
+  each rule.
+- Where the safe uses are few, list those: "running a" is exercise only before a
+  marathon, a race or a distance.
+- When only the removed words are left, return "unrecognized". A stated unknown is
+  better than a confident wrong answer.
+- Test the phrases that must keep working beside the ones being fixed.
+
+**Applies to.** `src/engine/occasion.ts`; `recognizeFit` and `LIFESTYLE_FORMALITY` in
+`src/engine/context.ts` (BUG-20261228-bde8); any new keyword table over request text.
+
+**Guard.** `tests/unit/engine-occasion.test.ts`.

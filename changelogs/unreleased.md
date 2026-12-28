@@ -5,6 +5,37 @@ dev deployment of the legacy API ran until 2026-12-12; see
 `DEPLOYMENT_GUIDE.md` § Deployment record. Each entry names the guard that
 protects it. Newest first.
 
+### Added: everyday plans the service didn't know
+
+- **All 60 plans the app offers are recognized**, up from 30 (BUG-20261228-5db0).
+  Pickleball now gets sportswear, and a graduation is dressed above everyday.
+- **Eight new occasion kinds**, each with a name that is true for it: `celebration`,
+  `party`, `night_out`, `live_event`, `casual_work`, `travel`, `study` and `outing`. A
+  consumer that lists the kinds must accept these.
+- **Office and holiday parties** are a celebration, not an office day.
+- **Watching a sport is an outing;** playing it is exercise.
+- **Limits:** on 200 phrases from someone who hadn't seen the rules, 139 were right at
+  the first score, up from 51. With a casual lifestyle, 40 of the 60 plans still share
+  one first look (46 before).
+- **Filed, not fixed:** BUG-20261228-24e2, plans with no right clothes (prom, funeral,
+  swimming).
+- **Guard:** `tests/unit/engine-occasion.test.ts`.
+
+### Fixed: a place or an idiom read as the plan
+
+- **The occasion is read from what the person is going to do** (BUG-20261224-9a08).
+  "Cocktails at a rooftop lounge" was dressed for a day at home, and "running late to
+  brunch" for exercise. Words used in another sense, denied, or saying only when, where
+  or with whom no longer count. The reader is its own module, `src/engine/occasion.ts`.
+- **More plans say they are unrecognized** instead of getting a wrong kind: "buying
+  running shoes" was exercise. The contract is unchanged, and all 20 fixtures return
+  the same looks.
+- **Limits:** on 160 phrases from someone who hadn't seen the rules, wrong kinds fell
+  from 24 to 10, but 72 were still unrecognized (see the entry above).
+- **Filed:** BUG-20261228-5db0, everyday plans the rules don't know (fixed above);
+  BUG-20261228-bde8, "not oversized" is read as oversized.
+- **Guard:** `tests/unit/engine-occasion.test.ts`.
+
 ### Added: clothing limits ("no leather", "no boots")
 
 - **What a person rules out is never in a look** (BUG-20261228-2397). "Dinner, no
