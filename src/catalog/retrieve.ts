@@ -24,6 +24,7 @@ import { createHash } from "node:crypto";
 import { recommendationContextSchema } from "../baseline/fixtures";
 import { contextFingerprint, interpretContext } from "../engine/context";
 import { climateDistance } from "../engine/garments";
+import { exclusionsOf, type Exclusion } from "../engine/exclusions";
 import type { OutfitIssueCode } from "../engine/outfit-types";
 import { outfitIssues } from "../engine/outfit-validate";
 import { contradictsFit, garmentConflicts } from "../engine/taste-signals";
@@ -32,7 +33,7 @@ import type { ConstraintCode, InterpretedContext, OccasionKind } from "../engine
 import type { KnowledgeStore } from "../knowledge/store";
 import { z } from "zod";
 
-import { isShadeOf, readExclusions, type Exclusion } from "./exclusions";
+import { isShadeOf } from "./colors";
 import { PRESENTATIONS, type AlternativeWeather, type Presentation, type Setting } from "./schema";
 import { asOutfit, type Catalog, type LookStatus, type LookVersion, type ResolvedLook, type ResolvedPiece } from "./store";
 
@@ -44,8 +45,6 @@ export const COVERAGE = ["arms", "legs"] as const;
 export const catalogRequestSchema = z
   .object({
     context: recommendationContextSchema,
-    /** Fabrics, garments or patterns the person won't wear. Avoided colors stay in `context.preferences`. */
-    exclude: z.array(z.string().trim().min(2).max(40)).max(12).optional(),
     /** Areas the clothes must cover, indoors as well as out. */
     coverage: z.array(z.enum(COVERAGE)).optional(),
     /** The range to choose from. Without it, the stated gender expression decides, and "either" when none is stated. */
@@ -88,7 +87,6 @@ export type FilterCode =
   | OutfitIssueCode
   | "occasion_kind"
   | "clothing_range"
-  | "excluded"
   | "coverage"
   | "bare_legs_in_cold"
   | "coat_too_warm"
@@ -163,6 +161,8 @@ interface Reading {
   codes: ReadonlySet<ConstraintCode>;
   range: Presentation | "any";
   exclusions: Exclusion[];
+  /** Avoided colors, with any color the person listed among their limits. */
+  colors: string[];
 }
 
 /** What one version of a look breaks. Empty when it can be used. */
@@ -174,12 +174,12 @@ export function breaks(l: ResolvedLook, v: LookVersion, r: Reading, catalog: Cat
   if (out.size > 0) return [...out]; // made for another occasion or range: no garment change can help
   for (const p of v.pieces) {
     for (const code of garmentConflicts(p.tags, { signals: s, codes: r.codes }, "alternative")) out.add(code);
-    if (s.avoidedColors.some((c) => isShadeOf(p.color, c))) out.add("avoided_color");
-    if (r.exclusions.some((x) => x.test(p))) out.add("excluded");
+    if (r.colors.some((c) => isShadeOf(p.color, c))) out.add("avoided_color");
   }
   const prose = proseOf(l, v);
-  if (s.avoidedColors.some((c) => isShadeOf(prose, c))) out.add("avoided_color");
-  if (r.exclusions.some((x) => x.namedIn(prose))) out.add("excluded");
+  if (r.colors.some((c) => isShadeOf(prose, c))) out.add("avoided_color");
+  // The engine checks the garments below; this adds the idea's own text, which it never sees.
+  if (r.exclusions.some((x) => x.namedIn(prose))) out.add("avoided_item");
   if (!isForWeather(v.weather, s)) out.add("alternative_for_other_weather");
   // The engine lets a garment sit one climate band away. For the coat itself that means wool at 19°C.
   if (s.climate !== "cold" && v.pieces.some((p) => p.category === "outerwear" && p.layer === "outer" && climateDistance(p.tags, s.climate) > 0)) out.add("coat_too_warm");
@@ -254,7 +254,10 @@ export function lowerShape(pieces: ResolvedPiece[]): string {
 /** Reads a request once, for the filter and the ranking. */
 export function readRequest(request: CatalogRequest, knowledge: KnowledgeStore, asOf: string): Reading {
   const interpreted = interpretContext(request.context, knowledge, { asOf });
-  return { request, interpreted, codes: new Set(interpreted.constraints.map((c) => c.code)), range: rangeOf(request), exclusions: readExclusions(request.exclude ?? []) };
+  // The engine reads limits wherever the person states them: in the list, or "dinner, no leather" in the occasion.
+  const exclusions = exclusionsOf(interpreted.signals);
+  const colors = [...interpreted.signals.avoidedColors, ...exclusions.filter((x) => !x.known).map((x) => x.phrase)];
+  return { request, interpreted, codes: new Set(interpreted.constraints.map((c) => c.code)), range: rangeOf(request), exclusions, colors };
 }
 
 /** The version of a look to use for a request: as written, or else its first alternative that passes everything. */
@@ -268,7 +271,7 @@ export function retrieve(request: CatalogRequest, catalog: Catalog, knowledge: K
   // City and age are left out, so neither can change which references a person gets, even between ties.
   const { ageRange: _age, ...demographics } = context.demographics ?? {};
   const requestFingerprint = createHash("sha256")
-    .update([contextFingerprint({ ...context, city: "-", demographics }), r.range, [...(request.exclude ?? [])].sort().join(","), [...(request.coverage ?? [])].sort().join(",")].join("|"))
+    .update([contextFingerprint({ ...context, city: "-", demographics }), r.range, [...(request.coverage ?? [])].sort().join(",")].join("|"))
     .digest("hex")
     .slice(0, 16);
   const base = { catalogVersion: catalog.version, requestFingerprint, exclusionsReadLiterally: r.exclusions.filter((x) => !x.known).map((x) => x.phrase) };

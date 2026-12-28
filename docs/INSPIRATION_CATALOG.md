@@ -30,8 +30,8 @@ No keys, network or model calls.
 |---|---|---|
 | `knowledge/catalog/` | The looks, their garments and reasons, the review decisions | Photos, trends, anything about a person |
 | `src/catalog/schema.ts`, `store.ts` | The record, content checks, whether a look is approved | Climates and formality of a garment the knowledge vocabulary already has |
-| `src/catalog/retrieve.ts` | Which looks suit a request, in what order | Weather, formality and outfit rules: the engine's `garmentConflicts` and `outfitIssues` |
-| `src/catalog/exclusions.ts` | What "no wool" or "no heels" covers | Learned passes (`src/engine/taste-signals.ts`) |
+| `src/catalog/retrieve.ts` | Which looks suit a request, in what order | Weather, formality, clothing limits and outfit rules: the engine's `garmentConflicts`, `exclusionsOf` and `outfitIssues` |
+| `src/catalog/colors.ts` | The shades of a color: "no blue" covers navy | What "no wool" or "no heels" covers: the engine's `src/engine/exclusions.ts` |
 | `src/catalog/situations.ts` | Checking that a look suits what it claims, by running the real filter | — |
 | `src/catalog/review.ts`, `preview.ts` | The sheet and the page a reviewer reads | The decision |
 | The app | The Inspiration page, photos, the Gemini request (**Planned**) | A second copy of these rules |
@@ -68,8 +68,9 @@ The checks refuse:
 
 ## Retrieval
 
-`retrieve(request, catalog, knowledge, { asOf })` takes the engine's request plus three
-optional fields: `exclude`, `coverage` and `presentation`.
+`retrieve(request, catalog, knowledge, { asOf })` takes the engine's request plus two
+optional fields: `coverage` and `presentation`. Clothing limits are the engine's
+`preferences.avoidedItems`, or said in the occasion ("dinner, no leather").
 
 1. **Filter.** A look goes if it breaks the weather, occasion, avoided colors, exclusions,
    coverage or clothing range. It also goes if its *text* names something excluded: a look
@@ -94,10 +95,10 @@ and why. It gives a **fallback** with no references when:
   always falls back.
 - **No gendered default.** With no stated expression, or a non-binary one, only looks
   marked "either" are used, unless the request names a range.
-- **Exclusions are not allergy advice.** They read garment names and fabrics, not care
-  labels. A phrase that names several things ("no wool or leather") is read as several
-  exclusions. One outside the table is matched word for word and reported in
-  `exclusionsReadLiterally`.
+- **Limits are not allergy advice.** The engine reads garment names and fabrics, not care
+  labels ([`STYLE_DIRECTIONS.md`](STYLE_DIRECTIONS.md)). One it doesn't know is matched word
+  for word and reported in `exclusionsReadLiterally`.
+- **A color among the limits** is treated as an avoided color, shades included.
 
 ## Review
 
@@ -132,6 +133,15 @@ differences in cut don't show.
 **The gate can pass with a gap.** In the practice review it was met with 70 approvals, but
 women's office days with rain or snow at 4°C or below fell back. Only 4 draft ideas cover them,
 and 3 are needed. The gate's 12 requests don't include that case, so check it after a real review.
+
+**Some common limits leave nothing.** Measured December 28 with all drafts counted, at 2°C and
+16°C, dry, for work, everyday and social requests:
+- **"No leather" and "vegan"** always fall back. 100 of the 102 looks include leather or suede,
+  mostly in the shoes. In rain, the rubber boots in the rain versions keep some looks.
+- **"No wool"** falls back at 2°C, and for office days at 16°C too.
+
+The engine offers vegan leather instead. The catalog doesn't, because a stylist approves the
+exact garments.
 
 ## Not built
 

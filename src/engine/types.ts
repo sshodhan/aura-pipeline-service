@@ -38,6 +38,7 @@ export const CONSTRAINT_CODES = [
   "sun_protection",
   "performance",
   "avoid_colors",
+  "avoid_items",
   "minor_safe",
 ] as const;
 export type ConstraintCode = (typeof CONSTRAINT_CODES)[number];
@@ -92,6 +93,11 @@ export interface ContextSignals {
   ageRange: string | null;
   preferredColors: string[];
   avoidedColors: string[];
+  /**
+   * Garments and materials the person ruled out, as src/engine/exclusions.ts reads them: from the request's list, or
+   * said in the occasion, lifestyle, fit or comfort text. A hard constraint. Absent when they ruled out none.
+   */
+  avoidedItems?: string[];
   fit: string | null;
   comfortPriority: string | null;
   /** Aesthetics matching the stated aesthetic preferences (phrases in the order stated; several matches for one phrase in store order). */
@@ -203,6 +209,7 @@ export const ISSUE_CODES = [
   "evidence_not_provided",
   "evidence_missing_reference",
   "avoided_color",
+  "avoided_item",
   "generic_thesis",
   "vague_direction",
   "missing_constraint",

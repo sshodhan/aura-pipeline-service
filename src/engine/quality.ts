@@ -19,7 +19,7 @@
 import type { GarmentOption } from "../knowledge/schema";
 import type { KnowledgeStore } from "../knowledge/store";
 import { classifyColor } from "./colors";
-import { climateDistance } from "./garments";
+import { climateDistance, vocabularyOption } from "./garments";
 import { GENERIC_COLOR, GENERIC_FIT, GENERIC_MATERIAL, contextFacts, contrastFacts, groundingFlags, type GroundingCode } from "./grounding";
 import { differingCoreSlots } from "./outfit-validate";
 import type { OutfitDraft } from "./outfit-types";
@@ -156,7 +156,7 @@ function scoreOutfit(o: OutfitDraft, input: RubricInput, vocab: Map<string, Garm
 
   // --- Contextual relevance: formality, climate, preferences -----------------
   let relevance = 5;
-  const known = o.garments.map((g) => ({ g, v: vocab.get(g.type) })).filter((x) => x.v);
+  const known = o.garments.map((g) => ({ g, v: vocabularyOption(vocab, g.type) })).filter((x) => x.v);
   const unknown = o.garments.length - known.length;
   if (unknown > 0) reasons.contextualRelevance.push(`${unknown} garment(s) not in the vocabulary: formality and climate unchecked`);
   const drift = known.filter(({ v }) => s.targetFormality < v!.formality[0] || s.targetFormality > v!.formality[1]);

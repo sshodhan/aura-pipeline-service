@@ -3,13 +3,14 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { readExclusion, isShadeOf } from "../../src/catalog/exclusions";
+import { isShadeOf } from "../../src/catalog/colors";
 import { loadPilotRequests, runPilot } from "../../src/catalog/pilot";
 import { diagramColors, previewPage } from "../../src/catalog/preview";
 import { MIN_REFERENCES, TARGET_REFERENCES, catalogRequestSchema, lowerShape, rangeOf, retrieve, type CatalogRequest, type Retrieval } from "../../src/catalog/retrieve";
 import { parseCsv, readReview, reviewSheet } from "../../src/catalog/review";
 import { claimIssues, situationCoverage } from "../../src/catalog/situations";
 import { DEFAULT_CATALOG_DIR, readCatalog, type Catalog, type ResolvedPiece } from "../../src/catalog/store";
+import { readExclusion } from "../../src/engine/exclusions";
 import { toCsv } from "../../src/engine/recommend-runner";
 import { importGraph, tsFilesIn } from "./import-graph";
 import { AS_OF, store } from "./engine-helpers";
@@ -24,6 +25,8 @@ const ask = (over: Partial<CatalogRequest["context"]> = {}, rest: Omit<CatalogRe
   context: { requestId: "t", city: "Seattle", occasion: "dinner", lifestyle: "professional", weather: { temperatureC: 16, condition: "Cloudy" }, ...over },
   ...rest,
 });
+/** Clothing limits, where the engine's request keeps them. */
+const without = (...avoidedItems: string[]) => ({ preferences: { avoidedItems } });
 const find = (request: CatalogRequest, options: Partial<Parameters<typeof retrieve>[3]> = {}, from: Catalog = catalog) =>
   retrieve(catalogRequestSchema.parse(request), from, store, { asOf: AS_OF, statuses: DRAFTS, ...options });
 const piecesOf = (ref: Retrieval["references"][number]): ResolvedPiece[] => {
@@ -139,11 +142,11 @@ describe("retrieval", () => {
     { temperatureC: 10, condition: "Rainy" }, { temperatureC: 3, condition: "Light rain" }, { temperatureC: 2, condition: "Cloudy" }, { temperatureC: -4, condition: "Snow" },
     { temperatureC: 9, condition: "Windy" }, { temperatureC: 16, condition: "Partly cloudy" }, { temperatureC: 24, condition: "Clear" }, { temperatureC: 32, condition: "Sunny" },
   ];
-  const LIMITS: { name: string; rest: Omit<CatalogRequest, "context">; avoidedColors?: string[]; bad?: (p: ResolvedPiece) => boolean; says?: RegExp }[] = [
+  const LIMITS: { name: string; rest: Omit<CatalogRequest, "context">; avoidedColors?: string[]; avoidedItems?: string[]; bad?: (p: ResolvedPiece) => boolean; says?: RegExp }[] = [
     { name: "none", rest: {} },
-    { name: "no leather", rest: { exclude: ["leather"] }, bad: (p) => /leather|suede|shearling/.test(p.type + p.material), says: /leather|suede/ },
-    { name: "no wool", rest: { exclude: ["no wool please"] }, bad: (p) => /wool|merino|cashmere|tweed|flannel|boucle/.test(p.type + p.material) },
-    { name: "no heels, skirts or dresses", rest: { exclude: ["heels", "skirts", "dresses"] }, bad: (p) => /heel|pumps|skirt|dress/.test(p.type), says: /\bheels?\b|\bskirt/ },
+    { name: "no leather", rest: {}, avoidedItems: ["leather"], bad: (p) => /leather|suede|shearling/.test(p.type + p.material), says: /leather|suede/ },
+    { name: "no wool", rest: {}, avoidedItems: ["no wool please"], bad: (p) => /wool|merino|cashmere|tweed|flannel|boucle/.test(p.type + p.material) },
+    { name: "no heels, skirts or dresses", rest: {}, avoidedItems: ["heels", "skirts", "dresses"], bad: (p) => /heel|pumps|skirt|dress/.test(p.type), says: /\bheels?\b|\bskirt/ },
     { name: "covered", rest: { coverage: ["arms", "legs"] } },
     { name: "no black or blue", rest: {}, avoidedColors: ["black", "blue"], bad: (p) => /black|blue|navy|indigo|cobalt|\bink\b/.test(p.color), says: /\bblack\b|\bblue\b|\bnavy\b/ },
   ];
@@ -157,7 +160,7 @@ describe("retrieval", () => {
         for (const gender of ["female", "male", undefined])
           for (const limit of LIMITS) {
             requests++;
-            const r = find(ask({ occasion, weather, ...(gender && { demographics: { genderExpression: gender } }), ...(limit.avoidedColors && { preferences: { avoidedColors: limit.avoidedColors } }) }, limit.rest), { target: 200 });
+            const r = find(ask({ occasion, weather, ...(gender && { demographics: { genderExpression: gender } }), ...((limit.avoidedColors || limit.avoidedItems) && { preferences: { avoidedColors: limit.avoidedColors, avoidedItems: limit.avoidedItems } }) }, limit.rest), { target: 200 });
             for (const ref of r.references) {
               references++;
               const p = piecesOf(ref);
@@ -221,13 +224,13 @@ describe("retrieval", () => {
 
   it("uses an alternative only when the changed outfit passes everything itself", () => {
     const rainy = { weather: { temperatureC: 10, condition: "Rainy" }, demographics: { genderExpression: "female" } };
-    const at = (rest: Omit<CatalogRequest, "context">) => find(ask(rainy, rest), { target: 200 });
-    const rescued = at({}).references.find((r) => r.alternative === "rain")!;
+    const at = (...limits: string[]) => find(ask({ ...rainy, ...without(...limits) }), { target: 200 });
+    const rescued = at().references.find((r) => r.alternative === "rain")!;
     const as = catalog.looks.find((l) => l.id === rescued.lookId)!;
     expect(as.versions[0]!.pieces).not.toEqual(piecesOf(rescued));
     // Excluding the piece that made it rainproof takes the look away again.
     const added = piecesOf(rescued).find((p) => !as.versions[0]!.pieces.some((b) => b.garmentId === p.garmentId))!;
-    expect(at({ exclude: [added.type] }).references.some((r) => r.lookId === rescued.lookId && r.alternative === "rain")).toBe(false);
+    expect(at(added.type).references.some((r) => r.lookId === rescued.lookId && r.alternative === "rain")).toBe(false);
   });
 
   it("covers the everyday and social plans the app offers", () => {
@@ -238,7 +241,7 @@ describe("retrieval", () => {
     ["a formal event", ask({ occasion: "black-tie gala" }), "occasion_not_covered"],
     ["sport", ask({ occasion: "morning run" }), "occasion_not_covered"],
     ["an occasion it can't read", ask({ occasion: "zzz" }), "occasion_not_covered"],
-    ["too few matches", ask({}, { exclude: ["leather", "wool", "cotton", "synthetics"] }), "too_few_references"],
+    ["too few matches", ask(without("leather", "wool", "cotton", "synthetics")), "too_few_references"],
   ])("falls back for %s", (_name, request, reason) => {
     expect(find(request)).toMatchObject({ outcome: "fallback", fallbackReason: reason, references: [] });
   });
@@ -272,7 +275,7 @@ describe("exclusions", () => {
     expect(removes("tie-dye")).toEqual(new Set());
     expect(removes("animal print")).not.toContain("wool peacoat");
     expect(removes("shorts")).toEqual(new Set());
-    expect(find(ask({}, { exclude: ["dress shoes"] })).exclusionsReadLiterally).toEqual(["dress shoes"]);
+    expect(find(ask(without("dress shoes"))).exclusionsReadLiterally).toEqual(["dress shoes"]);
     // The plain words still work.
     expect(removes("dresses")).toContain("jersey wrap dress");
     expect(removes("no dress")).toContain("jersey wrap dress");
@@ -284,23 +287,33 @@ describe("exclusions", () => {
     expect(removes("t-shirts")).toContain("boxy cotton tee");
   });
   it("says when a phrase was read word for word", () => {
-    expect(find(ask({}, { exclude: ["wool", "toggles"] })).exclusionsReadLiterally).toEqual(["toggles"]);
+    expect(find(ask(without("wool", "toggles"))).exclusionsReadLiterally).toEqual(["toggles"]);
   });
   it("reads every part of a phrase that names several things", () => {
     const rainy = { occasion: "office day", weather: { temperatureC: 10, condition: "Rainy" } };
     for (const exclude of [["no wool or leather"], ["wool, leather"], ["Leather/wool"]]) {
-      const r = find(ask({ ...rainy, occasion: "dinner" }, { exclude, presentation: "any" }), { target: 200 });
+      const r = find(ask({ ...rainy, occasion: "dinner", ...without(...exclude) }, { presentation: "any" }), { target: 200 });
       const kept = r.references.flatMap(piecesOf);
       expect(kept.filter((p) => /wool|merino|cashmere|tweed|leather|suede/.test(p.type + p.material)), exclude.join()).toEqual([]);
-      expect(r.filteredOut, exclude.join()).toEqual(find(ask({ ...rainy, occasion: "dinner" }, { exclude: ["wool", "leather"], presentation: "any" }), { target: 200 }).filteredOut);
+      expect(r.filteredOut, exclude.join()).toEqual(find(ask({ ...rainy, occasion: "dinner", ...without("wool", "leather") }, { presentation: "any" }), { target: 200 }).filteredOut);
     }
-    expect(find(ask({}, { exclude: ["wool or toggles"] })).exclusionsReadLiterally).toEqual(["toggles"]);
-    expect(removes("leather boots")).toContain("rubber chelsea rain boots");
+    expect(find(ask(without("wool or toggles"))).exclusionsReadLiterally).toEqual(["toggles"]);
+    // A fabric with a garment means that garment in that fabric, as everywhere in the engine.
+    expect(removes("leather boots")).toContain("lug-sole leather boots");
+    expect(removes("leather boots")).not.toContain("rubber chelsea rain boots");
+    expect(removes("leather boots")).not.toContain("slim leather belt");
+  });
+  it("honors a limit said in the occasion", () => {
+    const r = find(ask({ occasion: "dinner, no heels, no boots" }, { presentation: "any" }), { target: 200 });
+    expect(r.outcome).toBe("references");
+    expect(r.references.flatMap(piecesOf).filter((p) => /heel|pumps|boots/.test(p.type))).toEqual([]);
   });
   it("covers the shades of a color given as an exclusion", () => {
-    const x = readExclusion("no blue");
-    const colors = new Set(catalog.looks.flatMap((l) => l.versions.flatMap((v) => v.pieces)).filter(x.test).map((p) => p.color));
-    expect([...colors]).toEqual(expect.arrayContaining(["navy", "indigo", "pale blue"]));
+    const listed = find(ask(without("no blue")), { target: 200 });
+    expect(listed.references.length).toBeGreaterThan(0);
+    expect(listed.references.flatMap(piecesOf).filter((p) => /blue|navy|indigo|cobalt/.test(p.color))).toEqual([]);
+    // The same looks go, whichever list the color was in.
+    expect(listed.filteredOut.map((x) => x.lookId)).toEqual(find(ask({ preferences: { avoidedColors: ["blue"] } }), { target: 200 }).filteredOut.map((x) => x.lookId));
   });
   it("finds a color in a sentence only as a whole word", () => {
     for (const word of ["measured", "tapered", "textured", "structured"]) expect(isShadeOf(`a ${word} shape`, "red"), word).toBe(false);

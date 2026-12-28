@@ -36,6 +36,24 @@ protects it. Newest first.
   BUG-20261228-bde8, "not oversized" is read as oversized.
 - **Guard:** `tests/unit/engine-occasion.test.ts`.
 
+### Added: clothing limits ("no leather", "no boots")
+
+- **What a person rules out is never in a look** (BUG-20261228-2397). "Dinner, no
+  leather, no boots" used to get leather work boots with status `ok`, and the request
+  had nowhere to put a limit. Limits are now hard constraints, in every look and in the
+  weather alternatives.
+- **Request:** new optional `preferences.avoidedItems`, a list of phrases. Plain
+  refusals in the occasion, lifestyle, fit or comfort text count too.
+- **Response:** new constraint code `avoid_items`, issue code `avoided_item`, and
+  `signals.avoidedItems`, only when there are limits.
+- **Vegan leather** versions of leather garments appear when leather is ruled out.
+- **Prompts:** both model prompts get the limits as data and one rule, only when there
+  are limits. All 20 fixtures return the same looks.
+- **Harness `e2e-0.7`** sends the injection through the new field.
+- **Filed, not fixed:** BUG-20261228-3da5, "cover my arms". (BUG-20261228-e54d, the
+  catalog's own table, was fixed before the catalog merged.)
+- **Guard:** `tests/unit/exclusions.test.ts`.
+
 ### Added: inspiration catalog, drafts only (Phase 1)
 
 102 original draft looks from 34 styling ideas, with a review sheet for a stylist and
@@ -45,6 +63,8 @@ engine, API or app reads the catalog,** so no recommendation changes.
 - **Commands:** `catalog:status`, `catalog:review`, `catalog:import`. No keys needed.
 - **Privacy:** decisions are recorded under a code such as `stylist-1`. A reviewer's name
   or comments are refused, because this repository is public.
+- **Clothing limits** are the engine's (`src/engine/exclusions.ts`); the catalog adds only
+  color shades (BUG-20261228-e54d).
 - **Shared code:** `src/knowledge/schema.ts` and `store.ts` now export a few helpers the
   catalog reuses. Their behavior is unchanged.
 - **Doc:** `docs/INSPIRATION_CATALOG.md`. **Guard:** `tests/unit/catalog.test.ts`.

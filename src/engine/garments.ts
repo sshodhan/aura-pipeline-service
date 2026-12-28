@@ -8,6 +8,7 @@
 
 import { CLIMATE_BANDS, type AestheticProfile, type ClimateBand, type GarmentOption, type GarmentProtection } from "../knowledge/schema";
 import type { KnowledgeStore } from "../knowledge/store";
+import { originalType } from "./exclusions";
 
 /** Remedy vocabulary per weather need. Patterns name the remedy, never the weather itself. */
 export const GARMENT_PATTERNS = {
@@ -64,6 +65,9 @@ export function garmentIndex(store: KnowledgeStore): GarmentIndex {
   return index;
 }
 
+/** A garment type's vocabulary entry. A vegan leather version keeps the tags of the garment it stands in for. */
+export const vocabularyOption = (index: GarmentIndex, type: string): GarmentOption | undefined => index.get(type) ?? index.get(originalType(type));
+
 type GarmentLike = { type: string; material: string; category?: string; name?: string; details?: string };
 const isOption = (g: GarmentLike | GarmentOption): g is GarmentOption => "climates" in g;
 
@@ -75,7 +79,7 @@ const isOption = (g: GarmentLike | GarmentOption): g is GarmentOption => "climat
  * - any other garment (a model wrote it, so it has no tags) is judged by its wording.
  */
 export function protectsAgainst(g: GarmentLike | GarmentOption, need: GarmentProtection, index?: GarmentIndex): boolean {
-  const option = isOption(g) ? g : index?.get(g.type);
+  const option = isOption(g) ? g : index && vocabularyOption(index, g.type);
   if (option) return (option.protects ?? []).includes(need);
   const text = garmentText(g);
   switch (need) {

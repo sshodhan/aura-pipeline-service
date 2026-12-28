@@ -40,11 +40,13 @@
       "demographics": {
         "genderExpression": "female",
         "ageRange": "26-35"
+      },
+      "preferences": {
+        "avoidedItems": [
+          "leather"
+        ]
       }
-    },
-    "exclude": [
-      "leather"
-    ]
+    }
   },
   {
     "id": "pilot-seattle-dinner-no-black",
@@ -171,11 +173,13 @@
       "demographics": {
         "genderExpression": "female",
         "ageRange": "26-35"
+      },
+      "preferences": {
+        "avoidedItems": [
+          "heels",
+          "skirts"
+        ]
       }
-    },
-    "exclude": [
-      "heels",
-      "skirts"
-    ]
+    }
   }
 ]
