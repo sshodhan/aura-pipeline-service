@@ -36,6 +36,7 @@ export const SUPPORTED_TRAITS: readonly { occasionKind: string; axis: TasteAxis;
 export const MAX_CUE_DAYS = 45;
 export const MIN_PUBLISHERS = 2;
 const MAX_CUES = 50;
+const MAX_EVIDENCE = 8;
 
 const isSupported = (t: { occasionKind: string; axis: string; value: string }) =>
   SUPPORTED_TRAITS.some((s) => s.occasionKind === t.occasionKind && s.axis === t.axis && s.value === t.value);
@@ -45,7 +46,7 @@ export const guidanceCueSchema = z
   .object({
     id: opaqueId,
     editorialStatus: z.literal("approved"),
-    evidenceIds: z.array(opaqueId).min(1).max(8).refine((v) => new Set(v).size === v.length, "evidence ids must not repeat"),
+    evidenceIds: z.array(opaqueId).min(1).max(MAX_EVIDENCE).refine((v) => new Set(v).size === v.length, "evidence ids must not repeat"),
     region: z.enum(GUIDANCE_REGIONS),
     occasionKind: z.string().max(40),
     role: z.literal("exploration"),
@@ -78,7 +79,7 @@ export const guidanceDigest = (b: GuidanceBundle): string => createHash("sha256"
 
 export const SKIP_REASONS = [
   "awaiting_approval", "not_current", "no_trait", "unsupported_trait", "unsupported_region", "contradicted",
-  "one_publisher", "forecast_only", "no_shared_window",
+  "one_publisher", "forecast_only", "no_shared_window", "enough_evidence",
 ] as const;
 export type SkipReason = (typeof SKIP_REASONS)[number];
 
@@ -99,6 +100,54 @@ export interface GuidanceReport {
 const DAY_MS = 86_400_000;
 const addDays = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * DAY_MS).toISOString().slice(0, 10);
 
+const traitKeys = (e: FashionEvidence) => (e.trait ? e.regions.map((r) => [r, e.trait!.occasionKind, e.trait!.axis, e.trait!.value].join("|")) : []);
+const isForecast = (e: FashionEvidence) => e.sourceCohort?.signal === "forecast";
+// Aura's own judgment corroborates nothing, and two outlets of one publisher are one voice.
+const publishersOf = (e: FashionEvidence, store: KnowledgeStore) => e.provenance.map((p) => store.source(p.sourceId)!).filter((s) => s.kind !== "aura_editorial").map((s) => s.publisher ?? s.id);
+
+/**
+ * Traits that live evidence argues against. An unapproved contradiction can't support anything, but it does hold the
+ * idea back until an editor reads it.
+ */
+const disputedKeys = (store: KnowledgeStore, asOf: string) =>
+  new Set(
+    store.query({ types: ["contemporary_observation", "regional_influence"], statuses: ["approved", "provisional"], asOf })
+      .flatMap(({ evidence: e }) => (e.trait?.stance === "contradicts" ? traitKeys(e) : []))
+  );
+
+/**
+ * Whether these records support a cue on this date, and for how long. Compiling and rolling back both ask here, so an
+ * old cue has to meet today's rules.
+ */
+function support(records: readonly FashionEvidence[], key: string, disputed: ReadonlySet<string>, store: KnowledgeStore, asOf: string): { validFrom: string; validUntil: string } | SkipReason {
+  if (disputed.has(key)) return "contradicted";
+  if (new Set(records.flatMap((r) => publishersOf(r, store))).size < MIN_PUBLISHERS) return "one_publisher";
+  if (records.every(isForecast)) return "forecast_only";
+  // Usable only while every supporting record is, and within the release policy.
+  const validFrom = [asOf, ...records.flatMap((r) => r.validFrom ?? [])].sort().at(-1)!;
+  const validUntil = [addDays(asOf, MAX_CUE_DAYS - 1), ...records.flatMap((r) => r.validUntil ?? [])].sort()[0]!;
+  return validFrom > validUntil ? "no_shared_window" : { validFrom, validUntil };
+}
+
+/** The records a cue cites when there are more than it may list: an observation, then new publishers, then the longest valid. */
+function boundedSupport(records: readonly FashionEvidence[], store: KnowledgeStore): FashionEvidence[] {
+  if (records.length <= MAX_EVIDENCE) return [...records];
+  const left = [...records].sort((a, b) => byCodeUnit(b.validUntil ?? "9999", a.validUntil ?? "9999") || byCodeUnit(a.id, b.id));
+  const chosen: FashionEvidence[] = [];
+  const voices = new Set<string>();
+  const take = (fits: (e: FashionEvidence) => boolean) => {
+    const i = left.findIndex(fits);
+    if (i < 0) return;
+    const [e] = left.splice(i, 1);
+    chosen.push(e!);
+    publishersOf(e!, store).forEach((p) => voices.add(p));
+  };
+  take((e) => !isForecast(e));
+  while (voices.size < MIN_PUBLISHERS && left.some((e) => publishersOf(e, store).some((p) => !voices.has(p)))) take((e) => publishersOf(e, store).some((p) => !voices.has(p)));
+  while (chosen.length < MAX_EVIDENCE) take(() => true);
+  return chosen;
+}
+
 export function compileGuidance(store: KnowledgeStore, options: { asOf: string; releaseId: string }): { bundle: GuidanceBundle; report: GuidanceReport } {
   const { asOf, releaseId } = options;
   const types = ["contemporary_observation", "regional_influence"] as const;
@@ -113,46 +162,26 @@ export function compileGuidance(store: KnowledgeStore, options: { asOf: string; 
     else if (!isSupported(e.trait)) skipped.set(e.id, "unsupported_trait");
     else if (e.regions.length !== 1 || !(GUIDANCE_REGIONS as readonly string[]).includes(e.regions[0]!)) skipped.set(e.id, "unsupported_region");
     else {
-      const key = [e.regions[0], e.trait.occasionKind, e.trait.axis, e.trait.value].join("|");
+      const key = traitKeys(e)[0]!;
       groups.set(key, [...(groups.get(key) ?? []), e]);
     }
   }
 
-  // An unapproved contradiction can't support anything, but it does hold the idea back until an editor reads it.
-  const disputed = new Set(
-    store.query({ types: [...types], statuses: ["approved", "provisional"], asOf })
-      .flatMap(({ evidence: e }) => (e.trait?.stance === "contradicts" ? e.regions.map((r) => [r, e.trait!.occasionKind, e.trait!.axis, e.trait!.value].join("|")) : []))
-  );
-
+  const disputed = disputedKeys(store, asOf);
   const cues: GuidanceCue[] = [];
   const reviewDue = new Set<string>();
-  for (const [key, records] of groups) {
+  for (const [key, all] of groups) {
     const [region, occasionKind, axis, value] = key.split("|") as [GuidanceCue["region"], string, string, string];
-    const skip = (reason: SkipReason) => records.forEach((r) => skipped.set(r.id, reason));
-    if (disputed.has(key)) {
-      skip("contradicted");
+    const records = boundedSupport(all, store);
+    const window = support(records, key, disputed, store, asOf);
+    if (typeof window === "string") {
+      all.forEach((r) => skipped.set(r.id, window));
       continue;
     }
-    // Aura's own judgment corroborates nothing, and two outlets of one publisher are one voice.
-    const publishers = new Set(records.flatMap((r) => r.provenance.map((p) => store.source(p.sourceId)!)).filter((s) => s.kind !== "aura_editorial").map((s) => s.publisher ?? s.id));
-    if (publishers.size < MIN_PUBLISHERS) {
-      skip("one_publisher");
-      continue;
-    }
-    if (records.every((r) => r.sourceCohort?.signal === "forecast")) {
-      skip("forecast_only");
-      continue;
-    }
-    // Usable only while every supporting record is, and within the release policy.
-    const validFrom = [asOf, ...records.flatMap((r) => r.validFrom ?? [])].sort().at(-1)!;
-    const validUntil = [addDays(asOf, MAX_CUE_DAYS - 1), ...records.flatMap((r) => r.validUntil ?? [])].sort()[0]!;
-    if (validFrom > validUntil) {
-      skip("no_shared_window");
-      continue;
-    }
+    for (const r of all) if (!records.includes(r)) skipped.set(r.id, "enough_evidence");
     for (const r of records) if (eligible.get(r.id)!.freshness.review === "review_due") reviewDue.add(r.id);
     const id = `cue-${createHash("sha256").update(key).digest("hex").slice(0, 12)}`;
-    cues.push({ id, editorialStatus: "approved", evidenceIds: records.map((r) => r.id).sort(byCodeUnit), region, occasionKind, role: "exploration", axis, value, validFrom, validUntil });
+    cues.push({ id, editorialStatus: "approved", evidenceIds: records.map((r) => r.id).sort(byCodeUnit), region, occasionKind, role: "exploration", axis, value, ...window });
   }
   cues.sort((a, b) => byCodeUnit(a.id, b.id));
 
@@ -187,13 +216,25 @@ export function readGuidance(text: string, digest?: string): GuidanceBundle | nu
 }
 
 /**
- * Rolls back to an earlier bundle under a new release id. It drops what has expired and every cue whose evidence is
- * no longer approved and current, so going back never revives a withdrawn idea. `disableAll` publishes no cues.
+ * Rolls back to an earlier bundle under a new release id. Each old cue must pass today's rules on its own evidence, so
+ * going back never revives an idea that was withdrawn, has expired or is now contradicted, and never outlasts evidence
+ * whose window has since been shortened. `disableAll` publishes no cues.
  */
 export function rollbackGuidance(previous: GuidanceBundle, store: KnowledgeStore, options: { asOf: string; releaseId: string; disableAll?: boolean }): GuidanceBundle {
-  const usable = new Set(store.query({ types: ["contemporary_observation", "regional_influence"], asOf: options.asOf }).map((h) => h.evidence.id));
-  const cues = options.disableAll ? [] : previous.cues.filter((c) => c.validUntil >= options.asOf && c.evidenceIds.every((id) => usable.has(id)));
-  return guidanceBundleSchema.parse({ ...previous, releaseId: options.releaseId, publishedOn: options.asOf, cues });
+  const { asOf } = options;
+  const usable = new Map(store.query({ types: ["contemporary_observation", "regional_influence"], asOf }).map((h) => [h.evidence.id, h.evidence]));
+  const disputed = disputedKeys(store, asOf);
+  const cues = (options.disableAll ? [] : previous.cues).flatMap((c): GuidanceCue[] => {
+    const key = [c.region, c.occasionKind, c.axis, c.value].join("|");
+    const records = c.evidenceIds.flatMap((id) => usable.get(id) ?? []);
+    if (records.length < c.evidenceIds.length || !records.every((r) => r.regions.length === 1 && traitKeys(r)[0] === key)) return [];
+    const window = support(records, key, disputed, store, asOf);
+    if (typeof window === "string") return [];
+    const validFrom = window.validFrom > c.validFrom ? window.validFrom : c.validFrom;
+    const validUntil = window.validUntil < c.validUntil ? window.validUntil : c.validUntil;
+    return validFrom <= validUntil ? [{ ...c, validFrom, validUntil }] : [];
+  });
+  return guidanceBundleSchema.parse({ ...previous, releaseId: options.releaseId, knowledgeVersion: store.knowledgeVersion, publishedOn: asOf, cues });
 }
 
 /** What the reader knows about one request. Everything here stays on the reader's side of the boundary. */

@@ -45,12 +45,12 @@ export const NOT_FORMAL = /\b(sneakers?|high-tops|tee|t-shirt|denim|jeans|canvas
 
 /**
  * How dressed the clothes must be: "formal" for a formal event, black tie or cocktail, "business" for business or a
- * business formal code, null when nothing asks for tailoring. A stated code counts whatever the plan is. The writer
- * and the validator both ask here.
+ * business formal code, null when nothing asks for tailoring. A stated code replaces the occasion, as it does for
+ * formality (context.ts), so a smart casual wedding allows clean sneakers. The writer and the validator both ask here.
  */
 export function dressLevel(s: Pick<ContextSignals, "occasionKind" | "dressCode">): "formal" | "business" | null {
-  if (s.occasionKind === "formal_event" || s.dressCode === "black_tie" || s.dressCode === "cocktail") return "formal";
-  return s.occasionKind === "business" || s.dressCode === "business_formal" ? "business" : null;
+  if (s.dressCode) return s.dressCode === "black_tie" || s.dressCode === "cocktail" ? "formal" : s.dressCode === "business_formal" ? "business" : null;
+  return s.occasionKind === "formal_event" ? "formal" : s.occasionKind === "business" ? "business" : null;
 }
 
 /**

@@ -92,9 +92,20 @@ describe("proposal checks", () => {
     expect(issues((p) => { p.record.provenance = first().record.provenance; })).toContain("needs_second_publisher");
     expect(issues((p) => { p.record.sourceCheck = { status: "not_checked" }; })).toContain("needs_second_publisher");
     expect(issues((p) => { p.record.provenance[0].sourceId = "cosmopolitan"; })).toContain("needs_second_publisher");
+    expect(issues((p) => { p.record.sourceCheck.method = "excerpt_only"; })).toContain("needs_second_publisher");
+    expect(issues((p) => { p.record.provenance[0].sourceUrl = "https://elsewhere.example/work-trousers"; })).toContain("needs_second_publisher");
     // A place's claim needs that place's evidence.
     expect(issues((p) => { p.record.regions = ["new-york-ny"]; p.record.sourceCohort.region = "new-york-ny"; })).toContain("needs_second_publisher");
     expect(canonicalUrl("https://www.paper.example/a/?utm_source=x#top")).toBe(canonicalUrl("https://paper.example/a"));
+  });
+
+  it("need a real dataset behind a measurement", () => {
+    const measured = (sourceId: string) => changed((p) => {
+      p.record.basis = "measured";
+      p.record.measurement = { metric: "wide trouser share", value: 0.4, method: "Synthetic count for a test.", sourceId, measuredAt: "2026-12-21" };
+    });
+    expect(measured("synthetic-paper").issues).toEqual(["number_without_dataset"]);
+    expect(measured("nobody-knows").issues).toEqual(expect.arrayContaining(["source_unknown", "source_not_permitted", "number_without_dataset"]));
   });
 
   it("use whole UTC days at both ends of a window", () => {
