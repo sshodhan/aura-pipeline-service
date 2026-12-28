@@ -21,9 +21,10 @@ import { regionForCity } from "../knowledge/regions";
 import { seasonFor } from "../knowledge/coverage";
 import type { ClimateBand } from "../knowledge/schema";
 import type { KnowledgeStore } from "../knowledge/store";
+import { readOccasion } from "./occasion";
 import { tasteHash } from "./taste";
 import { describeTaste, interpretTaste, vocabulary } from "./taste-signals";
-import type { ContextSignals, HardConstraint, InterpretedContext, OccasionKind } from "./types";
+import type { ContextSignals, HardConstraint, InterpretedContext } from "./types";
 
 // =============================================================================
 // Request validation
@@ -86,33 +87,6 @@ export function climateBand(temperatureC: number): ClimateBand {
   if (temperatureC < 28) return "warm";
   return "hot";
 }
-
-interface OccasionRule {
-  kind: Exclude<OccasionKind, "unrecognized">;
-  pattern: RegExp;
-  band: [number, number];
-  target: number;
-  strict: boolean;
-}
-
-/** First match wins, so the more specific occasions come first ("running errands" is errands, not athletic). */
-const OCCASION_RULES: OccasionRule[] = [
-  { kind: "errands", pattern: /\b(errand|errands|groceries|grocery|shopping)\b/, band: [1, 2], target: 2, strict: false },
-  // "active" and "home" are also the consumer's literal occasion values (CONSUMER_INTEGRATION_CONTRACT.md); matched only as the whole value.
-  { kind: "athletic", pattern: /^active$|\b(run|running|jog|jogging|gym|workout|work out|training|hike|hiking|yoga|cycling|climb|climbing)\b/, band: [1, 1], target: 1, strict: true },
-  { kind: "formal_event", pattern: /\b(gala|black[- ]tie|wedding|ball|opera|formal|ceremony)\b/, band: [4, 5], target: 5, strict: true },
-  { kind: "business", pattern: /\b(client|clients|interview|board|presentation|pitch|conference)\b/, band: [4, 4], target: 4, strict: true },
-  { kind: "home", pattern: /^home$|\b(from home|wfh|at home|lounging|lounge)\b/, band: [1, 2], target: 2, strict: false },
-  { kind: "office", pattern: /\b(office|workday|work day|work|meeting|meetings)\b/, band: [3, 4], target: 3, strict: false },
-  { kind: "date", pattern: /\bdate\b/, band: [2, 4], target: 3, strict: false },
-  // One formality, but each keeps its own name: the kind is what the person reads back ("for brunch").
-  { kind: "dinner", pattern: /\b(dinner|supper)\b/, band: [2, 4], target: 3, strict: false },
-  { kind: "brunch", pattern: /\bbrunch\b/, band: [2, 4], target: 3, strict: false },
-  { kind: "drinks", pattern: /\b(drinks|cocktails?)\b/, band: [2, 4], target: 3, strict: false },
-  // A restaurant alone doesn't say which meal, so it isn't called one.
-  { kind: "meal_out", pattern: /\brestaurant\b/, band: [2, 4], target: 3, strict: false },
-  { kind: "hangout", pattern: /\b(hang|hanging|hangout|friends|after school|casual|weekend|park|beach)\b/, band: [2, 3], target: 2, strict: false },
-];
 
 /** A lifestyle's usual formality. More specific phrases first. */
 const LIFESTYLE_FORMALITY: [RegExp, number][] = [
@@ -181,7 +155,7 @@ export function interpretContext(context: RecommendationContext, store: Knowledg
   const season = seasonFor(options.asOf);
   const region = options.region ?? regionForCity(context.city);
 
-  const rule = OCCASION_RULES.find((r) => r.pattern.test(occasion));
+  const rule = readOccasion(occasion);
   const band: [number, number] = rule?.band ?? [2, 4];
   const lifestyleFormality = LIFESTYLE_FORMALITY.find(([p]) => p.test(lifestyle))?.[1];
   const targetFormality = clamp(lifestyleFormality ?? rule?.target ?? 3, band);
