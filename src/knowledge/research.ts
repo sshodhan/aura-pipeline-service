@@ -186,9 +186,19 @@ export function reviewProposals(file: ProposalFile, store: KnowledgeStore, permi
     ...store.evidence.filter((e) => e.editorialStatus !== "historical" && e.id !== p.record.id && assessFreshness(e, options.asOf).validity === "current"),
     ...open.map((o) => o.record).filter((o) => o.id !== p.record.id && assessFreshness(o, options.asOf).validity === "current"),
   ];
-  // Only a checked record from permitted sources can back another one up.
-  const counts = (e: FashionEvidence) => e.sourceCheck?.status === "checked_against_source" && e.provenance.every((c) => list.get(c.sourceId)?.status === "permitted");
   const sources = new Map<string, KnowledgeSource>([...open.flatMap((p) => p.newSources), ...store.sources].map((s) => [s.id, s]));
+
+  const isPermitted = (e: FashionEvidence) =>
+    e.provenance.every((c) => {
+      const s = list.get(c.sourceId);
+      return s?.status === "permitted" && (c.sourceUrl === undefined || s.urlPrefixes.some((u) => c.sourceUrl!.startsWith(u)));
+    });
+  const isRead = (e: FashionEvidence) =>
+    e.sourceCheck?.status === "checked_against_source" && e.sourceCheck.method !== "excerpt_only" && e.provenance.every((c) => sources.get(c.sourceId)?.kind === "aura_editorial" || c.sourceUrl !== undefined);
+  // store.ts checks this for released records; a proposal hasn't been released yet.
+  const hasDataset = (e: FashionEvidence) => !e.measurement || sources.get(e.measurement.sourceId)?.kind === "dataset";
+  // A record backs another one up only if it would pass the same source checks itself.
+  const counts = (e: FashionEvidence) => isPermitted(e) && isRead(e) && hasDataset(e);
 
   return parsed.map((result, i): ProposalReview => {
     if (!result.success) {
@@ -206,18 +216,16 @@ export function reviewProposals(file: ProposalFile, store: KnowledgeStore, permi
     if (store.get(e.id)) found.add("changes_existing_record");
     if (p.newSources.some((s) => { const known = store.source(s.id); return known !== undefined && JSON.stringify(canonical(known)) !== JSON.stringify(canonical(s)); })) found.add("source_changed");
 
-    for (const c of e.provenance) {
-      const allowed = list.get(c.sourceId);
-      if (!sources.has(c.sourceId)) found.add("source_unknown");
-      if (allowed?.status !== "permitted" || (c.sourceUrl !== undefined && !allowed.urlPrefixes.some((u) => c.sourceUrl!.startsWith(u)))) found.add("source_not_permitted");
-    }
+    const cited = [...e.provenance.map((c) => c.sourceId), ...(e.measurement ? [e.measurement.sourceId] : [])];
+    if (cited.some((id) => !sources.has(id))) found.add("source_unknown");
+    if (!isPermitted(e) || cited.some((id) => list.get(id)?.status !== "permitted")) found.add("source_not_permitted");
     const external = e.basis !== "editorial_judgment";
-    if (external && (e.sourceCheck?.status !== "checked_against_source" || e.sourceCheck.method === "excerpt_only" || e.provenance.some((c) => sources.get(c.sourceId)?.kind !== "aura_editorial" && !c.sourceUrl))) found.add("not_checked");
+    if (external && !isRead(e)) found.add("not_checked");
     // Aura's judgment can't lean on someone else's name, and an outside claim can't pose as Aura's judgment.
     if (!external && e.provenance.some((c) => sources.get(c.sourceId)?.kind !== "aura_editorial")) found.add("unsupported_authority");
     const g = p.idea;
     const prose = [e.title, e.summary, g.change, ...g.substitutes, ...g.exceptions, g.contraryExample, g.disprovedBy].join(" . ");
-    if (e.basis !== "measured" && CLAIMED_NUMBER.test(prose)) found.add("number_without_dataset");
+    if (!hasDataset(e) || (e.basis !== "measured" && CLAIMED_NUMBER.test(prose))) found.add("number_without_dataset");
     if (!external && AUTHORITY.test(prose)) found.add("unsupported_authority");
     if (assessFreshness(e, options.asOf).validity !== "current") found.add("not_current");
 
