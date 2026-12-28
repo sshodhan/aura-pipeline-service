@@ -61,7 +61,7 @@ const LIGHT: Rule<"light">[] = [
 ];
 
 /** Text before a match that denies it or only places the plan beside it. */
-const DENIED = /\b(no|not|nothing|isn't|without|never|non|instead of)[- ]((a|an|any|too|very|really|much|on|the|going to be) )*$/;
+const DENIED = /\b(no|not|nothing|isn't|without|never|non|instead of)[- ]((a|an|any|too|very|really|much|on|as|the|going to be) )*$/;
 const BESIDE = /\b(near|by|behind|opposite|across from|around the corner from|close to|next to|after|before|from) ((the|a|an|my|our) )?$/;
 
 function stated(text: string, pattern: RegExp): boolean {
@@ -83,11 +83,11 @@ export function readSituation(occasion: string, signals?: Pick<ContextSignals, "
   const event = (REFINED.has(kind) ? read(plan, EVENTS)[0] : undefined) ?? EVENT_OF_KIND[kind];
 
   const role: SituationValue<"role">[] = [];
-  if (/\b(bridesmaid|groomsman|maid of honou?r|best man)\b/.test(text)) role.push("wedding_party");
-  else if (/\bguests?\b/.test(text)) role.push("guest");
+  if (stated(text, /\b(bridesmaid|groomsman|maid of honou?r|best man)\b/)) role.push("wedding_party");
+  else if (stated(text, /\bguests?\b/)) role.push("guest");
   // readOccasion already separates watching a sport (an outing) from playing it (athletic).
   if (event === "game_day") role.push("spectator");
-  if (kind === "athletic" && /\b(play|playing|pickup|practice)\b/.test(text)) role.push("player");
+  if (kind === "athletic" && stated(text, /\b(play|playing|pickup|practice)\b/)) role.push("player");
 
   const dressCode = read(text, DRESS_CODES);
   const venue = read(text, VENUES);

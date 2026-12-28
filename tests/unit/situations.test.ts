@@ -40,6 +40,13 @@ describe("reading a plan into layers", () => {
     expect(readSituation("video game night").event).toBeUndefined();
   });
 
+  it("reads a role only when it is claimed, not when it is ruled out", () => {
+    expect(readSituation("Wedding guest, not a bridesmaid").role).toEqual(["guest"]);
+    expect(readSituation("Bridesmaid at a wedding, not a guest").role).toEqual(["wedding_party"]);
+    expect(readSituation("Wedding, I'm not the best man").role).toBeUndefined();
+    expect(readSituation("Wedding, not as a guest").role).toBeUndefined();
+  });
+
   it("leaves unstated layers unknown and takes weather only from the forecast", () => {
     expect(unknownLayers(readSituation("Wedding with cocktail attire"))).toEqual(["role", "venue", "movement", "light", "weather"]);
     expect(readSituation("Office", { climate: "cold", precipitation: "rain" }).weather).toEqual(["cold", "rain"]);
