@@ -134,7 +134,7 @@ describe("approval", () => {
 
 describe("retrieval", () => {
   // Written from the garments' own fields, not with the filter's code, so a mistake in the filter shows.
-  const OCCASIONS: [string, number, number][] = [["office day", 3, 4], ["client meeting", 4, 4], ["weekend errands", 1, 2], ["casual hangout", 2, 3], ["dinner", 2, 4], ["date night", 2, 4]];
+  const OCCASIONS: [string, number, number][] = [["office day", 3, 4], ["client meeting", 4, 4], ["weekend errands", 1, 2], ["casual hangout", 2, 3], ["dinner", 2, 4], ["date night", 2, 4], ["graduation", 3, 5], ["concert", 2, 4], ["road trip", 2, 3]];
   const WEATHER = [
     { temperatureC: 10, condition: "Rainy" }, { temperatureC: 3, condition: "Light rain" }, { temperatureC: 2, condition: "Cloudy" }, { temperatureC: -4, condition: "Snow" },
     { temperatureC: 9, condition: "Windy" }, { temperatureC: 16, condition: "Partly cloudy" }, { temperatureC: 24, condition: "Clear" }, { temperatureC: 32, condition: "Sunny" },
@@ -184,7 +184,7 @@ describe("retrieval", () => {
             }
           }
     expect(problems).toEqual([]);
-    expect(requests).toBe(864);
+    expect(requests).toBe(1296);
     expect(references).toBeGreaterThan(1000); // the checks above ran on something
   });
 
@@ -230,6 +230,9 @@ describe("retrieval", () => {
     expect(at({ exclude: [added.type] }).references.some((r) => r.lookId === rescued.lookId && r.alternative === "rain")).toBe(false);
   });
 
+  it("covers the everyday and social plans the app offers", () => {
+    for (const occasion of ["Birthday dinner", "Holiday party", "Party", "Dancing", "Concert", "Volunteering", "Travel day", "Studying", "Coffee", "Kids\u2019 game"]) expect(find(ask({ occasion })).outcome, occasion).toBe("references");
+  });
   it.each([
     ["someone who may be under 18", ask({ demographics: { ageRange: "15-18" } }), "may_be_under_18"],
     ["a formal event", ask({ occasion: "black-tie gala" }), "occasion_not_covered"],

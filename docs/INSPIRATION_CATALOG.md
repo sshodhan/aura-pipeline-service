@@ -87,7 +87,7 @@ and why. It gives a **fallback** with no references when:
 | Reason | When |
 |---|---|
 | `may_be_under_18` | The stated age range may include under-18s |
-| `occasion_not_covered` | Formal events, sport, or an occasion it can't read |
+| `occasion_not_covered` | Formal events, sport, or an occasion it can't read. `SETTING_OF` lists every engine occasion kind, so a new kind fails the type check until it is placed |
 | `too_few_references` | Fewer than 3 ideas fit |
 
 - **Approved looks only,** unless the caller asks for drafts. Today a normal call therefore
@@ -123,7 +123,7 @@ differences in cut don't show.
 
 | Check | Result, December 25, 2026, drafts included |
 |---|---|
-| Filter matrix: 6 occasions, 8 kinds of weather, 3 ranges, 6 limits | 864 requests, no rule broken. The test's assertions don't use the filter's code |
+| Filter matrix: 9 occasions, 8 kinds of weather, 3 ranges, 6 limits (extended December 28) | 1,296 requests, no rule broken. The test's assertions don't use the filter's code |
 | Pilot requests | 12 of 12 get references, from 6 to 8 ideas each |
 | A stylist rejecting a random third (one-off script, 300 runs) | All 12 requests still served in 297. A real reviewer won't reject at random |
 | Phase 1 gate | **Not met.** It counts approved looks, and there are none |

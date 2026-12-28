@@ -54,11 +54,19 @@ export const catalogRequestSchema = z
   .strict();
 export type CatalogRequest = z.infer<typeof catalogRequestSchema>;
 
-/** The setting each occasion belongs to. Formal events and sport are not in the catalog yet. */
-export const SETTING_OF: Partial<Record<OccasionKind, Setting[]>> = {
+/**
+ * The setting each occasion belongs to; null when the catalog has no looks for it.
+ * Every kind is listed, so a new one in the engine fails the type check here until
+ * someone decides where it goes.
+ */
+export const SETTING_OF: Record<OccasionKind, Setting[] | null> = {
   office: ["work"],
   business: ["work"],
+  casual_work: ["everyday"],
   errands: ["everyday"],
+  travel: ["everyday"],
+  study: ["everyday"],
+  outing: ["everyday"],
   hangout: ["everyday"],
   home: ["everyday"],
   brunch: ["everyday", "social"],
@@ -66,6 +74,13 @@ export const SETTING_OF: Partial<Record<OccasionKind, Setting[]>> = {
   dinner: ["social"],
   drinks: ["social"],
   meal_out: ["social"],
+  celebration: ["social"],
+  party: ["social"],
+  night_out: ["social"],
+  live_event: ["social"],
+  formal_event: null,
+  athletic: null,
+  unrecognized: null,
 };
 
 export type FilterCode =

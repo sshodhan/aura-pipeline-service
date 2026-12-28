@@ -85,21 +85,32 @@ Concept ids are `<fingerprint8>-<role>`.
 
 **Occasion rules.** The occasion maps to a formality band by keyword, first
 match wins (an **Assumption**: a small rule set tuned to the benchmark,
-listed in code):
+listed in `src/engine/occasion.ts`). Before matching, `readOccasion` drops phrases in
+which a rule's word means something else ("running late", "board games"), is denied
+("nothing formal"), or only says when, where or with whom ("after work", "near the
+office"). If nothing is left, the occasion is unrecognized (BUG-20261224-9a08):
 
 | Kind | Band | Strict | Notes |
 |---|---|---|---|
-| errands | 1–2 | no | Listed first, so "running errands" is not a run |
-| athletic | 1 | yes | Also the consumer's literal value `active` (whole value only) |
-| formal_event | 4–5 | yes | |
+| errands | 1–2 | no | Listed first, so "running errands" is not a run. Appointments and chores come late, so "dentist, then a client meeting" is business |
+| athletic | 1 | yes | Also the consumer's literal value `active` (whole value only). Playing a sport; watching one is an outing |
+| formal_event | 4–5 | yes | Also prom and funerals (clothes gap: BUG-20261228-24e2) |
 | business | 4 | yes | |
-| home | 1–2 | no | Also the literal value `home` (whole value only), so "dinner at a friend's home" stays dinner |
+| home | 1–2 | no | "Lounge" counts only as something you do, not as a place to go. Also the literal value `home` (whole value only), so "dinner at a friend's home" stays dinner |
+| celebration | 3–5 | no | Graduations, showers, holiday and office parties. Birthdays and holidays at home are 2–4 |
+| casual_work | 2–3 | no | A shift, a part-time job, volunteering |
 | office | 3–4 | no | |
 | date | 2–4 | no | |
 | brunch | 2–4 | no | Dinner's formality under its own name, because the person reads it back |
 | dinner | 2–4 | no | Also "supper" |
 | drinks | 2–4 | no | Also cocktails; "dinner and drinks" is dinner |
-| meal_out | 2–4 | no | A restaurant with no dinner, brunch or drinks named. It doesn't say which meal, so it isn't called one |
+| party | 2–4 | no | Also school dances |
+| night_out | 2–4 | no | Dancing, clubs, karaoke |
+| live_event | 2–4 | no | Concerts, theater, festivals, recitals |
+| meal_out | 2–4 | no | Lunch, or a restaurant with no dinner, brunch or drinks named. It doesn't say which meal, so it isn't called one |
+| travel | 2–3 | no | |
+| study | 2–3 | no | School, classes, the library |
+| outing | 2–3 | no | Coffee, movies, a museum, a market, a walk, a game to watch |
 | hangout | 2–3 | no | |
 | unrecognized | 2–4 | no | Stated as an unknown |
 
