@@ -55,10 +55,10 @@ export const CHARACTER_RULES: Record<PlanCharacter, CharacterRule> = {
 /** Finer than the kind, checked in order. Each applies only within the kinds it refines. */
 const REFINEMENTS: [PlanCharacter, readonly OccasionKind[], RegExp][] = [
   ["festival", ["live_event"], /\bfestival\b/],
-  ["theater", ["live_event", "date"], /\b(theat(er|re)|broadway|musical|ballet|symphony|play)\b/],
+  ["theater", ["live_event", "date"], /\b(theat(er|re)|broadway|musical|ballet|symphony|(see|seeing|watch|watching|school) (a |the )?play)\b/],
   ["milestone", ["live_event", "celebration"], /\b(recital|school event|graduation|commencement|retirement|shower|mitzvah|christening|baptism|communion)\b/],
   ["party", ["celebration"], /\b(party|christmas|xmas|new year)/],
-  ["friends", ["date", "outing"], /\b(movies?|cinema|bowling|arcade|mini golf|game night|mall)\b/],
+  ["friends", ["date", "outing"], /\b(movies?|cinema|bowling|arcade|mini golf|game night|mall|(play|playing|shoot|shooting) pool|pool (hall|table))\b/],
   ["daytime_social", ["date"], /\b(daytime|day date|morning|afternoon|coffee|lunch|brunch)\b/],
   ["drinks", ["date"], /\b(drinks|cocktails?|bar)\b/],
   ["beach", ["outing", "hangout", "travel"], /\b(beach|pool|lake|boat)\b/],
