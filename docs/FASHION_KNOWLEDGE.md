@@ -2,7 +2,7 @@
 
 **Status:** Phase 1 of [`FASHION_INTELLIGENCE_DESIGN.md`](./FASHION_INTELLIGENCE_DESIGN.md).
 
-- **Knowledge version:** `fashion-2026-12.5`, released 2026-12-28. `npm run knowledge:status`
+- **Knowledge version:** `fashion-2026-12.6`, released 2026-12-28. `npm run knowledge:status`
   prints the full ledger; the releases that changed the record model are:
   - `fashion-2026-10.1` (2026-10-09) was the initial corpus.
   - `fashion-2026-10.2` adds planning profiles to the aesthetic references
@@ -15,6 +15,8 @@
     source of truth for a vocabulary garment's protection, so a wrong tag is a
     wrong check ([`OUTFIT_COMPOSITION.md`](./OUTFIT_COMPOSITION.md) §3).
   - `fashion-2026-12.5` adds situational guidance (§9).
+  - `fashion-2026-12.6` names the shared publisher of the two Google sources, for
+    [`GUIDANCE_EXPORT.md`](./GUIDANCE_EXPORT.md).
 - **Corpus:** 33 timeless principles (20 of them situational, §9) and 11 aesthetic references, all
   **provisional** Aura editorial judgment.
 - **Contemporary and regional records:** none (see §1).

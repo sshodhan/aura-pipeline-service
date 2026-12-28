@@ -5,6 +5,16 @@ dev deployment of the legacy API ran until 2026-12-12; see
 `DEPLOYMENT_GUIDE.md` § Deployment record. Each entry names the guard that
 protects it. Newest first.
 
+### Added: the optional guidance-1 export
+
+- **`npm run guidance`** compiles approved, corroborated, dated traits into a small file the
+  app may pin later, with a report of what was skipped and why. It can roll back or turn
+  every cue off. Today's real export has 0 cues, because nothing dated is approved.
+- **Records can name a `trait`, and sources a `publisher`** (`fashion-2026-12.6`), so two
+  Google sources count as one voice.
+- **No recommendation changes,** and nothing connects to the app.
+- **Guard:** `tests/unit/guidance.test.ts`.
+
 ### Fixed: a stated dress code now decides how dressed the looks are
 
 - **"Birthday dinner, cocktail attire" gets tailored clothes.** Before, a casual lifestyle

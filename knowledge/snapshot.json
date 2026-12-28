@@ -1,5 +1,5 @@
 {
-  "knowledgeVersion": "fashion-2026-12.5",
+  "knowledgeVersion": "fashion-2026-12.6",
   "releases": [
     {
       "version": "fashion-2026-10.1",
@@ -54,6 +54,12 @@
       "contentHash": "9fc7adcb501e95e923805b91d42b40d0d5acb61e6816a73b39544b9998e36776",
       "releasedAt": "2026-12-28",
       "notes": "Adds 20 situational principles (dress codes, wedding guest, funeral, interview, stadium, concert, theater, travel, long walks, soft ground). Each names when it applies, substitutes, exceptions and what would disprove it. Aura editorial, provisional. Returned only to a query that names a matching situation, so recommendations are unchanged."
+    },
+    {
+      "version": "fashion-2026-12.6",
+      "contentHash": "3ee618bb48c458e04908f6e8228a0e623d62c74ef8de4916d40739011b9f7322",
+      "releasedAt": "2026-12-28",
+      "notes": "Names Google as the shared publisher of google-trends and google-search-reports, so they never count as two independent sources. No record changes."
     }
   ],
   "counts": {
