@@ -5,6 +5,16 @@ dev deployment of the legacy API ran until 2026-12-12; see
 `DEPLOYMENT_GUIDE.md` § Deployment record. Each entry names the guard that
 protects it. Newest first.
 
+### Added: a weekly research dry run
+
+- **`npm run research:weekly`** turns gaps into ranked research tasks, checks proposed records,
+  lists what is new, changed, due, conflicting, rejected or expiring, and estimates the cost.
+  See `docs/WEEKLY_RESEARCH.md`.
+- **It can't approve anything.** The furthest a proposal gets is "ready for an editor", and
+  proposals live outside the knowledge generation reads.
+- **No recommendation or knowledge changes.** Nothing is fetched or scheduled.
+- **Guard:** `tests/unit/research.test.ts`.
+
 ### Added: the optional guidance-1 export
 
 - **`npm run guidance`** compiles approved, corroborated, dated traits into a small file the
