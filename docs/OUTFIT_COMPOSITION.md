@@ -156,7 +156,9 @@ the three looks is built on a skirt or a dress.**
 - **When not.** Exercise, snow, and a plan nobody recognized.
 - **A dress** fills the top slot and leaves the bottom empty. Only a layer that
   opens at the front goes over it, and no evening jacket goes over an evening
-  dress. A handbag or clutch makes up the third piece in warm weather.
+  dress. A handbag or clutch makes up the third piece in warm weather, so
+  ruling out bags leaves skirts only. In cool and cold weather the tip is
+  opaque tights, so ruling out tights leaves neither.
 
 The 20 skirts, dresses and gowns added in `fashion-2026-12.8` are drafts no
 editor has read. Those options are also data for the model writer. The model is told to use

@@ -2300,7 +2300,9 @@ everything else. The styles gained 20 draft skirts, dresses and gowns.
 
 ### Regression guard
 
-`tests/unit/skirts-and-dresses.test.ts`.
+`tests/unit/skirts-and-dresses.test.ts`. Review of PR 30 added the case where she rules out what a skirt
+look leans on: tights in the cold, or a bag as a dress's third piece. The limits table didn't
+count a handbag as a bag; it does now.
 
 ### References
 

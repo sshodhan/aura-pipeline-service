@@ -18,7 +18,7 @@ import type { TextGenerationModel } from "../pipeline/core/generate-outfits";
 import type { GarmentOption, GarmentProtection } from "../knowledge/schema";
 import type { KnowledgeHit, KnowledgeStore } from "../knowledge/store";
 import { GARMENT_PATTERNS as P, breathesInHeat, climateDistance, dressLevel, garmentIndex, isSkirtOrDress, protectsAgainst, statesWoman, suitsEvening, templateUsable } from "./garments";
-import { allowedForm, exclusionsOf, type Exclusion } from "./exclusions";
+import { allowedForm, exclusionsOf, namedBy, type Exclusion } from "./exclusions";
 import { CLIMATE_BANDS } from "../knowledge/schema";
 import { readSituation } from "./situation";
 import { OCCASION_LABEL, capitalize, colorAvoided, composePalette, list } from "./palette";
@@ -176,6 +176,8 @@ function borrowable(store: KnowledgeStore, aesthetic: string, exclusions: Exclus
 
 /** Cut to follow the body: left out for someone who may be under 18. */
 const CLOSE_CUT = /\b(slip|bias-cut)\b/;
+const TIGHTS = "opaque tights";
+const isBag = (g: GarmentOption) => g.category === "accessory" && /\b(handbag|clutch)\b/.test(g.type);
 /** Festive prints, left out for a funeral. */
 const FESTIVE = /\b(floral|printed|jacquard|tiered)\b/;
 
@@ -189,8 +191,14 @@ function skirtsFor(aesthetic: string, request: OutfitWriteRequest): GarmentOptio
   const s = interpreted.signals;
   if (!statesWoman(s.genderExpression) || s.occasionKind === "athletic" || s.occasionKind === "unrecognized" || s.precipitation === "snow") return [];
   const exclusions = exclusionsOf(s);
+  // The cold-weather advice for a bare leg is tights, so without them there is no skirt look.
+  const needsTights = s.climate === "cold" || s.climate === "cool";
+  if (needsTights && namedBy(TIGHTS, exclusions)) return [];
   const funeral = readSituation(request.context.occasion).event?.includes("funeral") ?? false;
+  // A dress needs a third piece, and only a bag is there whatever the weather. Without one, a skirt and top still work.
+  const bagAllowed = allowedOf([...garmentIndex(store).values()].filter(isBag), exclusions).some((g) => suitsEvening(g, s));
   const suits = (g: GarmentOption) =>
+    (g.category !== "dress" || bagAllowed) &&
     climateDistance(g, s.climate) === 0 &&
     suitsEvening(g, s) &&
     (s.evening !== "black_tie" || g.evening !== undefined) &&
@@ -397,7 +405,7 @@ export class TemplateOutfitWriter implements OutfitWriter {
     if (codes.has("sun_protection")) take("accessory", best((g) => g.category === "accessory" && protectsAgainst(g, "sun"), ["sun"]));
     else if (cold) take("accessory", best((g) => g.category === "accessory" && protectsAgainst(g, "cold"), ["cold"]));
     // A dress and shoes alone are two pieces, so in warm weather a bag finishes the look.
-    if (dress && picks.length < MIN_GARMENTS) take("accessory", best((g) => g.category === "accessory" && /\b(handbag|clutch)\b/.test(g.type)));
+    if (dress && picks.length < MIN_GARMENTS) take("accessory", best(isBag));
 
     for (const p of picks) {
       if (!used.has(p.option.category)) used.set(p.option.category, new Set());
@@ -594,7 +602,7 @@ export class TemplateOutfitWriter implements OutfitWriter {
     const topName = top?.option.type ?? "top";
     const dress = top?.option.category === "dress";
     const cold = interpreted.signals.climate === "cold" || interpreted.signals.climate === "cool";
-    if (cold && (dress || /\bskirt\b/.test(find("bottom")?.option.type ?? ""))) return `Wear opaque tights under the ${dress ? topName : find("bottom")!.option.type}; at ${interpreted.signals.temperatureC}°C they matter as much as the ${(outer ?? mid)?.option.type ?? "layers"}.`;
+    if (cold && !namedBy(TIGHTS, exclusionsOf(interpreted.signals)) && (dress || /\bskirt\b/.test(find("bottom")?.option.type ?? ""))) return `Wear ${TIGHTS} under the ${dress ? topName : find("bottom")!.option.type}; at ${interpreted.signals.temperatureC}°C they matter as much as the ${(outer ?? mid)?.option.type ?? "layers"}.`;
     if (codes.has("performance")) return `Start slightly cool: the ${(outer ?? mid ?? top)?.option.type ?? "top"} should feel a little light when you set off.`;
     if ((codes.has("rain_protection") || codes.has("snow_protection")) && outer) {
       return `Size the ${outer.option.type} to close over the ${(mid ?? top)?.option.type ?? "top"} without pulling at the shoulders.`;

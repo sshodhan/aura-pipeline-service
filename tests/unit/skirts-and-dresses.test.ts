@@ -63,6 +63,17 @@ describe("what the person says wins", () => {
     expect(skirted(await looks(plan("Coffee, no dresses or skirts")))).toEqual([]);
   });
 
+  it("stays valid when she rules out what a skirt look would lean on: tights in the cold, a bag in the heat", async () => {
+    for (const occasion of PLANS) {
+      for (const [w, avoidedItems] of [[COLD, ["tights"]], [RAIN, ["tights"]], [COLD, ["tights", "trousers"]], [HOT, ["handbags"]], [HOT, ["bags"]], [HOT, ["leather"]], [HOT, ["leather", "silk"]]] as const) {
+        const request = (g: string) => plan(occasion, w as (string | number)[], { preferences: { avoidedItems: [...avoidedItems] } }, g);
+        const [r, man] = [await looks(request("female")), await looks(request("male"))];
+        if (man.status === "ok") expect(r.status, `${occasion} ${w} no ${avoidedItems}: ${r.errors.join("; ")}`).toBe("ok");
+        if (avoidedItems[0] === "tights" && avoidedItems.length === 1) expect(skirted(r)).toEqual([]);
+      }
+    }
+  });
+
   it("keeps avoided colors off the dress", async () => {
     const [look] = skirted(await looks(plan("Dinner date", HOT, { preferences: { avoidedColors: ["black"] } })));
     expect(look!.outfit.garments.map((g) => g.color)).not.toContain("black");
