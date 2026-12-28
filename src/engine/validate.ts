@@ -9,6 +9,7 @@
  * it is good. Aesthetic quality and the editorial rubric belong to Phase 4.
  */
 
+import { knownAboutPerson, personClaimIn } from "./person-claims";
 import type { ConstraintCode, ConceptDraft, ConceptRole, CollectionValidation, DirectionAssignment, InterpretedContext, ValidationIssue } from "./types";
 import { ROLES } from "./types";
 
@@ -78,6 +79,9 @@ const allText = (d: ConceptDraft) =>
 /** Fields that describe the look itself (the rationale may explain an avoidance, so it is excluded). */
 const LOOK_FIELDS = ["title", "aestheticThesis", "silhouetteDirection", "proportionDirection", "paletteDirection", "materialDirection", "definingDetails"] as const;
 
+/** Everything a person could read. */
+const TEXT_FIELDS = [...LOOK_FIELDS, "contextRationale"] as const;
+
 /** Text used for distinctness: what the look is, not the shared weather and context reasoning. */
 const identityText = (d: ConceptDraft) =>
   [d.title, d.aestheticThesis, d.silhouetteDirection, d.proportionDirection, d.paletteDirection, ...d.definingDetails].join(" ");
@@ -112,6 +116,7 @@ export function validateCollection(drafts: ConceptDraft[], input: ValidationInpu
   const { interpreted, assignments } = input;
   const s = interpreted.signals;
   const provided = new Set(input.providedEvidenceIds);
+  const known = knownAboutPerson(s);
 
   // Roles and aesthetics.
   for (const role of ROLES) {
@@ -166,6 +171,12 @@ export function validateCollection(drafts: ConceptDraft[], input: ValidationInpu
     }
     if (!input.hasRegionalEvidence && makesLocalClaim(text, s.city)) {
       issues.push({ code: "unsupported_claim", role, message: "makes a city or regional style claim without regional evidence" });
+    }
+    // Claims the request cannot support. A concept shows no garment yet, so it can't say one follows the person's picks.
+    for (const field of TEXT_FIELDS) {
+      if (personClaimIn([d[field]].flat().join("\n"), known, [])) {
+        issues.push({ code: "unsupported_claim", role, field, message: `${field} says something about the person that the request doesn't` });
+      }
     }
 
     if (s.minor && MINOR_UNSAFE.test(text)) issues.push({ code: "minor_safety", role, constraint: "minor_safe", message: "uses a garment or styling language unsuitable for a minor" });

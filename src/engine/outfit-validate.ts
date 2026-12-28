@@ -19,6 +19,8 @@
 
 import { GARMENT_PATTERNS as P, NOT_FORMAL, TOO_CASUAL, garmentText, protectsAgainst, type GarmentIndex } from "./garments";
 import { escapeRegex } from "./palette";
+import { knownAboutPerson, personClaimIn } from "./person-claims";
+import { garmentShowing } from "./traits";
 import { HOLLOW, MINOR_UNSAFE, TREND_CLAIM, makesLocalClaim, words } from "./validate";
 import { MAX_GARMENTS, MIN_GARMENTS, outfitDraftSchema, type GarmentDraft, type OutfitDraft, type OutfitIssue, type OutfitValidation } from "./outfit-types";
 import { ROLES, type ConceptRole, type ConstraintCode, type InterpretedContext, type StyleConcept } from "./types";
@@ -90,6 +92,26 @@ const outfitText = (o: OutfitDraft) =>
   [o.title, o.layering, o.proportionStrategy, o.colorStrategy, o.textureStrategy, o.stylingRationale, o.weatherNotes, o.proTip, ...o.garments.flatMap((g) => [g.name, g.type, g.material, g.fit, g.silhouette, g.details ?? "", g.why])]
     .join("\n")
     .toLowerCase();
+
+/** The outfit's own prose; each garment's is read with the garment. */
+const PROSE_FIELDS = ["title", "layering", "proportionStrategy", "colorStrategy", "textureStrategy", "stylingRationale", "weatherNotes", "proTip"] as const;
+
+/**
+ * Fields that say something about the person the request doesn't (person-claims.ts). A leaning may be cited by the
+ * garment that shows it, or by the outfit's prose when any garment does: `tasteApplied`'s own test.
+ */
+function personClaims(o: OutfitDraft, s: InterpretedContext["signals"]): OutfitIssue[] {
+  const known = knownAboutPerson(s);
+  const shown = [...(s.taste?.confirmed ?? []), ...(s.taste?.tentative ?? [])].map((l) => ({ l, g: garmentShowing(o.garments, l) })).filter((x) => x.g);
+  const issue = (field: OutfitIssue["field"], where: string, category?: GarmentDraft["category"]): OutfitIssue =>
+    ({ code: "unsupported_claim", role: o.role, field, category, message: `${where} says something about the person that the request doesn't` });
+  return [
+    ...PROSE_FIELDS.filter((f) => personClaimIn(o[f], known, shown.map((x) => x.l))).map((f) => issue(f, f)),
+    ...o.garments
+      .filter((g) => personClaimIn([g.name, g.type, g.material, g.fit, g.silhouette, g.details ?? "", g.why].join("\n"), known, shown.filter((x) => x.g === g).map((x) => x.l)))
+      .map((g) => issue("why", `the ${g.category}`, g.category)),
+  ];
+}
 
 export function genericWhyReason(why: string): string | null {
   const w = words(why);
@@ -233,6 +255,7 @@ export function outfitIssues(o: OutfitDraft, input: OutfitValidationInput): Outf
     const all = outfitText(o);
     if (!input.hasContemporaryEvidence && TREND_CLAIM.test(all)) add({ code: "unsupported_claim", role, message: "makes a trend claim without contemporary evidence" });
     if (!input.hasRegionalEvidence && makesLocalClaim(all, s.city)) add({ code: "unsupported_claim", role, message: "makes a city or regional style claim without regional evidence" });
+    personClaims(o, s).forEach(add);
     if (s.minor && MINOR_UNSAFE.test(all)) add({ code: "minor_safety", role, constraint: "minor_safe", message: "uses a garment or styling language unsuitable for a minor" });
   }
   return issues;

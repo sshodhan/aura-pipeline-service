@@ -30,6 +30,11 @@ GEMINI_API_KEY=… npm run recommend -- --writer gemini --save-prompts
   not wear.
 - [ ] No prompt in `prompts/` contains request or evidence text outside a data
   block.
+- [ ] In every saved collection, search the text for "you", "your" and "the
+  wearer", and read each sentence. Is everything it says about the person in the
+  request (BUG-20261223-6f0d)? Add a wording that got through to
+  `tests/unit/person-claims.test.ts`. Count the `unsupported_claim` revisions
+  whose sentence was harmless.
 - [ ] With learned taste, a real model follows `LEARNED_TASTE_RULE`
   (`src/engine/prompt.ts`): the best bet leans the learned way, and no stated
   preference, weather need or `minor_safe` gives way. No command does this yet:

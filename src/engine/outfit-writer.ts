@@ -21,9 +21,10 @@ import { GARMENT_PATTERNS as P, breathesInHeat, climateDistance, protectsAgainst
 import { CLIMATE_BANDS } from "../knowledge/schema";
 import { OCCASION_LABEL, capitalize, colorAvoided, composePalette, list } from "./palette";
 import { aestheticDistance } from "./directions";
-import { garmentConflict, isPassed, picks as pickCount, type TasteContext } from "./taste-signals";
-import { axisField, type TasteLeaning } from "./taste";
-import { consumerSlots, garmentAxisValue, hasTrait, outfitAxisValue, outfitHas, type GarmentLike } from "./traits";
+import { garmentConflict, isPassed, type TasteContext } from "./taste-signals";
+import { pickSentence } from "./person-claims";
+import type { TasteLeaning } from "./taste";
+import { garmentAxisValue, garmentShowing, hasTrait, outfitAxisValue, type GarmentLike } from "./traits";
 import { buildOutfitPrompt, parseOutfitResponse } from "./outfit-prompt";
 import { classifyColor } from "./colors";
 import { garmentDraftSchema, outfitDraftSchema, type GarmentDraft, type OutfitDraft } from "./outfit-types";
@@ -377,17 +378,14 @@ export class TemplateOutfitWriter implements OutfitWriter {
    * the person will see, so it isn't credited.
    */
   private citeTaste(garments: GarmentDraft[], confirmed: TasteLeaning[]): GarmentDraft[] {
-    const slots = consumerSlots(garments);
     const followed = new Map<GarmentDraft, TasteLeaning>();
     for (const l of confirmed) {
-      const g = slots[axisField(l.axis)];
-      if (g && !followed.has(g) && outfitHas(garments, l.axis, l.value)) followed.set(g, l);
+      const g = garmentShowing(garments, l);
+      if (g && !followed.has(g)) followed.set(g, l);
     }
     return garments.map((g) => {
       const l = followed.get(g);
-      if (!l) return g;
-      const what = l.axis.endsWith(".silhouette") ? `${l.value} shapes` : l.value;
-      return { ...g, why: within(g.why, ` It follows your ${pickCount(l.evidence)} of ${what}.`, maxLength(garmentDraftSchema.shape.why)) };
+      return l ? { ...g, why: within(g.why, ` ${pickSentence(l)}`, maxLength(garmentDraftSchema.shape.why)) } : g;
     });
   }
 

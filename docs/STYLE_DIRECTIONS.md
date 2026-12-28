@@ -337,6 +337,9 @@ instruction.
   open to any expression when none is stated;
 - make no regional or trend claims without regional or contemporary
   evidence;
+- never say what this person has picked, worn, bought, always chooses or loves,
+  and call something their preference only when the request states it
+  (`aboutThePersonRule`);
 - keep everything age-appropriate for minors, with no bodysuits.
 
 ---
@@ -355,8 +358,50 @@ The checks are deterministic and structural:
 | `vague_direction` | Each direction has at least 4 words |
 | `missing_constraint` | Each weather or activity constraint is addressed by a remedy term ("water-resistant", "insulating", "linen", "brimmed hat", …). Restating the forecast ("rainy", "windy") does not count. |
 | `not_distinct` | Token overlap between any two concepts' identity text is at most 0.45 |
-| `unsupported_claim` | Without contemporary evidence: no trend or "this season" claims. Without regional evidence: no "locals" / "Parisian" / "<city> style" claims. |
+| `unsupported_claim` | Without contemporary evidence: no trend or "this season" claims. Without regional evidence: no "locals" / "Parisian" / "<city> style" claims. In any field: nothing about the person that the request doesn't say (§6a). |
 | `minor_safety` | For minors, no bodysuits and no revealing or sexualized styling terms |
+
+### 6a. Claims about the person (`src/engine/person-claims.ts`)
+
+A model can make up a history that reads as personal: "the boots you always
+choose". Both stages reject one as `unsupported_claim`, with the field
+(BUG-20261223-6f0d). A text may say about the person only:
+
+- **What they kept choosing**, in one wording: "It follows your 4 picks of
+  boots." It needs the leaning in the request, with its own count, on the garment
+  that shows it, or in the outfit's prose when a garment does. The template
+  writes that sentence, the outfit prompt quotes it, and the validator accepts
+  nothing else. A concept shows no garment yet, so it can't cite one.
+- **What they prefer**, when the request states it and the same sentence names it:
+  "the navy you prefer".
+
+How the check reads a sentence:
+- What "you" do counts as a claim unless it is plainly about the situation ("you
+  can take it off indoors"). There are too many ways to flatter someone to list.
+  "The wearer", "she" and "he" are read as "you".
+- Any mention of an earlier look ("as always", "like last week's") is a claim. The
+  engine never sees one.
+- What belongs to the person ("your usual", "your closet is full of") uses lists.
+- The person's own stated words are a quote, not a claim, so what they typed as a
+  color can't fail their request.
+
+**How well it works.** Two model agents that hadn't seen the check wrote harmless
+and invented lines. On the second batch, before tuning on it, the check caught 84 of
+120 invented lines (70%) and wrongly rejected 8 of 200 harmless ones (3 of them
+quote a preference the test request didn't state). It has since been improved on
+those lines, so the true rate for new wordings is not known. No real model's output
+has been checked.
+
+**Limits.**
+- The prompt rule comes first, and this check second. It reads wording, not meaning,
+  so an unusual one gets through, mostly those that name no one ("the jeans already
+  hanging in the closet").
+- One rejected sentence, harmless or not, sends the whole collection back for a
+  revision, and a second one brings the template. The first real-model run should
+  count these (`REGRESSION_TESTING_CHECKLIST.md` Part 1).
+- Naming a stated color can let a partly false sentence pass.
+- A true remark about a pass ("you skipped sneakers") is rejected too. Nothing
+  needs to say it: `diagnostics.tasteApplied` reports passes.
 
 **What this does not judge.**
 

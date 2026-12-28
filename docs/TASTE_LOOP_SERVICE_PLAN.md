@@ -103,7 +103,8 @@ for every family and silhouette.
 **Roles:** `best_bet` honors confirmed leanings, `adjacent` keeps the lifestyle
 direction, and `exploration` varies exactly one unknown axis.
 
-**Rationales** may cite only leanings that are in the request.
+**Rationales** may cite only leanings that are in the request. Enforced for model
+text too since 2026-12-25 ([`STYLE_DIRECTIONS.md`](./STYLE_DIRECTIONS.md) §6a).
 
 **Diagnostics:** `tasteApplied` lists each leaning as `honored`,
 `overridden:<constraint or stated preference>` or `not_applicable`.

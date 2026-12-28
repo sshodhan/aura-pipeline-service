@@ -206,7 +206,9 @@ their own (`garmentConflict` in `src/engine/taste-signals.ts` finds nothing).
   own `why` ("It follows your 4 picks of trousers"). It is read from the finished
   garments in the app's slots, exactly as `tasteApplied` reads them, so a layer
   under the coat or a shape the stated fit replaced is not credited
-  (BUG-20261223-999e).
+  (BUG-20261223-999e). A model may use only the same sentence, on the same test
+  (`garmentShowing`); any other claim about the person's history is
+  `unsupported_claim`.
 - **Colors:** taste doesn't touch the palette. The contract has no palette axis
   yet.
 
@@ -252,7 +254,7 @@ The checks are deterministic and structural:
 | `generic_why` | Each garment's reason has at least 5 words and isn't carried by praise words |
 | `fit_not_honored` | A requested fit appears on a main garment |
 | `not_distinct_garments` | Every pair of outfits differs by garment type in at least **2 core slots** (top or dress, bottom, outer layer, footwear). This is the consumer Aisle gate's rule. |
-| `evidence_not_provided` / `unsupported_claim` / `minor_safety` | As in Phase 2: cited ids were provided; no city or trend claims without evidence; age-appropriate for minors, which includes no bodysuits (owner's decision, 2026-12-23) |
+| `evidence_not_provided` / `unsupported_claim` / `minor_safety` | As in Phase 2: cited ids were provided; no city or trend claims without evidence, and nothing about the person that the request doesn't say ([`STYLE_DIRECTIONS.md`](./STYLE_DIRECTIONS.md) §6a); age-appropriate for minors, which includes no bodysuits (owner's decision, 2026-12-23) |
 | `outfit_schema` | Every outfit conforms to the published draft schema (lengths, enums, required fields). Model output is parsed against it already; this also covers template output, whose text is built from concept text and is held to the schema's limits |
 
 **Weather checks on a requested look are advice** (since 2026-11-28,

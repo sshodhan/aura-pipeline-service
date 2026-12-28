@@ -6,7 +6,7 @@ Filed: 2026-11-28
 
 ## Open-Bug Triage Index
 
-**Updated:** 2026-12-24 · **Open:** 14 (of 28 filed)
+**Updated:** 2026-12-25 · **Open:** 14 (of 29 filed)
 
 Aura's promise is a recommendation a person can trust and wear today. AGENTS.md
 puts it as **a compelling stylist before a personalized one**. Open bugs are
@@ -86,9 +86,7 @@ Medium or Low) orders rows within a tier. It never moves a bug across tiers.
 
 ### P0 — Trust-breakers
 
-| ID | Sev | Bug | Status note |
-|----|-----|-----|-------------|
-| BUG-20261223-6f0d | Medium | A model writer can invent the person's history ("It follows your 4 picks of boots" with no taste sent) and no check notices | Open: only a model writer can do it, and none has run with taste. Fix in its own PR before the first real-model run |
+None open.
 
 ### P1 — Misled or poorly served
 
@@ -99,6 +97,7 @@ Medium or Low) orders rows within a tier. It never moves a bug across tiers.
 | BUG-20261221-7b20 | Medium | The app's persona and style-vibe IDs are hyphenated or underscored, and the engine reads them as spaced words: `elevated-casual` gets casual formality (2, not 3), `business-casual` gets professional (4, not 3), teen personas (`party`, `chill-hangout`, `cute-hangout`, `comfy`) and the `laid_back` vibe are not recognized | Open: found by the S4 taste report; fix with the app's ID list as the source, before the app sends traffic |
 | BUG-20261224-9a08 | Medium | A place or an idiom in the occasion is read as the occasion: "cocktails at a rooftop lounge" gets clothes for "a day at home", and "running late to brunch" gets sportswear | Open: found in PR #14's review; also on `main`. Its own small PR, before the app sends traffic |
 | BUG-20261216-7e52 | Medium | An occasion the engine doesn't recognize takes its formality from the lifestyle, so "boda en la playa" (a beach wedding) with lifestyle "casual" gets running shorts as the best look | Blocked — Needs Decision: which languages requests may use, and what an unrecognized occasion should aim at |
+| BUG-20261225-30de | Low | A stated color that names a city or a trend ("Parisian blue", "trendy brights") marks the whole request `constraints_unmet`: the template repeats it, and the city or trend check rejects the template's own text | Open: found while fixing BUG-20261223-6f0d; also on `main` before it. Its own PR |
 | BUG-20261224-36f6 | Low | Someone who passed on sneakers can get shoes too warm for the day: insulated trail boots at 18°C, leather western boots at 33°C | Open: found in PR #14's review. A tuning choice and an editorial tag, both the owner's |
 | BUG-20261128-a9a4 | Low | Warm rain at a business occasion: classic-prep has no rain-capable shoe formal enough, so the template picks leather loafers | Open (Deferred): owner chose not to fix now, 2026-11-28. Since `recommend-0.3` the gap is advice with a weather-ready alternative |
 
@@ -1416,8 +1415,8 @@ and the validators' `MINOR_UNSAFE` didn't include the garment.
 ## BUG-20261223-6f0d: A model writer can invent the person's taste history
 
 **Severity:** Medium
-**Status:** Open
-**Component:** `src/engine/outfit-validate.ts`, `src/engine/grounding.ts`
+**Status:** Fixed (2026-12-25)
+**Component:** `src/engine/person-claims.ts`, `src/engine/validate.ts`, `src/engine/outfit-validate.ts`
 
 ### Description
 
@@ -1428,29 +1427,42 @@ Found when the owner asked for PR #14 to be tested. Scripted model outfits whose
 - "they are the boots you always choose", with no taste in the request;
 - "It follows your 99 picks of boots", when the request says 4.
 
-The person would read a false statement about themselves. The first two also pass
-on `main`. The template writer can't do it: `citeTaste` reads the request and
-the finished look.
+The person would read a false statement about themselves. The first two also
+passed before Phase 5. The template writer can't do it: `citeTaste` reads the
+request and the finished look.
 
 ### Root cause
 
 The grounding check asks whether a rationale ties a garment detail to a fact of
-the request. It doesn't ask whether a claim about the person's history is true.
+the request. Nothing asked whether a statement about the person was true.
 
-### Fix (proposed)
+### Fix
 
-In its own PR, before the first real-model run with taste. Treat a claim about
-past picks like a trend or local claim (`unsupported_claim`): allowed only for a
-leaning in the request, with its own count. Wordings without a number need a
-small reviewed phrase list.
+`src/engine/person-claims.ts` decides what a look may say about the person, and
+both validators use it for every text field:
+
+- learned taste has one wording, `pickSentence`. The template writes it, the
+  outfit prompt quotes it, and it is accepted only with the request's own count, on
+  the garment that shows the leaning (`garmentShowing`);
+- a preference must be stated in the request and named in the same sentence;
+- anything else is `unsupported_claim`: one revision, then the template.
+
+Both prompts now say so, with or without taste. Template output is unchanged.
+
+The check reads wording, so it isn't complete. On invented lines it hadn't been
+tuned on, it caught 84 of 120 (`docs/STYLE_DIRECTIONS.md` §6a). No real model has
+been run against it.
 
 ### Regression guard
 
-None yet. The three sentences above are the test cases.
+- `tests/unit/person-claims.test.ts`: the three sentences above, 262 invented and
+  320 harmless lines (`tests/unit/data/person-claims.json`), and scripted models
+  at both stages. It fails without the fix.
+- Harness check `invented-history` (`npm run e2e`).
 
 ### References
 
-- `docs/QUALITY_CURATION.md` (rubric-0.2, grounded rationales).
+- Lesson: LESSON-20261225-a713. Related: BUG-20261223-999e.
 
 ---
 
@@ -1703,3 +1715,41 @@ None yet.
 ### References
 
 - BUG-20261224-79c0; `docs/OUTFIT_COMPOSITION.md`, on how a pass is applied.
+
+---
+
+## BUG-20261225-30de: A stated color that names a city or a trend fails the request
+
+**Severity:** Low
+**Status:** Open
+**Component:** `src/engine/validate.ts` (`TREND_CLAIM`, `makesLocalClaim`), `src/engine/outfit-validate.ts`
+
+### Description
+
+With the template writers, on `main` at `201c814`, each of these as the only
+preferred color makes all 20 fixtures `constraints_unmet` with `unsupported_claim`:
+- "Parisian blue";
+- "trendy brights";
+- "this season's red";
+- "whatever is trending".
+
+Without it, the same fixtures are `ok`. No model is involved.
+
+### Root cause
+
+The palette text repeats the person's color words ("with Parisian blue as the accent
+the person asked for"). The city and trend checks read the whole text, so they take
+the person's own words for a claim by the stylist.
+
+### Fix (proposed)
+
+Quote the stated values out of the text before the city and trend checks, as
+`personClaimIn` does (`src/engine/person-claims.ts`, `QUOTE`). Share one helper.
+
+### Regression guard
+
+None yet. The four colors above are the test cases.
+
+### References
+
+- BUG-20261223-6f0d, whose first version had the same fault.

@@ -70,6 +70,20 @@ export const LEARNED_TASTE_RULE =
   "The exploration look varies explorationVaries away from the best bet and may use explorationHints. " +
   "Avoid avoidUnlessAConstraintNeedsIt unless a hard constraint needs it. Stated preferences, hard constraints and age-appropriate styling always win over learned taste.";
 
+/**
+ * What a model may say about the person (person-claims.ts checks it). `citations` are the exact sentences the engine
+ * allows for learned taste: enum values and counts, never request text.
+ */
+export function aboutThePersonRule(citations: string[] = []): string {
+  return (
+    "Never say what this person has picked, worn, bought, always chooses or loves: Aura doesn't know it. " +
+    "Call something their preference only when explicitPreferences states it, and name it in the same sentence." +
+    (citations.length > 0
+      ? ` The one exception is learned taste, in these exact words and only in the why of the garment that shows it: ${citations.map((c) => `"${c}"`).join(" or ")}`
+      : "")
+  );
+}
+
 const ROLE_MEANING: Record<DirectionAssignment["role"], string> = {
   best_bet: "the strongest overall recommendation for this context",
   adjacent: "a meaningfully different but approachable alternative",
@@ -116,6 +130,7 @@ export function buildConceptPrompt(input: {
       : "No gender expression is stated: keep each concept open to any gender expression.",
     hasRegional ? "Regional claims must come from regional evidence records." : "There is no regional evidence: make no claims about how people in any city or region dress.",
     hasContemporary ? "Trend claims must come from current contemporary evidence records." : "There is no contemporary evidence: make no trend or 'this season' claims.",
+    aboutThePersonRule(),
   ];
   if (s.minor) rules.push("The wearer may be under 18: keep every concept age-appropriate, with no bodysuits and no revealing or sexualized styling.");
   if (s.taste) rules.push(LEARNED_TASTE_RULE);

@@ -171,6 +171,10 @@ pass is a soft score, never a hard constraint, a constraint code or a filter:
   `hasPassedTrait` (`traits.ts`), or `isPassed` for all of their passes. A garment
   the app's lists can't name goes in `pass-words-1`, and only when a person would
   plainly call it that;
+- what a look may say about the person comes only from
+  `src/engine/person-claims.ts`: one wording for learned taste (`pickSentence`),
+  and a stated preference only by name. Don't write another sentence about their
+  history or tastes;
 - taste adds no model calls;
 - a request without taste behaves byte-for-byte as before.
 

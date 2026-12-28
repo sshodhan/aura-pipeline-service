@@ -166,6 +166,11 @@ export function outfitHas(garments: GarmentLike[], axis: TasteAxis, value: strin
   return value === UNSPECIFIED ? t.silhouettes.length === 0 : t.silhouettes.includes(value);
 }
 
+/** The garment a leaning shows on: the one in its slot, when that has the trait. What a look may say it follows. */
+export function garmentShowing<G extends GarmentLike>(garments: G[], l: { axis: TasteAxis; value: string }): G | undefined {
+  return outfitHas(garments, l.axis, l.value) ? consumerSlots(garments)[axisField(l.axis)] : undefined;
+}
+
 /** Whether the garment in an outfit's slot for `axis` is one a person who passed on `value` would see it in. */
 export function outfitHasPassed(garments: GarmentLike[], axis: TasteAxis, value: string): boolean {
   const g = consumerSlots(garments)[axisField(axis)];
