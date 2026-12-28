@@ -6,6 +6,7 @@
  * weather patterns, the occasion blocklist, and the vocabulary coverage rule.
  */
 
+import type { ContextSignals } from "./types";
 import { CLIMATE_BANDS, type AestheticProfile, type ClimateBand, type GarmentOption, type GarmentProtection } from "../knowledge/schema";
 import type { KnowledgeStore } from "../knowledge/store";
 import { originalType } from "./exclusions";
@@ -41,6 +42,16 @@ export function breathesInHeat(g: { category: string; layer?: string | null; typ
 export const TOO_CASUAL = /\b(hoodie|sweatshirt|joggers?|track pants|sweatpants|leggings|cargo|flip[- ]flops?|slides|graphic tee|shorts|running (shoes|tights|shorts)|trainers?|beanie|baseball cap)\b/;
 /** Also too casual for formal events. */
 export const NOT_FORMAL = /\b(sneakers?|high-tops|tee|t-shirt|denim|jeans|canvas|anorak|puffer)\b/;
+
+/**
+ * How dressed the clothes must be: "formal" for a formal event, black tie or cocktail, "business" for business or a
+ * business formal code, null when nothing asks for tailoring. A stated code counts whatever the plan is. The writer
+ * and the validator both ask here.
+ */
+export function dressLevel(s: Pick<ContextSignals, "occasionKind" | "dressCode">): "formal" | "business" | null {
+  if (s.occasionKind === "formal_event" || s.dressCode === "black_tie" || s.dressCode === "cocktail") return "formal";
+  return s.occasionKind === "business" || s.dressCode === "business_formal" ? "business" : null;
+}
 
 /**
  * The keyless template never picks these, so it makes no gendered default.

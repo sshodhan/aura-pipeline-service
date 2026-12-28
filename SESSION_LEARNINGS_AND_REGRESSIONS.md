@@ -807,7 +807,8 @@ and 262 invented lines".
 **Context.** "Dinner, no leather, no boots" got leather boots with status `ok`
 (BUG-20261228-2397). The occasion reader found "dinner" and stopped. The rest of the
 sentence was dropped without a word, and no check could fail, because no check had been
-told.
+told. The same happened to "birthday dinner, cocktail attire": read as a dinner, it got joggers
+(BUG-20261228-ca7b).
 
 **The pattern.** A reader that looks for one thing in free text throws the rest away. The
 status then describes only what was understood, so the worse the reading, the cleaner the

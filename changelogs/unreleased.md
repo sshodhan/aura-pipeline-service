@@ -5,6 +5,17 @@ dev deployment of the legacy API ran until 2026-12-12; see
 `DEPLOYMENT_GUIDE.md` § Deployment record. Each entry names the guard that
 protects it. Newest first.
 
+### Fixed: a stated dress code now decides how dressed the looks are
+
+- **"Birthday dinner, cocktail attire" gets tailored clothes.** Before, a casual lifestyle
+  turned it into a technical tee, joggers and a running cap (BUG-20261228-ca7b).
+- **Black tie, cocktail, business formal, business casual and smart casual** in the plan
+  replace the formality the occasion and lifestyle would give. Requests that state no code
+  are unchanged.
+- **Still missing:** real eveningwear (BUG-20261216-bdf0), and dressy pieces first for
+  cocktail (BUG-20261228-cc5d).
+- **Guard:** `tests/unit/dress-code.test.ts`.
+
 ### Added: situational guidance and a gap report
 
 - **20 draft principles for situations** (`fashion-2026-12.5`): dress codes, wedding
