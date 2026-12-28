@@ -260,6 +260,7 @@ Aesthetics without a profile are skipped and noted.
 | Formality: otherwise | ineligible |
 | Climate: band suited | 1 |
 | Climate: one band away | 0.45 (needs adapting) |
+| Climate: further away, but the style owns a base top, bottom and footwear for this climate at the target formality (`dressesIn`, BUG-20261228-8150) | 0.45 (a stretch) |
 | Climate: otherwise | ineligible |
 
 The weights are 0.45 formality, 0.35 climate, 0.1 closeness of the range's

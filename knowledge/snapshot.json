@@ -1,5 +1,5 @@
 {
-  "knowledgeVersion": "fashion-2026-12.7",
+  "knowledgeVersion": "fashion-2026-12.8",
   "releases": [
     {
       "version": "fashion-2026-10.1",
@@ -63,7 +63,13 @@
     },
     {
       "version": "fashion-2026-12.7",
-      "contentHash": "a0a32a8a075e9ecd7a91138b3d082cb65b19e9d435a939cdc82f87534b8fbee7",
+      "contentHash": "cebf40d8863028e0e56e29f6ef1bfd4612d8b454566f263697d412b6ce837e82",
+      "releasedAt": "2026-12-28",
+      "notes": "Workout clothes for every weather (BUG-20261228-8150): rugged-utility gains trail wear for heat (tee, shorts, shell, shoes, cap), rain (trail running shoes) and snow (trail boots); streetwear gains insulated trail sneaker boots. All are tagged for formality 1 only, and no existing garment changes. Aura editorial, provisional."
+    },
+    {
+      "version": "fashion-2026-12.8",
+      "contentHash": "2e34937cb26c001f189891c64a70b57623aa55f9f778dd121a12f742b3261f49",
       "releasedAt": "2026-12-28",
       "notes": "Adds draft eveningwear (tuxedo shirts, dinner jackets, evening trousers, patent shoes and two gowns) to four aesthetics, each tagged with the evenings it suits: black tie or cocktail. Tags the existing silk gown too. Aura editorial, provisional, not yet read by an editor. Offered only when a plan calls for eveningwear (BUG-20261216-bdf0)."
     }

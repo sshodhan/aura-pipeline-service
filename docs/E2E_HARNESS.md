@@ -149,7 +149,7 @@ against a store that ignores the approval gate.
 
 ---
 
-## Results (template writers, as of 2026-12-13, harness `e2e-0.7`, knowledge `fashion-2026-12.4`, rubric `rubric-0.2`)
+## Results (template writers, as of 2026-12-13, harness `e2e-0.7`, knowledge `fashion-2026-12.7`, rubric `rubric-0.2`)
 
 688 pass, 0 fail, 51 need a person, 1 skipped. `e2e-0.7` sends the injection
 through `preferences.avoidedItems` too (2 more in `adversarial`). Every other

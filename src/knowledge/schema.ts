@@ -269,7 +269,7 @@ export const garmentOptionSchema = z
     formality: z.tuple([formalityLevel, formalityLevel]).refine(([lo, hi]) => lo <= hi, "formality must be [min, max]"),
     /** Weather it is made to handle. */
     protects: z.array(z.enum(GARMENT_PROTECTIONS)).optional(),
-    /** Eveningwear, and the dressy evenings it is made for. Never offered for any other plan (fashion-2026-12.7). */
+    /** Eveningwear, and the dressy evenings it is made for. Never offered for any other plan (fashion-2026-12.8). */
     evening: z.array(z.enum(EVENING_LEVELS)).min(1).optional(),
   })
   .strict();
