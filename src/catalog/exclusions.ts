@@ -29,7 +29,7 @@ const LEATHER = says(/\b(leather|suede|shearling)\b/);
 const SILK: Test = (p) => /\bsilk\b/.test(text(p)) || (/\bsatin\b/.test(p.material) && !/\bviscose\b/.test(p.material));
 const DOWN = says(/\bdown\b/);
 
-/** The first entry whose pattern matches the person's phrase decides. */
+/** What each word a person may use rules out. */
 const TERMS: [RegExp, Test][] = [
   [/\b(vegan|animal)\b/, anyOf(WOOL, LEATHER, SILK, DOWN)],
   [/\b(fur|shearling)\b/, says(/\b(fur|shearling)\b/)],
@@ -74,12 +74,28 @@ export interface Exclusion {
   namedIn: (prose: string) => boolean;
 }
 
+/** Reads one exclusion. Every entry its words match counts, so "leather boots" removes leather and boots. */
 export function readExclusion(phrase: string): Exclusion {
   const p = phrase.trim().toLowerCase();
-  const entry = TERMS.find(([pattern]) => pattern.test(p));
-  if (entry) return { phrase: p, known: true, test: entry[1], namedIn: (prose) => entry[0].test(prose.toLowerCase()) };
-  const word = new RegExp(`\\b${escapeRegex(p.replace(/^no /, "").replace(/s$/, ""))}(s|es)?\\b`);
-  return { phrase: p, known: false, test: (g) => word.test(`${text(g)} ${g.color} ${g.silhouette}`.toLowerCase()), namedIn: (prose) => word.test(prose.toLowerCase()) };
+  const entries = TERMS.filter(([pattern]) => pattern.test(p));
+  if (entries.length > 0) return { phrase: p, known: true, test: anyOf(...entries.map(([, test]) => test)), namedIn: (prose) => entries.some(([pattern]) => pattern.test(prose.toLowerCase())) };
+  const bare = p.replace(/^no /, "").replace(/s$/, "");
+  const word = new RegExp(`\\b${escapeRegex(bare)}(s|es)?\\b`);
+  return {
+    phrase: p,
+    known: false,
+    test: (g) => word.test(`${text(g)} ${g.silhouette}`.toLowerCase()) || isShadeOf(g.color, bare),
+    namedIn: (prose) => word.test(prose.toLowerCase()) || isShadeOf(prose.toLowerCase(), bare),
+  };
+}
+
+/** Reads a person's list. "No wool or toggles" is two exclusions, so neither can hide the other. */
+export function readExclusions(phrases: readonly string[]): Exclusion[] {
+  return phrases
+    .flatMap((x) => x.split(/[,;/&+\n]|\b(?:and|or|nor)\b/i))
+    .map((x) => x.trim())
+    .filter((x) => x !== "" && x.toLowerCase() !== "no")
+    .map(readExclusion);
 }
 
 /** Color words that belong to a broader color name. A shade in two families is removed by either. */

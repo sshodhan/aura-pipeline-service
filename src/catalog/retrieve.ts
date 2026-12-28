@@ -32,7 +32,7 @@ import type { ConstraintCode, InterpretedContext, OccasionKind } from "../engine
 import type { KnowledgeStore } from "../knowledge/store";
 import { z } from "zod";
 
-import { isShadeOf, readExclusion } from "./exclusions";
+import { isShadeOf, readExclusions, type Exclusion } from "./exclusions";
 import { PRESENTATIONS, type AlternativeWeather, type Presentation, type Setting } from "./schema";
 import { asOutfit, type Catalog, type LookStatus, type LookVersion, type ResolvedLook, type ResolvedPiece } from "./store";
 
@@ -147,7 +147,7 @@ interface Reading {
   interpreted: InterpretedContext;
   codes: ReadonlySet<ConstraintCode>;
   range: Presentation | "any";
-  exclusions: ReturnType<typeof readExclusion>[];
+  exclusions: Exclusion[];
 }
 
 /** What one version of a look breaks. Empty when it can be used. */
@@ -239,7 +239,7 @@ export function lowerShape(pieces: ResolvedPiece[]): string {
 /** Reads a request once, for the filter and the ranking. */
 export function readRequest(request: CatalogRequest, knowledge: KnowledgeStore, asOf: string): Reading {
   const interpreted = interpretContext(request.context, knowledge, { asOf });
-  return { request, interpreted, codes: new Set(interpreted.constraints.map((c) => c.code)), range: rangeOf(request), exclusions: (request.exclude ?? []).map(readExclusion) };
+  return { request, interpreted, codes: new Set(interpreted.constraints.map((c) => c.code)), range: rangeOf(request), exclusions: readExclusions(request.exclude ?? []) };
 }
 
 /** The version of a look to use for a request: as written, or else its first alternative that passes everything. */

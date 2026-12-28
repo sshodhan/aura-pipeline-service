@@ -260,6 +260,22 @@ describe("exclusions", () => {
   it("says when a phrase was read word for word", () => {
     expect(find(ask({}, { exclude: ["wool", "toggles"] })).exclusionsReadLiterally).toEqual(["toggles"]);
   });
+  it("reads every part of a phrase that names several things", () => {
+    const rainy = { occasion: "office day", weather: { temperatureC: 10, condition: "Rainy" } };
+    for (const exclude of [["no wool or leather"], ["wool, leather"], ["Leather/wool"]]) {
+      const r = find(ask({ ...rainy, occasion: "dinner" }, { exclude, presentation: "any" }), { target: 200 });
+      const kept = r.references.flatMap(piecesOf);
+      expect(kept.filter((p) => /wool|merino|cashmere|tweed|leather|suede/.test(p.type + p.material)), exclude.join()).toEqual([]);
+      expect(r.filteredOut, exclude.join()).toEqual(find(ask({ ...rainy, occasion: "dinner" }, { exclude: ["wool", "leather"], presentation: "any" }), { target: 200 }).filteredOut);
+    }
+    expect(find(ask({}, { exclude: ["wool or toggles"] })).exclusionsReadLiterally).toEqual(["toggles"]);
+    expect(removes("leather boots")).toContain("rubber chelsea rain boots");
+  });
+  it("covers the shades of a color given as an exclusion", () => {
+    const x = readExclusion("no blue");
+    const colors = new Set(catalog.looks.flatMap((l) => l.versions.flatMap((v) => v.pieces)).filter(x.test).map((p) => p.color));
+    expect([...colors]).toEqual(expect.arrayContaining(["navy", "indigo", "pale blue"]));
+  });
   it("reads a color family from its name, but a shade as itself", () => {
     expect(isShadeOf("dark navy", "blue")).toBe(true);
     expect(isShadeOf("charcoal", "gray")).toBe(true);

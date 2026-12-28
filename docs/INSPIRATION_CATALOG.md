@@ -95,7 +95,8 @@ and why. It gives a **fallback** with no references when:
 - **No gendered default.** With no stated expression, or a non-binary one, only looks
   marked "either" are used, unless the request names a range.
 - **Exclusions are not allergy advice.** They read garment names and fabrics, not care
-  labels. A phrase outside the table is matched word for word and reported in
+  labels. A phrase that names several things ("no wool or leather") is read as several
+  exclusions. One outside the table is matched word for word and reported in
   `exclusionsReadLiterally`.
 
 ## Review

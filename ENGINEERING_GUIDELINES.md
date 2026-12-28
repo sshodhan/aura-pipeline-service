@@ -21,7 +21,7 @@
 
 ### 1.1 The engine runs without keys
 
-- `src/engine`, `src/knowledge`, `src/baseline` and `src/harness` never import
+- `src/engine`, `src/knowledge`, `src/baseline`, `src/catalog` and `src/harness` never import
   `src/utils/config.ts`, directly or indirectly. It exits the process when
   `GEMINI_API_KEY` or `WEATHER_API_KEY` is unset.
 - Models are injected through writers (`TemplateConceptWriter`,
