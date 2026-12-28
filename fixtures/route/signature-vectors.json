@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "note": "Contract vectors for signing POST /v2/recommendations. Generated with Python's hmac and hashlib, not with this repo's code. The secret is a test value. Sign: hex HMAC-SHA256 of version, method, path with query, timestamp and hex SHA-256 of the raw body, joined by newlines.",
+  "secret": "test-only-secret-not-used-anywhere-0001",
+  "vectors": [
+    {
+      "name": "A request from the app",
+      "method": "POST",
+      "target": "/v2/recommendations",
+      "timestamp": "1798444800",
+      "body": "{\"requestId\":\"london-work\",\"city\":\"London, UK\",\"occasion\":\"work\",\"lifestyle\":\"professional\",\"weather\":{\"temperatureC\":13,\"condition\":\"Cloudy\"},\"demographics\":{\"genderExpression\":\"female\",\"ageRange\":\"46-55\"},\"preferences\":{\"preferredAesthetics\":[\"polished\"]}}",
+      "signature": "v1=a5a7fd5c92f1dcdc821d9bfad6bf2507f8c85af370021a2a8f165bdca28ddc22"
+    },
+    {
+      "name": "Non-ASCII text is hashed as UTF-8 bytes",
+      "method": "POST",
+      "target": "/v2/recommendations",
+      "timestamp": "1798444800",
+      "body": "{\"requestId\":\"non-ascii\",\"city\":\"São Paulo\",\"occasion\":\"dîner\",\"lifestyle\":\"professional\",\"weather\":{\"temperatureC\":13,\"condition\":\"Cloudy\"},\"demographics\":{\"genderExpression\":\"female\",\"ageRange\":\"46-55\"},\"preferences\":{\"preferredAesthetics\":[\"polished\"]}}",
+      "signature": "v1=904be01e5217b0ab17791d1b2077f83c633cd261302f36d4465ac93a498f77b8"
+    },
+    {
+      "name": "A query string is part of the signed path",
+      "method": "POST",
+      "target": "/v2/recommendations?trace=1",
+      "timestamp": "1798444800",
+      "body": "{}",
+      "signature": "v1=3446f49478866e3bce23031b5682051c01838a41b43548609acd4c1f498ffb24"
+    },
+    {
+      "name": "An empty body",
+      "method": "POST",
+      "target": "/v2/recommendations",
+      "timestamp": "1798444800",
+      "body": "",
+      "signature": "v1=ee86a6d4ff3fc17fe7ef0171e75109ae87574fb9f0b194314e114268e7d7c071"
+    }
+  ]
+}
