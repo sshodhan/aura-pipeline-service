@@ -18,6 +18,7 @@ const READINGS: Record<string, Record<string, string>> = {
   "exercise is still exercise": {
     "running late for a run": "athletic", "running a marathon": "athletic", "running my first 5k": "athletic", "running the boston marathon": "athletic",
     "running around the lake": "athletic", "a run to the beach": "athletic", "trail run": "athletic", "running to work": "athletic", "gym": "athletic",
+    "running club": "athletic", "yoga group": "athletic", "hiking club": "athletic", "morning running club in the park": "athletic",
   },
   "what came before is not the plan": {
     "drinks after work": "drinks", "after-work drinks": "drinks", "brunch after yoga": "brunch", "dinner after a long day at work": "dinner",
@@ -28,6 +29,10 @@ const READINGS: Record<string, Record<string, string>> = {
     "board game night": "unrecognized", "board meeting": "business", "ball game with friends": "hangout", "charity ball": "formal_event",
     "meeting friends for drinks": "drinks", "meeting my boyfriend's parents for dinner": "dinner", "meeting with my boss": "office", "meeting the new manager": "office",
     "due date celebration dinner": "dinner", "wedding anniversary dinner": "dinner", "a friend's wedding": "formal_event", "trip away from home": "unrecognized",
+  },
+  "the company is not the plan": { "drinks with work friends": "drinks", "dinner with my running club": "dinner", "drinks with the office crew": "drinks" },
+  "a dress code names the event": {
+    "wedding dress code: cocktail": "formal_event", "wedding dress code is casual": "formal_event", "wedding dress fitting": "unrecognized",
   },
   "a denied word does not count": {
     "dinner, nothing too formal": "dinner", "dinner at a friend\u2019s, isn\u2019t formal": "dinner", "drinks, not a date": "drinks", "formal dinner": "formal_event",

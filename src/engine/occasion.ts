@@ -57,7 +57,7 @@ const OTHER_SENSES: RegExp[] = [
   new RegExp(`\\brunning ${ARTICLE} (?!${RACE})`, "g"),
   /\b(coffee|beer|donut|school|airport|dump|dry|trial|test) run\b|\bin the long run\b/g,
   // The thing, not the event it is for.
-  /\b(wedding|gym|running|yoga|hiking|climbing|cycling|training|work|office) (shoes?|trainers|boots|gear|clothes|kit|bag|mat|supplies|gifts?|presents?|registry|cake|dress|invitations?|invites)\b/g,
+  /\b(wedding|gym|running|yoga|hiking|climbing|cycling|training|work|office) (shoes?|trainers|boots|gear|clothes|kit|bag|mat|supplies|gifts?|presents?|registry|cake|dress(?! code)|invitations?|invites)\b/g,
   /\bpost office\b/g,
   /\b(staff|sales|job|work|compliance|onboarding|new hire|leadership|management|safety|first aid|potty|puppy|dog) training\b/g,
   /\b(social climbing|climbing the (\w+ )?ladder|price hikes?)\b/g,
@@ -79,7 +79,9 @@ const BACKGROUND: RegExp[] = [
   /\b(after|post)[- ]((a|an|the|my|our|long|quick|big|morning|early|hot|day|of|at) )*(work|office|errands|shopping|run|running|jog|jogging|gym|workout|training|hike|hiking|yoga|cycling|climb|climbing)\b/g,
   /\b(near|by|outside|behind|opposite|across from|around the corner from|close to|next to) (the |my |our |a )?(office|work|gym|opera)\b/g,
   /\bfrom (the office|work)\b/g,
-  /\b(work|office|gym|yoga|running|climbing|cycling|hiking) (friends?|colleagues?|mates?|buddy|buddies|besties?|pals?|crew|people|group|club)\b/g,
+  /\b(work|office|gym|yoga|running|climbing|cycling|hiking) (friends?|colleagues?|mates?|buddy|buddies|besties?|pals?)\b/g,
+  // A club or group can be the activity itself ("running club"), so only "with" makes it company.
+  /\bwith ((a|the|my|our|some) )?(work|office|gym|yoga|running|climbing|cycling|hiking) (crew|people|group|club)\b/g,
 ];
 
 /** The rule for the occasion the text names, or undefined when it names none. Expects trimmed, lower-case text. */
