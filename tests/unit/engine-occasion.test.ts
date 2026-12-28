@@ -8,7 +8,7 @@ const READINGS: Record<string, Record<string, string>> = {
   "a place is not the plan": {
     "Cocktails at a rooftop lounge": "drinks", "drinks at a hotel lounge": "drinks", "interview at a hotel lounge": "business",
     "dinner near the office": "dinner", "brunch near the gym": "brunch", "dinner at the shopping center": "dinner",
-    "lunch at the office": "office", "taco place by the beach": "hangout",
+    "lunch at the office": "office", "working from the office": "office", "drinks, straight from the office": "drinks", "taco place by the beach": "hangout",
   },
   "lounging is still a day at home": { lounge: "home", lounging: "home", "a lounge day": "home", "working from home": "home" },
   "an idiom is not exercise": {
