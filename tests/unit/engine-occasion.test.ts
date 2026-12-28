@@ -10,7 +10,9 @@ const READINGS: Record<string, Record<string, string>> = {
     "dinner near the office": "dinner", "brunch near the gym": "brunch", "dinner at the shopping center": "dinner",
     "lunch at the office": "office", "working from the office": "office", "drinks, straight from the office": "drinks", "taco place by the beach": "meal_out",
   },
-  "lounging is still a day at home": { lounge: "home", lounging: "home", "a lounge day": "home", "working from home": "home" },
+  "lounging is still a day at home": { lounge: "home", lounging: "home", "a lounge day": "home", "working from home": "home", "working from bed": "home",
+    "working from my office": "office", "working from our office": "office", "working from office": "office", "working from the office": "office",
+  },
   "an idiom is not exercise": {
     "running late to brunch": "brunch", "Running late for work": "office", "running to brunch": "brunch", "running the meeting": "office",
     "pharmacy run": "errands", "buying running shoes": "errands", "school run": "errands",
@@ -21,7 +23,8 @@ const READINGS: Record<string, Record<string, string>> = {
     "running club": "athletic", "yoga group": "athletic", "hiking club": "athletic", "morning running club in the park": "athletic",
   },
   "what came before is not the plan": {
-    "drinks after work": "drinks", "after-work drinks": "drinks", "brunch after yoga": "brunch", "dinner after a long day at work": "dinner",
+    "drinks after work": "drinks", "after-work drinks": "drinks", "brunch after yoga": "brunch", "dinner after pilates": "dinner", "drinks after tennis": "drinks", "brunch after soccer practice": "brunch",
+    "back to work after spin class": "office", "drinks with my tennis friends": "drinks", "dinner with my softball team": "dinner", "pilates after work": "athletic", "dinner after a long day at work": "dinner",
     "go for a run after work": "athletic", "back to work after the gym": "office", "pick up dry cleaning after work": "errands",
   },
   "you are still dressed for an event you came from": { "drinks after the wedding": "formal_event", "dinner after a client meeting": "business" },

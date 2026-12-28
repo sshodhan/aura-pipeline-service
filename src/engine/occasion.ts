@@ -28,6 +28,8 @@ export interface OccasionRule {
 const WATCHED = "football|soccer|basketball|baseball|hockey|rugby|cricket|volleyball|lacrosse|little league";
 /** Sports named for doing them. */
 const PLAYED = "pickleball|tennis|padel|squash|badminton|racquetball|crossfit|bouldering|boxing|kickboxing|pilates|barre|zumba|spin class|karate|judo|martial arts|softball|ultimate frisbee";
+/** Everything a person does in sportswear. The rule and the "after yoga" and "yoga friends" phrases share it. */
+const EXERCISE = `run|running|jog|jogging|gym|workout|work out|working out|training|hike|hiking|yoga|cycling|climb|climbing|\\d+k|cardio|hiit|leg day|bike ride|biking|swimming laps|swim practice|dance class|tryouts?|${PLAYED}`;
 const SOMEONES = "(?:kids?'?s?'?|son's|daughter's|child's|grandson's|granddaughter's|grandkids'?|brother's|sister's|boyfriend's|girlfriend's)";
 
 /**
@@ -41,11 +43,11 @@ const OCCASION_RULES: OccasionRule[] = [
   // Watching a sport is an outing; only playing it is exercise.
   { kind: "outing", pattern: new RegExp(`\\b(watch(ing)?|tickets?|tailgat(e|ing)|stadium)\\b.*\\b(${WATCHED}|${PLAYED}|game|match)\\b|\\b(tailgat(e|ing)|game day|${SOMEONES} (\\w+ )?(game|match|meet|practice|tournament))\\b|(?<!\\b(play|playing|coaching|pickup) (\\w+ ){0,2})\\b(${WATCHED}) (game|match|final|playoffs?)\\b`), band: [2, 3], target: 2, strict: false },
   // "active" and "home" are also the consumer's literal occasion values (CONSUMER_INTEGRATION_CONTRACT.md); matched only as the whole value.
-  { kind: "athletic", pattern: new RegExp(`^(active|practice)$|\\b(run|running|jog|jogging|gym|workout|work out|working out|training|hike|hiking|yoga|cycling|climb|climbing|\\d+k|cardio|hiit|leg day|bike ride|biking|swimming laps|swim practice|dance class|tryouts?|${PLAYED})\\b|\\b(play|playing|coaching|pickup) (\\w+ ){0,2}(${WATCHED})\\b|\\b(team|cheer|track|${WATCHED}) practice\\b`), band: [1, 1], target: 1, strict: true },
+  { kind: "athletic", pattern: new RegExp(`^(active|practice)$|\\b(${EXERCISE})\\b|\\b(play|playing|coaching|pickup) (\\w+ ){0,2}(${WATCHED})\\b|\\b(team|cheer|track|${WATCHED}) practice\\b`), band: [1, 1], target: 1, strict: true },
   { kind: "formal_event", pattern: /\b(gala|black[- ]tie|wedding|ball|opera|formal|ceremony|prom|funeral|memorial service|bridesmaid|groomsman|maid of honou?r|best man)\b/, band: [4, 5], target: 5, strict: true },
   { kind: "business", pattern: /\b(client|clients|interview|board|presentation|pitch|conference|investors?|networking|career fair|job fair|trade show|keynote|(speaking|speaker) (on|at)|thesis defen[cs]e|defending my (thesis|dissertation)|business (trip|lunch|dinner|meeting|travel))\b/, band: [4, 4], target: 4, strict: true },
   // "Lounge" counts only as something you do: a rooftop or hotel lounge is a place to go out to.
-  { kind: "home", pattern: /^(home|lounge)$|\b((?<!away )from home|working from (?!the office)|wfh|at home|lounging|lounge (day|around)|couch|sofa|cozy night in|(quiet|lazy|chill) (night|day|evening) in|lazy (day|sunday|saturday|morning)|(staying|stay) in(?= (and|with|tonight|today|all|this|for|bed)\b|$)|sick day|in bed|netflix|binge[- ]watching)\b/, band: [1, 2], target: 2, strict: false },
+  { kind: "home", pattern: /^(home|lounge)$|\b((?<!away )from home|working from (my |the )?(bed|bedroom|kitchen|living room|coffee table)|wfh|at home|lounging|lounge (day|around)|couch|sofa|cozy night in|(quiet|lazy|chill) (night|day|evening) in|lazy (day|sunday|saturday|morning)|(staying|stay) in(?= (and|with|tonight|today|all|this|for|bed)\b|$)|sick day|in bed|netflix|binge[- ]watching)\b/, band: [1, 2], target: 2, strict: false },
   // Before the office, so an office holiday party is a party's clothes and not a workday's.
   { kind: "celebration", pattern: /\b(graduation|commencement|(baby|bridal|wedding) shower|^shower|engagement party|(bar|bat|bnai) mitzvah|christening|baptism|communion|quincea[nñ]era|retirement|(holiday|christmas|xmas|office|work) party)\b/, band: [3, 5], target: 4, strict: false },
   { kind: "casual_work", pattern: /\b(shifts?(?! dress)|part[- ]time job|volunteer(ing)?|babysitting)\b/, band: [2, 3], target: 2, strict: false },
@@ -85,7 +87,7 @@ const OTHER_SENSES: RegExp[] = [
   new RegExp(`\\brunning ${ARTICLE} (?!${RACE})`, "g"),
   /\b(coffee|beer|donut|airport|dump|dry|trial|test) run\b|\bin the long run\b/g,
   // The thing, not the event it is for.
-  /\b(wedding|gym|running|yoga|hiking|climbing|cycling|training|work|office) (shoes?|trainers|boots|gear|clothes|kit|bag|mat|supplies|gifts?|presents?|registry|cake|dress(?! code)|invitations?|invites)\b/g,
+  /\b(wedding|gym|running|yoga|hiking|climbing|cycling|training|tennis|soccer|football|basketball|work|office) (shoes?|trainers|boots|gear|clothes|kit|bag|mat|supplies|gifts?|presents?|registry|cake|dress(?! code)|invitations?|invites)\b/g,
   /\b(staff|sales|job|work|compliance|onboarding|new hire|leadership|management|safety|first aid|potty|puppy|dog) training\b/g,
   /\b(social climbing|climbing the (\w+ )?ladder|price hikes?)\b/g,
   /\bball (game|park|pit)s?\b|\b(tennis|golf|crystal|bowling|soccer) ball\b|\b(on the|have a|having a) ball\b/g,
@@ -104,13 +106,13 @@ const OTHER_SENSES: RegExp[] = [
 /** Phrases that say when, where or with whom, not what the person dresses for. */
 const BACKGROUND: RegExp[] = [
   // Only what you change out of. After a wedding or a client meeting you are still dressed for it.
-  /\b(after|post)[- ]((a|an|the|my|our|long|quick|big|morning|early|hot|day|of|at) )*(work|office|errands|shopping|run|running|jog|jogging|gym|workout|training|hike|hiking|yoga|cycling|climb|climbing)\b/g,
+  new RegExp(`\\b(after|post)[- ]((a|an|the|my|our|long|quick|big|morning|early|hot|day|of|at|playing) )*(work|office|errands|shopping|${EXERCISE}|${WATCHED})( (class|practice|match|game|session))?\\b`, "g"),
   /\b(near|by|outside|behind|opposite|across from|around the corner from|close to|next to) (the |my |our |a )?(office|work|gym|opera)\b/g,
   /(?<!\bworking )\bfrom (the office|work)\b/g,
-  /\b(work|office|gym|yoga|running|climbing|cycling|hiking) (friends?|colleagues?|mates?|buddy|buddies|besties?|pals?)\b/g,
+  new RegExp(`\\b(work|office|${EXERCISE}|${WATCHED}) (friends?|colleagues?|mates?|buddy|buddies|besties?|pals?)\\b`, "g"),
   /\b(after|before|at) (lunch|breakfast)\b|\bafter (my |the |our )?(class|classes|finals|exams?)\b/g,
   // A club or group can be the activity itself ("running club"), so only "with" makes it company.
-  /\bwith ((a|the|my|our|some) )?(work|office|gym|yoga|running|climbing|cycling|hiking) (crew|people|group|club)\b/g,
+  new RegExp(`\\bwith ((a|the|my|our|some) )?(work|office|${EXERCISE}|${WATCHED}) (crew|people|group|club|team)\\b`, "g"),
 ];
 
 /** The rule for the occasion the text names, or undefined when it names none. Expects trimmed, lower-case text. */
