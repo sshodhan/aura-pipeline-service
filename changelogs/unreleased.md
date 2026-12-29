@@ -18,6 +18,22 @@ protects it. Newest first.
 - **Evening plans:** a gown replaces the jacket and trousers instead of joining them.
 - **Guard:** `tests/unit/skirts-and-dresses.test.ts`.
 
+### Changed: the kind of plan now steers the style
+
+- **Unlike plans get unlike first looks.** With a casual lifestyle, 40 of the app's 60 plans led
+  with the same field jacket, jeans and work boots; the largest group is now 11 at 8°C and 8 at
+  15°C (BUG-20261228-f5d1). A festival leads with bohemian, a class with classic prep, errands
+  with sport-luxe, a dinner date with romantic.
+- **An evening out is dressed a step up:** a dinner, drinks, a date, a party or the theater aims at
+  formality 3 or more, however casual the lifestyle.
+- **What the person says still wins:** a stated style, a lifestyle that names a style, a dress
+  code, the weather and clothing limits.
+- **The table is a draft** (`src/engine/plan-character.ts`). No editor has approved it.
+- **Learned taste moves the first look's style less often** (39 of 720 test requests, was 204).
+  It still picks pieces within the style.
+- **Guard:** `tests/unit/plan-character.test.ts`.
+
+
 ### Added: draft eveningwear for black tie, weddings and prom
 
 - **Black tie, a gala, prom or anything called formal** now gets a dinner jacket, evening

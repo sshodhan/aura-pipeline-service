@@ -29,7 +29,8 @@ describe("a stated dress code", () => {
   it("is ignored when it's denied, only nearby in time, or another sense", () => {
     for (const occasion of ["Dinner, not black tie", "Cocktails after work", "Dinner"]) {
       expect(signals(occasion)).not.toHaveProperty("dressCode");
-      expect(signals(occasion).targetFormality).toBe(2);
+      // An evening out aims at 3 (plan-character.ts), not at the 4 a cocktail code asks for.
+      expect(signals(occasion).targetFormality).toBe(3);
     }
   });
 

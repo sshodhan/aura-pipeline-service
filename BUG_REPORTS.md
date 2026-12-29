@@ -6,7 +6,7 @@ Filed: 2026-11-28
 
 ## Open-Bug Triage Index
 
-**Updated:** 2026-12-28 · **Open:** 20 (of 44 filed)
+**Updated:** 2026-12-28 · **Open:** 20 (of 45 filed)
 
 Aura's promise is a recommendation a person can trust and wear today. AGENTS.md
 puts it as **a compelling stylist before a personalized one**. Open bugs are
@@ -94,7 +94,7 @@ Medium or Low) orders rows within a tier. It never moves a bug across tiers.
 
 | ID | Sev | Bug | Status note |
 |----|-----|-----|-------------|
-| BUG-20261228-f5d1 | Medium | Unlike plans get one first look: with a casual lifestyle, 40 of the app's 60 plans, from errands to an anniversary dinner, all lead with a field jacket, jeans and work boots | Open: needs the plan itself to steer the style and pieces, not only the formality. Proposal in the entry |
+| BUG-20261228-9b93 | Low | A first look can score below the third in cool rain or cold: the favored style lacks a piece for that weather (streetwear has no cool-weather top) or mixes too little (all wool) | Open: vocabulary additions, and an editor's look |
 | BUG-20261128-29df | Medium | A stated style the occasion's formality rules out is silently not shown first (23 of 220 sweep requests) | Blocked — Needs Decision: does the store-attendant rule extend to the occasion? Options in the entry |
 | BUG-20261221-7b20 | Medium | The app's persona and style-vibe IDs are hyphenated or underscored, and the engine reads them as spaced words: `elevated-casual` gets casual formality (2, not 3), `business-casual` gets professional (4, not 3), teen personas (`party`, `chill-hangout`, `cute-hangout`, `comfy`) and the `laid_back` vibe are not recognized | Open: found by the S4 taste report; fix with the app's ID list as the source, before the app sends traffic |
 | BUG-20261228-24e2 | Medium | Some recognized plans have no right clothes: a funeral's third look is a fuchsia shirt with emerald trousers, and swim practice gets running shoes | Blocked — Needs Decision: whether to add swimwear, and a muted-colors rule for mourning |
@@ -2232,7 +2232,7 @@ None yet. `REGRESSION_TESTING_CHECKLIST.md` Part 4 has the manual check.
 ## BUG-20261228-f5d1: Unlike plans get one first look
 
 **Severity:** Medium
-**Status:** Open
+**Status:** Fixed (2026-12-28)
 **Component:** `src/engine/directions.ts`, `src/engine/context.ts`, `src/engine/outfit-writer.ts`
 
 ### Description
@@ -2257,20 +2257,26 @@ The plan sets only a formality range. The lifestyle picks the point in it, and t
 with the best formality and climate fit wins. Two plans with one target are the same
 request to the engine, so its reading of the plan ("date", "festival") changes nothing.
 
-### Fix (proposed)
+### Fix applied
 
-1. Let the kind of plan favor styles and pieces: a small, inspectable table, as the
-   lifestyle has now, scored below a stated preference, the weather and the formality.
-2. Let an evening plan (a dinner date, an anniversary, a night out) aim one step dressier
-   than errands within its range.
-3. Use the situational principles for what a plan makes visible: standing, walking, grass.
+- **`src/engine/plan-character.ts`** gives each plan one of 18 characters (errands, a festival,
+  a dinner out), and each character two or three favored styles. It is a provisional table.
+- **`selectDirections`** adds a small bonus for them. It never makes a style eligible. A
+  stated style, or a lifestyle that names one, switches it off.
+- **An evening out aims at formality 3 or more**, within the occasion's range.
+- **A lifestyle that is only a dress level** ("elevated casual") no longer puts its matching
+  style first for every plan.
 
-It needs an editor's view of which styles suit which plans. It must not vary looks just to
-vary them.
+Largest group of the 60 plans on one first look, before and after: casual 40 to 11 (8°C) and
+40 to 8 (15°C); elevated casual 48 to 11; professional 48 to 11. With the lifestyle the app
+gives each plan, at 15°C: 30 to 10 (31 before eveningwear). The app's own count is 5.
+
+Not done: pieces that answer a plan inside one style, and workouts, which share one look
+(PR 28 is changing those).
 
 ### Regression guard
 
-`npm run knowledge:gaps`: `shared_first_look`.
+`tests/unit/plan-character.test.ts`: no first look serves more than 12 of the 60 plans.
 
 ### References
 
@@ -2313,6 +2319,41 @@ count a handbag as a bag; it does now.
 
 - BUG-20261216-bdf0 (eveningwear, whose gowns this offers).
 - LESSON-20261228-2d15 (sweep limits after adding a preferred set).
+
+---
+
+## BUG-20261228-9b93: A first look can score below the third
+
+**Severity:** Low
+**Status:** Open
+**Component:** `knowledge/evidence/aesthetics.json`, `src/engine/directions.ts`
+
+### Description
+
+`npm run knowledge:gaps` (`higher_scored_look_not_first`) lists an office day in cold rain,
+cocktails after work, a concert and an interview in cool rain: the first look scores 16 to 18
+of 20 and the third 19 or 20.
+
+### Root cause
+
+The plan now picks styles that were rarely first, which shows gaps in their pieces:
+- streetwear's boxy tee and artistic minimal's crepe jacket aren't tagged for cool weather;
+- relaxed metropolitan tailoring in the cold is wool on wool.
+
+The rubric checks structure, not taste, so it isn't a reason to reorder the looks.
+
+### Fix (proposed)
+
+Add the missing pieces: a cool-weather streetwear top, a warmer artistic-minimal jacket and a
+second material for cold tailoring.
+
+### Regression guard
+
+`npm run knowledge:gaps`.
+
+### References
+
+- BUG-20261228-f5d1 (the change that made these styles lead).
 
 ---
 

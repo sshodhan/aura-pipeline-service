@@ -97,7 +97,11 @@ describe("template hints", () => {
     // Other roles are untouched.
     expect(hinted.find((d) => d.role === "best_bet")).toEqual(plain.find((d) => d.role === "best_bet"));
 
-    const warm = (await new TemplateOutfitWriter().write({ ...request, templateHints: { best_bet: { neutralTemperature: "warm" } } })).drafts!;
+    // A style whose palette has the two warm neutrals the hint needs.
+    const outdoors = { ...scenario("nyc-casual-hangout-cool").context, occasion: "Cookout" };
+    const rugged = await recommend(outdoors, store, { conceptWriter: new TemplateConceptWriter(), outfitWriter: new TemplateOutfitWriter(), asOf: AS_OF });
+    const warmRequest = { ...request, context: outdoors, interpreted: rugged.interpreted!, concepts: rugged.recommendations.map((r) => r.concept) };
+    const warm = (await new TemplateOutfitWriter().write({ ...warmRequest, templateHints: { best_bet: { neutralTemperature: "warm" } } })).drafts!;
     const temps = warm.find((d) => d.role === "best_bet")!.garments.map((g) => classifyColor(g.color)).filter((x) => x.role === "neutral").map((x) => x.temperature);
     expect(temps.filter((t) => t === "cool").length).toBeLessThanOrEqual(temps.filter((t) => t === "warm").length);
   });

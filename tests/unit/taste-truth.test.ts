@@ -96,7 +96,7 @@ describe("a pass covers what a person would call that garment", () => {
     expect(outcome(c)).toBe("honored");
 
     const outfits = toOutfitDrafts(c.recommendations.map((r) => r.outfit));
-    Object.assign(outfits[1]!.garments.find((g) => g.category === "footwear")!, { type: "water-resistant trail runners", name: "black water-resistant trail runners", material: "synthetic" });
+    Object.assign(outfits.find((o) => o.aesthetic === "sport-luxe")!.garments.find((g) => g.category === "footwear")!, { type: "water-resistant trail runners", name: "black water-resistant trail runners", material: "synthetic" });
     const model = new ScriptedModel([JSON.stringify({ outfits })]);
     const ignored = await recommend(request, store, { conceptWriter: new TemplateConceptWriter(), outfitWriter: new ModelOutfitWriter(model, "scripted"), asOf: AS_OF });
     expect(ignored.recommendations.map((r) => consumerSlots(r.outfit.garments).footwear!.type)).toContain("water-resistant trail runners");
@@ -128,7 +128,7 @@ describe("a pass gives way to the activity and to the person's other passes", ()
     const outcomes = async (id: string, ...passes: TasteLeaning[]) =>
       (await run({ ...scenario(id).context, taste: profile([], passes) })).diagnostics.tasteApplied!.map((e) => `${e.value}: ${e.outcome}`);
     const both = [leaning("outerwear.family", "trench"), leaning("outerwear.family", "coat")];
-    expect(await outcomes("atlanta-work-storm", ...both)).toEqual(["trench: overridden:rain_protection", "coat: honored"]);
+    expect(await outcomes("atlanta-work-storm", ...both)).toEqual(["trench: overridden:rain_protection", "coat: overridden:rain_protection"]);
     expect((await outcomes("portland-gala-casual-lifestyle", ...both)).join()).not.toContain("not_honored");
     // A model ships a mac, which a pass on coats covers. Only another outer layer could have replaced it, not a cardigan.
     const request = { ...scenario("atlanta-work-storm").context, taste: profile([], both) };

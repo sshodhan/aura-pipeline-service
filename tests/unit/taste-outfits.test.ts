@@ -46,7 +46,7 @@ describe("learned taste in the outfits (template writers)", () => {
   it("treats a pass as a soft avoid: gone where another garment does the job, kept where a constraint needs it", async () => {
     const passBoots = profile([], [leaning("footwear.family", "boots", "confirmed", 6)]);
     const boots = (c: RecommendationCollection) => c.recommendations.filter((r) => outfitHas(r.outfit.garments, "footwear.family", "boots")).length;
-    const mild = app("paris-dinner");
+    const mild = { ...app("paris-dinner"), occasion: "Festival" };
     expect(boots(await run(mild))).toBeGreaterThan(0);
     const avoided = await run({ ...mild, taste: passBoots });
     expect(boots(avoided)).toBe(0);
