@@ -5,6 +5,13 @@ dev deployment of the legacy API ran until 2026-12-12; see
 `DEPLOYMENT_GUIDE.md` § Deployment record. Each entry names the guard that
 protects it. Newest first.
 
+### Added: nine ready-filled plans on the try-out page
+
+- **One tap fills in the plan and weather** and runs it, keeping the person and tastes in the
+  form. "Next" opens the next plan not yet judged on this build
+  ([`docs/TRYOUT_PAGE.md`](../docs/TRYOUT_PAGE.md)). The engine is unchanged.
+- **Guard:** `tests/unit/tryout.test.ts`.
+
 ### Added: what a person keeps covered
 
 - **`preferences.keepCovered`** takes `shoulders`, `arms`, `knees` and `legs`. "Cover my arms", "no
