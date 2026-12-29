@@ -25,6 +25,7 @@ import type { ClimateBand } from "../knowledge/schema";
 import type { SituationValue } from "../knowledge/situations";
 import type { KnowledgeStore } from "../knowledge/store";
 import { readOccasion } from "./occasion";
+import { CHARACTER_RULES, readCharacter } from "./plan-character";
 import { eveningLevel, readSituation } from "./situation";
 import { tasteHash } from "./taste";
 import { describeTaste, interpretTaste, vocabulary } from "./taste-signals";
@@ -114,6 +115,9 @@ const DRESS_CODE_FORMALITY: Record<SituationValue<"dressCode">, { band: [number,
   smart_casual: { band: [3, 4], target: 3 },
 };
 
+/** Lifestyles that say how dressy someone usually is. Some also match a style's terms, but they don't name one. */
+const DRESS_LEVEL_LIFESTYLE = /\b(casual|professional|corporate|business|formal|dressy)\b/;
+
 const RAIN = /\b(rain|rainy|drizzle|shower|showers|storm|storms|thunderstorms?|thunder)\b/i;
 const SNOW = /\b(snow|snowy|sleet|blizzard|flurries)\b/i;
 const WIND = /\b(wind|windy|gust|gusty|gale)\b/i;
@@ -177,7 +181,9 @@ export function interpretContext(context: RecommendationContext, store: Knowledg
   const code = dressCode && DRESS_CODE_FORMALITY[dressCode];
   const band: [number, number] = code?.band ?? rule?.band ?? [2, 4];
   const lifestyleFormality = LIFESTYLE_FORMALITY.find(([p]) => p.test(lifestyle))?.[1];
-  const targetFormality = code?.target ?? clamp(lifestyleFormality ?? rule?.target ?? 3, band);
+  const character = readCharacter(occasion, rule?.kind ?? "unrecognized");
+  const aimAtLeast = (character && CHARACTER_RULES[character].aimAtLeast) ?? 1;
+  const targetFormality = code?.target ?? clamp(Math.max(lifestyleFormality ?? rule?.target ?? 3, aimAtLeast), band);
 
   const temperatureC = weather.temperatureC;
   const climate = climateBand(temperatureC);
@@ -222,6 +228,8 @@ export function interpretContext(context: RecommendationContext, store: Knowledg
     targetFormality,
     ...(dressCode && { dressCode }),
     ...(evening && { evening }),
+    ...(character && { character }),
+    ...(lifestyleAesthetics.length > 0 && !DRESS_LEVEL_LIFESTYLE.test(lifestyle) && { lifestyleIsStyle: true }),
     strictFormality: code !== undefined || (rule?.strict ?? false),
     temperatureC,
     climate,

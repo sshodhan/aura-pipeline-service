@@ -820,6 +820,9 @@ sentence was dropped without a word, and no check could fail, because no check h
 told. The same happened to "birthday dinner, cocktail attire": read as a dinner, it got joggers
 (BUG-20261228-ca7b).
 
+It happened again after the reading was right. The engine knew "festival" from "errands", then
+kept only a formality number, so 40 of 60 plans became one request (BUG-20261228-f5d1).
+
 **The pattern.** A reader that looks for one thing in free text throws the rest away. The
 status then describes only what was understood, so the worse the reading, the cleaner the
 result looks. A schema with no place for something has the same effect.
@@ -828,6 +831,8 @@ result looks. A schema with no place for something has the same effect.
 - For each free-text field, ask what else people put there, and look at what the consumer
   app accepts in the same box.
 - Turn what matters into a constraint that the finished look is checked against.
+- Follow each thing that was read to the choice it changes. If two different plans reach the
+  chooser with equal signals, they will get the same look.
 - List what was noticed and not used in `unknowns`, so "not understood" never looks like
   "satisfied".
 
