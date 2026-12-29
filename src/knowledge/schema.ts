@@ -256,6 +256,12 @@ export type EveningLevel = (typeof EVENING_LEVELS)[number];
  * One garment type an aesthetic draws on (Phase 3 outfit composition). The
  * template outfit writer picks from these; the model writer sees them as data.
  */
+/** Sleeve of a base top or a dress, and where a bottom's or a dress's hem falls. "midi" is below the knee; "full" covers the leg. */
+export const GARMENT_SLEEVES = ["none", "short", "long"] as const;
+export type GarmentSleeve = (typeof GARMENT_SLEEVES)[number];
+export const GARMENT_HEMS = ["short", "knee", "midi", "full"] as const;
+export type GarmentHem = (typeof GARMENT_HEMS)[number];
+
 export const garmentOptionSchema = z
   .object({
     category: z.enum(GARMENT_CATEGORIES),
@@ -271,6 +277,10 @@ export const garmentOptionSchema = z
     protects: z.array(z.enum(GARMENT_PROTECTIONS)).optional(),
     /** Eveningwear, and the dressy evenings it is made for. Never offered for any other plan (fashion-2026-12.8). */
     evening: z.array(z.enum(EVENING_LEVELS)).min(1).optional(),
+    /** For someone who keeps covered (src/engine/coverage.ts, fashion-2026-12.10): base tops and dresses. */
+    sleeve: z.enum(GARMENT_SLEEVES).optional(),
+    /** Bottoms and dresses. */
+    hem: z.enum(GARMENT_HEMS).optional(),
   })
   .strict();
 export type GarmentOption = z.infer<typeof garmentOptionSchema>;

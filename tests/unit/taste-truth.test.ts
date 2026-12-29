@@ -179,6 +179,7 @@ describe("what a look says about learned taste (template writers)", () => {
       // A rule about the whole outfit can pass every single swap and fail two, so pair every top with every bottom.
       const best = looks[0]!.garments;
       const [top, bottom] = [best.findIndex((g) => g.category === "top" && g.layer === "base"), best.findIndex((g) => g.category === "bottom")];
+      if (top < 0 || bottom < 0) continue; // a dress is the whole look, and was swapped above
       for (const t of standIns(best[top]!)) for (const b of standIns(best[bottom]!)) check(0, [[top, t], [bottom, b]]);
     }
     expect(swaps).toBeGreaterThan(1000);

@@ -17,7 +17,7 @@
  * (src/engine/weather-alternatives.ts). Every other check stays hard.
  */
 
-import { GARMENT_PATTERNS as P, NOT_FORMAL, TOO_CASUAL, dressLevel, garmentText, knitAtBlackTie, protectsAgainst, type GarmentIndex } from "./garments";
+import { GARMENT_PATTERNS as P, NOT_FORMAL, TOO_CASUAL, dressLevel, garmentText, knitAtBlackTie, protectsAgainst, vocabularyOption, type GarmentIndex } from "./garments";
 import { excludedBy, exclusionsOf, namedBy } from "./exclusions";
 import { escapeRegex } from "./palette";
 import { knownAboutPerson, personClaimIn } from "./person-claims";
@@ -255,12 +255,14 @@ export function outfitIssues(o: OutfitDraft, input: OutfitValidationInput): Outf
 
     // Garments and materials the person ruled out: never worn, and never suggested in the text.
     for (const g of o.garments) {
-      const hit = excludedBy(g, exclusions) ?? namedBy(g.why, exclusions);
-      if (hit) add({ code: "avoided_item", role, category: g.category, constraint: "avoid_items", message: `${g.type} uses or names something the person ruled out: ${hit.phrase}` });
+      // A vocabulary garment's sleeve and hem are its tags; anything else is read from its wording.
+      const tags = input.garments && vocabularyOption(input.garments, g.type);
+      const hit = excludedBy({ ...g, sleeve: tags?.sleeve, hem: tags?.hem }, exclusions) ?? namedBy(g.why, exclusions);
+      if (hit) add({ code: "avoided_item", role, category: g.category, constraint: hit.constraint, message: `${g.type} uses or names something the person ruled out: ${hit.phrase}` });
     }
     for (const field of PROSE_FIELDS) {
       const hit = namedBy(o[field], exclusions);
-      if (hit) add({ code: "avoided_item", role, field, constraint: "avoid_items", message: `${field} names something the person ruled out: ${hit.phrase}` });
+      if (hit) add({ code: "avoided_item", role, field, constraint: hit.constraint, message: `${field} names something the person ruled out: ${hit.phrase}` });
     }
 
     // Requested fit.

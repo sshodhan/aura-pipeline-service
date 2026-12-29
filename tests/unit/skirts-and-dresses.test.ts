@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { RecommendationContext } from "../../src/baseline/fixtures";
 import { interpretContext } from "../../src/engine/context";
-import { isSkirtOrDress, statesWoman, suitsEvening } from "../../src/engine/garments";
+import { garmentIndex, isSkirtOrDress, protectsAgainst, statesWoman, suitsEvening } from "../../src/engine/garments";
 import { TemplateOutfitWriter, skirtLookRole } from "../../src/engine/outfit-writer";
 import { recommend } from "../../src/engine/recommend";
 import { TemplateConceptWriter } from "../../src/engine/writer";
@@ -11,8 +11,8 @@ import { AS_OF, store } from "./engine-helpers";
 // The owner's decision of 2026-12-28: one of a woman's three looks may have a skirt or a dress (BUG-20261228-26f1).
 
 type Over = Partial<Omit<RecommendationContext, "weather">>;
-const COLD = [2, "Cloudy"], RAIN = [8, "Rain"], MILD = [15, "Cloudy"], HOT = [31, "Cloudy"];
-const WEATHER = [COLD, RAIN, MILD, HOT] as [number, string][];
+const COLD = [2, "Cloudy"], RAIN = [8, "Rain"], MILD = [15, "Cloudy"], HOT = [31, "Cloudy"], SNOW = [-3, "Snow"];
+const WEATHER = [SNOW, COLD, RAIN, MILD, HOT] as [number, string][];
 const PLANS = ["Coffee", "Office", "Interview", "Dinner date", "Wedding guest", "Black tie gala", "Shopping"];
 const plan = (occasion: string, [temperatureC, condition]: (string | number)[] = MILD, over: Over = {}, genderExpression: string | undefined = "female"): RecommendationContext =>
   ({ requestId: "t", city: "Seattle", occasion, lifestyle: "casual", weather: { temperatureC, condition }, demographics: { ...(genderExpression && { genderExpression }), ageRange: "25-35" }, ...over }) as RecommendationContext;
@@ -27,13 +27,12 @@ describe("who is offered a skirt or a dress", () => {
     ["male", false], ["man", false], ["non-binary", false], ["nonbinary, feminine", false], ["not a woman", false], ["prefer not to say", false], ["", false], [null, false],
   ])("%s: %s", (stated, yes) => expect(statesWoman(stated)).toBe(yes));
 
-  it("one of a woman's three looks has one, never the first, whatever the plan and weather, and the request still passes", async () => {
+  it("one of a woman's three looks has one, whatever the plan and weather, and the request still passes", async () => {
     for (const occasion of PLANS)
       for (const w of WEATHER) {
         const r = await looks(plan(occasion, w));
         expect(r.status, `${occasion} ${w}: ${r.errors.join("; ")}`).toBe("ok");
         expect(skirted(r).map((x) => x.outfit.role), `${occasion} ${w}`).toHaveLength(1);
-        expect(skirted(r)[0]!.outfit.role).not.toBe("best_bet");
       }
   });
 
@@ -45,8 +44,8 @@ describe("who is offered a skirt or a dress", () => {
     }
   });
 
-  it("not for exercise, snow or a plan nobody recognized", async () => {
-    for (const c of [plan("Morning run"), plan("Dinner date", [-3, "Snow"]), plan("Zorbing with the llamas")]) expect(skirted(await looks(c))).toEqual([]);
+  it("not for exercise or a plan nobody recognized", async () => {
+    for (const c of [plan("Morning run"), plan("Zorbing with the llamas")]) expect(skirted(await looks(c))).toEqual([]);
   });
 });
 
@@ -110,6 +109,18 @@ describe("a dress is a whole look", () => {
     expect(skirted(await looks(plan("Office", COLD)))[0]!.outfit.proTip).toContain("tights");
   });
 
+  it("in snow comes with boots, a warm rain-proof coat and tights, and not at all when boots or tights are ruled out", async () => {
+    const index = garmentIndex(store);
+    for (const occasion of ["Office", "Dinner date", "Wedding guest", "Prom"]) {
+      const { outfit } = skirted(await looks(plan(occasion, SNOW)))[0]!;
+      expect(outfit.garments.find((g) => g.category === "footwear")!.type, occasion).toMatch(/\bboots?\b/);
+      const coat = outfit.garments.find((g) => g.layer === "outer")!;
+      expect([protectsAgainst(coat, "cold", index), protectsAgainst(coat, "rain", index)], `${occasion}: ${coat.type}`).toEqual([true, true]);
+      expect(outfit.proTip).toContain("tights");
+      for (const limit of ["boots", "tights"]) expect(skirted(await looks(plan(occasion, SNOW, { preferences: { avoidedItems: [limit] } }))), `${occasion} no ${limit}`).toEqual([]);
+    }
+  });
+
   it("leaves out slips and bias cuts for someone who may be under 18", async () => {
     for (const w of [MILD, HOT])
       for (const occasion of ["Prom", "Hanging out with friends"]) {
@@ -126,6 +137,19 @@ describe("a dress is a whole look", () => {
 });
 
 describe("which look it is", () => {
+  it("the first for an evening date, a party, a wedding or prom, and never for an ordinary day", async () => {
+    for (const w of [SNOW, MILD]) {
+      for (const occasion of ["Dinner date", "Drinks date", "Anniversary dinner", "Party", "School dance", "Wedding guest", "Beach wedding", "Prom"])
+        expect(skirted(await looks(plan(occasion, w))).map((x) => x.outfit.role), `${occasion} ${w}`).toEqual(["best_bet"]);
+      for (const occasion of ["Coffee", "Office", "Interview", "Shopping", "Drinks with friends", "Coffee date", "Funeral"])
+        expect(skirted(await looks(plan(occasion, w))).map((x) => x.outfit.role), `${occasion} ${w}`).not.toContain("best_bet");
+    }
+  });
+
+  it("opens on trousers for a date when she rules both out", async () => {
+    expect(skirted(await looks(plan("Dinner date", MILD, { preferences: { avoidedItems: ["skirts", "dresses"] } })))).toEqual([]);
+  });
+
   it("doesn't change when the same concepts are written again, and a lone concept gets none", async () => {
     const context = plan("Dinner date");
     const r = await looks(context);

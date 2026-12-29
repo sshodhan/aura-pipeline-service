@@ -27,6 +27,10 @@ import { tasteProfileSchema } from "../engine/taste";
 // =============================================================================
 
 /** The design doc's RecommendationContext (Planned API input). */
+/** Parts of the body a person can ask to keep covered (src/engine/coverage.ts). */
+export const BODY_PARTS = ["shoulders", "arms", "knees", "legs"] as const;
+export type BodyPart = (typeof BODY_PARTS)[number];
+
 export const recommendationContextSchema = z
   .object({
     requestId: z.string().min(1),
@@ -53,6 +57,8 @@ export const recommendationContextSchema = z
         avoidedColors: z.array(z.string().min(1)).optional(),
         /** Garments and materials never to use: "leather", "boots", "no heels" (src/engine/exclusions.ts). */
         avoidedItems: z.array(z.string().min(1)).optional(),
+        /** What every look keeps covered. "Cover my arms" in avoidedItems or the plan does the same (src/engine/coverage.ts). */
+        keepCovered: z.array(z.enum(BODY_PARTS)).optional(),
         fit: z.string().min(1).optional(),
         comfortPriority: z.string().min(1).optional(),
         preferredAesthetics: z.array(z.string().min(1)).optional(),

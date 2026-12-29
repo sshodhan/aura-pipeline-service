@@ -5,14 +5,36 @@ dev deployment of the legacy API ran until 2026-12-12; see
 `DEPLOYMENT_GUIDE.md` § Deployment record. Each entry names the guard that
 protects it. Newest first.
 
+### Added: what a person keeps covered
+
+- **`preferences.keepCovered`** takes `shoulders`, `arms`, `knees` and `legs`. "Cover my arms", "no
+  bare legs" or "nothing sleeveless" in the limits or the plan does the same (BUG-20261228-3da5).
+- **The clothes do it, not a layer that comes off:** long sleeves for arms, a hem below the knee
+  for knees, trousers or a full-length skirt or dress for legs. Tights don't count.
+- **New hard constraint `keep_covered`.** A look that breaks it is reported as `avoided_item`.
+- **Knowledge** (`fashion-2026-12.10`): sleeve and hem tags on every base top, bottom and dress,
+  and three long-sleeve workout tops for the heat. Drafts nobody has approved.
+- **Hair can't be covered yet,** and the response says so.
+- **Guard:** `tests/unit/coverage.test.ts`.
+
+### Changed: a skirt or dress can lead, and comes in snow
+
+- **An evening date, an anniversary, a party, a wedding, prom or other eveningwear** opens a
+  woman's looks on a skirt or a dress (the owner's decision, 2026-12-29). Every other plan still
+  opens without one, and there is still one in at most one look unless she rules out trousers.
+- **Snow no longer rules them out.** They come with boots, a warm rain-proof coat and a tip to wear
+  tights. Ruling out boots or tights leaves trousers.
+- **Nobody else's looks change:** 248 of 248 test requests for men are identical.
+- **Guard:** `tests/unit/skirts-and-dresses.test.ts`.
+
 ### Added: a skirt or a dress in one of a woman's three looks
 
 - **When the request states a woman,** the second look (or the third, if the second style has
-  nothing that suits) is built on a skirt or a dress. The first look never is. This is the
+  nothing that suits) is built on a skirt or a dress. Some plans now lead with it (entry above). This is the
   owner's decision (BUG-20261228-26f1); before, men and women got identical looks.
 - **Everyone else's looks are unchanged,** including when no gender is stated.
 - **What she says wins.** "No dresses" leaves a skirt, "no skirts" leaves a dress, and both leave
-  neither. None for exercise, snow or a plan nobody recognized.
+  neither. None for exercise or a plan nobody recognized.
 - **23 new garment types** (`fashion-2026-12.9`): 20 skirts, dresses and gowns, evening ballet
   flats, a handbag and a clutch. They are drafts nobody has approved.
 - **Evening plans:** a gown replaces the jacket and trousers instead of joining them.

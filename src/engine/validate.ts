@@ -154,7 +154,7 @@ export function validateCollection(drafts: ConceptDraft[], input: ValidationInpu
     // Neither do garments and materials the person ruled out.
     for (const field of LOOK_FIELDS) {
       const hit = namedBy([d[field]].flat().join("\n"), exclusions);
-      if (hit) issues.push({ code: "avoided_item", role, field, constraint: "avoid_items", message: `${field} names something the person ruled out: ${hit.phrase}` });
+      if (hit) issues.push({ code: "avoided_item", role, field, constraint: hit.constraint, message: `${field} names something the person ruled out: ${hit.phrase}` });
     }
 
     // Specific thesis and directions.

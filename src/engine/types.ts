@@ -12,6 +12,7 @@
 
 import { z } from "zod";
 
+import type { BodyPart } from "../baseline/fixtures";
 import type { ClimateBand, EveningLevel, KnowledgeSeason } from "../knowledge/schema";
 import type { SituationValue } from "../knowledge/situations";
 import type { PlanCharacter } from "./plan-character";
@@ -41,6 +42,7 @@ export const CONSTRAINT_CODES = [
   "performance",
   "avoid_colors",
   "avoid_items",
+  "keep_covered",
   "minor_safe",
 ] as const;
 export type ConstraintCode = (typeof CONSTRAINT_CODES)[number];
@@ -108,6 +110,8 @@ export interface ContextSignals {
    * said in the occasion, lifestyle, fit or comfort text. A hard constraint. Absent when they ruled out none.
    */
   avoidedItems?: string[];
+  /** What the person keeps covered (src/engine/coverage.ts), from the request's list or said in its text. A hard constraint. Absent when nothing. */
+  keepCovered?: BodyPart[];
   fit: string | null;
   comfortPriority: string | null;
   /** Aesthetics matching the stated aesthetic preferences (phrases in the order stated; several matches for one phrase in store order). */

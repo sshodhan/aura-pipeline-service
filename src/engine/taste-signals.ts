@@ -23,7 +23,7 @@
 import type { ClimateBand, GarmentOption } from "../knowledge/schema";
 import type { KnowledgeStore } from "../knowledge/store";
 import { GARMENT_PATTERNS as P, breathesInHeat, climateDistance, garmentIndex, garmentText, knitAtBlackTie, protectsAgainst, suitsEvening } from "./garments";
-import { allowedForm, exclusionsOf } from "./exclusions";
+import { allowedForm, excludedBy, exclusionsOf } from "./exclusions";
 import { compareLeanings, namesATaste, TASTE_AXES, axisField, type TasteAxis, type TasteField, type TasteLeaning, type TasteProfile } from "./taste";
 import { consumerSlots, fieldOf, hasPassedTrait, hasTrait, outfitHas, outfitHasPassed, type GarmentLike } from "./traits";
 import type { ConceptRole, ConstraintCode, ContextSignals } from "./types";
@@ -74,7 +74,7 @@ export interface TasteApplied {
 
 /** The parts of an interpreted request that can rule a garment out. */
 export interface TasteContext {
-  signals: Pick<ContextSignals, "formalityBand" | "targetFormality" | "evening" | "climate" | "fit" | "minor" | "preferredAesthetics" | "avoidedItems">;
+  signals: Pick<ContextSignals, "formalityBand" | "targetFormality" | "evening" | "climate" | "fit" | "minor" | "preferredAesthetics" | "avoidedItems" | "keepCovered">;
   codes: ReadonlySet<ConstraintCode>;
 }
 
@@ -90,7 +90,7 @@ const CLIMATE_CODE: Record<ClimateBand, ConstraintCode> = { cold: "insulation", 
 
 /** Which conflict to report first when a garment has several: what the person ruled out, then what the day needs, then the occasion, then comfort. */
 const REPORT_ORDER: ConstraintCode[] = [
-  "avoid_items", "rain_protection", "snow_protection", "insulation", "wind_protection", "performance", "formality", "breathable", "warm_layer", "light_layer",
+  "avoid_items", "keep_covered", "rain_protection", "snow_protection", "insulation", "wind_protection", "performance", "formality", "breathable", "warm_layer", "light_layer",
 ];
 
 /**
@@ -104,7 +104,7 @@ export function garmentConflicts(g: GarmentOption, ctx: TasteContext, strictness
   const out: ConstraintCode[] = [];
   const add = (code: ConstraintCode) => !out.includes(code) && out.push(code);
   const { signals: s, codes } = ctx;
-  if (allowedForm(g, exclusionsOf(s)) === null) add("avoid_items");
+  if (allowedForm(g, exclusionsOf(s)) === null) add(excludedBy(g, exclusionsOf({ keepCovered: s.keepCovered })) ? "keep_covered" : "avoid_items");
   const [lo, hi] = strictness === "leaning" ? [s.targetFormality, s.targetFormality] : s.formalityBand;
   if (g.formality[0] > hi || g.formality[1] < lo || !suitsEvening(g, s) || knitAtBlackTie(g, s)) add("formality");
   if (climateDistance(g, s.climate) > (strictness === "leaning" ? 0 : 1)) add(CLIMATE_CODE[s.climate]);
@@ -233,6 +233,7 @@ const REASON_TEXT: Record<TasteReason, string> = {
   performance: "the activity's performance needs win",
   avoid_colors: "the stated avoided colors win",
   avoid_items: "what the person ruled out wins",
+  keep_covered: "what the person keeps covered wins",
 };
 
 /** Interpretation lines for a profile: opportunities (learned, marked as such) and unknowns. Enum values only, no free text. */
