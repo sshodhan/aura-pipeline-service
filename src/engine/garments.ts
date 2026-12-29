@@ -63,9 +63,10 @@ export const knitAtBlackTie = (g: { category: string; type: string; material: st
   s.evening === "black_tie" && (g.category === "top" || g.category === "outerwear") && DAYTIME_KNIT.test(garmentText(g));
 
 /**
- * The keyless template never picks these, so it makes no gendered default.
- * They stay in the vocabulary as data for the model writer, which uses them
- * only when consistent with a stated gender expression.
+ * The keyless template never picks these on its own, so it makes no gendered default. The one exception is a
+ * single look for someone who states she is a woman (skirtLookRole, outfit-writer.ts; the owner's decision of
+ * 2026-12-28). They stay in the vocabulary for the model writer, which uses them only when consistent with a
+ * stated gender expression.
  */
 export const TEMPLATE_EXCLUDED = /\b(skirt|dress|gown|blouse|slip|heels?|pumps?|ballet flats?|mary janes?|bralette)\b/;
 
@@ -73,6 +74,15 @@ export const garmentText = (g: { type: string; material: string; name?: string; 
   [g.name ?? "", g.type, g.material, g.details ?? ""].join(" ").toLowerCase();
 
 export const templateUsable = (g: GarmentOption) => g.category !== "dress" && !TEMPLATE_EXCLUDED.test(g.type);
+
+/** What a skirt look is built on: a skirt with a top, or a dress. */
+export const isSkirtOrDress = (g: { category: string; type: string }): boolean => g.category === "dress" || (g.category === "bottom" && /\bskirt\b/.test(g.type));
+
+/** Whether the request states the wearer is a woman. Unstated, non-binary, negated or mixed answers are not a yes. */
+export const statesWoman = (genderExpression: string | null | undefined): boolean => {
+  const t = genderExpression ?? "";
+  return /\b(female|wom[ae]n|girl|lady|feminine|femme)\b/i.test(t) && !/\b(male|m[ae]n|boy|masculine|masc|not|non|neither|neutral|androgynous|fluid|genderfluid|enby)\b|nonbinary/i.test(t);
+};
 
 /** Every vocabulary garment by type, across aesthetics (a type carries the same tags wherever it appears). */
 export type GarmentIndex = ReadonlyMap<string, GarmentOption>;

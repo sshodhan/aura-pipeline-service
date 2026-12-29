@@ -2,7 +2,7 @@
 
 **Status:** Phase 1 of [`FASHION_INTELLIGENCE_DESIGN.md`](./FASHION_INTELLIGENCE_DESIGN.md).
 
-- **Knowledge version:** `fashion-2026-12.8`, released 2026-12-28. `npm run knowledge:status`
+- **Knowledge version:** `fashion-2026-12.9`, released 2026-12-28. `npm run knowledge:status`
   prints the full ledger. The releases that matter most here are:
   - `fashion-2026-10.1` (2026-10-09) was the initial corpus.
   - `fashion-2026-10.2` adds planning profiles to the aesthetic references
@@ -20,6 +20,8 @@
   - `fashion-2026-12.7` adds eight workout garments to rugged-utility and
     streetwear, for heat, rain and snow (BUG-20261228-8150).
   - `fashion-2026-12.8` adds draft eveningwear with an `evening` tag
+    ([`OUTFIT_COMPOSITION.md`](./OUTFIT_COMPOSITION.md) §3).
+  - `fashion-2026-12.9` adds draft skirts and dresses to every aesthetic
     ([`OUTFIT_COMPOSITION.md`](./OUTFIT_COMPOSITION.md) §3).
 - **Corpus:** 33 timeless principles (20 of them situational, §9) and 11 aesthetic references, all
   **provisional** Aura editorial judgment.
@@ -113,7 +115,7 @@ source. Those are not part of this store.
   - `preferenceTerms`: words people use for the aesthetic.
 
   - `garments` (added in `fashion-2026-10.3`): the garment types the
-    aesthetic draws on, 12–30 per aesthetic. Each entry has `category`,
+    aesthetic draws on, 14–34 per aesthetic. Each entry has `category`,
     `type`, `material`, `fit`, an optional `layer` (`base`, `mid`, `outer`),
     the `climates` and `formality` range it suits, optional `protects`
     (`rain`, `wind`, `cold`, `sun`), and optional `evening` (`black_tie`,
