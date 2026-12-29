@@ -21,7 +21,10 @@
  * Pure and key-free.
  */
 
+import type { BodyPart } from "../baseline/fixtures";
+import { leavesBare, undoesCover } from "./coverage";
 import { escapeRegex } from "./palette";
+import type { ConstraintCode } from "./types";
 
 /** The fields a limit reads: a vocabulary option, an outfit's garment or a catalog piece. */
 export interface ExcludableGarment {
@@ -33,6 +36,10 @@ export interface ExcludableGarment {
   silhouette?: string;
   details?: string;
   pattern?: string;
+  /** Read only for what a person keeps covered (coverage.ts). */
+  layer?: string | null;
+  sleeve?: "none" | "short" | "long";
+  hem?: "short" | "knee" | "midi" | "full";
 }
 
 export interface Exclusion {
@@ -43,6 +50,8 @@ export interface Exclusion {
   test: (g: ExcludableGarment) => boolean;
   /** Whether a text tells the person to wear it. "Instead of leather" and "vegan leather" don't. */
   namedIn: (prose: string) => boolean;
+  /** The hard constraint it comes from. */
+  constraint: Extract<ConstraintCode, "avoid_items" | "keep_covered">;
 }
 
 // =============================================================================
@@ -245,6 +254,7 @@ function build(phrase: string): Exclusion {
     return {
       phrase: groups.map((g) => g.map((t) => t.id).join(" or ")).join(" "),
       known: true,
+      constraint: "avoid_items",
       test: (g) => groups.every((ts) => ts.some((t) => t.test(g))),
       namedIn: (prose) =>
         lower(prose)
@@ -258,6 +268,7 @@ function build(phrase: string): Exclusion {
   return {
     phrase,
     known: false,
+    constraint: "avoid_items",
     test: (g) => uses(`${label(g)} | ${lower(g.silhouette ?? "")} | ${lower(g.details ?? "")}`, word),
     namedIn: (prose) => uses(lower(prose), word),
   };
@@ -354,8 +365,20 @@ export function limitsIn(text: string): { limits: string[]; unread: string[] } {
 // Acting on limits
 // =============================================================================
 
-/** The limits a request states (`signals.avoidedItems`); none when it states none. */
-export const exclusionsOf = (signals: { avoidedItems?: readonly string[] }): Exclusion[] => (signals.avoidedItems ?? []).map(readExclusion);
+/** What leaves a part bare that the person keeps covered. */
+const bare = (part: BodyPart): Exclusion => ({
+  phrase: `bare ${part}`,
+  known: true,
+  constraint: "keep_covered",
+  test: (g) => leavesBare(g, part),
+  namedIn: (prose) => undoesCover(prose, part),
+});
+
+/** The limits a request states (`signals.avoidedItems` and `signals.keepCovered`); none when it states none. */
+export const exclusionsOf = (signals: { avoidedItems?: readonly string[]; keepCovered?: readonly BodyPart[] }): Exclusion[] => [
+  ...(signals.avoidedItems ?? []).map(readExclusion),
+  ...(signals.keepCovered ?? []).map(bare),
+];
 
 /** The first limit a garment breaks, or null. */
 export const excludedBy = (g: ExcludableGarment, exclusions: Exclusion[]): Exclusion | null => exclusions.find((x) => x.test(g)) ?? null;

@@ -89,15 +89,17 @@ prompts, as they are in the consumer app today.
 
 ---
 
-## 3. Garment vocabularies (knowledge release `fashion-2026-12.9`)
+## 3. Garment vocabularies (knowledge release `fashion-2026-12.10`)
 
-Every aesthetic profile now has `garments[]`: 267 options across the 11
+Every aesthetic profile now has `garments[]`: 270 options across the 11
 aesthetics, Aura editorial and provisional
 ([`FASHION_KNOWLEDGE.md`](./FASHION_KNOWLEDGE.md) §2). Each option gives:
 
 - `category`, `type`, `material`, `fit` and `layer`;
 - the `climates` and `formality` range it suits;
 - what weather it `protects` against: `rain`, `wind`, `cold` or `sun`;
+- the `sleeve` (`none`, `short`, `long`) of a base top or dress, and the `hem` (`short`, `knee`,
+  `midi`, `full`) of a bottom or dress, for someone who keeps covered (`src/engine/coverage.ts`);
 - for eveningwear only, the evenings it is for (`evening`: `black_tie`, `cocktail`).
 
 **Eveningwear** (`fashion-2026-12.8`, 29 new types, drafts). `eveningLevel` (`situation.ts`) says
@@ -154,14 +156,17 @@ the three looks is built on a skirt or a dress.**
 
 - **Who.** A stated woman only. Unstated, non-binary, negated and mixed
   answers get the same looks a man gets.
-- **Which look.** `skirtLookRole` (`outfit-writer.ts`): the adjacent look, or
-  the exploration look when the adjacent style has nothing that suits. Never
-  the best bet, and never a weather alternative.
+- **Which look.** `skirtLookRole` (`outfit-writer.ts`): the best bet for an evening
+  date, an anniversary, a party, a wedding, prom or other eveningwear (the owner's
+  decision of 2026-12-29). For any other plan, the adjacent look, or the exploration
+  look when the adjacent style has nothing that suits. Never a weather alternative.
 - **What suits.** `skirtsFor` asks for the exact climate and an overlapping
   formality, with no stretching. It leaves out what the person ruled out or
   passed on, slips and bias cuts for someone who may be under 18, and festive
   prints at a funeral. Only eveningwear may come from another style.
-- **When not.** Exercise, snow, and a plan nobody recognized.
+- **When not.** Exercise, and a plan nobody recognized.
+- **Snow** asks for boots and tights as well as the usual coat, so ruling out either
+  leaves trousers.
 - **A dress** fills the top slot and leaves the bottom empty. Only a layer that
   opens at the front goes over it, and no evening jacket goes over an evening
   dress. A handbag or clutch makes up the third piece in warm weather, so

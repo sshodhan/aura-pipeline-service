@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import pino from "pino";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { ZodArray, ZodBoolean, ZodNumber, ZodObject, ZodOptional, ZodString, type ZodTypeAny } from "zod";
+import { ZodArray, ZodBoolean, ZodEnum, ZodNumber, ZodObject, ZodOptional, ZodString, type ZodTypeAny } from "zod";
 
 import { createRecommendationsApp } from "../../src/api/recommendations-app";
 import { MAX_BODY_BYTES, MAX_REPORTED_ERRORS, RECOMMENDATIONS_PATH, type RecommendationResponse } from "../../src/api/routes/recommendations";
@@ -202,6 +202,7 @@ describe("refused requests", () => {
       if (type instanceof ZodArray) return Array.from({ length: MAX_LIST_ITEMS }, () => fill(type.element as ZodTypeAny));
       if (type instanceof ZodString) return longest;
       if (type instanceof ZodNumber) return 12;
+      if (type instanceof ZodEnum) return [...(type.options as string[])].sort((a, b) => b.length - a.length)[0];
       if (type instanceof ZodBoolean) return false;
       throw new Error(`the size test doesn't know ${type.constructor.name}`);
     };

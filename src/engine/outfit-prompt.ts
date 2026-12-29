@@ -17,7 +17,7 @@ import type { RecommendationContext } from "../baseline/fixtures";
 import { renderEvidenceAsData } from "../knowledge/boundary";
 import type { KnowledgeHit, KnowledgeStore } from "../knowledge/store";
 import { pickSentence } from "./person-claims";
-import { AVOIDED_ITEMS_RULE, LEARNED_TASTE_RULE, aboutThePersonRule, renderRequestAsData } from "./prompt";
+import { AVOIDED_ITEMS_RULE, KEEP_COVERED_RULE, LEARNED_TASTE_RULE, aboutThePersonRule, renderRequestAsData } from "./prompt";
 import { outfitDraftsSchema, type OutfitDraft } from "./outfit-types";
 import { allowedForm, type Exclusion, exclusionsOf } from "./exclusions";
 import type { FeedbackIssue } from "./outfit-writer";
@@ -105,6 +105,7 @@ export function buildOutfitPrompt(input: {
   if (s.evening === "black_tie") rules.push("Dress every outfit as black tie: a dinner jacket, tuxedo or evening gown and evening shoes, with no daytime knitwear.");
   if (s.evening === "cocktail") rules.push("Give every outfit at least one dressy evening piece, such as satin, velvet or a silk evening shirt.");
   if (s.avoidedItems) rules.push(AVOIDED_ITEMS_RULE);
+  if (s.keepCovered) rules.push(KEEP_COVERED_RULE);
   if (s.taste) rules.push(LEARNED_TASTE_RULE);
 
   const feedback =

@@ -202,7 +202,17 @@ aesthetic preference are listed when absent, never defaulted.
 - **A limit always wins**, over the weather, the requested style and learned taste. When
   no garment can satisfy both (no boots, in snow), the status is `constraints_unmet`
   and `errors` says why.
-- **Not covered:** limits about coverage, such as "cover my arms" (BUG-20261228-3da5).
+
+**Keeping covered** (`src/engine/coverage.ts`, BUG-20261228-3da5). `preferences.keepCovered`, or
+words such as "cover my arms" in the limits or the plan, become `signals.keepCovered` and the
+hard constraint `keep_covered`.
+
+- **One owner each.** `coverage.ts` reads the words and says which garments leave a part bare.
+  `exclusionsOf` returns that as a limit, so writers, validators and learned taste need no
+  second rule.
+- **Tags first, wording second.** A vocabulary garment is judged by its `sleeve` and `hem`. A
+  garment a model invented is judged by its words, and an undescribed dress or skirt counts as bare.
+- **Hair** isn't supported, and `unknowns` says so (BUG-20261229-36e2).
 
 **Learned taste (Phase 5, taste loop S2).** A request may carry the app's
 `TasteProfile` v1 (`docs/TASTE_PROFILE_CONTRACT.md`).
