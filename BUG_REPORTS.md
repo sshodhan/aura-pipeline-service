@@ -6,7 +6,7 @@ Filed: 2026-11-28
 
 ## Open-Bug Triage Index
 
-**Updated:** 2026-12-28 · **Open:** 20 (of 44 filed)
+**Updated:** 2026-12-28 · **Open:** 20 (of 45 filed)
 
 Aura's promise is a recommendation a person can trust and wear today. AGENTS.md
 puts it as **a compelling stylist before a personalized one**. Open bugs are
@@ -2282,6 +2282,43 @@ Not done: pieces that answer a plan inside one style, and workouts, which share 
 
 - BUG-20261216-bdf0 (black tie and prom had the same problem).
 - LESSON-20261228-62bf (account for every part of what the person said).
+
+---
+
+## BUG-20261228-26f1: Women never got a skirt or a dress
+
+**Severity:** Medium
+**Status:** Fixed (2026-12-28)
+**Component:** `src/engine/outfit-writer.ts`, `src/engine/garments.ts`, `knowledge/evidence/aesthetics.json`
+
+### Description
+
+In 480 requests on `f1e2736` (the app's 60 plans, men and women, four weathers), no look for a
+woman had a skirt or a dress, and all 240 pairs of requests for a man and a woman got the same
+looks. In the app, 197 of 720 looks for women had a skirt, a dress or a jumpsuit.
+
+### Root cause
+
+By design: `TEMPLATE_EXCLUDED` kept the template from making any gendered default. Most styles
+also had no skirt or dress to offer.
+
+### Fix
+
+The owner decided on 2026-12-28 that one of a woman's three looks may have one.
+`statesWoman` reads the stated gender, `skirtLookRole` picks one look and never the first, and
+`skirtsFor` holds every rule about which pieces suit. `TEMPLATE_EXCLUDED` still holds for
+everything else. The styles gained 20 draft skirts, dresses and gowns.
+
+### Regression guard
+
+`tests/unit/skirts-and-dresses.test.ts`. Review of PR 30 added the case where she rules out what a skirt
+look leans on: tights in the cold, or a bag as a dress's third piece. The limits table didn't
+count a handbag as a bag; it does now.
+
+### References
+
+- BUG-20261216-bdf0 (eveningwear, whose gowns this offers).
+- LESSON-20261228-2d15 (sweep limits after adding a preferred set).
 
 ---
 

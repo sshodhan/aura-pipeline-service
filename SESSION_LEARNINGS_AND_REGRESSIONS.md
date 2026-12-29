@@ -889,6 +889,9 @@ differ all draw on the same few pieces.
 - Give each slot two pieces that share no commonly avoided material.
 - Decide what happens when the set runs out, for each case. A wedding takes a dressy
   everyday piece; black tie has no stand-in.
+- Reinforced by BUG-20261228-26f1: one look built on a skirt or a dress reads the request, never
+  the looks before it, and gives way when nothing suits. 11,375 pairs of requests (women against
+  men, 13 sets of limits, 5 styles, 7 weathers) found no new failure.
 
 **Applies to.** `EVENING_WEIGHT` and `chooseForWeather` in `src/engine/outfit-writer.ts`, and any
 later tag that favors pieces, such as swimwear or pieces by plan (BUG-20261228-f5d1).

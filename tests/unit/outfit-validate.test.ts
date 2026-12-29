@@ -57,9 +57,9 @@ describe("outfit validator: negative cases", () => {
   });
 
   it("keeps heavy fabrics out of the heat and asks for shade in the sun", async () => {
-    const { outfits, check } = await setup("austin-teen-hangout-hot");
+    const { outfits, check } = await setup("austin-teen-hangout-hot"); // the adjacent look may be a dress, which has no top
     expect(check(outfits).passed).toBe(true);
-    const heavy = editGarment(outfits, "adjacent", "top", { type: "chunky wool sweater", name: "white chunky wool sweater", material: "wool" });
+    const heavy = editGarment(outfits, "exploration", "top", { type: "chunky wool sweater", name: "white chunky wool sweater", material: "wool" });
     expect(check(heavy).issues.some((i) => i.code === "missing_constraint" && i.constraint === "breathable")).toBe(true);
     // The best bet is the style the person asked for ("creative"): the same weather gap is advice, not a failure.
     const requested = check(editGarment(outfits, "best_bet", "top", { type: "chunky wool sweater", name: "white chunky wool sweater", material: "wool" }));
@@ -74,15 +74,15 @@ describe("outfit validator: negative cases", () => {
   it("rejects a bodysuit for a wearer who may be under 18, however it is written, and only for them", async () => {
     const teen = await setup("austin-teen-hangout-hot");
     const adult = await setup("miami-hangout-hot-humid");
-    const wearing = (outfits: OutfitDraft[], type: string) => editGarment(outfits, "adjacent", "top", { type, name: `white ${type}`, material: "cotton jersey" });
+    const wearing = (outfits: OutfitDraft[], type: string) => editGarment(outfits, "exploration", "top", { type, name: `white ${type}`, material: "cotton jersey" });
     for (const type of ["ribbed jersey bodysuit", "cotton body suit", "Cotton Body-Suit", "cotton bodysuits"]) {
       expect(codes(teen.check(wearing(teen.outfits, type))), type).toContain("minor_safety");
       expect(codes(adult.check(wearing(adult.outfits, type))), type).not.toContain("minor_safety");
     }
     // Advice counts too: the person reads the tip.
-    expect(codes(teen.check(editOutfit(teen.outfits, "adjacent", { proTip: "Swap the tee for a bodysuit so the waist stays smooth." })))).toContain("minor_safety");
+    expect(codes(teen.check(editOutfit(teen.outfits, "exploration", { proTip: "Swap the tee for a bodysuit so the waist stays smooth." })))).toContain("minor_safety");
     // "suits" is also a verb.
-    expect(codes(teen.check(editOutfit(teen.outfits, "adjacent", { proTip: "The boxy body suits the relaxed cotton shorts." })))).not.toContain("minor_safety");
+    expect(codes(teen.check(editOutfit(teen.outfits, "exploration", { proTip: "The boxy body suits the relaxed cotton shorts." })))).not.toContain("minor_safety");
   });
 
   it("rejects casual pieces at a formal event and non-running shoes on a run", async () => {

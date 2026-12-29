@@ -207,7 +207,7 @@ const TERMS: Term[] = [
   kind("coats", /\bcoats?\b/, ["outerwear"], /\b(?:\w*coat|parka|trench|mac)\b/, /\b(?:over)?coats?\b/, true),
   kind("shirts", /\bshirts?\b/, UPPER, /\b(?:over)?shirt\b/, /\bshirts?\b/, true),
   { ...kind("shoes", /\b(?:shoes?|footwear)\b/, FEET, /./, /\bshoes?\b/, true), test: (g) => g.category === "footwear" },
-  kind("bags", /\b(?:bags?|purses?|handbags?)\b/, EXTRA, /\b(?:bag|purse|tote|clutch|backpack)\b/, /\b(?:hand)?bags?\b/, true),
+  kind("bags", /\b(?:bags?|purses?|handbags?)\b/, EXTRA, /\b(?:(?:hand)?bag|purse|tote|clutch|backpack)\b/, /\b(?:hand)?bags?\b/, true),
 ];
 
 // =============================================================================
