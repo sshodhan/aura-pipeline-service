@@ -8,6 +8,7 @@ import { TemplateOutfitWriter } from "../../src/engine/outfit-writer";
 import { recommend } from "../../src/engine/recommend";
 import { TemplateConceptWriter } from "../../src/engine/writer";
 import { AS_OF, store } from "./engine-helpers";
+import { leaning, profile } from "./taste-helpers";
 
 // Two findings of the app's style review of 2026-12-29, checked here: run club in the cold and interviews in the heat.
 
@@ -86,6 +87,16 @@ describe("a working day in the heat (BUG-20261229-a5e7)", () => {
     const c = await looks(plan("Interview", 38, "Clear", "male", ["sunglasses"]));
     expect(c.status).toBe("ok");
     expect(types(c).join()).toMatch(/hat|cap/);
+  });
+
+  it("someone who passed on loafers still isn't sent to an interview in sandals", async () => {
+    const taste = profile([], [leaning("footwear.family", "loafers")]);
+    for (const occasion of ["Interview", "Office"]) {
+      const c = await looks(plan(occasion, 38, "Clear", "male", [], { taste, preferences: { preferredAesthetics: ["romantic"] } } as Partial<RecommendationContext>));
+      expect([c.status, c.errors], occasion).toEqual(["ok", []]);
+      expect(c.diagnostics.tasteApplied?.length, occasion).toBeGreaterThan(0);
+      expect(types(c).join(), occasion).not.toMatch(/sandal|espadrille/);
+    }
   });
 
   it("the jacket is carried outdoors, not worn there", async () => {

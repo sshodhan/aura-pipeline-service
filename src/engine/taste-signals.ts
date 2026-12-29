@@ -22,7 +22,7 @@
 
 import type { ClimateBand, GarmentOption } from "../knowledge/schema";
 import type { KnowledgeStore } from "../knowledge/store";
-import { GARMENT_PATTERNS as P, breathesInHeat, climateDistance, garmentIndex, garmentText, gripsSnow, knitAtBlackTie, protectsAgainst, suitsEvening, trainsInShoes } from "./garments";
+import { GARMENT_PATTERNS as P, breathesInHeat, climateDistance, garmentIndex, garmentText, gripsSnow, knitAtBlackTie, outOfPlaceAtWork, protectsAgainst, suitsEvening, trainsInShoes } from "./garments";
 import { allowedForm, excludedBy, exclusionsOf } from "./exclusions";
 import { compareLeanings, namesATaste, TASTE_AXES, axisField, type TasteAxis, type TasteField, type TasteLeaning, type TasteProfile } from "./taste";
 import { consumerSlots, fieldOf, hasPassedTrait, hasTrait, outfitHas, outfitHasPassed, type GarmentLike } from "./traits";
@@ -74,7 +74,7 @@ export interface TasteApplied {
 
 /** The parts of an interpreted request that can rule a garment out. */
 export interface TasteContext {
-  signals: Pick<ContextSignals, "formalityBand" | "targetFormality" | "evening" | "exercise" | "climate" | "fit" | "minor" | "preferredAesthetics" | "avoidedItems" | "keepCovered">;
+  signals: Pick<ContextSignals, "formalityBand" | "targetFormality" | "evening" | "exercise" | "occasionKind" | "dressCode" | "climate" | "fit" | "minor" | "preferredAesthetics" | "avoidedItems" | "keepCovered">;
   codes: ReadonlySet<ConstraintCode>;
 }
 
@@ -106,7 +106,7 @@ export function garmentConflicts(g: GarmentOption, ctx: TasteContext, strictness
   const { signals: s, codes } = ctx;
   if (allowedForm(g, exclusionsOf(s)) === null) add(excludedBy(g, exclusionsOf({ keepCovered: s.keepCovered })) ? "keep_covered" : "avoid_items");
   const [lo, hi] = strictness === "leaning" ? [s.targetFormality, s.targetFormality] : s.formalityBand;
-  if (g.formality[0] > hi || g.formality[1] < lo || !suitsEvening(g, s) || knitAtBlackTie(g, s)) add("formality");
+  if (g.formality[0] > hi || g.formality[1] < lo || !suitsEvening(g, s) || knitAtBlackTie(g, s) || outOfPlaceAtWork(g, s)) add("formality");
   if (climateDistance(g, s.climate) > (strictness === "leaning" ? 0 : 1)) add(CLIMATE_CODE[s.climate]);
 
   // The outer layer and the footwear carry the weather protections; the other slots don't have to.
