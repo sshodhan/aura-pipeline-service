@@ -100,7 +100,7 @@ export function findInstructionLikeText(text: string): string | null {
   return hit ? hit.source : null;
 }
 
-const plainText = (min: number, max: number) =>
+export const plainText = (min: number, max: number) =>
   z
     .string()
     .min(min)
@@ -117,7 +117,7 @@ export const isoDate = z
     const t = Date.parse(`${d}T00:00:00Z`);
     return !Number.isNaN(t) && new Date(t).toISOString().slice(0, 10) === d;
   }, "not a real calendar date");
-const term = z.string().min(1).max(60).regex(/^[a-z0-9][a-z0-9 '&/-]*$/, "lowercase term");
+export const term = z.string().min(1).max(60).regex(/^[a-z0-9][a-z0-9 '&/-]*$/, "lowercase term");
 
 // =============================================================================
 // Sources

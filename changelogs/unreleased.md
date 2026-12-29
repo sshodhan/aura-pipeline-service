@@ -222,9 +222,32 @@ protects it. Newest first.
 - **Prompts:** both model prompts get the limits as data and one rule, only when there
   are limits. All 20 fixtures return the same looks.
 - **Harness `e2e-0.7`** sends the injection through the new field.
-- **Filed, not fixed:** BUG-20261228-3da5, "cover my arms"; BUG-20261228-e54d, the
-  catalog's own table in PR #16.
+- **Filed, not fixed:** BUG-20261228-3da5, "cover my arms". (BUG-20261228-e54d, the
+  catalog's own table, was fixed before the catalog merged.)
 - **Guard:** `tests/unit/exclusions.test.ts`.
+
+### Added: inspiration catalog, drafts only (Phase 1)
+
+114 original draft looks from 40 styling ideas, with a review sheet for a stylist and
+retrieval that picks references for a request. **No look is approved, and nothing in the
+engine, API or app reads the catalog,** so no recommendation changes.
+
+- **No leather or wool:** 12 of the looks use no animal materials, so "no leather",
+  "no wool" and "vegan" get references for work, casual and dinner requests.
+- **Commands:** `catalog:status`, `catalog:review`, `catalog:import`. No keys needed.
+- **Privacy:** decisions are recorded under a code such as `stylist-1`. A reviewer's name
+  or comments are refused, because this repository is public.
+- **Clothing limits** are the engine's (`src/engine/exclusions.ts`); the catalog adds only
+  color shades (BUG-20261228-e54d).
+- **Shared code:** `src/knowledge/schema.ts` exports two helpers the catalog reuses.
+  `src/engine/garments.ts` gains `statesMan`, beside `statesWoman`; only the catalog calls it.
+- **Clothing range:** a stated gender is read by the engine's rule, so "Women's" and
+  "femme" get the women's range too. Mixed, denied or missing answers get neither range.
+- **Keeping covered** is the engine's `preferences.keepCovered`, with its sleeve and hem tags.
+- **An approval covers what the stylist read.** A new engine tag on a garment doesn't void it.
+- **Filed, not fixed:** BUG-20261228-3fbc. The engine lets track pants and trail runners through for an
+  office day or "smart casual", and the catalog follows its rule.
+- **Doc:** `docs/INSPIRATION_CATALOG.md`. **Guard:** `tests/unit/catalog.test.ts`.
 
 ### Fixed: a model could invent the person's history
 

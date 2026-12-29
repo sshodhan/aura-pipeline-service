@@ -83,6 +83,11 @@ export const statesWoman = (genderExpression: string | null | undefined): boolea
   const t = genderExpression ?? "";
   return /\b(female|wom[ae]n|girl|lady|feminine|femme)\b/i.test(t) && !/\b(male|m[ae]n|boy|masculine|masc|not|non|neither|neutral|androgynous|fluid|genderfluid|enby)\b|nonbinary/i.test(t);
 };
+/** The same reading for a man. Only the inspiration catalog asks: the engine has no look that depends on it. */
+export const statesMan = (genderExpression: string | null | undefined): boolean => {
+  const t = genderExpression ?? "";
+  return /\b(male|m[ae]n|boy|masculine|masc)\b/i.test(t) && !/\b(female|wom[ae]n|girl|lady|feminine|femme|not|non|neither|neutral|androgynous|fluid|genderfluid|enby)\b|nonbinary/i.test(t);
+};
 
 /** Every vocabulary garment by type, across aesthetics (a type carries the same tags wherever it appears). */
 export type GarmentIndex = ReadonlyMap<string, GarmentOption>;

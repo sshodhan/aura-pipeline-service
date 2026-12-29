@@ -49,6 +49,10 @@ caching or API shapes:
     [`docs/TASTE_LOOP_DESIGN.md`](docs/TASTE_LOOP_DESIGN.md) holds the S5 route
     (`POST /v2/recommendations`: built, runs locally only) and the S6–S7 designs
     (feedback v2, re-ranker: not built).
+12. [`docs/INSPIRATION_CATALOG.md`](docs/INSPIRATION_CATALOG.md): the inspiration
+    catalog: draft looks, their review by a stylist, and retrieval. Nothing is
+    approved and nothing reads it yet. The plan is
+    [`docs/INSPIRATION_CATALOG_PLAN.md`](docs/INSPIRATION_CATALOG_PLAN.md).
 
 Core principle: **Aura should be a compelling stylist before it becomes a
 personalized stylist.** Optimize for first-session recommendation quality, not
@@ -164,6 +168,8 @@ Run these from the repo root. No API keys, Redis or network are needed:
 | `npm run concepts` | Runs the 20 fixtures through the style direction engine with the template writer and writes to `baselines/local/`. `--writer gemini` needs `GEMINI_API_KEY`. |
 | `npm run recommend` | Runs the 20 fixtures through `recommend()` (concepts, outfits, then curation) with the template writers and writes collections, a summary and the blind calibration CSVs to `baselines/local/`. `--revise-below N` exercises revision; `--no-curate` gives Phase 3 output. `--writer gemini` needs `GEMINI_API_KEY`. |
 | `npm run taste:report` | Runs the app's six scenarios cold, with the lean profile and with the three conflict profiles (template writers, scripted models) and writes the S4 taste report to `baselines/local/`; exits 1 if a target is missed ([`docs/TASTE_LOOP_REPORT.md`](docs/TASTE_LOOP_REPORT.md)) |
+| `npm run catalog:status` | Checks the inspiration catalog and reports approvals, coverage and the Phase 1 gate; exits 1 on a content problem, not on an unmet gate |
+| `npm run catalog:review` / `catalog:import` | Write the stylist's review sheet and preview page to `baselines/local/catalog/`; record a completed sheet. Only a person fills it in |
 | `npm run e2e` | End-to-end harness: every phase, fixture expectations, adversarial input and the consumer contract on the 20 fixtures; exits 1 on any failure. Run it before pushing engine changes. `--writer gemini` needs `GEMINI_API_KEY`. |
 | `npm run simulate:collective` | Tries learning from wear on invented people only ([`docs/COLLECTIVE_LEARNING.md`](docs/COLLECTIVE_LEARNING.md)); exits 1 if a case comes out wrong. Collects nothing |
 | `npm run tryout` | Builds `baselines/local/tryout.html`, a page for trying the engine by hand in a browser and recording "would you wear this?" ([`docs/TRYOUT_PAGE.md`](docs/TRYOUT_PAGE.md)) |
@@ -175,7 +181,7 @@ Run these from the repo root. No API keys, Redis or network are needed:
 
 `src/utils/config.ts` exits the process when `GEMINI_API_KEY` or
 `WEATHER_API_KEY` is unset. Code meant to run without keys belongs in
-`src/pipeline/core/`, `src/baseline/`, `src/knowledge/` or `src/engine/` and must not import
+`src/pipeline/core/`, `src/baseline/`, `src/knowledge/`, `src/engine/` or `src/catalog/` and must not import
 `config`, directly or indirectly (`tests/unit/engine-plan.test.ts` checks this for the engine).
 The `/v2` route and its server (`src/api/recommendations-server.ts` and what it imports) follow the same rule.
 `src/utils/logger.ts` is safe to import.

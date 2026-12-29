@@ -6,7 +6,7 @@ Filed: 2026-11-28
 
 ## Open-Bug Triage Index
 
-**Updated:** 2026-12-29 · **Open:** 20 (of 46 filed)
+**Updated:** 2026-12-29 · **Open:** 20 (of 47 filed)
 
 Aura's promise is a recommendation a person can trust and wear today. AGENTS.md
 puts it as **a compelling stylist before a personalized one**. Open bugs are
@@ -94,6 +94,7 @@ Medium or Low) orders rows within a tier. It never moves a bug across tiers.
 
 | ID | Sev | Bug | Status note |
 |----|-----|-----|-------------|
+| BUG-20261228-3fbc | Medium | An office day or a "smart casual" dinner can get track pants and trail runners as the third look: a garment passes when its formality range touches the band at all | Open: found while merging `main` into PR #16. Needs a decision: which clothes are too casual for smart and business casual |
 | BUG-20261228-9b93 | Low | A first look can score below the third in cool rain or cold: the favored style lacks a piece for that weather (streetwear has no cool-weather top) or mixes too little (all wool) | Open: vocabulary additions, and an editor's look |
 | BUG-20261128-29df | Medium | A stated style the occasion's formality rules out is silently not shown first (23 of 220 sweep requests) | Blocked — Needs Decision: does the store-attendant rule extend to the occasion? Options in the entry |
 | BUG-20261221-7b20 | Medium | The app's persona and style-vibe IDs are hyphenated or underscored, and the engine reads them as spaced words: `elevated-casual` gets casual formality (2, not 3), `business-casual` gets professional (4, not 3), teen personas (`party`, `chill-hangout`, `cute-hangout`, `comfy`) and the `laid_back` vibe are not recognized | Open: found by the S4 taste report; fix with the app's ID list as the source, before the app sends traffic |
@@ -121,7 +122,6 @@ Medium or Low) orders rows within a tier. It never moves a bug across tiers.
 | BUG-20261212-7d03 | Medium | The documented Google Cloud deploy fails on `main`: a sync commit overwrote the January deploy fixes | Open: fix before any deploy. Nothing is deployed now (`DEPLOYMENT_GUIDE.md` § Deployment record) |
 | BUG-20261212-40e9 | Medium | No observability pipeline: engine diagnostics and service logs are never collected, so fallbacks, errors, cost and latency can't be seen over time | Open: follow-up requested by the owner, 2026-12-12. Build before or with the first deploy of the engine |
 | BUG-20261216-3f6f | Medium | The ML service can't install: `requirements.txt` pins scikit-learn 1.4.1, which was never published, so its Docker build fails | Open: pin `1.4.1.post1` (its 24 tests pass with it under Python 3.11) |
-| BUG-20261228-e54d | Low | PR #16 has its own table of what a limit rules out (`src/catalog/exclusions.ts`), and the engine now has one too | Open: whichever merges second makes the catalog use the engine's |
 | BUG-20261216-f765 | Low | `npm run test:unit` and `npm run test:integration` find no tests and exit 1 (`npm test` works) | Open: use a path filter (`vitest run tests/unit`); remove or fill `test:integration` |
 
 ---
@@ -1915,7 +1915,7 @@ None yet.
 ## BUG-20261228-e54d: Two tables of what a clothing limit rules out
 
 **Severity:** Low
-**Status:** Open
+**Status:** Fixed (2026-12-28)
 **Component:** `src/engine/exclusions.ts`, PR #16 (`src/catalog/exclusions.ts`)
 
 ### Description
@@ -1928,17 +1928,18 @@ both are on `main` they can drift.
 
 Two branches needed the same rule at the same time.
 
-### Fix (proposed)
+### Fix
 
-Have the catalog import `readExclusion` and `readExclusions` from the engine, and keep
-only its color families. Tried on PR #16's branch: it type-checks, and 40 of its 42
-catalog tests pass. The other two need a decision there:
-- "leather boots" removes leather boots here, and all leather and all boots there;
-- a color in the list of limits is an avoided color here, and a limit there.
+In PR #16, before the catalog reached `main`. The catalog's table and its own `exclude`
+field are gone. It reads `signals.avoidedItems` through the engine's `exclusionsOf`, and
+keeps only its color shades (`src/catalog/colors.ts`). The two decisions left to it:
+- "leather boots" means leather boots, as in the engine;
+- a color in the list of limits is an avoided color with its shades, in the catalog only.
 
 ### Regression guard
 
-None yet.
+`tests/unit/catalog.test.ts`, "exclusions": the engine's reader run on the catalog's
+garments, a limit said in the occasion, and a color given as a limit.
 
 ### References
 
@@ -2174,6 +2175,51 @@ With BUG-20261228-8150: rugged-utility gains water-resistant trail running shoes
 
 ---
 
+## BUG-20261228-3fbc: Track pants and trail runners pass for an office day and for "smart casual"
+
+**Severity:** Medium
+**Status:** Open
+**Component:** `src/engine/taste-signals.ts` (`garmentConflicts`), `src/engine/garments.ts` (`dressLevel`, `TOO_CASUAL`), garment formality ranges in `knowledge/`
+
+### Description
+
+Found on 2026-12-28 with the template writers, 18 requests each for "office day",
+"office day, business casual" and "dinner, smart casual" (three lifestyles, women's
+and menswear, three kinds of weather). For all six requests with the lifestyle
+"creative", the third look is sport-luxe with knit track pants, and in the cold or
+rain it adds water-resistant trail runners. The first two looks are not affected.
+
+The inspiration catalog filters with the same rule, so its references for these
+requests can include a hoodie or trail sneakers. Nothing is deployed.
+
+### Root cause
+
+A garment suits the occasion when its formality range overlaps the band. Track pants
+are 1–3 and the band is 3–4, so they meet at 3. The list of too-casual clothes applies
+only when `dressLevel` is "formal" or "business", and an office day, business casual
+and smart casual are neither.
+
+### Fix (proposed)
+
+- Decide which clothes are too casual for an office, business casual and smart casual.
+  Clean sneakers and dark jeans may be fine; track pants, hoodies and trail runners
+  probably aren't. That is an editorial choice.
+- Put the answer in `dressLevel`, so the writer and the validator share it. The
+  catalog calls the engine's validator and would follow.
+
+### Regression guard
+
+None yet.
+
+### References
+
+- BUG-20261228-3be9 is the hot-day case, with running shorts. Retagging those shorts to
+  formality 1 would fix it but not this: track pants and trail runners also suit errands.
+- BUG-20261228-cc5d and BUG-20261216-bdf0 are the dressier end of the same question.
+- `src/catalog/retrieve.ts` calls `garmentConflicts` and `outfitIssues`.
+
+---
+
 ## BUG-20261228-3975: An avoided color sent as a color code is ignored, and the look is still "ok"
 
 **Severity:** High
@@ -2218,8 +2264,9 @@ spellings of grey, but only to classify a palette.
   return `ok` as if it had been honored.
 - Decide with the app who translates its codes. If the app does, the engine still
   needs the second point.
-- PR #16 has its own color families for the catalog. Share one definition
-  (LESSON-20261128-135d).
+- The inspiration catalog (`src/catalog/colors.ts`) has its own color families and
+  the same fault: with `#000000` avoided, retrieval still returns looks with black
+  pieces. Share one definition (LESSON-20261128-135d).
 
 ### Regression guard
 
@@ -2458,6 +2505,7 @@ the shorts as soon as they are retagged.
 ### References
 
 - BUG-20261228-8150; BUG-20261216-7e52 (a beach wedding in running shorts, by another route).
+- BUG-20261228-3fbc: the same style in track pants and trail runners on cooler days.
 
 ---
 

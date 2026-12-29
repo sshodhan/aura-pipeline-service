@@ -83,6 +83,8 @@ time, and which files share the risk.
 - **Account for every part of what the person said.** Reading a sentence for one thing
   dropped "no leather, no boots" from the rest of it, and the look was `ok`
   (LESSON-20261228-62bf, BUG-20261228-2397).
+- **A table over another module's kinds lists every kind.** A merge added eight
+  occasions, and a partial table treated them all as "not covered" (LESSON-20261228-75c9).
 - **A strong preference for a small set makes everything alike.** Eveningwear passed every
   test until silk and leather were ruled out; then three looks shared one shirt and one shoe
   (LESSON-20261228-2d15, BUG-20261216-bdf0).
@@ -783,6 +785,12 @@ one's absence. An independent reviewer found it.
 call that garment"; `tests/unit/outfit-compose.test.ts`, "is never called
 dinner". `REGRESSION_TESTING_CHECKLIST.md` covers the reading a person must do.
 
+**Reinforced (2026-12-25).** The inspiration catalog's filter passed its matrix of
+hundreds of requests. Reading the 12 pilot results found wool overcoats at 19°C, rain
+versions on dry days, and "no heels" looks whose text still described heels. The matrix
+only asked the questions its author had thought of. Each find is now an assertion in
+`tests/unit/catalog.test.ts`.
+
 ## LESSON-20261225-a713: Score a wording check on lines you didn't write
 
 **Context.** BUG-20261223-6f0d needed a check for invented history ("the boots you
@@ -870,6 +878,37 @@ Moving rules up or down can't fix this, because each order breaks other phrases.
 `src/engine/context.ts` (BUG-20261228-bde8); any new keyword table over request text.
 
 **Guard.** `tests/unit/engine-occasion.test.ts`.
+
+## LESSON-20261228-75c9: A table over another module's kinds lists every kind
+
+**Context.** The catalog mapped occasion kinds to looks with a `Partial<Record<...>>`.
+`main` then added eight kinds. The merge had no code conflict and every test passed, but
+birthdays, concerts and coffee were all reported as "not covered".
+
+**The pattern.** A partial table can't tell "we decided no" from "nobody has looked".
+When the other module grows, the new values take the "no" path silently.
+
+**What to do.**
+- Use a full `Record`, and write `null` where the answer is a deliberate no. A new kind
+  then fails the type check until someone places it.
+- After merging a change to a shared type, run your feature on its new values.
+
+**Applies to.** `SETTING_OF` in `src/catalog/retrieve.ts`; any table keyed by
+`OccasionKind` or another module's union type.
+
+**Reinforced (2026-12-29).** `main` added skirts and `statesWoman`. The merge was clean, but
+four skirts now had tags in two places, and the catalog's own reading of a stated gender
+differed from the engine's ("Women's" and "femme" got no range). The catalog's check caught
+the first. Only reading `main`'s change against the catalog caught the second. After a clean
+merge, ask what the other side now defines that this side already did. The next merge added
+sleeves, hems and `keepCovered`, which the catalog had too, with a looser rule (tights
+counted). It now uses the engine's. That merge also changed the hash of every look, because
+the hash included tags no reviewer sees. After a real review it would have voided every
+approval. Hash what the approver read, and nothing else.
+
+**Guard.** The type check, and `tests/unit/catalog.test.ts`, "covers the everyday and
+social plans the app offers", "passes every check", "the clothing range", "keeping covered" and "survives a change to
+the engine's tags".
 
 ## LESSON-20261228-2d15: A strong preference for a small set makes everything alike
 
