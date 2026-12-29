@@ -6,7 +6,7 @@ Filed: 2026-11-28
 
 ## Open-Bug Triage Index
 
-**Updated:** 2026-12-29 · **Open:** 20 (of 47 filed)
+**Updated:** 2026-12-29 · **Open:** 20 (of 50 filed)
 
 Aura's promise is a recommendation a person can trust and wear today. AGENTS.md
 puts it as **a compelling stylist before a personalized one**. Open bugs are
@@ -2539,3 +2539,79 @@ Add head coverings for warm and cold weather, then make hair a body part in `cov
 - BUG-20261228-3da5.
 
 ---
+
+## BUG-20261229-91ad: A run in snow gets hiking boots and a waxed parka
+
+**Severity:** Medium
+**Status:** Fixed (2026-12-29)
+**Component:** src/engine/outfit-writer.ts, src/engine/garments.ts, knowledge/evidence/aesthetics.json
+
+### Description
+The app's style review found a knit dress offered for run club at 28°F. The service never did that, but it
+had its own version. In snow, all three looks for a run or a gym session had insulated boots, and the first a
+waxed cotton parka. In dry cold no look had running tights, and the first was hiking kit. With trousers
+ruled out, a cold run got a wool midi skirt.
+
+### Root cause
+Snow asked for boots whatever the plan. Rugged utility owned no technical jacket that is both rain-proof and
+warm. The engine couldn't tell a run from a hike. The stand-in for a slot the limits emptied (`nearest`)
+looked at weather and formality only.
+
+### Fix
+`signals.exercise` separates runs, hikes and other training. `gripsSnow` accepts rain-proof sports shoes
+for all but hikes. The stand-in stays within sports clothing. Exercise has a plan character, so training clothes
+come first. Release `fashion-2026-12.11` adds three jackets and a running skirt.
+
+### Regression guard
+`tests/unit/activity-and-heat.test.ts`; `tests/unit/taste-truth.test.ts` (a liking for boots).
+
+### References
+- LESSON-20261229-7ea7. BUG-20261228-8150, which first gave workouts sports boots for snow.
+
+## BUG-20261229-af7a: "Marathon" is not read as exercise
+
+**Severity:** Medium
+**Status:** Fixed (2026-12-29)
+**Component:** src/engine/occasion.ts
+
+### Description
+"Running a marathon" was exercise, but "Marathon" alone was an unrecognized plan: selvedge jeans, work boots and
+suede loafers. "Triathlon" and "parkrun" had the same gap.
+
+### Root cause
+The word was only in the list of races that can follow "running a".
+
+### Fix
+The three words join `EXERCISE`. A marathon of films, meetings or shopping is another sense, and watching or
+cheering at a race is an outing.
+
+### Regression guard
+`tests/unit/activity-and-heat.test.ts`.
+
+### References
+- LESSON-20261228-6e11 (a keyword counts only in the sense it was used in).
+
+## BUG-20261229-a5e7: Hot working days get sandals, a sun hat and backwards jacket advice
+
+**Severity:** Medium
+**Status:** Fixed (2026-12-29)
+**Component:** src/engine/outfit-writer.ts, src/engine/garments.ts
+
+### Description
+Interviews and other working plans at 28°C and above could get leather sandals, western boots or a straw sun
+hat. In a sweep of 1,400 requests, 330 looks had open shoes. At 38°C the jacket was described as "on outdoors, off
+indoors". The app's wool and corduroy problem isn't here: the only wool is tropical wool.
+
+### Root cause
+Those pieces are tagged up to formality 4 and are often a style's only shoe or shade for the heat. The jacket
+sentence was written for cool weather.
+
+### Fix
+`outOfPlaceAtWork` makes them give way, borrowing from the closest style. `tooCasualFor` is the one rule
+for "too casual" and now includes open shoes at business plans. `carriesJacket` words the jacket for the heat.
+
+### Regression guard
+`tests/unit/activity-and-heat.test.ts`.
+
+### References
+- LESSON-20261229-7ea7.

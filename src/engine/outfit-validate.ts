@@ -17,7 +17,7 @@
  * (src/engine/weather-alternatives.ts). Every other check stays hard.
  */
 
-import { GARMENT_PATTERNS as P, NOT_FORMAL, TOO_CASUAL, dressLevel, garmentText, knitAtBlackTie, protectsAgainst, vocabularyOption, type GarmentIndex } from "./garments";
+import { GARMENT_PATTERNS as P, dressLevel, garmentText, gripsSnow, knitAtBlackTie, protectsAgainst, tooCasualFor, trainsInShoes, vocabularyOption, type GarmentIndex } from "./garments";
 import { excludedBy, exclusionsOf, namedBy } from "./exclusions";
 import { escapeRegex } from "./palette";
 import { knownAboutPerson, personClaimIn } from "./person-claims";
@@ -207,7 +207,7 @@ export function outfitIssues(o: OutfitDraft, input: OutfitValidationInput): Outf
       if (codes.has("wind_protection") && !protects(outers, "wind")) missing("wind_protection", "outerwear", "outer layer is not wind-resistant");
     }
     if (codes.has("rain_protection") && !protects(footwear, "rain")) missing("rain_protection", "footwear", "footwear is not suited to rain");
-    if (codes.has("snow_protection") && !P.snowFootwear.test(footText)) missing("snow_protection", "footwear", exclusions.some((x) => x.test(SNOW_BOOTS)) ? "snow needs boots, which the request rules out" : "snow needs boots");
+    if (codes.has("snow_protection") && !footwear.some((g) => gripsSnow(g, s, input.garments))) missing("snow_protection", "footwear", exclusions.some((x) => x.test(SNOW_BOOTS)) ? "snow needs boots, which the request rules out" : trainsInShoes(s) ? "snow needs water-resistant trail running shoes or boots" : "snow needs boots");
     if ((codes.has("warm_layer") || codes.has("light_layer")) && !o.garments.some((g) => g.layer === "mid" || g.layer === "outer")) {
       missing(codes.has("warm_layer") ? "warm_layer" : "light_layer", undefined, "needs a removable mid or outer layer");
     }
@@ -226,8 +226,7 @@ export function outfitIssues(o: OutfitDraft, input: OutfitValidationInput): Outf
     const level = dressLevel(s);
     if (level !== null) {
       for (const g of o.garments) {
-        const t = garmentText(g);
-        if (TOO_CASUAL.test(t) || (level === "formal" && NOT_FORMAL.test(t))) {
+        if (tooCasualFor(level, g)) {
           add({ code: "occasion_mismatch", role, category: g.category, message: `${g.type} is too casual for the occasion` });
         }
       }

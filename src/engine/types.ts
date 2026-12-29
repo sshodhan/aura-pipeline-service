@@ -86,7 +86,9 @@ export interface ContextSignals {
   dressCode?: SituationValue<"dressCode">;
   /** Set when the plan calls for eveningwear (situation.ts); absent otherwise. */
   evening?: EveningLevel;
-  /** What the plan is like beyond its formality (plan-character.ts); absent for exercise, formal events and unread plans. */
+  /** Which exercise it is, for the clothes that differ between them. Present only for exercise. */
+  exercise?: "run" | "hike" | "training";
+  /** What the plan is like beyond its formality (plan-character.ts); absent for formal events and unread plans. */
   character?: PlanCharacter;
   /** The lifestyle names a style ("streetwear") and not only a dress level ("elevated casual"). */
   lifestyleIsStyle?: boolean;

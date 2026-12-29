@@ -40,6 +40,8 @@ export function breathesInHeat(g: { category: string; layer?: string | null; typ
 
 /** Too casual for formal events and business occasions. */
 export const TOO_CASUAL = /\b(hoodie|sweatshirt|joggers?|track pants|sweatpants|leggings|cargo|flip[- ]flops?|slides|graphic tee|shorts|running (shoes|tights|shorts)|trainers?|beanie|baseball cap)\b/;
+/** Open or beach shoes: fine at a summer wedding, not at an interview or a client meeting, however hot it is. */
+const OPEN_SHOE = /\b(sandals?|espadrilles?|huaraches?|slides|mules|flip[- ]flops?)\b/;
 /** Also too casual for formal events. */
 export const NOT_FORMAL = /\b(sneakers?|high-tops|tee|t-shirt|denim|jeans|canvas|anorak|puffer)\b/;
 
@@ -52,6 +54,35 @@ export function dressLevel(s: Pick<ContextSignals, "occasionKind" | "dressCode">
   if (s.dressCode) return s.dressCode === "black_tie" || s.dressCode === "cocktail" ? "formal" : s.dressCode === "business_formal" ? "business" : null;
   return s.occasionKind === "formal_event" ? "formal" : s.occasionKind === "business" ? "business" : null;
 }
+
+/** Whether a piece is too casual for that level. The writer leaves it out and the validator reports it. */
+export function tooCasualFor(level: "formal" | "business" | null, g: { category: string; type: string; material: string; name?: string; details?: string }): boolean {
+  if (level === null) return false;
+  const t = garmentText(g);
+  return TOO_CASUAL.test(t) || (level === "formal" ? NOT_FORMAL.test(t) : g.category === "footwear" && OPEN_SHOE.test(t));
+}
+
+/**
+ * What the writer keeps off a working day while anything else will do: open shoes, western boots and a sun hat or a cap. The validator
+ * holds only business plans to it (tooCasualFor), because some offices do allow sandals.
+ */
+export const outOfPlaceAtWork = (g: GarmentOption, s: Pick<ContextSignals, "occasionKind" | "dressCode">): boolean =>
+  (dressLevel(s) === "business" || (s.occasionKind === "office" && !s.dressCode)) &&
+  ((g.category === "footwear" && (OPEN_SHOE.test(garmentText(g)) || /\bwestern boots\b/.test(g.type))) || (g.category === "accessory" && /\b(sun hat|straw hat|cap|visor)\b/.test(g.type)));
+
+/** Exercise done in sports shoes whatever the ground. A hike is the one kind that wants boots in snow. */
+export const trainsInShoes = (s: Pick<ContextSignals, "exercise">): boolean => s.exercise === "run" || s.exercise === "training";
+
+/**
+ * Whether footwear copes with snow. Boots do. For a run or an indoor workout so do rain-proof trail running shoes:
+ * nobody runs in hiking boots (BUG-20261229-91ad).
+ */
+export const gripsSnow = (g: GarmentLike | GarmentOption, s: Pick<ContextSignals, "exercise">, index?: GarmentIndex): boolean =>
+  GARMENT_PATTERNS.snowFootwear.test(garmentText(g)) || (trainsInShoes(s) && isSportsShoe(g) && protectsAgainst(g, "rain", index));
+
+/** Made to run or train in, which a boot isn't, whatever its name says. */
+export const isSportsShoe = (g: GarmentLike | GarmentOption): boolean =>
+  g.category === "footwear" && GARMENT_PATTERNS.athleticFootwear.test(garmentText(g)) && !GARMENT_PATTERNS.snowFootwear.test(garmentText(g));
 
 /** Eveningwear is only for a plan that calls for that kind of evening: a tuxedo is as wrong at the office as a cardigan at a gala. */
 export const suitsEvening = (g: Pick<GarmentOption, "evening">, s: Pick<ContextSignals, "evening">): boolean => !g.evening || (s.evening !== undefined && g.evening.includes(s.evening));

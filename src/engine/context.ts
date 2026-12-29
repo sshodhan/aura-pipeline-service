@@ -26,8 +26,8 @@ import type { ClimateBand } from "../knowledge/schema";
 import type { SituationValue } from "../knowledge/situations";
 import type { KnowledgeStore } from "../knowledge/store";
 import { readOccasion } from "./occasion";
-import { CHARACTER_RULES, readCharacter } from "./plan-character";
-import { eveningLevel, readSituation } from "./situation";
+import { CHARACTER_RULES, HIKES, readCharacter } from "./plan-character";
+import { eveningLevel, readSituation, stated } from "./situation";
 import { tasteHash } from "./taste";
 import { describeTaste, interpretTaste, vocabulary } from "./taste-signals";
 import type { ContextSignals, HardConstraint, InterpretedContext } from "./types";
@@ -120,6 +120,8 @@ const DRESS_CODE_FORMALITY: Record<SituationValue<"dressCode">, { band: [number,
 const DRESS_LEVEL_LIFESTYLE = /\b(casual|professional|corporate|business|formal|dressy)\b/;
 
 const RAIN = /\b(rain|rainy|drizzle|shower|showers|storm|storms|thunderstorms?|thunder)\b/i;
+/** Running. Exercise that is neither this nor a hike is "training". */
+const RUNS = /\b(run|runs|running|jog|jogging|marathon|triathlon|parkrun|\d+k)\b/;
 const SNOW = /\b(snow|snowy|sleet|blizzard|flurries)\b/i;
 const WIND = /\b(wind|windy|gust|gusty|gale)\b/i;
 const SUN = /\b(clear|sunny|sun)\b/i;
@@ -237,6 +239,7 @@ export function interpretContext(context: RecommendationContext, store: Knowledg
     ...(dressCode && { dressCode }),
     ...(evening && { evening }),
     ...(character && { character }),
+    ...(rule?.kind === "athletic" && { exercise: stated(occasion, HIKES) ? ("hike" as const) : stated(occasion, RUNS) ? ("run" as const) : ("training" as const) }),
     ...(lifestyleAesthetics.length > 0 && !DRESS_LEVEL_LIFESTYLE.test(lifestyle) && { lifestyleIsStyle: true }),
     strictFormality: code !== undefined || (rule?.strict ?? false),
     temperatureC,

@@ -27,7 +27,7 @@ describe("what a plan is like", () => {
     // The same word in another sense.
     ["Date to play mini golf", "friends"], ["Date to see a play", "theater"], ["Playing pool with friends", "friends"], ["Pool day with the kids", "beach"],
     // Other rules own these, and an unread plan is not guessed at.
-    ["Gym", null], ["Wedding guest", null], ["Quarterly thing", null],
+    ["Gym", "workout"], ["Run club", "workout"], ["Hike", "outdoors"], ["Wedding guest", null], ["Quarterly thing", null],
   ])("%s: %s", (occasion, character) => expect(signals(plan(occasion)).character ?? null).toBe(character));
 
   it("names only styles that exist, each once", () => {

@@ -17,7 +17,7 @@ import type { RecommendationContext } from "../baseline/fixtures";
 import type { TextGenerationModel } from "../pipeline/core/generate-outfits";
 import type { GarmentOption, GarmentProtection } from "../knowledge/schema";
 import type { KnowledgeHit, KnowledgeStore } from "../knowledge/store";
-import { GARMENT_PATTERNS as P, breathesInHeat, climateDistance, dressLevel, garmentIndex, isBaseTop, isSkirtOrDress, isSportsKitOutOfPlace, protectsAgainst, statesWoman, suitsEvening, templateUsable } from "./garments";
+import { GARMENT_PATTERNS as P, breathesInHeat, climateDistance, dressLevel, garmentIndex, garmentText, isBaseTop, isSkirtOrDress, isSportsKitOutOfPlace, isSportsShoe, outOfPlaceAtWork, protectsAgainst, statesWoman, suitsEvening, templateUsable, trainsInShoes } from "./garments";
 import { allowedForm, exclusionsOf, namedBy, type Exclusion } from "./exclusions";
 import { CLIMATE_BANDS } from "../knowledge/schema";
 import { readSituation, stated } from "./situation";
@@ -179,6 +179,9 @@ function borrowable(store: KnowledgeStore, aesthetic: string, exclusions: Exclus
 const CLOSE_CUT = /\b(slip|bias-cut)\b/;
 const TIGHTS = "opaque tights";
 const needsTights = (s: InterpretedContext["signals"]) => s.climate === "cold" || s.climate === "cool" || s.precipitation === "snow";
+/** A jacket the plan asks for and the heat doesn't: it is carried, not worn outdoors. */
+const carriesJacket = (s: InterpretedContext["signals"], mid: Choice | undefined) =>
+  s.climate === "hot" && mid?.option.category === "outerwear" && !mid.option.evening;
 const isBag = (g: GarmentOption) => g.category === "accessory" && /\b(handbag|clutch)\b/.test(g.type);
 /** Festive prints, left out for a funeral. */
 const FESTIVE = /\b(floral|printed|jacquard|tiered)\b/;
@@ -301,6 +304,7 @@ export class TemplateOutfitWriter implements OutfitWriter {
       return v;
     };
     const [lo, hi] = s.formalityBand;
+    const level = dressLevel(s);
     const worn = (g: GarmentOption) => used.get(g.category)?.has(g.type) ?? false;
     const score = (g: GarmentOption, needs: GarmentProtection[], relax = relaxClimate): number | null => {
       if (!suitsEvening(g, s)) return null;
@@ -320,6 +324,9 @@ export class TemplateOutfitWriter implements OutfitWriter {
       if (g.evening && !(s.evening === "cocktail" && worn(g))) v += EVENING_WEIGHT;
       // Over a dinner jacket goes a coat, not an overshirt or a field jacket.
       if (s.evening && g.layer === "outer" && !/\b(coat|overcoat|trench)\b/.test(g.type)) v -= EVENING_WEIGHT;
+      // Track pants and a tee will do at the gym; a run is dressed in running clothes.
+      if (s.exercise === "run" && !s.minor && g.category !== "footwear" && /\brunning\b/.test(g.type)) v += 2;
+      if (outOfPlaceAtWork(g, s)) v -= 8;
       if (worn(g)) v -= 5;
       if (hint?.avoidTypes?.includes(g.type)) v -= 8;
       return v + tasteBias(g);
@@ -348,6 +355,12 @@ export class TemplateOutfitWriter implements OutfitWriter {
         const pool = borrowable(store, concept.aesthetic, exclusions, usable).filter((b) => b.g.evening && !(worn(b.g) && (own?.evening || s.evening === "cocktail")) && meetsWeather(b.g, needs));
         const dressed = pick(pool.map((b) => b.g), pred, needs, false, (g) => -4 * (pool.find((b) => b.g === g)?.distance ?? 1));
         if (dressed) return dressed;
+      }
+      if (own && outOfPlaceAtWork(own, s)) {
+        // A style whose only answer to the heat is sandals or a sun hat takes the closest style's shoes or sunglasses.
+        const pool = borrowable(store, concept.aesthetic, exclusions, usable).filter((b) => !outOfPlaceAtWork(b.g, s) && meetsWeather(b.g, needs));
+        const fit = pick(pool.map((b) => b.g), pred, needs, false, (g) => -4 * (pool.find((b) => b.g === g)?.distance ?? 1));
+        if (fit) return fit;
       }
       if (meetsWeather(own, needs)) return own;
       // A limit that took this style's answer away is met from the closest style, for that piece only.
@@ -379,8 +392,10 @@ export class TemplateOutfitWriter implements OutfitWriter {
     const menswear = /\b(male|man|men|masculine)\b/i.test(s.genderExpression ?? "");
     const nearest = (pred: (g: GarmentOption) => boolean): GarmentOption | null => {
       if (exclusions.length === 0) return null;
+      // Shorts on a cold run miss less than a wool skirt does.
+      const outOfActivity = (g: GarmentOption) => codes.has("performance") && !(isFootwear(g) ? P.athleticFootwear : P.technical).test(garmentText(g));
       const misses = (g: GarmentOption) =>
-        2 * climateDistance(g, s.climate) + Math.max(0, lo - g.formality[1], g.formality[0] - hi) + (templateUsable(g) ? 0 : menswear ? 10 : 1);
+        2 * climateDistance(g, s.climate) + Math.max(0, lo - g.formality[1], g.formality[0] - hi) + (outOfActivity(g) ? 20 : 0) + (templateUsable(g) ? 0 : menswear ? 10 : 1);
       return allowedOf([...garmentIndex(store).values()].filter((g) => pred(g) && suitsEvening(g, s)), exclusions).sort((a, b) => misses(a) - misses(b))[0] ?? null;
     };
 
@@ -408,14 +423,16 @@ export class TemplateOutfitWriter implements OutfitWriter {
     }
     // Formal and business occasions, and dressy codes, get a tailored layer even when the weather needs none.
     // An evening jacket is worn under a coat too.
-    if (dressLevel(s) !== null && !evening && !picks.some((p) => p.slot === "mid" || (p.slot === "outer" && !s.evening))) {
+    if (level !== null && !evening && !picks.some((p) => p.slot === "mid" || (p.slot === "outer" && !s.evening))) {
       const hot = s.climate === "warm" || s.climate === "hot";
       take("mid", best((g) => g.category === "outerwear" && g.layer === "mid" && overDress(g) && !(hot && P.heavy.test(`${g.type} ${g.material}`))));
     }
     if (!dress) take("bottom", skirt ?? best(isBottom) ?? nearest(isBottom));
     const footNeeds: GarmentProtection[] = [...(rain ? ["rain" as const] : []), ...(codes.has("snow_protection") ? ["cold" as const] : [])];
     const flats = evening && !rain ? best((g) => isFootwear(g) && /\bballet flats\b/.test(g.type)) : null;
-    take("footwear", flats ?? best((g) => isFootwear(g) && (!codes.has("snow_protection") || P.snowFootwear.test(g.type)), footNeeds) ?? best(isFootwear, footNeeds) ?? nearest(isFootwear));
+    // Through snow to a run or a workout: shoes that can take it, and boots only when the limits leave no others.
+    const runners = trainsInShoes(s) && codes.has("snow_protection") ? best((g) => isSportsShoe(g) && protectsAgainst(g, "rain"), ["rain"]) : null;
+    take("footwear", flats ?? runners ?? best((g) => isFootwear(g) && (!codes.has("snow_protection") || P.snowFootwear.test(g.type)), footNeeds) ?? best(isFootwear, footNeeds) ?? nearest(isFootwear));
     if (codes.has("sun_protection")) take("accessory", best((g) => g.category === "accessory" && protectsAgainst(g, "sun"), ["sun"]));
     else if (cold) take("accessory", best((g) => g.category === "accessory" && protectsAgainst(g, "cold"), ["cold"]));
     // A dress and shoes alone are two pieces, so in warm weather a bag finishes the look.
@@ -483,7 +500,7 @@ export class TemplateOutfitWriter implements OutfitWriter {
       aesthetic: concept.aesthetic,
       title: within(concept.title, ` for ${OCCASION_LABEL[s.occasionKind]}`, maxLength(outfitDraftSchema.shape.title)),
       garments,
-      layering: this.layering(find),
+      layering: this.layering(find, s),
       proportionStrategy: within(
         concept.proportionDirection,
         dress ? ` Here the ${dress.type} carries it.` : ` Here the ${find("bottom")?.option.type ?? "bottom"} and the ${find("top")?.option.type ?? "top"} carry it.`,
@@ -552,6 +569,7 @@ export class TemplateOutfitWriter implements OutfitWriter {
         return `The ${g.type} is the base layer; ${g.material} stays ${s.climate === "hot" || s.climate === "warm" ? "breathable" : s.climate === "mild" ? "comfortable" : "warm"} at ${s.temperatureC}°C.`;
       case "mid":
         if (g.evening) return `The ${g.type} sets the formality for ${OCCASION_LABEL[s.occasionKind]}, so it stays on indoors.`;
+        if (carriesJacket(s, c)) return `The ${g.type} is for indoors: at ${s.temperatureC}°C, carry it there and put it on when you arrive.`;
         return `The ${g.type} is the removable middle layer at ${s.temperatureC}°C: on outdoors, off indoors.`;
       case "outer":
         return needed.length > 0
@@ -567,10 +585,12 @@ export class TemplateOutfitWriter implements OutfitWriter {
     }
   }
 
-  private layering(find: (slot: Slot) => Choice | undefined): string {
+  private layering(find: (slot: Slot) => Choice | undefined, s: InterpretedContext["signals"]): string {
     const [top, mid, outer] = [find("top"), find("mid"), find("outer")];
     const order = [top && `base: ${top.option.type}`, mid && `middle: ${mid.option.type}`, outer && `outer: ${outer.option.type}`].filter(Boolean).join("; ");
-    const off = mid?.option.evening
+    const off = carriesJacket(s, mid)
+      ? `Carry the ${mid!.option.type} outdoors and put it on inside; the look works without it.`
+      : mid?.option.evening
       ? `${outer ? `The ${outer.option.type} comes off indoors, and the` : "The"} ${mid.option.type} stays on.`
       : outer && mid
       ? `The ${outer.option.type} comes off indoors, and the ${mid.option.type} works on its own.`

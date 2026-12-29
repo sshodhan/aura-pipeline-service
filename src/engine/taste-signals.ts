@@ -22,7 +22,7 @@
 
 import type { ClimateBand, GarmentOption } from "../knowledge/schema";
 import type { KnowledgeStore } from "../knowledge/store";
-import { GARMENT_PATTERNS as P, breathesInHeat, climateDistance, garmentIndex, garmentText, knitAtBlackTie, protectsAgainst, suitsEvening } from "./garments";
+import { GARMENT_PATTERNS as P, breathesInHeat, climateDistance, garmentIndex, garmentText, gripsSnow, knitAtBlackTie, protectsAgainst, suitsEvening, trainsInShoes } from "./garments";
 import { allowedForm, excludedBy, exclusionsOf } from "./exclusions";
 import { compareLeanings, namesATaste, TASTE_AXES, axisField, type TasteAxis, type TasteField, type TasteLeaning, type TasteProfile } from "./taste";
 import { consumerSlots, fieldOf, hasPassedTrait, hasTrait, outfitHas, outfitHasPassed, type GarmentLike } from "./traits";
@@ -74,7 +74,7 @@ export interface TasteApplied {
 
 /** The parts of an interpreted request that can rule a garment out. */
 export interface TasteContext {
-  signals: Pick<ContextSignals, "formalityBand" | "targetFormality" | "evening" | "climate" | "fit" | "minor" | "preferredAesthetics" | "avoidedItems" | "keepCovered">;
+  signals: Pick<ContextSignals, "formalityBand" | "targetFormality" | "evening" | "exercise" | "climate" | "fit" | "minor" | "preferredAesthetics" | "avoidedItems" | "keepCovered">;
   codes: ReadonlySet<ConstraintCode>;
 }
 
@@ -113,14 +113,14 @@ export function garmentConflicts(g: GarmentOption, ctx: TasteContext, strictness
   const outer = g.category === "outerwear" && g.layer === "outer";
   if ((outer || field === "footwear") && codes.has("rain_protection") && !protectsAgainst(g, "rain")) add("rain_protection");
   if (outer && codes.has("snow_protection") && !(protectsAgainst(g, "rain") && protectsAgainst(g, "cold"))) add("snow_protection");
-  if (field === "footwear" && codes.has("snow_protection") && !(P.snowFootwear.test(g.type) && protectsAgainst(g, "rain"))) add("snow_protection");
+  if (field === "footwear" && codes.has("snow_protection") && !(gripsSnow(g, s) && protectsAgainst(g, "rain"))) add("snow_protection");
   if (outer && codes.has("insulation") && !protectsAgainst(g, "cold")) add("insulation");
   if (outer && codes.has("wind_protection") && !protectsAgainst(g, "wind")) add("wind_protection");
 
   if (codes.has("performance") && !(field === "footwear" ? P.athleticFootwear : P.technical).test(garmentText(g))) add("performance");
-  // The validator accepts trail boots, which suit a hike. The engine can't tell a hike from a run or a yoga class, so
-  // taste never brings boots to an activity. Snow is the exception: it needs them.
-  if (codes.has("performance") && field === "footwear" && P.snowFootwear.test(g.type) && !codes.has("snow_protection")) add("performance");
+  // The validator accepts trail boots, which suit a hike. Taste never brings boots to an activity. A hike in
+  // snow is the exception: it needs them.
+  if (codes.has("performance") && field === "footwear" && P.snowFootwear.test(g.type) && (!codes.has("snow_protection") || trainsInShoes(s))) add("performance");
   if (codes.has("breathable") && !breathesInHeat(g)) add("breathable");
   return out;
 }
