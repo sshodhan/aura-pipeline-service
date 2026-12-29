@@ -213,8 +213,8 @@ export function interpretContext(context: RecommendationContext, store: Knowledg
   const keepCovered = BODY_PARTS.filter((p) => preferences?.keepCovered?.includes(p) || covers.some((c) => c.parts.includes(p)));
   const cannotCover = [...new Set(covers.flatMap((c) => c.unread))];
   const said = inText.map((c) => limitsIn(c.rest));
-  // Beside a coverage request only words the table knows count: "please" and "at work" are not garments.
-  const listed = inList.flatMap((c) => (c.parts.length + c.unread.length === 0 ? readExclusions([c.text]) : readExclusions([c.rest]).filter((x) => x.known)));
+  // In the item that asks for coverage only words the table knows count: "please" is not a garment. Other items are limits as usual.
+  const listed = inList.flatMap((c) => (c.parts.length + c.unread.length === 0 ? readExclusions([c.text]) : [...readExclusions(c.beside).filter((x) => x.known), ...readExclusions(c.others)]));
   const isColor = (x: (typeof listed)[number]) => !x.known && isColorTerm(x.phrase) && classifyColor(x.phrase).role !== "unclassified";
   for (const x of listed.filter(isColor)) if (!avoidedColors.includes(x.phrase)) avoidedColors.push(x.phrase);
   const limits = listed.filter((x) => !isColor(x));

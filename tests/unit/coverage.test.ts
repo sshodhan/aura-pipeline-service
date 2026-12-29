@@ -54,6 +54,11 @@ describe("reading what someone keeps covered", () => {
     expect([i.signals.keepCovered, i.signals.avoidedItems]).toEqual([["legs"], ["leather", "wool"]]);
   });
 
+  it("keeps a color or an unknown word listed beside it, and drops the filler", () => {
+    const i = read("Dinner", { avoidedItems: ["cover my arms please, red, sequins", "no bare legs and toggles"] });
+    expect([i.signals.keepCovered, i.signals.avoidedColors, i.signals.avoidedItems]).toEqual([["arms", "legs"], ["red"], ["sequins", "toggles"]]);
+  });
+
   it("says that covering hair can't be done", () => {
     const i = read("Dinner", { avoidedItems: ["cover my hair"] });
     expect(i.signals.keepCovered).toBeUndefined();
@@ -97,7 +102,7 @@ describe("the looks", () => {
 describe("a look a model wrote", () => {
   const top = (type: string, over = {}) => ({ category: "top", layer: "base", type, material: "cotton", ...over });
   it("is judged by its wording, and an undescribed dress or skirt counts as bare", () => {
-    expect(["short-sleeve shirt", "tank top", "ribbed tee"].map((t) => leavesBare(top(t), "arms"))).toEqual([true, true, true]);
+    expect(["short-sleeve shirt", "tank top", "ribbed tee", "three-quarter-sleeve blouse", "elbow-length sleeve blouse", "3/4 sleeve top"].filter((t) => !leavesBare(top(t), "arms"))).toEqual([]);
     expect(["poplin shirt", "long-sleeve tee"].map((t) => leavesBare(top(t), "arms"))).toEqual([false, false]);
     expect(leavesBare({ category: "dress", type: "wrap dress", material: "silk" }, "arms")).toBe(true);
     expect(leavesBare({ category: "dress", type: "long-sleeve maxi dress", material: "silk" }, "arms")).toBe(false);

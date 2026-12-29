@@ -37,7 +37,7 @@ function sleeveOf(g: CoverableGarment): GarmentSleeve {
   const t = textOf(g);
   if (/\b(sleeveless|strapless|halter|one-shoulder|off-the-shoulder|tank|camisole|cami|vest|slip|spaghetti)\b/.test(t)) return "none";
   if (/\blong[- ]sleeve/.test(t)) return "long";
-  if (/\b(short|cap|puff|elbow|half)[- ]sleeve|\b(tee|t-shirt|polo|camp)\b/.test(t)) return "short";
+  if (/\b(short|cap|puff|elbow|half|quarter|bracelet|3\/4)([- ]length)?[- ]sleeve|\b(tee|t-shirt|polo|camp)\b/.test(t)) return "short";
   return g.category === "dress" ? "none" : "long";
 }
 
@@ -98,12 +98,17 @@ const PHRASES: [RegExp, string][] = [
 ];
 const NEGATED = /\b(?:don't|do not|doesn't|never|not|no|needn't)(?: (?:need|have|want|like|mind|required|supposed|wear|like))*(?: to)?(?: (?:keep|be|wear))? ?$/;
 
+/** Stands where words were read, until the text is split into items. */
+const READ = "\u0001";
 const partsIn = (said: string): BodyPart[] => BODY_PARTS.filter((p) => new RegExp(`\\b${p.replace(/s$/, "")}s?\\b`).test(said));
 
 export interface CoverReading {
   parts: BodyPart[];
   /** The text without the words that were read, so they aren't read again as clothing. */
   rest: string;
+  /** The rest as a list's separate items: `beside` shared their words with the wish ("please"), `others` stand alone ("red"). */
+  beside: string[];
+  others: string[];
   /** What was asked for and can't be done, in plain words. */
   unread: string[];
 }
@@ -120,7 +125,7 @@ export function readCover(text: string): CoverReading {
   for (const [pattern, meaning] of REFUSALS) {
     rest = rest.replace(pattern, (all: string, said: string) => {
       take(meaning(said));
-      return all.slice(0, all.length - said.length);
+      return all.slice(0, all.length - said.length) + READ;
     });
   }
   const wish = (pattern: RegExp, meaning?: string) => {
@@ -129,10 +134,18 @@ export function readCover(text: string): CoverReading {
       const whole = args[args.indexOf(offset) + 1] as string;
       if (NEGATED.test(whole.slice(0, offset))) return all;
       take(meaning ?? (args[0] as string));
-      return " ";
+      return ` ${READ} `;
     });
   };
   for (const p of WISHES) wish(p);
   for (const [p, part] of PHRASES) wish(p, part);
-  return { parts: BODY_PARTS.filter((p) => parts.has(p)), rest: rest.trim(), unread: [...unread] };
+  const items = rest.split(/[,;&+\n.]|\b(?:and|or|nor)\b/);
+  const plain = (s: string) => s.replaceAll(READ, "").trim();
+  return {
+    parts: BODY_PARTS.filter((p) => parts.has(p)),
+    rest: plain(rest),
+    beside: items.filter((x) => x.includes(READ)).map(plain),
+    others: items.filter((x) => !x.includes(READ)).map(plain),
+    unread: [...unread],
+  };
 }
