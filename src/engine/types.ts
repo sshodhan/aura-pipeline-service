@@ -12,8 +12,9 @@
 
 import { z } from "zod";
 
-import type { ClimateBand, KnowledgeSeason } from "../knowledge/schema";
+import type { ClimateBand, EveningLevel, KnowledgeSeason } from "../knowledge/schema";
 import type { SituationValue } from "../knowledge/situations";
+import type { PlanCharacter } from "./plan-character";
 import type { TasteSignals } from "./taste-signals";
 
 export const ENGINE_VERSION = "concepts-0.1";
@@ -81,6 +82,12 @@ export interface ContextSignals {
   targetFormality: number;
   /** The dress code the plan states, when it sets the formality; absent otherwise. */
   dressCode?: SituationValue<"dressCode">;
+  /** Set when the plan calls for eveningwear (situation.ts); absent otherwise. */
+  evening?: EveningLevel;
+  /** What the plan is like beyond its formality (plan-character.ts); absent for exercise, formal events and unread plans. */
+  character?: PlanCharacter;
+  /** The lifestyle names a style ("streetwear") and not only a dress level ("elevated casual"). */
+  lifestyleIsStyle?: boolean;
   /** Stated dress codes and strict occasions allow no formality stretch (athletic, formal events, business). */
   strictFormality: boolean;
   temperatureC: number;

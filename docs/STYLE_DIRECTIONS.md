@@ -132,6 +132,20 @@ in `context.ts`; the levels are Aura's reading, not a standard). It is strict. `
 | Cocktail, business formal | 4–5 | 4 |
 | Business casual, smart casual | 3–4 | 3 |
 
+**Eveningwear.** `eveningLevel` (`situation.ts`) sets `signals.evening`. A stated code decides.
+Without one, a gala, a ball, prom or a "formal" event is dressed as black tie, and a wedding or
+the opera as cocktail. A funeral, a graduation, and a wedding in the daytime or on a lawn or
+beach call for none. This is Aura's reading, not a standard.
+
+**Plan character.** Formality alone can't tell a festival from errands. `readCharacter`
+(`plan-character.ts`) refines the occasion's kind into `signals.character`, and
+`CHARACTER_RULES` lists the styles each one favors, strongest first, and the least formality an
+evening out aims at. `selectDirections` adds up to `PLAN_CHARACTER_BONUS` (0.12) to a favored
+style when it ranks the best bet and the adjacent look. `fit` is unchanged, so the bonus never
+makes a style eligible. It is off when the person stated a style or a lifestyle that names one.
+For a lifestyle that is only a dress level ("elevated casual"), it replaces that lifestyle's
+style match. Exercise and formal events have no character. The table is provisional and unapproved.
+
 Playing a sport keeps sportswear. A denied code is ignored. Semi-formal, white tie, festive
 and a bare "wedding, cocktail" aren't read yet.
 

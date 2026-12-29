@@ -248,6 +248,10 @@ export const GARMENT_LAYERS = ["base", "mid", "outer"] as const;
 export const GARMENT_PROTECTIONS = ["rain", "wind", "cold", "sun"] as const;
 export type GarmentProtection = (typeof GARMENT_PROTECTIONS)[number];
 
+/** How dressed an evening is: black tie (galas and proms too), or cocktail (weddings and the opera too). */
+export const EVENING_LEVELS = ["black_tie", "cocktail"] as const;
+export type EveningLevel = (typeof EVENING_LEVELS)[number];
+
 /**
  * One garment type an aesthetic draws on (Phase 3 outfit composition). The
  * template outfit writer picks from these; the model writer sees them as data.
@@ -265,6 +269,8 @@ export const garmentOptionSchema = z
     formality: z.tuple([formalityLevel, formalityLevel]).refine(([lo, hi]) => lo <= hi, "formality must be [min, max]"),
     /** Weather it is made to handle. */
     protects: z.array(z.enum(GARMENT_PROTECTIONS)).optional(),
+    /** Eveningwear, and the dressy evenings it is made for. Never offered for any other plan (fashion-2026-12.8). */
+    evening: z.array(z.enum(EVENING_LEVELS)).min(1).optional(),
   })
   .strict();
 export type GarmentOption = z.infer<typeof garmentOptionSchema>;

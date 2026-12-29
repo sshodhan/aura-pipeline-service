@@ -6,7 +6,7 @@ Filed: 2026-11-28
 
 ## Open-Bug Triage Index
 
-**Updated:** 2026-12-28 · **Open:** 21 (of 43 filed)
+**Updated:** 2026-12-28 · **Open:** 20 (of 45 filed)
 
 Aura's promise is a recommendation a person can trust and wear today. AGENTS.md
 puts it as **a compelling stylist before a personalized one**. Open bugs are
@@ -94,12 +94,11 @@ Medium or Low) orders rows within a tier. It never moves a bug across tiers.
 
 | ID | Sev | Bug | Status note |
 |----|-----|-----|-------------|
-| BUG-20261216-bdf0 | High | A black-tie request gets daytime clothes (a cashmere crewneck and cardigan), and every check passes: everyday garments are tagged formality 5 and the vocabulary has almost no eveningwear | Blocked — Needs Decision: an editor's formality review of the garment vocabulary, and whether to add eveningwear (with BUG-20261128-684c) |
-| BUG-20261228-cc5d | Medium | A cocktail wedding's first look has no dressy piece (cashmere crewneck, blazer, wool trousers), although crepe pieces exist in the second look's style | Open: found by `npm run knowledge:gaps` (`dressier_piece_not_first`). Needs an editor to say what makes a piece dressy |
 | BUG-20261228-3fbc | Medium | An office day or a "smart casual" dinner can get track pants and trail runners as the third look: a garment passes when its formality range touches the band at all | Open: found while merging `main` into PR #16. Needs a decision: which clothes are too casual for smart and business casual |
+| BUG-20261228-9b93 | Low | A first look can score below the third in cool rain or cold: the favored style lacks a piece for that weather (streetwear has no cool-weather top) or mixes too little (all wool) | Open: vocabulary additions, and an editor's look |
 | BUG-20261128-29df | Medium | A stated style the occasion's formality rules out is silently not shown first (23 of 220 sweep requests) | Blocked — Needs Decision: does the store-attendant rule extend to the occasion? Options in the entry |
 | BUG-20261221-7b20 | Medium | The app's persona and style-vibe IDs are hyphenated or underscored, and the engine reads them as spaced words: `elevated-casual` gets casual formality (2, not 3), `business-casual` gets professional (4, not 3), teen personas (`party`, `chill-hangout`, `cute-hangout`, `comfy`) and the `laid_back` vibe are not recognized | Open: found by the S4 taste report; fix with the app's ID list as the source, before the app sends traffic |
-| BUG-20261228-24e2 | Medium | Some recognized plans have no right clothes: a funeral's third look is a fuchsia shirt with emerald trousers, prom gets a cardigan and loafers, swim practice gets running shoes | Blocked — Needs Decision: which clothes to add (eveningwear with BUG-20261216-bdf0, swimwear), and a muted-colors rule for mourning |
+| BUG-20261228-24e2 | Medium | Some recognized plans have no right clothes: a funeral's third look is a fuchsia shirt with emerald trousers, and swim practice gets running shoes | Blocked — Needs Decision: whether to add swimwear, and a muted-colors rule for mourning |
 | BUG-20261228-3be9 | Medium | On a hot day sport-luxe wears running shorts to the office, dinner dates and parties: 700 of 1,200 hot requests that aren't workouts, and the first look in 592 | Open: found in BUG-20261228-8150's sweep; older than that fix. An editorial retag, the owner's call |
 | BUG-20261228-bde8 | Low | A denied fit is read as the wish: "not oversized" asks for oversized, "nothing fitted" for fitted. "Not formal" as a lifestyle is read as formal | Open: found in BUG-20261224-9a08's sibling sweep; also on `main`. Its own small PR |
 | BUG-20261216-7e52 | Medium | An occasion the engine doesn't recognize takes its formality from the lifestyle, so "boda en la playa" (a beach wedding) with lifestyle "casual" gets running shorts as the best look | Blocked — Needs Decision: which languages requests may use, and what an unrecognized occasion should aim at |
@@ -114,7 +113,7 @@ Medium or Low) orders rows within a tier. It never moves a bug across tiers.
 | ID | Sev | Bug | Status note |
 |----|-----|-----|-------------|
 | BUG-20261221-8b50 | High | The legacy API trusts the caller for identity: `/feedback` takes `userId` from the body, `/users/:userId/profile` returns any user's profile, no route checks a credential, and nothing deletes stored feedback | Open: nothing is deployed; don't expose v1 (`DEPLOYMENT_GUIDE.md` § Before the next deploy). Feedback v2 is designed (`docs/TASTE_LOOP_DESIGN.md` S6) |
-| BUG-20261128-684c | Low | Four vocabulary garments pass the wording rules for a protection their tags don't claim; with tags now the truth, they need one editorial look | Blocked — Needs Decision: a tag review, provisional editorial judgment |
+| BUG-20261128-684c | Low | Garment tags need one editorial look: four garments pass the wording rules for a protection their tags don't claim, and everyday pieces such as a cashmere crewneck reach formality 5 | Blocked — Needs Decision: a tag review, provisional editorial judgment |
 
 ### P3 — Engineering and QA hygiene
 
@@ -897,7 +896,7 @@ same reason.
 ## BUG-20261216-bdf0: A black-tie request gets daytime clothes, and every check passes
 
 **Severity:** High
-**Status:** Blocked — Needs Decision
+**Status:** Fixed (2026-12-28)
 **Component:** `knowledge/evidence/aesthetics.json` (garment `formality` tags), `src/engine/outfit-writer.ts` (template choice), `src/engine/quality.ts` (rubric)
 
 ### Description
@@ -942,10 +941,23 @@ An editorial decision, so not guessed here:
 
 Do it with BUG-20261128-684c's tag review.
 
+### Fix applied
+
+- **Draft eveningwear** (`fashion-2026-12.8`, provisional): 29 garment types for quiet luxury,
+  artistic minimal, romantic and eclectic maximalist. Other styles borrow the closest piece.
+- **An `evening` tag** says which evenings a piece is for. `eveningLevel` (`situation.ts`)
+  says which plans call for one, and `suitsEvening` (`garments.ts`) keeps it out of the rest.
+- **The validator** reports daytime knitwear at black tie (`knitAtBlackTie`).
+- **Three looks stay different.** An earlier look's evening piece is replaced by another
+  evening piece or, for cocktail only, by a dressy everyday one.
+- **Known limit:** black tie at 33°C with both silk and leather ruled out returns
+  `constraints_unmet`, because two looks share a jacket and trousers.
+- **Not done:** the review of which everyday pieces deserve formality 5
+  (BUG-20261128-684c), and a person's approval of the new pieces.
+
 ### Regression guard
 
-None yet. Once fixed, add a fixture-expectation or harness check: a black-tie
-request's best bet has no knitwear or outerwear standing in for eveningwear.
+`tests/unit/eveningwear.test.ts`; `npm run knowledge:gaps` (`no_piece_for_dress_code`).
 
 ### References
 
@@ -2023,23 +2035,23 @@ None yet. The phrases above are the test cases.
 Found while fixing BUG-20261228-5db0, by reading the looks (template writers, 18°C,
 lifestyle "casual"):
 - **funeral:** the third look is a fuchsia silk shirt with emerald trousers;
-- **prom:** the best bet is a cashmere crewneck, a cardigan and loafers;
+- **prom:** the best bet was a cashmere crewneck, a cardigan and loafers (fixed 2026-12-28 with
+  BUG-20261216-bdf0);
 - **swim practice:** running shoes and trail pants. There is no swimwear.
 
 Every check passes.
 
 ### Root cause
 
-- The vocabulary has almost no eveningwear (BUG-20261216-bdf0) and no swimwear.
+- The vocabulary has no swimwear.
 - Nothing says that mourning calls for muted colors. A funeral is read as any formal
   event.
 
 ### Fix (proposed)
 
 Decisions for the owner and an editor:
-1. Add eveningwear, with BUG-20261216-bdf0. Prom and black tie need it.
-2. Add swimwear, or say that swimming isn't covered.
-3. A constraint for mourning that keeps colors dark and prints out.
+1. Add swimwear, or say that swimming isn't covered.
+2. A constraint for mourning that keeps colors dark and prints out.
 
 ### Regression guard
 
@@ -2054,7 +2066,7 @@ None yet.
 ## BUG-20261228-cc5d: A cocktail look leads with everyday tailoring
 
 **Severity:** Medium
-**Status:** Open
+**Status:** Fixed (2026-12-28)
 **Component:** `knowledge/evidence/aesthetics.json` (formality tags), `src/engine/directions.ts`
 
 ### Description
@@ -2072,7 +2084,14 @@ a crewneck from a dressy top.
 An editor reviews which pieces are dressy, with BUG-20261216-bdf0. Then the first look can
 prefer them.
 
+### Fix applied
+
+Eveningwear tagged for cocktail comes first at a wedding or a stated cocktail code. The tags
+are provisional; the wider review of dressy pieces is BUG-20261128-684c.
+
 ### Regression guard
+
+`tests/unit/eveningwear.test.ts` and
 
 `npm run knowledge:gaps`: `dressier_piece_not_first`.
 
@@ -2254,6 +2273,99 @@ None yet. `REGRESSION_TESTING_CHECKLIST.md` Part 4 has the manual check.
 
 - `docs/CONSUMER_INTEGRATION_CONTRACT.md` A3.1, A8.7
 - LESSON-20261128-61fe (test the contract's literal vocabulary)
+
+---
+
+## BUG-20261228-f5d1: Unlike plans get one first look
+
+**Severity:** Medium
+**Status:** Fixed (2026-12-28)
+**Component:** `src/engine/directions.ts`, `src/engine/context.ts`, `src/engine/outfit-writer.ts`
+
+### Description
+
+The app's 60 everyday plans, for a woman of 25-35 in Seattle at 8°C (template writers,
+`fashion-2026-12.7`), have six different first looks:
+
+| Lifestyle | Different first looks | Plans on the most common one |
+|---|---|---|
+| casual | 6 | 40 |
+| elevated casual | 5 | 48 |
+| professional | 5 | 48 |
+| party | 6 | 23 |
+| romantic | 5 | 30 |
+
+With "casual", errands, a beach day, brunch, a concert, dancing and an anniversary dinner
+all lead with a merino base layer, flannel overshirt, field jacket, jeans and work boots.
+
+### Root cause
+
+The plan sets only a formality range. The lifestyle picks the point in it, and the style
+with the best formality and climate fit wins. Two plans with one target are the same
+request to the engine, so its reading of the plan ("date", "festival") changes nothing.
+
+### Fix applied
+
+- **`src/engine/plan-character.ts`** gives each plan one of 18 characters (errands, a festival,
+  a dinner out), and each character two or three favored styles. It is a provisional table.
+- **`selectDirections`** adds a small bonus for them. It never makes a style eligible. A
+  stated style, or a lifestyle that names one, switches it off.
+- **An evening out aims at formality 3 or more**, within the occasion's range.
+- **A lifestyle that is only a dress level** ("elevated casual") no longer puts its matching
+  style first for every plan.
+
+Largest group of the 60 plans on one first look, before and after: casual 40 to 11 (8°C) and
+40 to 8 (15°C); elevated casual 48 to 11; professional 48 to 11. With the lifestyle the app
+gives each plan, at 15°C: 30 to 10 (31 before eveningwear). The app's own count is 5.
+
+Not done: pieces that answer a plan inside one style, and workouts, which share one look
+(PR 28 is changing those).
+
+### Regression guard
+
+`tests/unit/plan-character.test.ts`: no first look serves more than 12 of the 60 plans.
+
+### References
+
+- BUG-20261216-bdf0 (black tie and prom had the same problem).
+- LESSON-20261228-62bf (account for every part of what the person said).
+
+---
+
+## BUG-20261228-9b93: A first look can score below the third
+
+**Severity:** Low
+**Status:** Open
+**Component:** `knowledge/evidence/aesthetics.json`, `src/engine/directions.ts`
+
+### Description
+
+`npm run knowledge:gaps` (`higher_scored_look_not_first`) lists an office day in cold rain,
+cocktails after work, a concert and an interview in cool rain: the first look scores 16 to 18
+of 20 and the third 19 or 20.
+
+### Root cause
+
+The plan now picks styles that were rarely first, which shows gaps in their pieces:
+- streetwear's boxy tee and artistic minimal's crepe jacket aren't tagged for cool weather;
+- relaxed metropolitan tailoring in the cold is wool on wool.
+
+The rubric checks structure, not taste, so it isn't a reason to reorder the looks.
+
+### Fix (proposed)
+
+Add the missing pieces: a cool-weather streetwear top, a warmer artistic-minimal jacket and a
+second material for cold tailoring.
+
+### Regression guard
+
+`npm run knowledge:gaps`.
+
+### References
+
+- BUG-20261228-f5d1 (the change that made these styles lead).
+
+---
 
 ## BUG-20261228-8150: Workouts get no looks in the heat, and unsuitable ones in rain and snow
 

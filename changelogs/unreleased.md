@@ -5,6 +5,39 @@ dev deployment of the legacy API ran until 2026-12-12; see
 `DEPLOYMENT_GUIDE.md` § Deployment record. Each entry names the guard that
 protects it. Newest first.
 
+### Changed: the kind of plan now steers the style
+
+- **Unlike plans get unlike first looks.** With a casual lifestyle, 40 of the app's 60 plans led
+  with the same field jacket, jeans and work boots; the largest group is now 11 at 8°C and 8 at
+  15°C (BUG-20261228-f5d1). A festival leads with bohemian, a class with classic prep, errands
+  with sport-luxe, a dinner date with romantic.
+- **An evening out is dressed a step up:** a dinner, drinks, a date, a party or the theater aims at
+  formality 3 or more, however casual the lifestyle.
+- **What the person says still wins:** a stated style, a lifestyle that names a style, a dress
+  code, the weather and clothing limits.
+- **The table is a draft** (`src/engine/plan-character.ts`). No editor has approved it.
+- **Learned taste moves the first look's style less often** (39 of 720 test requests, was 204).
+  It still picks pieces within the style.
+- **Guard:** `tests/unit/plan-character.test.ts`.
+
+### Added: draft eveningwear for black tie, weddings and prom
+
+- **Black tie, a gala, prom or anything called formal** now gets a dinner jacket, evening
+  trousers and a dress shirt in all three looks. Before, it led with a cashmere crewneck and
+  a cardigan (BUG-20261216-bdf0). **A wedding, the opera or a cocktail code** gets silk,
+  velvet and evening tailoring (BUG-20261228-cc5d).
+- **29 new garment types carry an `evening` tag** (`fashion-2026-12.8`). They are drafts nobody
+  has approved.
+- **No other plan gets eveningwear.** Funerals, daytime and beach weddings, and a wedding with
+  a stated casual or business code are unchanged. So are 18 of the 20 benchmarks; the two
+  that change are the gala and the evening wedding.
+- **New check:** daytime knitwear at black tie is reported as `occasion_mismatch`.
+- **Known limit:** black tie or prom in extreme heat with both silk and leather ruled out
+  returns `constraints_unmet`: too few pieces are left for three different looks.
+- **Not changed:** stated gender still changes nothing. The template offers everyone jackets
+  and trousers; the gowns are for the model writer only.
+- **Guard:** `tests/unit/eveningwear.test.ts`.
+
 ### Fixed: workouts in the heat, rain and snow (`fashion-2026-12.7`)
 
 - **A workout gets three suitable looks in any weather** (BUG-20261228-8150). At 28°C and above it

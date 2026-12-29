@@ -85,6 +85,9 @@ time, and which files share the risk.
   (LESSON-20261228-62bf, BUG-20261228-2397).
 - **A table over another module's kinds lists every kind.** A merge added eight
   occasions, and a partial table treated them all as "not covered" (LESSON-20261228-75c9).
+- **A strong preference for a small set makes everything alike.** Eveningwear passed every
+  test until silk and leather were ruled out; then three looks shared one shirt and one shoe
+  (LESSON-20261228-2d15, BUG-20261216-bdf0).
 
 ---
 
@@ -825,6 +828,9 @@ sentence was dropped without a word, and no check could fail, because no check h
 told. The same happened to "birthday dinner, cocktail attire": read as a dinner, it got joggers
 (BUG-20261228-ca7b).
 
+It happened again after the reading was right. The engine knew "festival" from "errands", then
+kept only a formality number, so 40 of 60 plans became one request (BUG-20261228-f5d1).
+
 **The pattern.** A reader that looks for one thing in free text throws the rest away. The
 status then describes only what was understood, so the worse the reading, the cleaner the
 result looks. A schema with no place for something has the same effect.
@@ -833,6 +839,8 @@ result looks. A schema with no place for something has the same effect.
 - For each free-text field, ask what else people put there, and look at what the consumer
   app accepts in the same box.
 - Turn what matters into a constraint that the finished look is checked against.
+- Follow each thing that was read to the choice it changes. If two different plans reach the
+  chooser with equal signals, they will get the same look.
 - List what was noticed and not used in `unknowns`, so "not understood" never looks like
   "satisfied".
 
@@ -890,3 +898,28 @@ When the other module grows, the new values take the "no" path silently.
 
 **Guard.** The type check, and `tests/unit/catalog.test.ts`, "covers the everyday and
 social plans the app offers".
+
+## LESSON-20261228-2d15: A strong preference for a small set makes everything alike
+
+**Context.** Draft eveningwear (BUG-20261216-bdf0) got a weight that beat everything else,
+including the penalty for repeating a piece. All 840 tests, the harness and the gap report
+passed. A before-and-after sweep of 1,440 requests, crossing plans with weather, style and
+clothing limits, found 61 that used to work and now failed: without silk and leather, one
+shirt and one pair of shoes were left, so three looks came out nearly the same.
+
+**The pattern.** A tag that puts a few pieces first shrinks the real vocabulary to those
+pieces. It looks fine with nothing ruled out. Limits, weather and the rule that looks must
+differ all draw on the same few pieces.
+
+**What to do.**
+- After adding a preferred set, compare statuses before and after with common limits applied,
+  not only the looks with none.
+- Give each slot two pieces that share no commonly avoided material.
+- Decide what happens when the set runs out, for each case. A wedding takes a dressy
+  everyday piece; black tie has no stand-in.
+
+**Applies to.** `EVENING_WEIGHT` and `chooseForWeather` in `src/engine/outfit-writer.ts`, and any
+later tag that favors pieces, such as swimwear or pieces by plan (BUG-20261228-f5d1).
+
+**Guard.** `tests/unit/eveningwear.test.ts`, "three different looks when limits leave few
+evening pieces".

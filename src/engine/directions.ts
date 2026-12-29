@@ -19,6 +19,7 @@
 import { CLIMATE_BANDS, type AestheticProfile } from "../knowledge/schema";
 import type { KnowledgeStore } from "../knowledge/store";
 import { dressesIn } from "./garments";
+import { CHARACTER_RULES, characterMatch } from "./plan-character";
 import type { TasteLeaning } from "./taste";
 import { garmentConflict, type TasteContext } from "./taste-signals";
 import { hasTrait } from "./traits";
@@ -38,6 +39,14 @@ export const ACCEPTABLE_FIT = 0.4;
  * capped at three. Small on purpose: it settles close calls between suitable directions, never suitability.
  */
 export const TASTE_LEANING_BONUS = 0.03;
+
+/** What matching the everyday lifestyle's style adds to `fit`. */
+const LIFESTYLE_WEIGHT = 0.1;
+/**
+ * Bonus for the style a plan's character favors most (plan-character.ts). It only orders styles that already suit the
+ * plan, and is small enough for three learned leanings to settle a close call against it.
+ */
+export const PLAN_CHARACTER_BONUS = 0.12;
 
 interface Profiled {
   aesthetic: string;
@@ -127,7 +136,7 @@ function scoreCandidate(p: Profiled, interpreted: InterpretedContext): Aesthetic
   if (lifestyleMatch) reasons.push("matches the stated lifestyle");
   if (preferred) reasons.push("matches a stated aesthetic preference");
 
-  const fit = eligible ? round(0.45 * formality + 0.35 * climate + 0.1 * centerCloseness + 0.1 * (lifestyleMatch ? 1 : 0)) : 0;
+  const fit = eligible ? round(0.45 * formality + 0.35 * climate + 0.1 * centerCloseness + LIFESTYLE_WEIGHT * (lifestyleMatch ? 1 : 0)) : 0;
   return { aesthetic: p.aesthetic, evidenceId: p.evidenceId, title: p.title, eligible, formalityFits, climateFit: climate, fit, preferred, lifestyleMatch, reasons };
 }
 
@@ -162,7 +171,16 @@ export function selectDirections(interpreted: InterpretedContext, store: Knowled
   const confirmed = preferredPool.length === 0 ? (interpreted.signals.taste?.confirmed ?? []) : [];
   const tasteCtx: TasteContext = { signals: interpreted.signals, codes: new Set(interpreted.constraints.map((c) => c.code)) };
   const honored = new Map(eligible.map((c) => [c.aesthetic, honorableLeanings(bySlug.get(c.aesthetic)!, confirmed, tasteCtx)]));
-  const rankContext = (c: AestheticCandidate) => c.fit + 0.05 * versatility(c);
+  const character = interpreted.signals.character;
+  // A stated style, or a lifestyle that names one ("streetwear"), says more about the person than the plan does.
+  const personNamedStyle = preferredPool.length > 0 || interpreted.signals.lifestyleIsStyle === true;
+  const planBonus = (c: AestheticCandidate) => {
+    if (personNamedStyle || !character) return 0;
+    // A lifestyle that is only a dress level ("elevated casual") already set the formality. Its style match in `fit`
+    // would put one style first for every plan, so the plan's character replaces it.
+    return PLAN_CHARACTER_BONUS * characterMatch(character, c.aesthetic) - (c.lifestyleMatch ? LIFESTYLE_WEIGHT : 0);
+  };
+  const rankContext = (c: AestheticCandidate) => c.fit + 0.05 * versatility(c) + planBonus(c);
   const rankBest = (c: AestheticCandidate) => rankContext(c) + TASTE_LEANING_BONUS * Math.min(3, honored.get(c.aesthetic)?.length ?? 0);
   const bestPool = preferredPool.length > 0 ? preferredPool : eligible;
   const best = [...bestPool].sort((a, b) => rankBest(b) - rankBest(a))[0];
@@ -191,7 +209,7 @@ export function selectDirections(interpreted: InterpretedContext, store: Knowled
   // Adjacent: strong fit, measurably different, approachable (preferences and lifestyle favored).
   // Beyond ADJACENT_MAX_DISTANCE a direction stops being approachable, so it is penalized (it suits exploration).
   const adjacentScore = (c: AestheticCandidate) =>
-    c.fit + (c.preferred ? 0.25 : 0) + (c.lifestyleMatch ? 0.1 : 0) - Math.max(0, dist(c, best) - ADJACENT_MAX_DISTANCE);
+    c.fit + (c.preferred ? 0.25 : 0) + (c.lifestyleMatch ? 0.1 : 0) + planBonus(c) - Math.max(0, dist(c, best) - ADJACENT_MAX_DISTANCE);
   // When learned taste moved the best bet, the context's own best stays in the collection as the adjacent look:
   // taste adds a direction, it never hides the strongest one.
   const keepsContext = contextBest !== undefined && contextBest !== best && dist(contextBest, best) >= ADJACENT_MIN_DISTANCE;
@@ -228,7 +246,7 @@ export function selectDirections(interpreted: InterpretedContext, store: Knowled
     evidenceId: c.evidenceId,
     title: c.title,
     fit: c.fit,
-    reasons: [why, ...c.reasons],
+    reasons: [why, ...c.reasons, ...(character && planBonus(c) > 0 ? [`suits ${CHARACTER_RULES[character].label}`] : [])],
   });
   const bestWhy = best.preferred
     ? "the stated aesthetic preference that best fits the context"

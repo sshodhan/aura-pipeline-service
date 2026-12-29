@@ -25,7 +25,8 @@ import type { ClimateBand } from "../knowledge/schema";
 import type { SituationValue } from "../knowledge/situations";
 import type { KnowledgeStore } from "../knowledge/store";
 import { readOccasion } from "./occasion";
-import { readSituation } from "./situation";
+import { CHARACTER_RULES, readCharacter } from "./plan-character";
+import { eveningLevel, readSituation } from "./situation";
 import { tasteHash } from "./taste";
 import { describeTaste, interpretTaste, vocabulary } from "./taste-signals";
 import type { ContextSignals, HardConstraint, InterpretedContext } from "./types";
@@ -114,6 +115,9 @@ const DRESS_CODE_FORMALITY: Record<SituationValue<"dressCode">, { band: [number,
   smart_casual: { band: [3, 4], target: 3 },
 };
 
+/** Lifestyles that say how dressy someone usually is. Some also match a style's terms, but they don't name one. */
+const DRESS_LEVEL_LIFESTYLE = /\b(casual|professional|corporate|business|formal|dressy)\b/;
+
 const RAIN = /\b(rain|rainy|drizzle|shower|showers|storm|storms|thunderstorms?|thunder)\b/i;
 const SNOW = /\b(snow|snowy|sleet|blizzard|flurries)\b/i;
 const WIND = /\b(wind|windy|gust|gusty|gale)\b/i;
@@ -177,7 +181,9 @@ export function interpretContext(context: RecommendationContext, store: Knowledg
   const code = dressCode && DRESS_CODE_FORMALITY[dressCode];
   const band: [number, number] = code?.band ?? rule?.band ?? [2, 4];
   const lifestyleFormality = LIFESTYLE_FORMALITY.find(([p]) => p.test(lifestyle))?.[1];
-  const targetFormality = code?.target ?? clamp(lifestyleFormality ?? rule?.target ?? 3, band);
+  const character = readCharacter(occasion, rule?.kind ?? "unrecognized");
+  const aimAtLeast = (character && CHARACTER_RULES[character].aimAtLeast) ?? 1;
+  const targetFormality = code?.target ?? clamp(Math.max(lifestyleFormality ?? rule?.target ?? 3, aimAtLeast), band);
 
   const temperatureC = weather.temperatureC;
   const climate = climateBand(temperatureC);
@@ -215,11 +221,15 @@ export function interpretContext(context: RecommendationContext, store: Knowledg
   }
   const lifestyleAesthetics = matchAesthetics(lifestyle, store);
 
+  const evening = eveningLevel(context.occasion, rule?.kind ?? "unrecognized", dressCode);
   const signals: ContextSignals = {
     occasionKind: rule?.kind ?? "unrecognized",
     formalityBand: band,
     targetFormality,
     ...(dressCode && { dressCode }),
+    ...(evening && { evening }),
+    ...(character && { character }),
+    ...(lifestyleAesthetics.length > 0 && !DRESS_LEVEL_LIFESTYLE.test(lifestyle) && { lifestyleIsStyle: true }),
     strictFormality: code !== undefined || (rule?.strict ?? false),
     temperatureC,
     climate,
@@ -246,7 +256,7 @@ export function interpretContext(context: RecommendationContext, store: Knowledg
   const constraints: HardConstraint[] = [];
   const add = (code: HardConstraint["code"], text: string) => constraints.push({ code, text });
   const [lo, hi] = band;
-  add("formality", `Formality ${lo === hi ? lo : `${lo}–${hi}`} on a 1–5 scale for ${dressCode ? `the stated dress code (${dressCode.replace(/_/g, " ")})` : `the occasion (${signals.occasionKind})`}, aiming at ${targetFormality}`);
+  add("formality", `Formality ${lo === hi ? lo : `${lo}–${hi}`} on a 1–5 scale for ${dressCode ? `the stated dress code (${dressCode.replace(/_/g, " ")})` : `the occasion (${signals.occasionKind})`}, aiming at ${targetFormality}${evening === "black_tie" ? "; dress it as black tie: eveningwear, never daytime knitwear" : evening === "cocktail" ? "; dressy evening pieces suit it" : ""}`);
   if (precipitation === "snow") add("snow_protection", "Snow: insulated, water-resistant outer layer and footwear with grip");
   if (precipitation === "rain") add("rain_protection", "Rain likely: water-resistant outer layer and footwear");
   if (climate === "cold") add("insulation", `Cold (${temperatureC}°C): insulating layers and warm outerwear`);
