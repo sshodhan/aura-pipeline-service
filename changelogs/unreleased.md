@@ -217,8 +217,10 @@ engine, API or app reads the catalog,** so no recommendation changes.
   or comments are refused, because this repository is public.
 - **Clothing limits** are the engine's (`src/engine/exclusions.ts`); the catalog adds only
   color shades (BUG-20261228-e54d).
-- **Shared code:** `src/knowledge/schema.ts` and `store.ts` now export a few helpers the
-  catalog reuses. Their behavior is unchanged.
+- **Shared code:** `src/knowledge/schema.ts` exports two helpers the catalog reuses.
+  `src/engine/garments.ts` gains `statesMan`, beside `statesWoman`; only the catalog calls it.
+- **Clothing range:** a stated gender is read by the engine's rule, so "Women's" and
+  "femme" get the women's range too. Mixed, denied or missing answers get neither range.
 - **Filed, not fixed:** BUG-20261228-3fbc. The engine lets track pants and trail runners through for an
   office day or "smart casual", and the catalog follows its rule.
 - **Doc:** `docs/INSPIRATION_CATALOG.md`. **Guard:** `tests/unit/catalog.test.ts`.

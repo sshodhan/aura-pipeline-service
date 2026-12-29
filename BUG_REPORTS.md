@@ -6,7 +6,7 @@ Filed: 2026-11-28
 
 ## Open-Bug Triage Index
 
-**Updated:** 2026-12-28 · **Open:** 20 (of 45 filed)
+**Updated:** 2026-12-28 · **Open:** 20 (of 46 filed)
 
 Aura's promise is a recommendation a person can trust and wear today. AGENTS.md
 puts it as **a compelling stylist before a personalized one**. Open bugs are

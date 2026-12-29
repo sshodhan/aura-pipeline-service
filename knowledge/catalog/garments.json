@@ -967,21 +967,7 @@
     "type": "column wool midi skirt",
     "silhouette": "narrow column to mid-calf",
     "pattern": "solid",
-    "hem": "midi",
-    "tags": {
-      "category": "bottom",
-      "material": "wool",
-      "fit": "straight",
-      "climates": [
-        "cold",
-        "cool",
-        "mild"
-      ],
-      "formality": [
-        2,
-        4
-      ]
-    }
+    "hem": "midi"
   },
   {
     "id": "satin-slip-skirt",
@@ -1009,41 +995,14 @@
     "type": "denim midi skirt",
     "silhouette": "straight to mid-calf",
     "pattern": "solid",
-    "hem": "midi",
-    "tags": {
-      "category": "bottom",
-      "material": "denim",
-      "fit": "straight",
-      "climates": [
-        "cool",
-        "mild"
-      ],
-      "formality": [
-        2,
-        3
-      ]
-    }
+    "hem": "midi"
   },
   {
     "id": "pleated-wool-midi-skirt",
     "type": "pleated wool midi skirt",
     "silhouette": "flat front with pleats to mid-calf",
     "pattern": "check",
-    "hem": "midi",
-    "tags": {
-      "category": "bottom",
-      "material": "wool",
-      "fit": "pleated",
-      "climates": [
-        "cold",
-        "cool",
-        "mild"
-      ],
-      "formality": [
-        2,
-        4
-      ]
-    }
+    "hem": "midi"
   },
   {
     "id": "leather-midi-skirt",
@@ -2131,21 +2090,7 @@
     "type": "corduroy midi skirt",
     "silhouette": "A-line to mid-calf",
     "pattern": "texture",
-    "hem": "midi",
-    "tags": {
-      "category": "bottom",
-      "material": "cotton corduroy",
-      "fit": "a-line",
-      "climates": [
-        "cold",
-        "cool",
-        "mild"
-      ],
-      "formality": [
-        2,
-        4
-      ]
-    }
+    "hem": "midi"
   },
   {
     "id": "cotton-knit-column-dress",

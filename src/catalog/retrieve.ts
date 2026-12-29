@@ -23,7 +23,7 @@ import { createHash } from "node:crypto";
 
 import { recommendationContextSchema } from "../baseline/fixtures";
 import { contextFingerprint, interpretContext } from "../engine/context";
-import { climateDistance } from "../engine/garments";
+import { climateDistance, statesMan, statesWoman } from "../engine/garments";
 import { exclusionsOf, type Exclusion } from "../engine/exclusions";
 import type { OutfitIssueCode } from "../engine/outfit-types";
 import { outfitIssues } from "../engine/outfit-validate";
@@ -130,9 +130,9 @@ export interface RetrieveOptions {
 /** The clothing range for a request. No stated expression means no gendered default. */
 export function rangeOf(request: CatalogRequest): Presentation | "any" {
   if (request.presentation) return request.presentation;
-  const g = request.context.demographics?.genderExpression?.trim().toLowerCase() ?? "";
-  if (/^(female|woman|women|feminine)$/.test(g)) return "womens";
-  if (/^(male|man|men|masculine)$/.test(g)) return "menswear";
+  const g = request.context.demographics?.genderExpression;
+  if (statesWoman(g)) return "womens";
+  if (statesMan(g)) return "menswear";
   return "either";
 }
 

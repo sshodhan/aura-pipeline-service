@@ -258,6 +258,17 @@ describe("retrieval", () => {
   });
 });
 
+describe("the clothing range", () => {
+  const range = (genderExpression: string) => rangeOf(ask({ demographics: { genderExpression } }));
+  it("reads a stated gender the way the engine does, however it is worded", () => {
+    for (const g of ["female", "Woman", "Women's", "femme", "a trans woman", "mostly feminine"]) expect(range(g), g).toBe("womens");
+    for (const g of ["male", "Man", "Men's", "masc", "a trans man", "mostly masculine"]) expect(range(g), g).toBe("menswear");
+  });
+  it("takes neither range from a mixed, denied or missing answer", () => {
+    for (const g of ["non-binary", "nonbinary", "prefer-not-to-say", "not feminine", "not a man", "feminine and masculine", "androgynous", "zzz"]) expect(range(g), g).toBe("either");
+  });
+});
+
 describe("exclusions", () => {
   const removes = (phrase: string) => {
     const x = readExclusion(phrase);

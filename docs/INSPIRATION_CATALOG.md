@@ -30,7 +30,7 @@ No keys, network or model calls.
 |---|---|---|
 | `knowledge/catalog/` | The looks, their garments and reasons, the review decisions | Photos, trends, anything about a person |
 | `src/catalog/schema.ts`, `store.ts` | The record, content checks, whether a look is approved | Climates and formality of a garment the knowledge vocabulary already has |
-| `src/catalog/retrieve.ts` | Which looks suit a request, in what order | Weather, formality, clothing limits and outfit rules: the engine's `garmentConflicts`, `exclusionsOf` and `outfitIssues` |
+| `src/catalog/retrieve.ts` | Which looks suit a request, in what order | Weather, formality, clothing limits, outfit rules and a stated gender: the engine's `garmentConflicts`, `exclusionsOf`, `outfitIssues`, `statesWoman` and `statesMan` |
 | `src/catalog/colors.ts` | The shades of a color: "no blue" covers navy | What "no wool" or "no heels" covers: the engine's `src/engine/exclusions.ts` |
 | `src/catalog/situations.ts` | Checking that a look suits what it claims, by running the real filter | — |
 | `src/catalog/review.ts`, `preview.ts` | The sheet and the page a reviewer reads | The decision |
@@ -41,7 +41,9 @@ No keys, network or model calls.
 **Where it could have overlapped, and doesn't:**
 
 - **Garment vocabulary.** A garment whose type is in the knowledge vocabulary carries no
-  tags of its own; the check refuses them. Only types the vocabulary lacks bring tags.
+  tags of its own; the check refuses them. Only types the vocabulary lacks bring tags. When
+  the vocabulary gains a type the catalog had tagged, `catalog:status` fails until those tags
+  go. If the new tags differ, the looks that use the garment go back to draft.
 - **Weather and formality.** No look states its climates or formality. They are worked out
   from its garments by the filter. The plan had them as fields; they could have drifted.
 - **Approval.** No look carries its own status. See [Review](#review).
