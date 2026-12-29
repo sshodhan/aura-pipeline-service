@@ -19,7 +19,7 @@
 
 import { z } from "zod";
 
-import { garmentOptionSchema, isoDate, plainText, slug, term } from "../knowledge/schema";
+import { GARMENT_HEMS, GARMENT_SLEEVES, garmentOptionSchema, isoDate, plainText, slug, term } from "../knowledge/schema";
 
 export const CATALOG_SCHEMA_VERSION = 1 as const;
 
@@ -35,8 +35,6 @@ export const SETTINGS = ["work", "everyday", "social"] as const;
 export type Setting = (typeof SETTINGS)[number];
 
 export const PATTERNS = ["solid", "stripe", "check", "floral", "print", "texture", "color-block"] as const;
-export const SLEEVES = ["none", "short", "long"] as const;
-export const HEMS = ["short", "knee", "midi", "full"] as const;
 
 export const COLOR_KINDS = ["tonal", "one-accent", "contrast", "neutral-mix", "analogous", "print-led"] as const;
 export type ColorKind = (typeof COLOR_KINDS)[number];
@@ -55,12 +53,12 @@ export const catalogGarmentSchema = z
     type: term,
     silhouette: plainText(3, 60),
     pattern: z.enum(PATTERNS),
-    /** Tops, dresses and layers. */
-    sleeve: z.enum(SLEEVES).optional(),
-    /** Bottoms and dresses. */
-    hem: z.enum(HEMS).optional(),
+    /** Tops, dresses and layers. Only when the knowledge vocabulary doesn't say: it has none for layers. */
+    sleeve: z.enum(GARMENT_SLEEVES).optional(),
+    /** Bottoms and dresses. Only for a type the knowledge vocabulary lacks. */
+    hem: z.enum(GARMENT_HEMS).optional(),
     /** Only for a type the knowledge vocabulary lacks. */
-    tags: garmentOptionSchema.omit({ type: true }).optional(),
+    tags: garmentOptionSchema.omit({ type: true, sleeve: true, hem: true }).optional(),
   })
   .strict();
 export type CatalogGarment = z.infer<typeof catalogGarmentSchema>;

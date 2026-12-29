@@ -6,7 +6,7 @@ Filed: 2026-11-28
 
 ## Open-Bug Triage Index
 
-**Updated:** 2026-12-28 · **Open:** 20 (of 46 filed)
+**Updated:** 2026-12-29 · **Open:** 20 (of 47 filed)
 
 Aura's promise is a recommendation a person can trust and wear today. AGENTS.md
 puts it as **a compelling stylist before a personalized one**. Open bugs are
@@ -102,7 +102,7 @@ Medium or Low) orders rows within a tier. It never moves a bug across tiers.
 | BUG-20261228-3be9 | Medium | On a hot day sport-luxe wears running shorts to the office, dinner dates and parties: 700 of 1,200 hot requests that aren't workouts, and the first look in 592 | Open: found in BUG-20261228-8150's sweep; older than that fix. An editorial retag, the owner's call |
 | BUG-20261228-bde8 | Low | A denied fit is read as the wish: "not oversized" asks for oversized, "nothing fitted" for fitted. "Not formal" as a lifestyle is read as formal | Open: found in BUG-20261224-9a08's sibling sweep; also on `main`. Its own small PR |
 | BUG-20261216-7e52 | Medium | An occasion the engine doesn't recognize takes its formality from the lifestyle, so "boda en la playa" (a beach wedding) with lifestyle "casual" gets running shorts as the best look | Blocked — Needs Decision: which languages requests may use, and what an unrecognized occasion should aim at |
-| BUG-20261228-3da5 | Medium | "Cover my arms", "cover my knees" and "cover my hair" can't be honored: garments carry no sleeve, hem or coverage data. The response says such a limit was matched word for word | Open: needs coverage tags in the garment vocabulary, an editorial change |
+| BUG-20261229-36e2 | Low | "Cover my hair" can't be followed: the vocabulary has no headscarf. The response says so | Open: needs head-covering garments, an editorial change |
 | BUG-20261228-aa41 | Low | A plan the person rules out is read as the plan: "party, nothing for the office" gets office clothes | Open: found while merging PR #19; it is in the occasion reader on `main` |
 | BUG-20261225-30de | Low | A stated color that names a city or a trend ("Parisian blue", "trendy brights") marks the whole request `constraints_unmet`: the template repeats it, and the city or trend check rejects the template's own text | Open: found while fixing BUG-20261223-6f0d; also on `main` before it. Its own PR |
 | BUG-20261224-36f6 | Low | Someone who passed on sneakers can get shoes too warm for the day: insulated trail boots at 18°C, leather western boots at 33°C | Open: found in PR #14's review. A tuning choice and an editorial tag, both the owner's |
@@ -1850,7 +1850,7 @@ fixing the causes: 10 of 12, and none misread. That is a floor, not an accuracy.
 ## BUG-20261228-3da5: Limits about coverage can't be honored
 
 **Severity:** Medium
-**Status:** Open
+**Status:** Fixed (2026-12-29)
 **Component:** `knowledge/evidence/aesthetics.json` (garment vocabulary), `src/engine/exclusions.ts`
 
 ### Description
@@ -1864,14 +1864,17 @@ reported at all.
 
 A garment has no sleeve length, hem or coverage tag, so nothing can be checked.
 
-### Fix (proposed)
+### Fix
 
-Tag the vocabulary for sleeves and hem, as PR #16's catalog does, then add coverage as
-its own request field and hard constraint. The tags are editorial.
+`fashion-2026-12.10` tags every base top and dress with a `sleeve`, and every bottom and
+dress with a `hem`. `src/engine/coverage.ts` reads the request (`preferences.keepCovered`,
+or words such as "cover my arms" in the limits or the plan) into `signals.keepCovered`, a
+hard constraint, and `exclusionsOf` turns it into limits that the writers, both validators
+and learned taste already follow. Hair is still open (BUG-20261229-36e2).
 
 ### Regression guard
 
-None yet.
+`tests/unit/coverage.test.ts`.
 
 ### References
 
@@ -2503,3 +2506,36 @@ the shorts as soon as they are retagged.
 
 - BUG-20261228-8150; BUG-20261216-7e52 (a beach wedding in running shorts, by another route).
 - BUG-20261228-3fbc: the same style in track pants and trail runners on cooler days.
+
+---
+
+## BUG-20261229-36e2: "Cover my hair" can't be followed
+
+**Severity:** Low
+**Status:** Open
+**Component:** `knowledge/evidence/aesthetics.json` (garment vocabulary), `src/engine/coverage.ts`
+
+### Description
+
+The app lets a person ask to keep their hair covered and adds a headscarf to every look.
+The engine reads the wish and returns `Can't be followed yet: "cover my hair"` in
+`unknowns`, but the looks don't change.
+
+### Root cause
+
+The vocabulary has scarves for warmth, and no head covering. Which ones, in which fabrics,
+is an editorial choice.
+
+### Fix (proposed)
+
+Add head coverings for warm and cold weather, then make hair a body part in `coverage.ts`.
+
+### Regression guard
+
+`tests/unit/coverage.test.ts` checks that the response says so.
+
+### References
+
+- BUG-20261228-3da5.
+
+---

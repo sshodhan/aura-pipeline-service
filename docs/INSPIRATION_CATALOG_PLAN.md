@@ -168,11 +168,12 @@ own rules.
 - **Cost:** no AI cost. The stylist's fee needs a quote and the owner's approval.
 
 **Built December 25, 2026** (12 looks without leather or wool added December 28): 114 draft
-looks from 40 ideas, the checks, retrieval, the review sheet and the preview page. Three
+looks from 40 ideas, the checks, retrieval, the review sheet and the preview page. Four
 changes from the design above:
 
 - Climates and formality are worked out from the garments, not written on each look.
 - Rights and author are recorded once for the whole catalog, because every look is original.
+- "Keep my arms covered" is the engine's `preferences.keepCovered`, not a catalog field.
 - The release bundle moves to Phase 2, when there is something approved to release.
 
 ### Phase 2: photos and the Inspiration page

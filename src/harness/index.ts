@@ -194,6 +194,7 @@ export async function runHarness(options: HarnessOptions): Promise<HarnessReport
         : field === "preferences.preferredColors" ? (ctx.preferences?.preferredColors ?? []).every((x) => s?.preferredColors.includes(x.toLowerCase()))
         : field === "preferences.avoidedColors" ? (ctx.preferences?.avoidedColors ?? []).every((x) => s?.avoidedColors.includes(x.toLowerCase()))
         : field === "preferences.avoidedItems" ? Boolean(s?.avoidedItems?.length)
+        : field === "preferences.keepCovered" ? (ctx.preferences?.keepCovered ?? []).every((x) => s?.keepCovered?.includes(x))
         : field === "preferences.fit" ? s?.fit === ctx.preferences?.fit?.toLowerCase()
         : field === "preferences.comfortPriority" ? Boolean(c.interpreted?.explicitPreferences.some((p) => p.startsWith("Comfort:")))
         : field.startsWith("preferences.preferredAesthetics") ? (ctx.preferences?.preferredAesthetics ?? []).every((a) => c.interpreted?.explicitPreferences.some((p) => p.includes(`"${a.toLowerCase()}"`)))

@@ -4,7 +4,7 @@
  * Filter, then rank, then vary (docs/INSPIRATION_CATALOG.md §Retrieval):
  *
  * 1. **Filter.** A look goes when it breaks the weather, the occasion, a stated
- *    exclusion, the coverage asked for or the range of clothing. The rules are the
+ *    exclusion, what the person keeps covered or the range of clothing. The rules are the
  *    engine's own (`garmentConflicts`, `outfitIssues`), so a reference is held to the
  *    same bar as a finished outfit. An alternative can rescue a look only if the
  *    changed outfit passes everything itself.
@@ -40,13 +40,9 @@ import { asOutfit, type Catalog, type LookStatus, type LookVersion, type Resolve
 export const MIN_REFERENCES = 3;
 export const TARGET_REFERENCES = 8;
 
-export const COVERAGE = ["arms", "legs"] as const;
-
 export const catalogRequestSchema = z
   .object({
     context: recommendationContextSchema,
-    /** Areas the clothes must cover, indoors as well as out. */
-    coverage: z.array(z.enum(COVERAGE)).optional(),
     /** The range to choose from. Without it, the stated gender expression decides, and "either" when none is stated. */
     presentation: z.enum([...PRESENTATIONS, "any"]).optional(),
   })
@@ -87,7 +83,6 @@ export type FilterCode =
   | OutfitIssueCode
   | "occasion_kind"
   | "clothing_range"
-  | "coverage"
   | "bare_legs_in_cold"
   | "coat_too_warm"
   | "alternative_for_other_weather";
@@ -136,12 +131,11 @@ export function rangeOf(request: CatalogRequest): Presentation | "any" {
   return "either";
 }
 
-const legsCovered = (pieces: ResolvedPiece[]) => {
+/** Warm enough for the cold. What a person asks to keep covered is stricter, and the engine's (src/engine/coverage.ts). */
+const legsWarm = (pieces: ResolvedPiece[]) => {
   const lower = pieces.find((p) => p.category === "bottom") ?? pieces.find((p) => p.category === "dress");
   return lower?.hem === "full" || (lower?.hem === "midi" && pieces.some((p) => /\b(tights|knee-high)\b/.test(p.type)));
 };
-/** The base layer has to do it, because a jacket comes off. */
-const armsCovered = (pieces: ResolvedPiece[]) => pieces.some((p) => p.sleeve === "long" && (p.category === "dress" || (p.category === "top" && p.layer === "base")));
 
 /** An alternative is written for one kind of weather, and its reason says so. A rain layer also stops wind. */
 function isForWeather(weather: AlternativeWeather | null, s: InterpretedContext["signals"]): boolean {
@@ -156,7 +150,6 @@ const proseOf = (l: ResolvedLook, v: LookVersion) =>
   [l.idea.title, l.idea.colorIdea, l.idea.proportionIdea, l.idea.detail, l.idea.why, l.look.title, l.look.note, v.reason ?? "", ...v.pieces.map((p) => p.why)].join("\n").toLowerCase();
 
 interface Reading {
-  request: CatalogRequest;
   interpreted: InterpretedContext;
   codes: ReadonlySet<ConstraintCode>;
   range: Presentation | "any";
@@ -187,9 +180,7 @@ export function breaks(l: ResolvedLook, v: LookVersion, r: Reading, catalog: Cat
     interpreted: r.interpreted, concepts: [], providedEvidenceIds: l.idea.principles, hasRegionalEvidence: false, hasContemporaryEvidence: false, garments: catalog.garments,
   });
   for (const i of issues) if (!NOT_A_FILTER.has(i.code)) out.add(i.code === "missing_constraint" && i.constraint ? i.constraint : i.code);
-  if (r.request.coverage?.includes("legs") && !legsCovered(v.pieces)) out.add("coverage");
-  if (r.request.coverage?.includes("arms") && !armsCovered(v.pieces)) out.add("coverage");
-  if (s.climate === "cold" && !legsCovered(v.pieces)) out.add("bare_legs_in_cold");
+  if (s.climate === "cold" && !legsWarm(v.pieces)) out.add("bare_legs_in_cold");
   return [...out];
 }
 
@@ -257,7 +248,7 @@ export function readRequest(request: CatalogRequest, knowledge: KnowledgeStore, 
   // The engine reads limits wherever the person states them: in the list, or "dinner, no leather" in the occasion.
   const exclusions = exclusionsOf(interpreted.signals);
   const colors = [...interpreted.signals.avoidedColors, ...exclusions.filter((x) => !x.known).map((x) => x.phrase)];
-  return { request, interpreted, codes: new Set(interpreted.constraints.map((c) => c.code)), range: rangeOf(request), exclusions, colors };
+  return { interpreted, codes: new Set(interpreted.constraints.map((c) => c.code)), range: rangeOf(request), exclusions, colors };
 }
 
 /** The version of a look to use for a request: as written, or else its first alternative that passes everything. */
@@ -271,7 +262,7 @@ export function retrieve(request: CatalogRequest, catalog: Catalog, knowledge: K
   // City and age are left out, so neither can change which references a person gets, even between ties.
   const { ageRange: _age, ...demographics } = context.demographics ?? {};
   const requestFingerprint = createHash("sha256")
-    .update([contextFingerprint({ ...context, city: "-", demographics }), r.range, [...(request.coverage ?? [])].sort().join(",")].join("|"))
+    .update([contextFingerprint({ ...context, city: "-", demographics }), r.range].join("|"))
     .digest("hex")
     .slice(0, 16);
   const base = { catalogVersion: catalog.version, requestFingerprint, exclusionsReadLiterally: r.exclusions.filter((x) => !x.known).map((x) => x.phrase) };

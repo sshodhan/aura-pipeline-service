@@ -64,8 +64,8 @@ export const knitAtBlackTie = (g: { category: string; type: string; material: st
 
 /**
  * The keyless template never picks these on its own, so it makes no gendered default. The one exception is a
- * single look for someone who states she is a woman (skirtLookRole, outfit-writer.ts; the owner's decision of
- * 2026-12-28). They stay in the vocabulary for the model writer, which uses them only when consistent with a
+ * single look for someone who states she is a woman (skirtLookRole, outfit-writer.ts; the owner's decisions of
+ * 2026-12-28 and 2026-12-29). They stay in the vocabulary for the model writer, which uses them only when consistent with a
  * stated gender expression.
  */
 export const TEMPLATE_EXCLUDED = /\b(skirt|dress|gown|blouse|slip|heels?|pumps?|ballet flats?|mary janes?|bralette)\b/;

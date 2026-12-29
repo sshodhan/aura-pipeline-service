@@ -4,7 +4,9 @@
  * Reads knowledge/catalog/, resolves every garment against the knowledge
  * vocabulary, and reports every problem it finds. A look's status comes from
  * decisions.json: only a decision made on the look's current hash counts, so
- * editing an approved look, or a garment or idea it uses, voids the approval.
+ * editing an approved look, or a garment or idea it uses, voids the approval. The
+ * engine's tags (climates, formality, protection) are not in the hash: the reviewer
+ * never reads them, and the filter always uses the current ones.
  *
  * Pure and key-free.
  */
@@ -218,15 +220,21 @@ export function readCatalog(knowledge: KnowledgeStore, dir: string = DEFAULT_CAT
   for (const garment of garments) {
     const known = vocabulary.get(garment.type);
     if (known && garment.tags) issues.push(`${garment.id}: "${garment.type}" is in the knowledge vocabulary, so its tags must come from there`);
-    const tags = known ?? (garment.tags && { type: garment.type, ...garment.tags });
+    if (known?.sleeve && garment.sleeve) issues.push(`${garment.id}: the knowledge vocabulary gives its sleeve, so it must come from there`);
+    if (known?.hem && garment.hem) issues.push(`${garment.id}: the knowledge vocabulary gives its hem, so it must come from there`);
+    // The engine reads what a garment covers from its tags (src/engine/coverage.ts), so a new type's lengths go in them.
+    const lengths = { ...(garment.sleeve && { sleeve: garment.sleeve }), ...(garment.hem && { hem: garment.hem }) };
+    const tags = known ?? (garment.tags && { type: garment.type, ...garment.tags, ...lengths });
     if (!tags) {
       issues.push(`${garment.id}: "${garment.type}" is not in the knowledge vocabulary and has no tags`);
       continue;
     }
     const covers = tags.category === "top" || tags.category === "outerwear" || tags.category === "dress";
     const hems = tags.category === "bottom" || tags.category === "dress";
-    if (covers !== (garment.sleeve !== undefined)) issues.push(`${garment.id}: sleeve is ${covers ? "missing" : "not used on a " + tags.category}`);
-    if (hems !== (garment.hem !== undefined)) issues.push(`${garment.id}: hem is ${hems ? "missing" : "not used on a " + tags.category}`);
+    const sleeve = known?.sleeve ?? garment.sleeve;
+    const hem = known?.hem ?? garment.hem;
+    if (covers !== (sleeve !== undefined)) issues.push(`${garment.id}: sleeve is ${covers ? "missing" : "not used on a " + tags.category}`);
+    if (hems !== (hem !== undefined)) issues.push(`${garment.id}: hem is ${hems ? "missing" : "not used on a " + tags.category}`);
     byId.set(garment.id, { garment, tags });
   }
 
@@ -244,7 +252,7 @@ export function readCatalog(knowledge: KnowledgeStore, dir: string = DEFAULT_CAT
       return [
         {
           garmentId: garment.id, category: tags.category, layer: tags.layer ?? null, type: tags.type, name: `${p.color} ${tags.type}`, color: p.color,
-          material: tags.material, fit: tags.fit, silhouette: garment.silhouette, why: p.why, pattern: garment.pattern, sleeve: garment.sleeve, hem: garment.hem, tags,
+          material: tags.material, fit: tags.fit, silhouette: garment.silhouette, why: p.why, pattern: garment.pattern, sleeve: tags.sleeve ?? garment.sleeve, hem: tags.hem ?? garment.hem, tags,
         },
       ];
     });
@@ -258,7 +266,9 @@ export function readCatalog(knowledge: KnowledgeStore, dir: string = DEFAULT_CAT
         { weather: null, reason: null, pieces: resolvePieces(look.pieces, look.id) },
         ...look.alternatives.map((a) => ({ weather: a.weather, reason: a.reason, pieces: resolvePieces(applyChanges(look.pieces, a.changes, `${look.id} (${a.weather})`, issues), look.id) })),
       ];
-      const hash = sha({ idea, look, versions });
+      // What the reviewer reads, and not the engine's tags: a new tag in the vocabulary must not void every approval.
+      const shown = versions.map((v) => ({ ...v, pieces: v.pieces.map(({ tags: _t, ...piece }) => piece) }));
+      const hash = sha({ idea, look, versions: shown });
       looks.push({ id: look.id, hash, ...reviewStatus(look.id, hash, decisions), idea, look, versions });
     }
   }

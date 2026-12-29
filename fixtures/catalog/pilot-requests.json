@@ -104,12 +104,14 @@
       "demographics": {
         "genderExpression": "female",
         "ageRange": "26-35"
+      },
+      "preferences": {
+        "keepCovered": [
+          "arms",
+          "legs"
+        ]
       }
-    },
-    "coverage": [
-      "arms",
-      "legs"
-    ]
+    }
   },
   {
     "id": "pilot-nyc-office-relaxed",

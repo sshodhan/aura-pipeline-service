@@ -16,8 +16,9 @@
 
 import { createHash } from "node:crypto";
 
-import { recommendationContextSchema, type RecommendationContext } from "../baseline/fixtures";
+import { BODY_PARTS, recommendationContextSchema, type RecommendationContext } from "../baseline/fixtures";
 import { classifyColor } from "./colors";
+import { readCover } from "./coverage";
 import { limitsIn, readExclusion, readExclusions } from "./exclusions";
 import { regionForCity } from "../knowledge/regions";
 import { seasonFor } from "../knowledge/coverage";
@@ -205,8 +206,15 @@ export function interpretContext(context: RecommendationContext, store: Knowledg
   const avoidedColors = (preferences?.avoidedColors ?? []).map(normalize);
 
   // Clothing limits: the list, and what the person said in passing ("dinner, no leather"). A color in the list is an avoided color.
-  const said = [context.occasion, context.lifestyle, preferences?.fit, preferences?.comfortPriority].filter((t): t is string => Boolean(t)).map(limitsIn);
-  const listed = readExclusions(preferences?.avoidedItems ?? []);
+  // What they keep covered is read first and its words taken out, so "no bare arms" isn't also matched word for word.
+  const inText = [context.occasion, context.lifestyle, preferences?.fit, preferences?.comfortPriority].filter((t): t is string => Boolean(t)).map(readCover);
+  const inList = (preferences?.avoidedItems ?? []).map((text) => ({ text, ...readCover(text) }));
+  const covers = [...inText, ...inList];
+  const keepCovered = BODY_PARTS.filter((p) => preferences?.keepCovered?.includes(p) || covers.some((c) => c.parts.includes(p)));
+  const cannotCover = [...new Set(covers.flatMap((c) => c.unread))];
+  const said = inText.map((c) => limitsIn(c.rest));
+  // In the item that asks for coverage only words the table knows count: "please" is not a garment. Other items are limits as usual.
+  const listed = inList.flatMap((c) => (c.parts.length + c.unread.length === 0 ? readExclusions([c.text]) : [...readExclusions(c.beside).filter((x) => x.known), ...readExclusions(c.others)]));
   const isColor = (x: (typeof listed)[number]) => !x.known && isColorTerm(x.phrase) && classifyColor(x.phrase).role !== "unclassified";
   for (const x of listed.filter(isColor)) if (!avoidedColors.includes(x.phrase)) avoidedColors.push(x.phrase);
   const limits = listed.filter((x) => !isColor(x));
@@ -245,6 +253,7 @@ export function interpretContext(context: RecommendationContext, store: Knowledg
     preferredColors,
     avoidedColors,
     ...(avoidedItems.length > 0 && { avoidedItems }),
+    ...(keepCovered.length > 0 && { keepCovered }),
     fit: statedFit ? recognizeFit(statedFit) : null,
     comfortPriority: preferences?.comfortPriority ? normalize(preferences.comfortPriority) : null,
     preferredAesthetics,
@@ -268,6 +277,7 @@ export function interpretContext(context: RecommendationContext, store: Knowledg
   if (signals.occasionKind === "athletic") add("performance", "Athletic activity: technical, moisture-wicking garments and performance footwear");
   if (avoidedColors.length > 0) add("avoid_colors", `Avoid these colors entirely: ${avoidedColors.join(", ")}`);
   if (avoidedItems.length > 0) add("avoid_items", `Never use these garments or materials: ${avoidedItems.join(", ")}`);
+  if (keepCovered.length > 0) add("keep_covered", `Keep covered in every look, without relying on a layer that comes off: ${keepCovered.join(", ")}`);
   if (minor) add("minor_safe", "Wearer may be under 18: age-appropriate styling, no revealing or sexualized framing");
 
   // Learned taste, read last because every constraint above beats it. Only when sent and only when there's
@@ -310,6 +320,7 @@ export function interpretContext(context: RecommendationContext, store: Knowledg
   for (const phrase of avoidedItems) {
     if (!readExclusion(phrase).known) unknowns.push(`Limit "${phrase}" is matched word for word: only garments described with those words are left out`);
   }
+  for (const wish of cannotCover) unknowns.push(`Can't be followed yet: "${wish}"`);
   for (const phrase of said.flatMap((r) => r.unread)) unknowns.push(`Not used as a clothing limit: "${phrase}"`);
   if (!statedFit) unknowns.push("Preferred fit not stated");
   else if (!signals.fit) unknowns.push("Stated fit names no recognized fit term; it is kept as stated in the request");

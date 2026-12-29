@@ -900,10 +900,15 @@ When the other module grows, the new values take the "no" path silently.
 four skirts now had tags in two places, and the catalog's own reading of a stated gender
 differed from the engine's ("Women's" and "femme" got no range). The catalog's check caught
 the first. Only reading `main`'s change against the catalog caught the second. After a clean
-merge, ask what the other side now defines that this side already did.
+merge, ask what the other side now defines that this side already did. The next merge added
+sleeves, hems and `keepCovered`, which the catalog had too, with a looser rule (tights
+counted). It now uses the engine's. That merge also changed the hash of every look, because
+the hash included tags no reviewer sees. After a real review it would have voided every
+approval. Hash what the approver read, and nothing else.
 
 **Guard.** The type check, and `tests/unit/catalog.test.ts`, "covers the everyday and
-social plans the app offers", "passes every check" and "the clothing range".
+social plans the app offers", "passes every check", "the clothing range", "keeping covered" and "survives a change to
+the engine's tags".
 
 ## LESSON-20261228-2d15: A strong preference for a small set makes everything alike
 

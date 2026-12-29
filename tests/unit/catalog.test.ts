@@ -122,6 +122,19 @@ describe("approval", () => {
     }
   });
 
+  it("survives a change to the engine's tags, which the reviewer never reads", () => {
+    const own = new Set(JSON.parse(readFileSync(join(DEFAULT_CATALOG_DIR, "garments.json"), "utf8")).filter((g: any) => g.tags).map((g: any) => g.id));
+    const l = catalog.looks.find((x) => x.versions[0]!.pieces.some((p) => own.has(p.garmentId)))!;
+    const id = l.versions[0]!.pieces.find((p) => own.has(p.garmentId))!.garmentId;
+    const retag = (tags: object) =>
+      changed((json) => {
+        json("decisions.json", (d) => d.push({ ...decision(), lookId: l.id, lookHash: l.hash }));
+        json("garments.json", (gs) => Object.assign(gs.find((g: any) => g.id === id).tags, tags));
+      }).catalog!.looks.find((x) => x.id === l.id)!.status;
+    expect(retag({ formality: [1, 5], protects: ["wind"] })).toBe("approved");
+    expect(retag({ material: "another fabric" })).toBe("draft"); // the sheet and the page show it
+  });
+
   it("takes the latest decision", () => {
     const r = changed((json) => json("decisions.json", (d) => d.push(decision(), decision({ decision: "reject" }))));
     expect(status(r).status).toBe("rejected");
@@ -145,13 +158,13 @@ describe("retrieval", () => {
     { temperatureC: 10, condition: "Rainy" }, { temperatureC: 3, condition: "Light rain" }, { temperatureC: 2, condition: "Cloudy" }, { temperatureC: -4, condition: "Snow" },
     { temperatureC: 9, condition: "Windy" }, { temperatureC: 16, condition: "Partly cloudy" }, { temperatureC: 24, condition: "Clear" }, { temperatureC: 32, condition: "Sunny" },
   ];
-  const LIMITS: { name: string; rest: Omit<CatalogRequest, "context">; avoidedColors?: string[]; avoidedItems?: string[]; bad?: (p: ResolvedPiece) => boolean; says?: RegExp }[] = [
-    { name: "none", rest: {} },
-    { name: "no leather", rest: {}, avoidedItems: ["leather"], bad: (p) => /leather|suede|shearling/.test(madeOf(p)), says: /leather|suede/ },
-    { name: "no wool", rest: {}, avoidedItems: ["no wool please"], bad: (p) => /wool|merino|cashmere|tweed|flannel|boucle/.test(p.type + p.material) },
-    { name: "no heels, skirts or dresses", rest: {}, avoidedItems: ["heels", "skirts", "dresses"], bad: (p) => /heel|pumps|skirt|dress/.test(p.type), says: /\bheels?\b|\bskirt/ },
-    { name: "covered", rest: { coverage: ["arms", "legs"] } },
-    { name: "no black or blue", rest: {}, avoidedColors: ["black", "blue"], bad: (p) => /black|blue|navy|indigo|cobalt|\bink\b/.test(p.color), says: /\bblack\b|\bblue\b|\bnavy\b/ },
+  const LIMITS: { name: string; avoidedColors?: string[]; avoidedItems?: string[]; keepCovered?: ("arms" | "legs")[]; bad?: (p: ResolvedPiece) => boolean; says?: RegExp }[] = [
+    { name: "none" },
+    { name: "no leather", avoidedItems: ["leather"], bad: (p) => /leather|suede|shearling/.test(madeOf(p)), says: /leather|suede/ },
+    { name: "no wool", avoidedItems: ["no wool please"], bad: (p) => /wool|merino|cashmere|tweed|flannel|boucle/.test(p.type + p.material) },
+    { name: "no heels, skirts or dresses", avoidedItems: ["heels", "skirts", "dresses"], bad: (p) => /heel|pumps|skirt|dress/.test(p.type), says: /\bheels?\b|\bskirt/ },
+    { name: "covered", keepCovered: ["arms", "legs"] },
+    { name: "no black or blue", avoidedColors: ["black", "blue"], bad: (p) => /black|blue|navy|indigo|cobalt|\bink\b/.test(p.color), says: /\bblack\b|\bblue\b|\bnavy\b/ },
   ];
 
   it("breaks no filter in the whole matrix", () => {
@@ -163,7 +176,7 @@ describe("retrieval", () => {
         for (const gender of ["female", "male", undefined])
           for (const limit of LIMITS) {
             requests++;
-            const r = find(ask({ occasion, weather, ...(gender && { demographics: { genderExpression: gender } }), ...((limit.avoidedColors || limit.avoidedItems) && { preferences: { avoidedColors: limit.avoidedColors, avoidedItems: limit.avoidedItems } }) }, limit.rest), { target: 200 });
+            const r = find(ask({ occasion, weather, ...(gender && { demographics: { genderExpression: gender } }), preferences: { avoidedColors: limit.avoidedColors, avoidedItems: limit.avoidedItems, keepCovered: limit.keepCovered } }), { target: 200 });
             for (const ref of r.references) {
               references++;
               const p = piecesOf(ref);
@@ -183,8 +196,9 @@ describe("retrieval", () => {
               const look = catalog.looks.find((l) => l.id === ref.lookId)!;
               if (limit.says?.test([look.look.title, ...Object.values(look.idea), ...p.map((g) => g.why)].join(" ").toLowerCase())) no("still talks about something excluded");
               const lower = p.find((g) => g.category === "bottom") ?? p.find((g) => g.category === "dress")!;
-              if ((limit.name === "covered" || weather.temperatureC < 5) && lower.hem !== "full" && !p.some((g) => /tights|knee-high/.test(g.type))) no("leaves legs bare");
-              if (limit.name === "covered" && !p.some((g) => g.sleeve === "long" && (g.category === "dress" || g.layer === "base"))) no("leaves arms bare");
+              if (weather.temperatureC < 5 && lower.hem !== "full" && !p.some((g) => /tights|knee-high/.test(g.type))) no("leaves legs bare in the cold");
+              if (limit.keepCovered && lower.hem !== "full") no("doesn't keep the legs covered");
+              if (limit.keepCovered && p.some((g) => (g.category === "dress" || (g.category === "top" && g.layer === "base")) && g.sleeve !== "long")) no("doesn't keep the arms covered");
               const range = catalog.looks.find((l) => l.id === ref.lookId)!.look.presentation;
               if (range !== "either" && range !== { female: "womens", male: "menswear" }[gender ?? ""]) no(`is from the ${range} range`);
             }
@@ -255,6 +269,24 @@ describe("retrieval", () => {
     expect(rangeOf(ask({ demographics: { genderExpression: "male" } }, { presentation: "any" }))).toBe("any");
     for (const r of find(ask()).references) expect(catalog.looks.find((l) => l.id === r.lookId)!.look.presentation).toBe("either");
     expect(MIN_REFERENCES).toBe(3);
+  });
+});
+
+describe("keeping covered", () => {
+  const lower = (r: Retrieval) => r.references.map((ref) => piecesOf(ref).find((p) => p.category === "bottom" || p.category === "dress")!);
+  it("follows the engine's rule, however it is said", () => {
+    const cold = { weather: { temperatureC: 2, condition: "Cloudy" }, demographics: { genderExpression: "female" } };
+    const loose = find(ask(cold), { target: 200 });
+    expect(lower(loose).some((p) => p.hem === "midi")).toBe(true); // tights are warm enough
+    for (const over of [{ ...cold, preferences: { keepCovered: ["legs" as const] } }, { ...cold, occasion: "dinner, keep my legs covered" }, { ...cold, ...without("no bare legs") }]) {
+      const r = find(ask(over), { target: 200 });
+      expect(r.outcome).toBe("references");
+      expect(new Set(lower(r).map((p) => p.hem))).toEqual(new Set(["full"])); // but tights don't cover
+    }
+  });
+  it("takes sleeves and hems from the knowledge vocabulary where it has them", () => {
+    const { issues } = changed((json) => json("garments.json", (gs) => { gs.find((g: any) => g.id === "striped-cotton-knit").sleeve = "long"; }));
+    expect(issues.join()).toContain("striped-cotton-knit: the knowledge vocabulary gives its sleeve");
   });
 });
 

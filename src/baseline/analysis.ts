@@ -198,6 +198,7 @@ export function computeInputLoss(scenario: Scenario): InputLoss {
   if (prefs.preferredColors?.length) dropped.push("preferences.preferredColors");
   if (prefs.avoidedColors?.length) dropped.push("preferences.avoidedColors");
   if (prefs.avoidedItems?.length) dropped.push("preferences.avoidedItems");
+  if (prefs.keepCovered?.length) dropped.push("preferences.keepCovered");
   if (prefs.fit) dropped.push("preferences.fit");
   if (prefs.comfortPriority) dropped.push("preferences.comfortPriority");
   if (prefs.preferredAesthetics && prefs.preferredAesthetics.length > 1) {

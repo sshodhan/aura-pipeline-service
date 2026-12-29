@@ -30,7 +30,7 @@ No keys, network or model calls.
 |---|---|---|
 | `knowledge/catalog/` | The looks, their garments and reasons, the review decisions | Photos, trends, anything about a person |
 | `src/catalog/schema.ts`, `store.ts` | The record, content checks, whether a look is approved | Climates and formality of a garment the knowledge vocabulary already has |
-| `src/catalog/retrieve.ts` | Which looks suit a request, in what order | Weather, formality, clothing limits, outfit rules and a stated gender: the engine's `garmentConflicts`, `exclusionsOf`, `outfitIssues`, `statesWoman` and `statesMan` |
+| `src/catalog/retrieve.ts` | Which looks suit a request, in what order | Weather, formality, clothing limits, keeping covered, outfit rules and a stated gender: the engine's `garmentConflicts`, `exclusionsOf`, `outfitIssues`, `statesWoman` and `statesMan` |
 | `src/catalog/colors.ts` | The shades of a color: "no blue" covers navy | What "no wool" or "no heels" covers: the engine's `src/engine/exclusions.ts` |
 | `src/catalog/situations.ts` | Checking that a look suits what it claims, by running the real filter | — |
 | `src/catalog/review.ts`, `preview.ts` | The sheet and the page a reviewer reads | The decision |
@@ -43,7 +43,8 @@ No keys, network or model calls.
 - **Garment vocabulary.** A garment whose type is in the knowledge vocabulary carries no
   tags of its own; the check refuses them. Only types the vocabulary lacks bring tags. When
   the vocabulary gains a type the catalog had tagged, `catalog:status` fails until those tags
-  go. If the new tags differ, the looks that use the garment go back to draft.
+  go. If the shared material, fit, sleeve or hem differs, the looks that use the garment go
+  back to draft.
 - **Weather and formality.** No look states its climates or formality. They are worked out
   from its garments by the filter. The plan had them as fields; they could have drifted.
 - **Approval.** No look carries its own status. See [Review](#review).
@@ -55,7 +56,7 @@ avoiding blue also removes navy.
 
 | Record | Fields |
 |---|---|
-| Garment | type, silhouette, pattern, sleeve or hem; tags only for a new type |
+| Garment | type, silhouette, pattern; tags only for a new type; sleeve or hem only where the knowledge vocabulary gives none (new types, and the sleeves of layers) |
 | Piece | garment, color, why it is there |
 | Look | title, clothing range (women's, menswear or either), settings (work, everyday, social), what it does differently, pieces, alternatives |
 | Alternative | the weather it is for (rain, cold or mild), the reason, the garments that change |
@@ -70,12 +71,13 @@ The checks refuse:
 
 ## Retrieval
 
-`retrieve(request, catalog, knowledge, { asOf })` takes the engine's request plus two
-optional fields: `coverage` and `presentation`. Clothing limits are the engine's
-`preferences.avoidedItems`, or said in the occasion ("dinner, no leather").
+`retrieve(request, catalog, knowledge, { asOf })` takes the engine's request plus one
+optional field, `presentation`. Clothing limits are the engine's `preferences.avoidedItems`,
+and what a person keeps covered is its `preferences.keepCovered`. Either can be said in the
+occasion ("dinner, no leather", "keep my arms covered").
 
 1. **Filter.** A look goes if it breaks the weather, occasion, avoided colors, exclusions,
-   coverage or clothing range. It also goes if its *text* names something excluded: a look
+   what the person keeps covered, or clothing range. It also goes if its *text* names something excluded: a look
    with no heels in it must not talk about its heels. An alternative can rescue a look only
    on the kind of day it was written for, and only if the changed outfit passes everything.
 2. **Rank.** Stated preferences, then learned taste, then fit to the day. Ties are settled
@@ -100,6 +102,10 @@ and why. It gives a **fallback** with no references when:
 - **Limits are not allergy advice.** The engine reads garment names and fabrics, not care
   labels ([`STYLE_DIRECTIONS.md`](STYLE_DIRECTIONS.md)). One it doesn't know is matched word
   for word and reported in `exclusionsReadLiterally`.
+- **Keeping covered is the engine's rule** (`src/engine/coverage.ts`): long sleeves on the
+  top or dress itself, and full length for legs. Tights don't count. Below 5°C the catalog
+  also wants warm legs, and there tights or tall boots do count. Hair can't be covered yet
+  (BUG-20261229-36e2).
 - **A color among the limits** is treated as an avoided color, shades included.
 
 ## Review
@@ -116,7 +122,9 @@ owner keeps the completed sheet, and who each code is, somewhere private. The sh
 only copy of the reasons, so never commit it.
 
 A decision covers exactly what the reviewer read: the look, its idea, its garments and its
-weather alternatives. If any of them changes, the look goes back to draft. Approval needs
+weather alternatives. If any of them changes, the look goes back to draft. The engine's tags
+(climates, formality, weather protection) are not part of that, because the reviewer never
+sees them: a routine knowledge release must not void every approval. Approval needs
 a real person the owner can name. A model must not fill in the sheet.
 
 The preview page draws flat diagrams of color and shape. They are not photos, and small

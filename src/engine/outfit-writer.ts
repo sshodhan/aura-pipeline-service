@@ -20,7 +20,7 @@ import type { KnowledgeHit, KnowledgeStore } from "../knowledge/store";
 import { GARMENT_PATTERNS as P, breathesInHeat, climateDistance, dressLevel, garmentIndex, isBaseTop, isSkirtOrDress, isSportsKitOutOfPlace, protectsAgainst, statesWoman, suitsEvening, templateUsable } from "./garments";
 import { allowedForm, exclusionsOf, namedBy, type Exclusion } from "./exclusions";
 import { CLIMATE_BANDS } from "../knowledge/schema";
-import { readSituation } from "./situation";
+import { readSituation, stated } from "./situation";
 import { OCCASION_LABEL, capitalize, colorAvoided, composePalette, list } from "./palette";
 import { aestheticDistance } from "./directions";
 import { garmentConflict, isPassed, type TasteContext } from "./taste-signals";
@@ -30,6 +30,7 @@ import { garmentAxisValue, garmentShowing, hasTrait, outfitAxisValue, type Garme
 import { buildOutfitPrompt, parseOutfitResponse } from "./outfit-prompt";
 import { classifyColor } from "./colors";
 import { MIN_GARMENTS, garmentDraftSchema, outfitDraftSchema, type GarmentDraft, type OutfitDraft } from "./outfit-types";
+import type { PlanCharacter } from "./plan-character";
 import type { ConceptRole, InterpretedContext, StyleConcept, WriterAttempt } from "./types";
 
 /** Steering for a template rewrite during curation (Phase 4); ignored by the model writer. */
@@ -177,23 +178,24 @@ function borrowable(store: KnowledgeStore, aesthetic: string, exclusions: Exclus
 /** Cut to follow the body: left out for someone who may be under 18. */
 const CLOSE_CUT = /\b(slip|bias-cut)\b/;
 const TIGHTS = "opaque tights";
+const needsTights = (s: InterpretedContext["signals"]) => s.climate === "cold" || s.climate === "cool" || s.precipitation === "snow";
 const isBag = (g: GarmentOption) => g.category === "accessory" && /\b(handbag|clutch)\b/.test(g.type);
 /** Festive prints, left out for a funeral. */
 const FESTIVE = /\b(floral|printed|jacquard|tiered)\b/;
 
 /**
  * The skirts and dresses that suit this request in this aesthetic. Empty unless the wearer says she is a woman, and
- * for plans where one would be a guess (exercise, a plan nobody recognized) or a hazard (snow). Unlike other
- * garments they never stretch to the next climate or formality, and one she has passed on is left out.
+ * for plans where one would be a guess (exercise, a plan nobody recognized). Unlike other garments they never stretch to the next climate or formality, and one she has passed on is left out.
  */
 function skirtsFor(aesthetic: string, request: OutfitWriteRequest): GarmentOption[] {
   const { interpreted, store } = request;
   const s = interpreted.signals;
-  if (!statesWoman(s.genderExpression) || s.occasionKind === "athletic" || s.occasionKind === "unrecognized" || s.precipitation === "snow") return [];
+  if (!statesWoman(s.genderExpression) || s.occasionKind === "athletic" || s.occasionKind === "unrecognized") return [];
   const exclusions = exclusionsOf(s);
   // The cold-weather advice for a bare leg is tights, so without them there is no skirt look.
-  const needsTights = s.climate === "cold" || s.climate === "cool";
-  if (needsTights && namedBy(TIGHTS, exclusions)) return [];
+  if (needsTights(s) && namedBy(TIGHTS, exclusions)) return [];
+  // In snow it takes boots too.
+  if (s.precipitation === "snow" && !allowedOf([...garmentIndex(store).values()], exclusions).some((g) => g.category === "footwear" && P.snowFootwear.test(g.type))) return [];
   const funeral = readSituation(request.context.occasion).event?.includes("funeral") ?? false;
   // A dress needs a third piece, and only a bag is there whatever the weather. Without one, a skirt and top still work.
   const bagAllowed = allowedOf([...garmentIndex(store).values()].filter(isBag), exclusions).some((g) => suitsEvening(g, s));
@@ -216,15 +218,27 @@ function skirtsFor(aesthetic: string, request: OutfitWriteRequest): GarmentOptio
   return [...own, ...gowns.filter((b) => b.distance === nearest).map((b) => b.g)];
 }
 
+/** Plans a woman is most expected to wear one to, so the first look has it: an evening date, a party, a wedding, prom and other eveningwear. */
+const OPENS_ON_SKIRT: ReadonlySet<PlanCharacter> = new Set<PlanCharacter>(["romance", "party"]);
+function skirtLeads(request: OutfitWriteRequest): boolean {
+  const s = request.interpreted.signals;
+  if (s.evening || (s.character && OPENS_ON_SKIRT.has(s.character)) || (s.occasionKind === "date" && s.character === "drinks")) return true;
+  // An anniversary dinner is read as a dinner, and it is one for two.
+  const occasion = request.context.occasion.toLowerCase();
+  if ((s.occasionKind === "date" || s.occasionKind === "dinner") && stated(occasion, /\banniversary\b/)) return true;
+  return readSituation(occasion).event?.includes("wedding") ?? false;
+}
+
 /**
- * Which of the three looks wears a skirt or a dress: at most one, and never the best bet, so a woman who doesn't
- * wear them still opens on a look she would. It reads the request and nothing the looks before it chose, so
- * writing the same concepts again (curate.ts) gives it to the same look. A single concept, as the weather
- * alternatives write, gets none: it can't see whether another look has one.
+ * Which of the three looks wears a skirt or a dress: at most one. It is the best bet for the plans above (the owner's
+ * decision of 2026-12-29) and never for any other, so an ordinary day still opens on a look for someone who doesn't
+ * wear them. It reads the request and nothing the looks before it chose, so writing the same concepts again
+ * (curate.ts) gives it to the same look. A single concept, as the weather alternatives write, gets none: it can't
+ * see whether another look has one.
  */
 export function skirtLookRole(request: OutfitWriteRequest): ConceptRole | null {
   if (request.concepts.length < 2) return null;
-  const roles: ConceptRole[] = ["adjacent", "exploration"];
+  const roles: ConceptRole[] = [...(skirtLeads(request) ? ["best_bet" as const] : []), "adjacent", "exploration"];
   return roles.find((role) => request.concepts.some((c) => c.role === role && skirtsFor(c.aesthetic, request).length > 0)) ?? null;
 }
 
@@ -601,8 +615,7 @@ export class TemplateOutfitWriter implements OutfitWriter {
     const [top, mid, outer] = [find("top"), find("mid"), find("outer")];
     const topName = top?.option.type ?? "top";
     const dress = top?.option.category === "dress";
-    const cold = interpreted.signals.climate === "cold" || interpreted.signals.climate === "cool";
-    if (cold && !namedBy(TIGHTS, exclusionsOf(interpreted.signals)) && (dress || /\bskirt\b/.test(find("bottom")?.option.type ?? ""))) return `Wear ${TIGHTS} under the ${dress ? topName : find("bottom")!.option.type}; at ${interpreted.signals.temperatureC}°C they matter as much as the ${(outer ?? mid)?.option.type ?? "layers"}.`;
+    if (needsTights(interpreted.signals) && !namedBy(TIGHTS, exclusionsOf(interpreted.signals)) && (dress || /\bskirt\b/.test(find("bottom")?.option.type ?? ""))) return `Wear ${TIGHTS} under the ${dress ? topName : find("bottom")!.option.type}; at ${interpreted.signals.temperatureC}°C they matter as much as the ${(outer ?? mid)?.option.type ?? "layers"}.`;
     if (codes.has("performance")) return `Start slightly cool: the ${(outer ?? mid ?? top)?.option.type ?? "top"} should feel a little light when you set off.`;
     if ((codes.has("rain_protection") || codes.has("snow_protection")) && outer) {
       return `Size the ${outer.option.type} to close over the ${(mid ?? top)?.option.type ?? "top"} without pulling at the shoulders.`;

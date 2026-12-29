@@ -3,127 +3,109 @@
     "id": "fine-gauge-merino-crewneck",
     "type": "fine-gauge merino crewneck",
     "silhouette": "close through the body",
-    "pattern": "solid",
-    "sleeve": "long"
+    "pattern": "solid"
   },
   {
     "id": "cotton-poplin-shirt",
     "type": "cotton poplin shirt",
     "silhouette": "straight through the body",
-    "pattern": "solid",
-    "sleeve": "long"
+    "pattern": "solid"
   },
   {
     "id": "chambray-work-shirt",
     "type": "chambray work shirt",
     "silhouette": "straight with a curved hem",
-    "pattern": "solid",
-    "sleeve": "long"
+    "pattern": "solid"
   },
   {
     "id": "fine-merino-turtleneck",
     "type": "fine merino turtleneck",
     "silhouette": "close with a high neck",
-    "pattern": "solid",
-    "sleeve": "long"
+    "pattern": "solid"
   },
   {
     "id": "oversized-cotton-poplin-shirt",
     "type": "oversized cotton poplin shirt",
     "silhouette": "long and full",
-    "pattern": "solid",
-    "sleeve": "long"
+    "pattern": "solid"
   },
   {
     "id": "boxy-cotton-tee",
     "type": "boxy cotton tee",
     "silhouette": "short and square",
-    "pattern": "solid",
-    "sleeve": "short"
+    "pattern": "solid"
   },
   {
     "id": "collarless-silk-crepe-top",
     "type": "collarless silk-crepe top",
     "silhouette": "soft and straight",
-    "pattern": "solid",
-    "sleeve": "short"
+    "pattern": "solid"
   },
   {
     "id": "oxford-cotton-shirt",
     "type": "oxford cotton shirt",
     "silhouette": "straight through the body",
-    "pattern": "solid",
-    "sleeve": "long"
+    "pattern": "solid"
   },
   {
     "id": "fluid-silk-shirt",
     "type": "fluid silk shirt",
     "silhouette": "soft and loose",
-    "pattern": "solid",
-    "sleeve": "long"
+    "pattern": "solid"
   },
   {
     "id": "fine-gauge-knit-top",
     "type": "fine-gauge knit top",
     "silhouette": "close through the body",
-    "pattern": "solid",
-    "sleeve": "long"
+    "pattern": "solid"
   },
   {
     "id": "technical-merino-tee",
     "type": "technical merino tee",
     "silhouette": "close through the body",
-    "pattern": "solid",
-    "sleeve": "short"
+    "pattern": "solid"
   },
   {
     "id": "brushed-cotton-henley",
     "type": "brushed cotton henley",
     "silhouette": "easy through the body",
-    "pattern": "solid",
-    "sleeve": "long"
+    "pattern": "solid"
   },
   {
     "id": "peasant-blouse",
     "type": "peasant blouse",
     "silhouette": "full sleeve and gathered neck",
-    "pattern": "solid",
-    "sleeve": "long"
+    "pattern": "solid"
   },
   {
     "id": "crisp-cotton-shirt",
     "type": "crisp cotton shirt",
     "silhouette": "neat through the body",
-    "pattern": "solid",
-    "sleeve": "long"
+    "pattern": "solid"
   },
   {
     "id": "silk-cotton-knit-polo",
     "type": "silk-cotton knit polo",
     "silhouette": "neat through the body",
-    "pattern": "solid",
-    "sleeve": "short"
+    "pattern": "solid"
   },
   {
     "id": "printed-silk-shirt",
     "type": "printed silk shirt",
     "silhouette": "soft and loose",
-    "pattern": "print",
-    "sleeve": "long"
+    "pattern": "print"
   },
   {
     "id": "merino-roll-neck",
     "type": "merino roll-neck",
     "silhouette": "close with a rolled neck",
-    "pattern": "solid",
-    "sleeve": "long"
+    "pattern": "solid"
   },
   {
     "id": "striped-cotton-knit",
     "type": "striped cotton knit",
     "silhouette": "straight through the body",
-    "pattern": "stripe",
-    "sleeve": "long"
+    "pattern": "stripe"
   },
   {
     "id": "brushed-flannel-overshirt",
@@ -423,134 +405,115 @@
     "id": "wool-wide-leg-trousers",
     "type": "wool wide-leg trousers",
     "silhouette": "wide leg from the hip",
-    "pattern": "solid",
-    "hem": "full"
+    "pattern": "solid"
   },
   {
     "id": "pleated-cotton-twill-trousers",
     "type": "pleated cotton-twill trousers",
     "silhouette": "relaxed leg with a soft taper",
-    "pattern": "solid",
-    "hem": "full"
+    "pattern": "solid"
   },
   {
     "id": "dark-selvedge-straight-jeans",
     "type": "dark selvedge straight jeans",
     "silhouette": "straight leg",
-    "pattern": "solid",
-    "hem": "full"
+    "pattern": "solid"
   },
   {
     "id": "canvas-work-trousers",
     "type": "canvas work trousers",
     "silhouette": "straight leg",
-    "pattern": "solid",
-    "hem": "full"
+    "pattern": "solid"
   },
   {
     "id": "wide-leg-wool-trousers",
     "type": "wide-leg wool trousers",
     "silhouette": "wide leg from the waist",
-    "pattern": "solid",
-    "hem": "full"
+    "pattern": "solid"
   },
   {
     "id": "cropped-crepe-trousers",
     "type": "cropped crepe trousers",
     "silhouette": "straight leg ending above the ankle",
-    "pattern": "solid",
-    "hem": "full"
+    "pattern": "solid"
   },
   {
     "id": "cotton-chinos",
     "type": "cotton chinos",
     "silhouette": "straight leg",
-    "pattern": "solid",
-    "hem": "full"
+    "pattern": "solid"
   },
   {
     "id": "pleated-wool-trousers",
     "type": "pleated wool trousers",
     "silhouette": "full thigh with a tapered hem",
-    "pattern": "solid",
-    "hem": "full"
+    "pattern": "solid"
   },
   {
     "id": "corduroy-trousers",
     "type": "corduroy trousers",
     "silhouette": "straight leg",
-    "pattern": "texture",
-    "hem": "full"
+    "pattern": "texture"
   },
   {
     "id": "fluid-wide-leg-trousers",
     "type": "fluid wide-leg trousers",
     "silhouette": "wide leg with drape",
-    "pattern": "solid",
-    "hem": "full"
+    "pattern": "solid"
   },
   {
     "id": "loose-straight-jeans",
     "type": "loose straight jeans",
     "silhouette": "loose straight leg",
-    "pattern": "solid",
-    "hem": "full"
+    "pattern": "solid"
   },
   {
     "id": "wide-leg-cargo-trousers",
     "type": "wide-leg cargo trousers",
     "silhouette": "wide leg with side pockets",
-    "pattern": "solid",
-    "hem": "full"
+    "pattern": "solid"
   },
   {
     "id": "knit-track-pants",
     "type": "knit track pants",
     "silhouette": "tapered leg",
-    "pattern": "solid",
-    "hem": "full"
+    "pattern": "solid"
   },
   {
     "id": "flared-corduroy-trousers",
     "type": "flared corduroy trousers",
     "silhouette": "flared from the knee",
-    "pattern": "texture",
-    "hem": "full"
+    "pattern": "texture"
   },
   {
     "id": "washed-flare-jeans",
     "type": "washed flare jeans",
     "silhouette": "flared from the knee",
-    "pattern": "solid",
-    "hem": "full"
+    "pattern": "solid"
   },
   {
     "id": "tiered-maxi-skirt",
     "type": "tiered maxi skirt",
     "silhouette": "full to the ankle",
-    "pattern": "texture",
-    "hem": "full"
+    "pattern": "texture"
   },
   {
     "id": "tailored-wool-trousers",
     "type": "tailored wool trousers",
     "silhouette": "straight leg",
-    "pattern": "solid",
-    "hem": "full"
+    "pattern": "solid"
   },
   {
     "id": "tropical-wool-trousers",
     "type": "tropical wool trousers",
     "silhouette": "straight leg",
-    "pattern": "solid",
-    "hem": "full"
+    "pattern": "solid"
   },
   {
     "id": "patterned-wide-leg-trousers",
     "type": "patterned wide-leg trousers",
     "silhouette": "wide leg from the hip",
-    "pattern": "print",
-    "hem": "full"
+    "pattern": "print"
   },
   {
     "id": "suede-loafers",
@@ -966,8 +929,7 @@
     "id": "column-wool-midi-skirt",
     "type": "column wool midi skirt",
     "silhouette": "narrow column to mid-calf",
-    "pattern": "solid",
-    "hem": "midi"
+    "pattern": "solid"
   },
   {
     "id": "satin-slip-skirt",
@@ -994,15 +956,13 @@
     "id": "denim-midi-skirt",
     "type": "denim midi skirt",
     "silhouette": "straight to mid-calf",
-    "pattern": "solid",
-    "hem": "midi"
+    "pattern": "solid"
   },
   {
     "id": "pleated-wool-midi-skirt",
     "type": "pleated wool midi skirt",
     "silhouette": "flat front with pleats to mid-calf",
-    "pattern": "check",
-    "hem": "midi"
+    "pattern": "check"
   },
   {
     "id": "leather-midi-skirt",
@@ -2089,8 +2049,7 @@
     "id": "corduroy-midi-skirt",
     "type": "corduroy midi skirt",
     "silhouette": "A-line to mid-calf",
-    "pattern": "texture",
-    "hem": "midi"
+    "pattern": "texture"
   },
   {
     "id": "cotton-knit-column-dress",
