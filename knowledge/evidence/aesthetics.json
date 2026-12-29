@@ -859,7 +859,7 @@
     ],
     "editorialStatus": "provisional",
     "editorialReview": {
-      "lastReviewedAt": "2026-10-18",
+      "lastReviewedAt": "2026-12-28",
       "reviewedBy": "claude (draft for human editorial review)"
     },
     "profile": {
@@ -1187,10 +1187,161 @@
           "protects": [
             "sun"
           ]
+        },
+        {
+          "category": "top",
+          "type": "collarless silk evening shirt",
+          "material": "silk crepe",
+          "fit": "relaxed",
+          "layer": "base",
+          "climates": [
+            "cold",
+            "cool",
+            "mild",
+            "warm",
+            "hot"
+          ],
+          "formality": [
+            4,
+            5
+          ],
+          "evening": [
+            "black_tie",
+            "cocktail"
+          ]
+        },
+        {
+          "category": "top",
+          "type": "band-collar cotton evening shirt",
+          "material": "cotton poplin",
+          "fit": "relaxed",
+          "layer": "base",
+          "climates": [
+            "cold",
+            "cool",
+            "mild",
+            "warm",
+            "hot"
+          ],
+          "formality": [
+            4,
+            5
+          ],
+          "evening": [
+            "black_tie",
+            "cocktail"
+          ]
+        },
+        {
+          "category": "outerwear",
+          "type": "collarless satin evening jacket",
+          "material": "satin-back crepe",
+          "fit": "boxy",
+          "layer": "mid",
+          "climates": [
+            "cold",
+            "cool",
+            "mild",
+            "warm",
+            "hot"
+          ],
+          "formality": [
+            4,
+            5
+          ],
+          "evening": [
+            "black_tie",
+            "cocktail"
+          ]
+        },
+        {
+          "category": "bottom",
+          "type": "wide-leg crepe evening trousers",
+          "material": "crepe",
+          "fit": "wide",
+          "climates": [
+            "cold",
+            "cool",
+            "mild",
+            "warm",
+            "hot"
+          ],
+          "formality": [
+            4,
+            5
+          ],
+          "evening": [
+            "black_tie",
+            "cocktail"
+          ]
+        },
+        {
+          "category": "footwear",
+          "type": "patent leather evening loafers",
+          "material": "patent leather",
+          "fit": "regular",
+          "climates": [
+            "cold",
+            "cool",
+            "mild",
+            "warm",
+            "hot"
+          ],
+          "formality": [
+            4,
+            5
+          ],
+          "evening": [
+            "black_tie",
+            "cocktail"
+          ]
+        },
+        {
+          "category": "footwear",
+          "type": "rubber-soled patent leather loafers",
+          "material": "patent leather",
+          "fit": "regular",
+          "climates": [
+            "cold",
+            "cool",
+            "mild",
+            "warm",
+            "hot"
+          ],
+          "formality": [
+            4,
+            5
+          ],
+          "protects": [
+            "rain"
+          ],
+          "evening": [
+            "black_tie",
+            "cocktail"
+          ]
+        },
+        {
+          "category": "dress",
+          "type": "asymmetric crepe evening gown",
+          "material": "crepe",
+          "fit": "longline",
+          "climates": [
+            "mild",
+            "warm",
+            "hot"
+          ],
+          "formality": [
+            4,
+            5
+          ],
+          "evening": [
+            "black_tie",
+            "cocktail"
+          ]
         }
       ]
     },
-    "knowledgeVersion": "fashion-2026-10.3"
+    "knowledgeVersion": "fashion-2026-12.7"
   },
   {
     "id": "ar-classic-prep",
@@ -1592,7 +1743,7 @@
     ],
     "editorialStatus": "provisional",
     "editorialReview": {
-      "lastReviewedAt": "2026-11-28",
+      "lastReviewedAt": "2026-12-28",
       "reviewedBy": "claude (draft for human editorial review)"
     },
     "profile": {
@@ -1826,6 +1977,10 @@
           "formality": [
             4,
             5
+          ],
+          "evening": [
+            "black_tie",
+            "cocktail"
           ]
         },
         {
@@ -1938,10 +2093,135 @@
           "protects": [
             "sun"
           ]
+        },
+        {
+          "category": "top",
+          "type": "draped silk evening shirt",
+          "material": "silk",
+          "fit": "relaxed",
+          "layer": "base",
+          "climates": [
+            "cool",
+            "mild",
+            "warm",
+            "hot"
+          ],
+          "formality": [
+            4,
+            5
+          ],
+          "evening": [
+            "black_tie",
+            "cocktail"
+          ]
+        },
+        {
+          "category": "outerwear",
+          "type": "shawl-collar velvet dinner jacket",
+          "material": "velvet",
+          "fit": "tailored",
+          "layer": "mid",
+          "climates": [
+            "cold",
+            "cool",
+            "mild"
+          ],
+          "formality": [
+            4,
+            5
+          ],
+          "evening": [
+            "black_tie",
+            "cocktail"
+          ]
+        },
+        {
+          "category": "outerwear",
+          "type": "fluid satin evening jacket",
+          "material": "silk satin",
+          "fit": "relaxed",
+          "layer": "mid",
+          "climates": [
+            "mild",
+            "warm",
+            "hot"
+          ],
+          "formality": [
+            4,
+            5
+          ],
+          "evening": [
+            "black_tie",
+            "cocktail"
+          ]
+        },
+        {
+          "category": "bottom",
+          "type": "fluid satin evening trousers",
+          "material": "silk satin",
+          "fit": "wide",
+          "climates": [
+            "cool",
+            "mild",
+            "warm",
+            "hot"
+          ],
+          "formality": [
+            4,
+            5
+          ],
+          "evening": [
+            "black_tie",
+            "cocktail"
+          ]
+        },
+        {
+          "category": "footwear",
+          "type": "velvet evening loafers",
+          "material": "velvet",
+          "fit": "regular",
+          "climates": [
+            "cool",
+            "mild",
+            "warm",
+            "hot"
+          ],
+          "formality": [
+            4,
+            5
+          ],
+          "evening": [
+            "black_tie",
+            "cocktail"
+          ]
+        },
+        {
+          "category": "footwear",
+          "type": "rubber-soled patent leather oxfords",
+          "material": "patent leather",
+          "fit": "regular",
+          "climates": [
+            "cold",
+            "cool",
+            "mild",
+            "warm",
+            "hot"
+          ],
+          "formality": [
+            4,
+            5
+          ],
+          "protects": [
+            "rain"
+          ],
+          "evening": [
+            "black_tie",
+            "cocktail"
+          ]
         }
       ]
     },
-    "knowledgeVersion": "fashion-2026-11.1"
+    "knowledgeVersion": "fashion-2026-12.7"
   },
   {
     "id": "ar-streetwear",
@@ -3158,7 +3438,7 @@
     ],
     "editorialStatus": "provisional",
     "editorialReview": {
-      "lastReviewedAt": "2026-10-18",
+      "lastReviewedAt": "2026-12-28",
       "reviewedBy": "claude (draft for human editorial review)"
     },
     "profile": {
@@ -3483,10 +3763,244 @@
           "protects": [
             "sun"
           ]
+        },
+        {
+          "category": "top",
+          "type": "pleated-front tuxedo shirt",
+          "material": "cotton poplin",
+          "fit": "tailored",
+          "layer": "base",
+          "climates": [
+            "cold",
+            "cool",
+            "mild",
+            "warm",
+            "hot"
+          ],
+          "formality": [
+            4,
+            5
+          ],
+          "evening": [
+            "black_tie"
+          ]
+        },
+        {
+          "category": "top",
+          "type": "silk twill evening shirt",
+          "material": "silk",
+          "fit": "tailored",
+          "layer": "base",
+          "climates": [
+            "cold",
+            "cool",
+            "mild",
+            "warm",
+            "hot"
+          ],
+          "formality": [
+            4,
+            5
+          ],
+          "evening": [
+            "cocktail"
+          ]
+        },
+        {
+          "category": "outerwear",
+          "type": "satin-lapel dinner jacket",
+          "material": "wool",
+          "fit": "tailored",
+          "layer": "mid",
+          "climates": [
+            "cold",
+            "cool",
+            "mild"
+          ],
+          "formality": [
+            4,
+            5
+          ],
+          "evening": [
+            "black_tie"
+          ]
+        },
+        {
+          "category": "outerwear",
+          "type": "lightweight dinner jacket",
+          "material": "tropical wool",
+          "fit": "tailored",
+          "layer": "mid",
+          "climates": [
+            "warm",
+            "hot"
+          ],
+          "formality": [
+            4,
+            5
+          ],
+          "evening": [
+            "black_tie"
+          ]
+        },
+        {
+          "category": "outerwear",
+          "type": "silk-blend evening blazer",
+          "material": "silk",
+          "fit": "tailored",
+          "layer": "mid",
+          "climates": [
+            "mild",
+            "warm",
+            "hot"
+          ],
+          "formality": [
+            4,
+            5
+          ],
+          "evening": [
+            "cocktail"
+          ]
+        },
+        {
+          "category": "outerwear",
+          "type": "velvet evening blazer",
+          "material": "velvet",
+          "fit": "tailored",
+          "layer": "mid",
+          "climates": [
+            "cold",
+            "cool"
+          ],
+          "formality": [
+            4,
+            5
+          ],
+          "evening": [
+            "cocktail"
+          ]
+        },
+        {
+          "category": "bottom",
+          "type": "satin-stripe tuxedo trousers",
+          "material": "wool",
+          "fit": "straight",
+          "climates": [
+            "cold",
+            "cool",
+            "mild"
+          ],
+          "formality": [
+            4,
+            5
+          ],
+          "evening": [
+            "black_tie"
+          ]
+        },
+        {
+          "category": "bottom",
+          "type": "pressed barathea evening trousers",
+          "material": "wool",
+          "fit": "straight",
+          "climates": [
+            "cold",
+            "cool",
+            "mild"
+          ],
+          "formality": [
+            4,
+            5
+          ],
+          "evening": [
+            "black_tie",
+            "cocktail"
+          ]
+        },
+        {
+          "category": "bottom",
+          "type": "lightweight tuxedo trousers",
+          "material": "tropical wool",
+          "fit": "straight",
+          "climates": [
+            "warm",
+            "hot"
+          ],
+          "formality": [
+            4,
+            5
+          ],
+          "evening": [
+            "black_tie"
+          ]
+        },
+        {
+          "category": "footwear",
+          "type": "patent leather oxfords",
+          "material": "patent leather",
+          "fit": "regular",
+          "climates": [
+            "cold",
+            "cool",
+            "mild",
+            "warm",
+            "hot"
+          ],
+          "formality": [
+            4,
+            5
+          ],
+          "evening": [
+            "black_tie",
+            "cocktail"
+          ]
+        },
+        {
+          "category": "footwear",
+          "type": "rubber-soled patent leather oxfords",
+          "material": "patent leather",
+          "fit": "regular",
+          "climates": [
+            "cold",
+            "cool",
+            "mild",
+            "warm",
+            "hot"
+          ],
+          "formality": [
+            4,
+            5
+          ],
+          "protects": [
+            "rain"
+          ],
+          "evening": [
+            "black_tie",
+            "cocktail"
+          ]
+        },
+        {
+          "category": "dress",
+          "type": "long-sleeve column evening gown",
+          "material": "silk crepe",
+          "fit": "straight",
+          "climates": [
+            "cool",
+            "mild",
+            "warm"
+          ],
+          "formality": [
+            4,
+            5
+          ],
+          "evening": [
+            "black_tie",
+            "cocktail"
+          ]
         }
       ]
     },
-    "knowledgeVersion": "fashion-2026-10.3"
+    "knowledgeVersion": "fashion-2026-12.7"
   },
   {
     "id": "ar-relaxed-coastal",
@@ -3783,7 +4297,7 @@
     ],
     "editorialStatus": "provisional",
     "editorialReview": {
-      "lastReviewedAt": "2026-10-18",
+      "lastReviewedAt": "2026-12-28",
       "reviewedBy": "claude (draft for human editorial review)"
     },
     "profile": {
@@ -4123,9 +4637,153 @@
           "protects": [
             "cold"
           ]
+        },
+        {
+          "category": "top",
+          "type": "ruffle-front silk evening shirt",
+          "material": "silk",
+          "fit": "relaxed",
+          "layer": "base",
+          "climates": [
+            "cold",
+            "cool",
+            "mild",
+            "warm",
+            "hot"
+          ],
+          "formality": [
+            4,
+            5
+          ],
+          "evening": [
+            "black_tie",
+            "cocktail"
+          ]
+        },
+        {
+          "category": "outerwear",
+          "type": "jacquard dinner jacket",
+          "material": "jacquard",
+          "fit": "tailored",
+          "layer": "mid",
+          "climates": [
+            "cold",
+            "cool",
+            "mild"
+          ],
+          "formality": [
+            4,
+            5
+          ],
+          "evening": [
+            "black_tie",
+            "cocktail"
+          ]
+        },
+        {
+          "category": "outerwear",
+          "type": "brocade-print silk evening jacket",
+          "material": "printed silk",
+          "fit": "relaxed",
+          "layer": "mid",
+          "climates": [
+            "mild",
+            "warm",
+            "hot"
+          ],
+          "formality": [
+            4,
+            5
+          ],
+          "evening": [
+            "black_tie",
+            "cocktail"
+          ]
+        },
+        {
+          "category": "bottom",
+          "type": "velvet evening trousers",
+          "material": "velvet",
+          "fit": "straight",
+          "climates": [
+            "cold",
+            "cool",
+            "mild"
+          ],
+          "formality": [
+            4,
+            5
+          ],
+          "evening": [
+            "black_tie",
+            "cocktail"
+          ]
+        },
+        {
+          "category": "bottom",
+          "type": "satin evening trousers",
+          "material": "silk satin",
+          "fit": "straight",
+          "climates": [
+            "mild",
+            "warm",
+            "hot"
+          ],
+          "formality": [
+            4,
+            5
+          ],
+          "evening": [
+            "black_tie",
+            "cocktail"
+          ]
+        },
+        {
+          "category": "footwear",
+          "type": "velvet evening loafers",
+          "material": "velvet",
+          "fit": "regular",
+          "climates": [
+            "cool",
+            "mild",
+            "warm",
+            "hot"
+          ],
+          "formality": [
+            4,
+            5
+          ],
+          "evening": [
+            "black_tie",
+            "cocktail"
+          ]
+        },
+        {
+          "category": "footwear",
+          "type": "rubber-soled patent leather oxfords",
+          "material": "patent leather",
+          "fit": "regular",
+          "climates": [
+            "cold",
+            "cool",
+            "mild",
+            "warm",
+            "hot"
+          ],
+          "formality": [
+            4,
+            5
+          ],
+          "protects": [
+            "rain"
+          ],
+          "evening": [
+            "black_tie",
+            "cocktail"
+          ]
         }
       ]
     },
-    "knowledgeVersion": "fashion-2026-10.3"
+    "knowledgeVersion": "fashion-2026-12.7"
   }
 ]

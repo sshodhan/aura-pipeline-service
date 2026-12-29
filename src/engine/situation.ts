@@ -12,6 +12,7 @@
  * Deterministic and key-free. The text is untrusted data: only closed vocabulary values leave this module.
  */
 
+import type { EveningLevel } from "../knowledge/schema";
 import type { Situation, SituationLayer, SituationValue } from "../knowledge/situations";
 import { LAYER_NAMES } from "../knowledge/situations";
 import { readOccasion } from "./occasion";
@@ -72,11 +73,12 @@ function stated(text: string, pattern: RegExp): boolean {
   }
   return false;
 }
+const plainText = (occasion: string) => occasion.trim().toLowerCase().replace(/\u2019/g, "'").replace(/\s+/g, " ");
 const read = <L extends SituationLayer>(text: string, rules: Rule<L>[]) => rules.filter(([, p]) => stated(text, p)).map(([v]) => v);
 
 /** `Partial` signals keep this usable for a plan with no forecast; without them the weather layer is unknown. */
 export function readSituation(occasion: string, signals?: Pick<ContextSignals, "climate" | "precipitation">): Situation {
-  const text = occasion.trim().toLowerCase().replace(/\u2019/g, "'").replace(/\s+/g, " ");
+  const text = plainText(occasion);
   // A dress code is not the plan: "housewarming, cocktail attire" is not a plan for cocktails.
   const plan = DRESS_CODES.reduce((t, [, p]) => t.replace(new RegExp(p.source, "g"), " | "), text);
   const kind: OccasionKind = readOccasion(plan)?.kind ?? "unrecognized";
@@ -106,6 +108,23 @@ export function readSituation(occasion: string, signals?: Pick<ContextSignals, "
   if (signals.climate === "cold" || signals.climate === "hot") weather.push(signals.climate);
   if (signals.precipitation !== "none") weather.push(signals.precipitation);
   return { ...situation, weather };
+}
+
+/**
+ * Whether the plan calls for eveningwear. A stated dress code decides it. Without one, only a formal event can:
+ * a gala, prom or anything called formal is dressed as black tie, a wedding or the opera as cocktail. A funeral,
+ * a memorial or a plain ceremony never is.
+ */
+export function eveningLevel(occasion: string, kind: OccasionKind, dressCode?: SituationValue<"dressCode">): EveningLevel | undefined {
+  const text = plainText(occasion);
+  if (dressCode) return dressCode === "black_tie" || dressCode === "cocktail" ? dressCode : undefined;
+  // The event itself, not a word beside it: "gala at Memorial Hall", "not a funeral".
+  if (stated(text, /\bfuneral\b|\bmemorial( service| for\b|$)/)) return undefined;
+  if (kind !== "formal_event") return undefined;
+  if (stated(text, /\b(gala|ball|prom|formal)\b/)) return "black_tie";
+  // A daytime wedding, or one on a lawn or a beach, is dressed for the day.
+  if (read(text, LIGHT).includes("daytime") || read(text, VENUES).includes("soft_ground")) return undefined;
+  return stated(text, /\b(wedding|bridesmaid|groomsman|maid of honou?r|best man|opera)\b/) ? "cocktail" : undefined;
 }
 
 /** Layers the request leaves open, in vocabulary order. */

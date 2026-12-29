@@ -8,7 +8,7 @@
 | Fashion trend and city knowledge | Duplicated in service and consumer | Service | Quality and freshness proven |
 | Signal taxonomy and precedence | Duplicated; drift exists | Shared versioned contract; service interprets | Compatibility tests pass |
 | Style concept selection | Fixed consumer Aisle directions; service style matrix | Service | Blind evaluation improvement |
-| Situation facts (role, dress code, venue, movement) from a request, and guidance for them | Service: `src/engine/situation.ts`, `src/knowledge/situations.ts`; the dress code sets formality, the rest is read but not yet used | Service. The app owns what it asks the wearer | Measured improvement |
+| Situation facts (role, dress code, venue, movement) from a request, and guidance for them | Service: `src/engine/situation.ts`, `src/knowledge/situations.ts`; the dress code sets formality and, with the event and time of day, eveningwear; the rest is read but not yet used | Service. The app owns what it asks the wearer | Measured improvement |
 | Garment recommendation and composition | Both use Gemini independently | Service | Recommendation parity and improved quality |
 | Feasibility / quality checks | Service heuristic scoring; limited consumer checks | Service | Offline quality evaluation validated |
 | Three-look curation | Consumer Aisle diversity check | Service selects; consumer displays | Collection API and tests pass |

@@ -89,15 +89,21 @@ prompts, as they are in the consumer app today.
 
 ---
 
-## 3. Garment vocabularies (knowledge release `fashion-2026-12.7`)
+## 3. Garment vocabularies (knowledge release `fashion-2026-12.8`)
 
-Every aesthetic profile now has `garments[]`: 201 options across the 11
+Every aesthetic profile now has `garments[]`: 233 options across the 11
 aesthetics, Aura editorial and provisional
 ([`FASHION_KNOWLEDGE.md`](./FASHION_KNOWLEDGE.md) §2). Each option gives:
 
 - `category`, `type`, `material`, `fit` and `layer`;
 - the `climates` and `formality` range it suits;
-- what weather it `protects` against: `rain`, `wind`, `cold` or `sun`.
+- what weather it `protects` against: `rain`, `wind`, `cold` or `sun`;
+- for eveningwear only, the evenings it is for (`evening`: `black_tie`, `cocktail`).
+
+**Eveningwear** (`fashion-2026-12.8`, 29 new types, drafts). `eveningLevel` (`situation.ts`) says
+whether a plan calls for it, and `suitsEvening` (`garments.ts`) is the one rule that keeps a
+tagged piece out of every other plan, for the template, learned taste and the options a model
+sees. It doesn't count toward the coverage rule.
 
 **One definition of protection** (since 2026-11-28, BUG-20261128-386c).
 `protectsAgainst(garment, need, index?)` in `src/engine/garments.ts` is the
@@ -165,6 +171,12 @@ defaults.
   Weather needs (`protects`) are a hard filter whenever some option meets
   them. In the heat, heavy fabrics are penalized. A garment type already used
   by an earlier role is penalized, so the three outfits differ.
+- **Eveningwear.** When the plan calls for it, tagged pieces come first in every slot that has
+  one, and a style without its own borrows from the closest. So does one whose piece an earlier
+  look wears; for cocktail a dressy everyday piece also beats a repeat. Weather needs and clothing limits
+  still win. The outer layer over it is a coat. For black tie the shirt is white, the trousers
+  are dark and a stated color goes on the jacket. Daytime knitwear at black tie is an
+  `occasion_mismatch`.
 - **Clothing limits** (`src/engine/exclusions.ts`). What the person ruled out is removed
   before anything is scored, so no weather need or hint can bring it back. Leather
   pieces come back in vegan leather. When a limit takes the style's answer for a slot,

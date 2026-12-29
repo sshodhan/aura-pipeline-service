@@ -5,6 +5,24 @@ dev deployment of the legacy API ran until 2026-12-12; see
 `DEPLOYMENT_GUIDE.md` § Deployment record. Each entry names the guard that
 protects it. Newest first.
 
+### Added: draft eveningwear for black tie, weddings and prom
+
+- **Black tie, a gala, prom or anything called formal** now gets a dinner jacket, evening
+  trousers and a dress shirt in all three looks. Before, it led with a cashmere crewneck and
+  a cardigan (BUG-20261216-bdf0). **A wedding, the opera or a cocktail code** gets silk,
+  velvet and evening tailoring (BUG-20261228-cc5d).
+- **29 new garment types carry an `evening` tag** (`fashion-2026-12.8`). They are drafts nobody
+  has approved.
+- **No other plan gets eveningwear.** Funerals, daytime and beach weddings, and a wedding with
+  a stated casual or business code are unchanged. So are 18 of the 20 benchmarks; the two
+  that change are the gala and the evening wedding.
+- **New check:** daytime knitwear at black tie is reported as `occasion_mismatch`.
+- **Known limit:** black tie or prom in extreme heat with both silk and leather ruled out
+  returns `constraints_unmet`: too few pieces are left for three different looks.
+- **Not changed:** stated gender still changes nothing. The template offers everyone jackets
+  and trousers; the gowns are for the model writer only.
+- **Guard:** `tests/unit/eveningwear.test.ts`.
+
 ### Fixed: workouts in the heat, rain and snow (`fashion-2026-12.7`)
 
 - **A workout gets three suitable looks in any weather** (BUG-20261228-8150). At 28°C and above it
