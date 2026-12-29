@@ -19,7 +19,7 @@
 import { CLIMATE_BANDS, type AestheticProfile } from "../knowledge/schema";
 import type { KnowledgeStore } from "../knowledge/store";
 import { dressesIn } from "./garments";
-import { CHARACTER_RULES, characterMatch } from "./plan-character";
+import { CHARACTER_RULES, broaderMatch, characterMatch } from "./plan-character";
 import type { TasteLeaning } from "./taste";
 import { garmentConflict, type TasteContext } from "./taste-signals";
 import { hasTrait } from "./traits";
@@ -47,6 +47,13 @@ const LIFESTYLE_WEIGHT = 0.1;
  * plan, and is small enough for three learned leanings to settle a close call against it.
  */
 export const PLAN_CHARACTER_BONUS = 0.12;
+/**
+ * How much a style that suits the plan as a broader take gains for the exploration look, and how close to the
+ * other two it may then be. Distance beyond EXPLORATION_MIN_DISTANCE earns nothing: rewarding it gave the boldest
+ * style 39 of the app's 60 plans, interviews included.
+ */
+export const EXPLORATION_PLAN_BONUS = 0.25;
+export const EXPLORATION_PLAN_MIN_DISTANCE = 0.4;
 
 interface Profiled {
   aesthetic: string;
@@ -225,8 +232,10 @@ export function selectDirections(interpreted: InterpretedContext, store: Knowled
   // otherwise the most different acceptable fit.
   const remaining = rest.filter((c) => c !== adjacent);
   const minDist = (c: AestheticCandidate) => Math.min(dist(c, best), dist(c, adjacent));
-  let explorationPool = remaining.filter((c) => c.fit >= ACCEPTABLE_FIT && minDist(c) >= EXPLORATION_MIN_DISTANCE);
-  let explorationScore = (c: AestheticCandidate) => c.fit + 0.3 * minDist(c);
+  // Only in weather the style claims: a plan never sends one out without the clothes for the day.
+  const suitsPlan = (c: AestheticCandidate) => (personNamedStyle || c.climateFit < 1 ? 0 : EXPLORATION_PLAN_BONUS * broaderMatch(character, c.aesthetic));
+  let explorationPool = remaining.filter((c) => c.fit >= ACCEPTABLE_FIT && (minDist(c) >= EXPLORATION_MIN_DISTANCE || (suitsPlan(c) > 0 && minDist(c) >= EXPLORATION_PLAN_MIN_DISTANCE)));
+  let explorationScore = (c: AestheticCandidate) => c.fit + 0.3 * Math.min(minDist(c), EXPLORATION_MIN_DISTANCE) + suitsPlan(c);
   if (explorationPool.length === 0) {
     explorationPool = remaining.filter((c) => c.fit >= ACCEPTABLE_FIT);
     explorationScore = (c) => minDist(c) + 0.5 * c.fit;
@@ -236,7 +245,7 @@ export function selectDirections(interpreted: InterpretedContext, store: Knowled
     notes.push("no acceptable fit left for exploration; using the most different remaining aesthetic");
   }
   const exploration = [...explorationPool].sort((a, b) => explorationScore(b) - explorationScore(a))[0]!;
-  if (minDist(exploration) < EXPLORATION_MIN_DISTANCE) {
+  if (minDist(exploration) < EXPLORATION_MIN_DISTANCE && suitsPlan(exploration) === 0) {
     notes.push(`exploration is only ${minDist(exploration)} from the nearest direction (target ${EXPLORATION_MIN_DISTANCE})`);
   }
 
@@ -267,7 +276,9 @@ export function selectDirections(interpreted: InterpretedContext, store: Knowled
     assign(
       "exploration",
       exploration,
-      minDist(exploration) >= EXPLORATION_MIN_DISTANCE
+      suitsPlan(exploration) > 0
+        ? `a broader take that still suits the plan (distance ${minDist(exploration)} to the nearest)`
+        : minDist(exploration) >= EXPLORATION_MIN_DISTANCE
         ? `the best fit that differs clearly from both other directions (distance ${minDist(exploration)} to the nearest)`
         : `the most different remaining fit (distance ${minDist(exploration)} to the nearest)`
     ),

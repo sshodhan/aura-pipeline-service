@@ -5,6 +5,15 @@ dev deployment of the legacy API ran until 2026-12-12; see
 `DEPLOYMENT_GUIDE.md` § Deployment record. Each entry names the guard that
 protects it. Newest first.
 
+### Changed: the third look suits the plan
+
+- **The exploration look follows the kind of plan**, as the first look already did. Each plan character lists
+  the styles that still suit it as a broader take. The table is Aura's draft, not approved by an editor.
+- **Eclectic maximalist** was the third look for 39 of the app's 60 plans at 8°C and 18°C. It is now 9, and never for
+  an office day, a meeting or an interview.
+- **Off** when the person names a style, or when the weather isn't one the style claims.
+- **Guard:** `tests/unit/plan-character.test.ts`, "the third look".
+
 ### Fixed: clothes that suit the activity in the cold and the office in the heat
 
 - **Runs and workouts in snow** get rain-proof trail running shoes, not hiking boots, and a sports jacket

@@ -28,30 +28,32 @@ export interface CharacterRule {
   label: string;
   /** Favored aesthetics, most suitable first. */
   styles: readonly string[];
+  /** Styles that still suit the plan as a broader take, most suitable first. They steer the exploration look. */
+  broader: readonly string[];
   /** An evening out aims at least here, however casual the everyday lifestyle, within the occasion's range. */
   aimAtLeast?: number;
 }
 
 export const CHARACTER_RULES: Record<PlanCharacter, CharacterRule> = {
-  easy: { label: "an easy day on the move", styles: ["sport-luxe", "relaxed-metropolitan-tailoring"] },
-  campus: { label: "a day of classes", styles: ["classic-prep", "streetwear"] },
-  outdoors: { label: "time outdoors", styles: ["rugged-utility", "bohemian"] },
-  beach: { label: "a day at the water", styles: ["relaxed-coastal", "bohemian", "sport-luxe"] },
-  bookish: { label: "a quiet indoor plan", styles: ["artistic-minimal", "classic-prep"] },
-  friends: { label: "hanging out with friends", styles: ["streetwear", "sport-luxe"] },
-  daytime_social: { label: "a daytime meal or date", styles: ["relaxed-metropolitan-tailoring", "romantic"] },
-  romance: { label: "a romantic evening", styles: ["romantic", "artistic-minimal"], aimAtLeast: 3 },
-  dinner: { label: "a dinner out", styles: ["relaxed-metropolitan-tailoring", "quiet-luxury"], aimAtLeast: 3 },
-  drinks: { label: "drinks out", styles: ["artistic-minimal", "streetwear"], aimAtLeast: 3 },
-  night_out: { label: "a night out", styles: ["streetwear", "artistic-minimal"] },
-  festival: { label: "a festival", styles: ["bohemian", "streetwear"] },
-  party: { label: "a party", styles: ["eclectic-maximalist", "romantic"], aimAtLeast: 3 },
-  theater: { label: "an evening at the theater", styles: ["artistic-minimal", "quiet-luxury"], aimAtLeast: 3 },
-  milestone: { label: "a family milestone", styles: ["classic-prep", "romantic"] },
-  office: { label: "a working day", styles: ["relaxed-metropolitan-tailoring", "classic-prep"] },
-  business: { label: "an important meeting", styles: ["quiet-luxury", "relaxed-metropolitan-tailoring"] },
-  workout: { label: "a workout", styles: ["sport-luxe", "streetwear"] },
-  on_shift: { label: "a shift on your feet", styles: ["rugged-utility", "classic-prep"] },
+  easy: { label: "an easy day on the move", styles: ["sport-luxe", "relaxed-metropolitan-tailoring"], broader: ["rugged-utility", "streetwear", "bohemian"] },
+  campus: { label: "a day of classes", styles: ["classic-prep", "streetwear"], broader: ["artistic-minimal", "bohemian", "rugged-utility"] },
+  outdoors: { label: "time outdoors", styles: ["rugged-utility", "bohemian"], broader: ["streetwear", "classic-prep", "relaxed-coastal"] },
+  beach: { label: "a day at the water", styles: ["relaxed-coastal", "bohemian", "sport-luxe"], broader: ["streetwear", "eclectic-maximalist"] },
+  bookish: { label: "a quiet indoor plan", styles: ["artistic-minimal", "classic-prep"], broader: ["bohemian", "romantic", "quiet-luxury"] },
+  friends: { label: "hanging out with friends", styles: ["streetwear", "sport-luxe"], broader: ["eclectic-maximalist", "bohemian", "classic-prep"] },
+  daytime_social: { label: "a daytime meal or date", styles: ["relaxed-metropolitan-tailoring", "romantic"], broader: ["bohemian", "classic-prep", "eclectic-maximalist"] },
+  romance: { label: "a romantic evening", styles: ["romantic", "artistic-minimal"], broader: ["quiet-luxury", "streetwear", "eclectic-maximalist"], aimAtLeast: 3 },
+  dinner: { label: "a dinner out", styles: ["relaxed-metropolitan-tailoring", "quiet-luxury"], broader: ["romantic", "artistic-minimal", "eclectic-maximalist"], aimAtLeast: 3 },
+  drinks: { label: "drinks out", styles: ["artistic-minimal", "streetwear"], broader: ["romantic", "quiet-luxury", "eclectic-maximalist"], aimAtLeast: 3 },
+  night_out: { label: "a night out", styles: ["streetwear", "artistic-minimal"], broader: ["eclectic-maximalist", "romantic", "bohemian"] },
+  festival: { label: "a festival", styles: ["bohemian", "streetwear"], broader: ["eclectic-maximalist", "rugged-utility"] },
+  party: { label: "a party", styles: ["eclectic-maximalist", "romantic"], broader: ["artistic-minimal", "streetwear", "quiet-luxury"], aimAtLeast: 3 },
+  theater: { label: "an evening at the theater", styles: ["artistic-minimal", "quiet-luxury"], broader: ["romantic", "eclectic-maximalist"], aimAtLeast: 3 },
+  milestone: { label: "a family milestone", styles: ["classic-prep", "romantic"], broader: ["quiet-luxury", "artistic-minimal"] },
+  office: { label: "a working day", styles: ["relaxed-metropolitan-tailoring", "classic-prep"], broader: ["artistic-minimal", "romantic", "quiet-luxury"] },
+  business: { label: "an important meeting", styles: ["quiet-luxury", "relaxed-metropolitan-tailoring"], broader: ["artistic-minimal", "romantic", "classic-prep"] },
+  workout: { label: "a workout", styles: ["sport-luxe", "streetwear"], broader: ["rugged-utility"] },
+  on_shift: { label: "a shift on your feet", styles: ["rugged-utility", "classic-prep"], broader: ["sport-luxe", "streetwear"] },
 };
 
 /** Exercise on foot over rough ground. */
@@ -86,7 +88,17 @@ export function readCharacter(occasion: string, kind: OccasionKind): PlanCharact
 
 /** How much the plan favors a style, 0 to 1: the first choice fully, later ones less. */
 export function characterMatch(character: PlanCharacter | undefined, aesthetic: string): number {
-  if (!character) return 0;
-  const i = CHARACTER_RULES[character].styles.indexOf(aesthetic);
-  return i < 0 ? 0 : 1 - 0.4 * i;
+  return character ? place(CHARACTER_RULES[character].styles, aesthetic) : 0;
 }
+
+/** How well a style suits the plan as a broader take, 0 to 1. A style the plan favors outright counts fully. */
+export function broaderMatch(character: PlanCharacter | undefined, aesthetic: string): number {
+  if (!character) return 0;
+  const { styles, broader } = CHARACTER_RULES[character];
+  return styles.includes(aesthetic) ? 1 : place(broader, aesthetic);
+}
+
+const place = (styles: readonly string[], aesthetic: string): number => {
+  const i = styles.indexOf(aesthetic);
+  return i < 0 ? 0 : 1 - 0.4 * i;
+};

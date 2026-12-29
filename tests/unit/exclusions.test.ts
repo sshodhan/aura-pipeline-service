@@ -43,8 +43,8 @@ describe("BUG-20261228-2397: clothing limits are honored", () => {
     expect(c.interpreted!.signals.avoidedItems).toEqual(["leather", "boots"]);
     expect(c.interpreted!.hardConstraints).toContain("Never use these garments or materials: leather, boots");
     for (const o of every(c)) for (const g of o.garments) expect(words(g)).not.toMatch(/leather|suede|shearling|\bboots?\b/);
-    // Without the limits, the same request does get leather boots: the check above can fail.
-    expect((await looks(ask("dinner"))).recommendations.flatMap((r) => r.outfit.garments).some((g) => /leather.*boots/.test(g.type))).toBe(true);
+    // Without the limits, the same request does get leather: the check above can fail.
+    expect((await looks(ask("dinner"))).recommendations.flatMap((r) => r.outfit.garments).some((g) => /leather|suede|shearling|\bboots?\b/.test(words(g)))).toBe(true);
   });
 
   const LIMITS: [string, string[], (g: { category: string; type: string; material: string; name: string }) => boolean][] = [
