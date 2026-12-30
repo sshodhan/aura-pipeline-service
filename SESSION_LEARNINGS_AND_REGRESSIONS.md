@@ -88,6 +88,9 @@ time, and which files share the risk.
 - **A strong preference for a small set makes everything alike.** Eveningwear passed every
   test until silk and leather were ruled out; then three looks shared one shirt and one shoe
   (LESSON-20261228-2d15, BUG-20261216-bdf0).
+- **Passing every check isn't the same as suiting the plan.** Runners in snow got hiking boots
+  because the rule said "snow needs boots", and the look was `ok` (LESSON-20261229-7ea7,
+  BUG-20261229-91ad).
 
 ---
 
@@ -937,3 +940,26 @@ later tag that favors pieces, such as swimwear or pieces by plan (BUG-20261228-f
 
 **Guard.** `tests/unit/eveningwear.test.ts`, "three different looks when limits leave few
 evening pieces".
+
+## LESSON-20261229-7ea7: A weather rule and a fallback must both know the plan
+
+**Context.** A style review of the app found a knit dress offered for run club and wool at an
+interview in the heat. The service had neither, but the same questions put to it found its
+own versions, all with status `ok`: hiking boots and a waxed parka for a snowy run, sandals and a sun
+hat at a hot interview, and a wool skirt for a cold run when trousers were ruled out
+(BUG-20261229-91ad, BUG-20261229-a5e7).
+
+**The pattern.** A rule about one thing (snow, sun, an empty slot) picks a piece that answers
+that thing and nothing else. The checks repeat the same rule, so they agree with it.
+
+**What to do.**
+- When the weather asks for a piece, ask who is wearing it and for what: a runner, an
+  interviewee.
+- A stand-in for an empty slot keeps the plan's own requirement, not only the weather's.
+- When a sister product gets a review, ask this one the same questions in the same weather,
+  and read the clothes, not the status.
+
+**Applies to.** `gripsSnow`, `outOfPlaceAtWork`, `nearest` and `chooseForWeather`
+(`src/engine/garments.ts`, `src/engine/outfit-writer.ts`), and `weather-alternatives.ts`.
+
+**Guard.** `tests/unit/activity-and-heat.test.ts`.

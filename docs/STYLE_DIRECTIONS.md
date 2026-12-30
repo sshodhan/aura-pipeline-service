@@ -144,7 +144,8 @@ evening out aims at. `selectDirections` adds up to `PLAN_CHARACTER_BONUS` (0.12)
 style when it ranks the best bet and the adjacent look. `fit` is unchanged, so the bonus never
 makes a style eligible. It is off when the person stated a style or a lifestyle that names one.
 For a lifestyle that is only a dress level ("elevated casual"), it replaces that lifestyle's
-style match. Exercise and formal events have no character. The table is provisional and unapproved.
+style match. For exercise it only orders the sporty styles: a workout opens on sport-luxe, a hike on
+rugged utility. Formal events have no character. The table is provisional and unapproved.
 
 Playing a sport keeps sportswear. A denied code is ignored. Semi-formal, white tie, festive
 and a bare "wedding, cocktail" aren't read yet.

@@ -89,7 +89,7 @@ prompts, as they are in the consumer app today.
 
 ---
 
-## 3. Garment vocabularies (knowledge release `fashion-2026-12.10`)
+## 3. Garment vocabularies (knowledge release `fashion-2026-12.11`)
 
 Every aesthetic profile now has `garments[]`: 270 options across the 11
 aesthetics, Aura editorial and provisional
@@ -202,6 +202,15 @@ defaults.
   still win. The outer layer over it is a coat. For black tie the shirt is white, the trousers
   are dark and a stated color goes on the jacket. Daytime knitwear at black tie is an
   `occasion_mismatch`.
+- **Workouts** (`signals.exercise`: `run`, `hike` or `training`). In snow a hike gets boots, and a run or an
+  indoor workout gets rain-proof trail running shoes (`gripsSnow`). A run prefers running tights and
+  running tops, except for someone who may be under 18. When limits empty a slot, the stand-in is still sports
+  clothing (BUG-20261229-91ad).
+- **Working days in the heat** (`outOfPlaceAtWork`). For business and office plans, sandals, western
+  boots, sun hats and caps give way to other pieces, borrowed from the closest style if need be.
+  They stay only when the limits leave nothing else, and the validator reports open shoes at a business
+  plan. When it is hot, the tailored jacket is described as carried outdoors and worn indoors
+  (BUG-20261229-a5e7).
 - **Clothing limits** (`src/engine/exclusions.ts`). What the person ruled out is removed
   before anything is scored, so no weather need or hint can bring it back. Leather
   pieces come back in vegan leather. When a limit takes the style's answer for a slot,
@@ -297,8 +306,8 @@ The checks are deterministic and structural:
 | `outfit_coverage` / `aesthetic_mismatch` | One outfit per concept, with the concept's role and aesthetic |
 | `incomplete_outfit` | One pair of footwear; a dress, or a top and a bottom; 3–7 garments |
 | `missing_outer_layer` | An outer layer is present for rain, snow, cold or wind |
-| `missing_constraint` | Each weather need is met **on the garment that handles it**: a water-resistant outer layer and rain-capable footwear; boots for snow; an insulating outer layer for cold; a wind-resistant outer layer; a mid or outer layer for cool or mild; nothing heavy and something breathable in the heat; a hat or sunglasses in strong sun; running footwear and technical fabrics for athletic activity |
-| `occasion_mismatch` | Nothing too casual (hoodies, joggers, shorts, graphic tees, trainers, …) for formal or business occasions; no sneakers, tees or denim at formal events |
+| `missing_constraint` | Each weather need is met **on the garment that handles it**: a water-resistant outer layer and rain-capable footwear; boots for snow (for a run or an indoor workout, rain-proof trail running shoes will do); an insulating outer layer for cold; a wind-resistant outer layer; a mid or outer layer for cool or mild; nothing heavy and something breathable in the heat; a hat or sunglasses in strong sun; running footwear and technical fabrics for athletic activity |
+| `occasion_mismatch` | Nothing too casual (hoodies, joggers, shorts, graphic tees, trainers, …) for formal or business occasions; no sandals or other open shoes at business ones; no sneakers, tees or denim at formal events |
 | `avoided_color` | No avoided color in any garment's color, name or details, or in the color strategy |
 | `avoided_item` | No garment is, is made of or is trimmed with something the person ruled out, and no text suggests it. Saying it was left out ("instead of leather") is fine |
 | `name_format` | The name contains its color word, has no period and is at most 80 characters (the consumer shows text before the first `.`) |

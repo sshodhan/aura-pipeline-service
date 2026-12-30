@@ -21,7 +21,7 @@ import { AVOIDED_ITEMS_RULE, KEEP_COVERED_RULE, LEARNED_TASTE_RULE, aboutThePers
 import { outfitDraftsSchema, type OutfitDraft } from "./outfit-types";
 import { allowedForm, type Exclusion, exclusionsOf } from "./exclusions";
 import type { FeedbackIssue } from "./outfit-writer";
-import { suitsEvening } from "./garments";
+import { suitsEvening, trainsInShoes } from "./garments";
 import type { ContextSignals, InterpretedContext, StyleConcept } from "./types";
 
 export interface ConceptDataBlock {
@@ -85,7 +85,7 @@ export function buildOutfitPrompt(input: {
   const rules = [
     "Write exactly one outfit per concept, with the same role and aesthetic, that a person could put on today.",
     "Each outfit has one pair of footwear and either a dress or a top and a bottom, 3 to 7 garments in all. Use layer \"base\", \"mid\" or \"outer\" for tops and outerwear, and null otherwise.",
-    "Include an outer layer when hardConstraints mention rain, snow, wind or cold, and meet each weather constraint on the garment that handles it: water-resistant outerwear and suitable footwear for rain, boots for snow, an insulating outer layer for cold, breathable fabrics and nothing heavy in the heat, a hat or sunglasses in strong sun, running footwear and technical fabrics for athletic activity.",
+    `Include an outer layer when hardConstraints mention rain, snow, wind or cold, and meet each weather constraint on the garment that handles it: water-resistant outerwear and suitable footwear for rain, ${trainsInShoes(s) ? "water-resistant trail running shoes" : "boots"} for snow, an insulating outer layer for cold, breathable fabrics and nothing heavy in the heat, a hat or sunglasses in strong sun, running footwear and technical fabrics for athletic activity.`,
     "Match the occasion's formality in hardConstraints; nothing too casual for formal or business occasions.",
     "name is a short display name that contains the garment's exact color word and no period.",
     "Use colors from the concept's paletteDirection and preferredColors where they suit. Never use any color in avoidedColors.",

@@ -8,7 +8,8 @@
  * - `readOccasion` (occasion.ts) decides the kind. This module only refines it, within the kinds a rule names.
  * - A character favors styles and, for an evening out, sets the least dressy level to aim at. It never makes a style
  *   eligible: weather, formality, a dress code, a stated preference and a lifestyle that names a style all come first.
- * - Exercise and formal events have none. Performance and eveningwear already decide those.
+ * - Formal events have none: eveningwear already decides those. For exercise it only orders the sporty styles, so a
+ *   run or a yoga class opens on training clothes and a hike on trail kit.
  *
  * The table is Aura's provisional editorial judgment. No editor has approved it.
  */
@@ -18,7 +19,7 @@ import type { OccasionKind } from "./types";
 
 export const PLAN_CHARACTERS = [
   "easy", "campus", "outdoors", "beach", "bookish", "friends", "daytime_social", "romance", "dinner",
-  "drinks", "night_out", "festival", "party", "theater", "milestone", "office", "business", "on_shift",
+  "drinks", "night_out", "festival", "party", "theater", "milestone", "office", "business", "on_shift", "workout",
 ] as const;
 export type PlanCharacter = (typeof PLAN_CHARACTERS)[number];
 
@@ -49,8 +50,12 @@ export const CHARACTER_RULES: Record<PlanCharacter, CharacterRule> = {
   milestone: { label: "a family milestone", styles: ["classic-prep", "romantic"] },
   office: { label: "a working day", styles: ["relaxed-metropolitan-tailoring", "classic-prep"] },
   business: { label: "an important meeting", styles: ["quiet-luxury", "relaxed-metropolitan-tailoring"] },
+  workout: { label: "a workout", styles: ["sport-luxe", "streetwear"] },
   on_shift: { label: "a shift on your feet", styles: ["rugged-utility", "classic-prep"] },
 };
+
+/** Exercise on foot over rough ground. */
+export const HIKES = /\b(hik(e|es|ing)|climb(ing)?|trek(king)?|snowshoe(ing)?)\b/;
 
 /** Finer than the kind, checked in order. Each applies only within the kinds it refines. */
 const REFINEMENTS: [PlanCharacter, readonly OccasionKind[], RegExp][] = [
@@ -64,13 +69,14 @@ const REFINEMENTS: [PlanCharacter, readonly OccasionKind[], RegExp][] = [
   ["beach", ["outing", "hangout", "travel"], /\b(beach|pool|lake|boat)\b/],
   ["bookish", ["outing"], /\b(coffee|cafe|café|breakfast|book club|museum|gallery|exhibit|exhibition)\b/],
   ["easy", ["outing"], /\b(walk|walking|stroll)\b/],
+  ["outdoors", ["athletic"], HIKES],
   ["outdoors", ["hangout", "travel"], /\b(park|picnic|camping|cabin)\b/],
 ];
 
 const OF_KIND: Partial<Record<OccasionKind, PlanCharacter>> = {
   errands: "easy", travel: "easy", home: "easy", study: "campus", outing: "outdoors", hangout: "friends", brunch: "daytime_social",
   meal_out: "daytime_social", date: "romance", dinner: "dinner", celebration: "dinner", drinks: "drinks", night_out: "night_out",
-  live_event: "night_out", party: "party", office: "office", business: "business", casual_work: "on_shift",
+  live_event: "night_out", party: "party", office: "office", business: "business", casual_work: "on_shift", athletic: "workout",
 };
 
 /** The plan's character, or undefined when its kind has none. Expects the text `readOccasion` was given. */

@@ -114,12 +114,13 @@ describe("a pass gives way to the activity and to the person's other passes", ()
     expect(outcome(c)).toBe("overridden:performance");
   });
 
-  it("a learned liking for boots doesn't put them on for a run either, but snow still does (BUG-20261224-0ac8)", async () => {
+  it("a learned liking for boots doesn't put them on for a run either, even in snow, but a snowy hike does (BUG-20261224-0ac8, BUG-20261229-91ad)", async () => {
     const boots = profile([leaning("footwear.family", "boots")]);
     const c = await run({ ...request("trail run", 9), taste: boots });
     expect(shoes(c)).toEqual(shoes(await run(request("trail run", 9))));
     expect(outcome(c)).toBe("overridden:performance");
-    const snow = await run({ ...request("trail run", -3, "Snow"), taste: boots });
+    expect(shoes(await run({ ...request("trail run", -3, "Snow"), taste: boots })).join()).not.toMatch(/boot/);
+    const snow = await run({ ...request("winter hike", -3, "Snow"), taste: boots });
     expect(shoes(snow)[0]).toMatch(/boots/);
     expect(outcome(snow)).toBe("honored");
   });

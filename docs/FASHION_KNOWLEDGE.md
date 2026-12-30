@@ -2,7 +2,7 @@
 
 **Status:** Phase 1 of [`FASHION_INTELLIGENCE_DESIGN.md`](./FASHION_INTELLIGENCE_DESIGN.md).
 
-- **Knowledge version:** `fashion-2026-12.10`, released 2026-12-29. `npm run knowledge:status`
+- **Knowledge version:** `fashion-2026-12.11`, released 2026-12-29. `npm run knowledge:status`
   prints the full ledger. The releases that matter most here are:
   - `fashion-2026-10.1` (2026-10-09) was the initial corpus.
   - `fashion-2026-10.2` adds planning profiles to the aesthetic references
@@ -25,6 +25,8 @@
     ([`OUTFIT_COMPOSITION.md`](./OUTFIT_COMPOSITION.md) §3).
   - `fashion-2026-12.10` tags sleeves and hems, and adds three long-sleeve workout
     tops for the heat (BUG-20261228-3da5).
+  - `fashion-2026-12.11` adds three insulated, rain-proof workout jackets and an insulated running
+    skirt (BUG-20261229-91ad).
 - **Corpus:** 33 timeless principles (20 of them situational, §9) and 11 aesthetic references, all
   **provisional** Aura editorial judgment.
 - **Contemporary and regional records:** six contemporary observations, all

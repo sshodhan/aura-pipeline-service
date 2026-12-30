@@ -659,6 +659,26 @@
         },
         {
           "category": "outerwear",
+          "type": "insulated trail rain jacket",
+          "material": "technical nylon",
+          "fit": "regular",
+          "layer": "outer",
+          "climates": [
+            "cold",
+            "cool"
+          ],
+          "formality": [
+            1,
+            1
+          ],
+          "protects": [
+            "rain",
+            "cold",
+            "wind"
+          ]
+        },
+        {
+          "category": "outerwear",
           "type": "insulated waxed cotton parka",
           "material": "waxed cotton",
           "fit": "relaxed",
@@ -2795,6 +2815,26 @@
         },
         {
           "category": "outerwear",
+          "type": "padded training jacket",
+          "material": "technical nylon",
+          "fit": "boxy",
+          "layer": "outer",
+          "climates": [
+            "cold",
+            "cool"
+          ],
+          "formality": [
+            1,
+            1
+          ],
+          "protects": [
+            "rain",
+            "cold",
+            "wind"
+          ]
+        },
+        {
+          "category": "outerwear",
           "type": "water-resistant hooded puffer jacket",
           "material": "nylon and down",
           "fit": "oversized",
@@ -3284,6 +3324,26 @@
         },
         {
           "category": "outerwear",
+          "type": "insulated running jacket",
+          "material": "technical nylon",
+          "fit": "regular",
+          "layer": "outer",
+          "climates": [
+            "cold",
+            "cool"
+          ],
+          "formality": [
+            1,
+            1
+          ],
+          "protects": [
+            "rain",
+            "cold",
+            "wind"
+          ]
+        },
+        {
+          "category": "outerwear",
           "type": "water-resistant quilted puffer jacket",
           "material": "nylon and down",
           "fit": "regular",
@@ -3333,6 +3393,21 @@
             2
           ],
           "hem": "full"
+        },
+        {
+          "category": "bottom",
+          "type": "insulated running skirt",
+          "material": "technical nylon",
+          "fit": "regular",
+          "climates": [
+            "cold",
+            "cool"
+          ],
+          "formality": [
+            1,
+            1
+          ],
+          "hem": "knee"
         },
         {
           "category": "bottom",

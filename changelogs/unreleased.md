@@ -5,6 +5,22 @@ dev deployment of the legacy API ran until 2026-12-12; see
 `DEPLOYMENT_GUIDE.md` § Deployment record. Each entry names the guard that
 protects it. Newest first.
 
+### Fixed: clothes that suit the activity in the cold and the office in the heat
+
+- **Runs and workouts in snow** get rain-proof trail running shoes, not hiking boots, and a sports jacket
+  instead of a waxed parka. Hikes keep their boots (BUG-20261229-91ad).
+- **Runs** get running tights in the cold, and every workout opens on training clothes instead of
+  trail kit. With trousers ruled out, a cold run gets a running skirt or shorts, never a wool skirt.
+- **"Marathon", "triathlon" and "parkrun"** are read as exercise. A movie marathon, or watching the
+  race, isn't (BUG-20261229-af7a).
+- **Hot working days** no longer get sandals, western boots, or a sun hat or cap, unless the person's limits
+  leave nothing else. The jacket is now carried outdoors and worn indoors; the advice had it the
+  other way round (BUG-20261229-a5e7).
+- **Contract:** new optional signal `exercise` (`run`, `hike`, `training`) and a new `workout` value
+  for `character`. Sandals at a business plan are an `occasion_mismatch`.
+- **Knowledge** (`fashion-2026-12.11`): three workout jackets and a running skirt. Drafts nobody has approved.
+- **Guard:** `tests/unit/activity-and-heat.test.ts`.
+
 ### Added: nine ready-filled plans on the try-out page
 
 - **One tap fills in the plan and weather** and runs it, keeping the person and tastes in the

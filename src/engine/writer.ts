@@ -16,6 +16,7 @@
 import type { RecommendationContext } from "../baseline/fixtures";
 import type { TextGenerationModel } from "../pipeline/core/generate-outfits";
 import type { KnowledgeHit, KnowledgeStore } from "../knowledge/store";
+import { trainsInShoes } from "./garments";
 import { exclusionsOf, namedBy } from "./exclusions";
 import { OCCASION_LABEL, capitalize, composePalette, list, mentionsAny } from "./palette";
 import { buildConceptPrompt, parseConceptResponse } from "./prompt";
@@ -100,6 +101,8 @@ export class TemplateConceptWriter implements ConceptWriter {
   private draft(assignment: DirectionAssignment, request: WriteRequest): ConceptDraft {
     const { interpreted } = request;
     const s = interpreted.signals;
+    // A run or an indoor workout in snow gets trail running shoes (garments.ts), so its concept doesn't promise boots.
+    const phrases = trainsInShoes(s) ? { ...WEATHER_REMEDY, snow_protection: WEATHER_REMEDY.snow_protection!.slice(1) } : WEATHER_REMEDY;
     const record = request.store.get(assignment.evidenceId)!;
     const profile = record.profile!;
     const avoided = s.avoidedColors;
@@ -145,7 +148,7 @@ export class TemplateConceptWriter implements ConceptWriter {
     );
     const usable = (climateOk.length > 0 ? climateOk : record.materials).filter((m) => !unwanted(m));
     const materials = usable.length > 0 ? usable : ["fabrics suited to the weather"];
-    const remedies = interpreted.constraints.map((c) => WEATHER_REMEDY[c.code]?.find((r, i, all) => i === all.length - 1 || !namedBy(r, exclusions))).filter((x): x is string => Boolean(x));
+    const remedies = interpreted.constraints.map((c) => phrases[c.code]?.find((r, i, all) => i === all.length - 1 || !namedBy(r, exclusions))).filter((x): x is string => Boolean(x));
     const materialDirection = `${capitalize(list(materials))}` + (remedies.length > 0 ? `, with ${remedies.join("; ")}.` : ".");
 
     const details = summaryItems(record.summary).filter((d) => !unwanted(d)).slice(0, 3);

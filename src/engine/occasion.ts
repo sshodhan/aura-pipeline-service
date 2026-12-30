@@ -29,7 +29,7 @@ const WATCHED = "football|soccer|basketball|baseball|hockey|rugby|cricket|volley
 /** Sports named for doing them. */
 const PLAYED = "pickleball|tennis|padel|squash|badminton|racquetball|crossfit|bouldering|boxing|kickboxing|pilates|barre|zumba|spin class|karate|judo|martial arts|softball|ultimate frisbee";
 /** Everything a person does in sportswear. The rule and the "after yoga" and "yoga friends" phrases share it. */
-const EXERCISE = `run|running|jog|jogging|gym|workout|work out|working out|training|hike|hiking|yoga|cycling|climb|climbing|\\d+k|cardio|hiit|leg day|bike ride|biking|swimming laps|swim practice|dance class|tryouts?|${PLAYED}`;
+const EXERCISE = `run|running|jog|jogging|gym|workout|work out|working out|training|hike|hiking|yoga|cycling|climb|climbing|\\d+k|cardio|hiit|leg day|bike ride|biking|swimming laps|swim practice|dance class|tryouts?|marathon|triathlon|parkrun|${PLAYED}`;
 const SOMEONES = "(?:kids?'?s?'?|son's|daughter's|child's|grandson's|granddaughter's|grandkids'?|brother's|sister's|boyfriend's|girlfriend's)";
 
 /**
@@ -41,6 +41,7 @@ const OCCASION_RULES: OccasionRule[] = [
   // Leading with the task makes it the plan: "picking up the cake for Saturday's party" is not the party.
   { kind: "errands", pattern: /^((i |we )?(need|have|got) to |gotta |just )?(buy|buying|pick(ing)? up|return(ing)?|drop(ping)?( off)?|collect(ing)?) (?!to\b|by\b|.*\b(date|shifts?|game)\b)/, band: [1, 2], target: 2, strict: false },
   // Watching a sport is an outing; only playing it is exercise.
+  { kind: "outing", pattern: /\b(watch(ing)?|cheer(ing)?|spectat(e|ing)|support(ing)?)\b.*\b(marathon|triathlon|parkrun|race)\b/, band: [2, 3], target: 2, strict: false },
   { kind: "outing", pattern: new RegExp(`\\b(watch(ing)?|tickets?|tailgat(e|ing)|stadium)\\b.*\\b(${WATCHED}|${PLAYED}|game|match)\\b|\\b(tailgat(e|ing)|game day|${SOMEONES} (\\w+ )?(game|match|meet|practice|tournament))\\b|(?<!\\b(play|playing|coaching|pickup) (\\w+ ){0,2})\\b(${WATCHED}) (game|match|final|playoffs?)\\b`), band: [2, 3], target: 2, strict: false },
   // "active" and "home" are also the consumer's literal occasion values (CONSUMER_INTEGRATION_CONTRACT.md); matched only as the whole value.
   { kind: "athletic", pattern: new RegExp(`^(active|practice)$|\\b(${EXERCISE})\\b|\\b(play|playing|coaching|pickup) (\\w+ ){0,2}(${WATCHED})\\b|\\b(team|cheer|track|${WATCHED}) practice\\b`), band: [1, 1], target: 1, strict: true },
@@ -89,6 +90,8 @@ const OTHER_SENSES: RegExp[] = [
   // The thing, not the event it is for.
   /\b(wedding|gym|running|yoga|hiking|climbing|cycling|training|tennis|soccer|football|basketball|work|office) (shoes?|trainers|boots|gear|clothes|kit|bag|mat|supplies|gifts?|presents?|registry|cake|dress(?! code)|invitations?|invites)\b/g,
   /\b(staff|sales|job|work|compliance|onboarding|new hire|leadership|management|safety|first aid|potty|puppy|dog) training\b/g,
+  // Hours of something, not a race.
+  /(?<=\b(movies?|films?|tv|shows?|series|netflix|gaming|games?|reading|study|cooking|baking|cleaning|wrapping|meetings?|shopping) )marathon\b|\bmarathon (?=(meetings?|session|party|of (movies|films|shows|meetings|games|episodes))\b)/g,
   /\b(social climbing|climbing the (\w+ )?ladder|price hikes?)\b/g,
   /\bball (game|park|pit)s?\b|\b(tennis|golf|crystal|bowling|soccer) ball\b|\b(on the|have a|having a) ball\b/g,
   /\bsoap operas?\b|\bwedding (?=anniversary)/g,
