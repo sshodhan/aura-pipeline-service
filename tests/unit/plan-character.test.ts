@@ -4,7 +4,7 @@ import type { RecommendationContext } from "../../src/baseline/fixtures";
 import { interpretContext } from "../../src/engine/context";
 import { selectDirections } from "../../src/engine/directions";
 import { TemplateOutfitWriter } from "../../src/engine/outfit-writer";
-import { CHARACTER_RULES, PLAN_CHARACTERS, characterMatch } from "../../src/engine/plan-character";
+import { CHARACTER_RULES, PLAN_CHARACTERS, broaderMatch, characterMatch } from "../../src/engine/plan-character";
 import { recommend } from "../../src/engine/recommend";
 import { TemplateConceptWriter } from "../../src/engine/writer";
 import plans from "../../src/tryout/plans.json";
@@ -88,5 +88,38 @@ describe("the app's 60 plans (BUG-20261228-f5d1)", () => {
     }
     expect(APP_PLANS).toHaveLength(60);
     expect(Math.max(...count.values())).toBeLessThanOrEqual(12);
+  });
+});
+
+describe("the third look", () => {
+  const third = (occasion: string, temperatureC: number, lifestyle = "casual", condition = "Clear") =>
+    selectDirections(interpretContext(plan(occasion, { lifestyle, weather: { temperatureC, condition } }), store, { asOf: AS_OF }), store, AS_OF).assignments[2]!;
+
+  it("lists only real styles, and none that the plan already favors", () => {
+    for (const [name, rule] of Object.entries(CHARACTER_RULES)) for (const style of rule.broader) {
+      expect(store.aesthetics(), name).toContain(style);
+      expect(rule.styles, name).not.toContain(style);
+    }
+    expect([broaderMatch("business", "quiet-luxury"), broaderMatch("business", "artistic-minimal"), broaderMatch("business", "eclectic-maximalist"), broaderMatch(undefined, "romantic")]).toEqual([1, 1, 0, 0]);
+  });
+
+  it("spreads over the app's 60 plans: no style takes more than 20", () => {
+    for (const lifestyle of ["casual", "elevated casual", "professional"]) for (const t of [-3, 8, 18, 28]) {
+      const count = new Map<string, number>();
+      for (const occasion of APP_PLANS) { const a = third(occasion, t, lifestyle).aesthetic; count.set(a, (count.get(a) ?? 0) + 1); }
+      expect(Math.max(...count.values()), `${lifestyle} ${t}`).toBeLessThanOrEqual(20);
+    }
+  });
+
+  it("is never the boldest style at work, and still can be on a night out", () => {
+    for (const occasion of ["Office", "Big meeting", "Interview", "Conference", "First day at work"]) for (const t of [-3, 8, 18, 28]) for (const lifestyle of ["casual", "professional"])
+      expect(third(occasion, t, lifestyle).aesthetic, `${occasion} ${t}`).not.toBe("eclectic-maximalist");
+    expect(third("Concert", 18).aesthetic).toBe("eclectic-maximalist");
+  });
+
+  it("the plan adds nothing for weather the style doesn't claim", () => {
+    // Bohemian suits a coffee, and owns no coat for the snow.
+    expect(third("Coffee", 18).aesthetic).toBe("bohemian");
+    expect(third("Coffee", -3, "casual", "Snow").aesthetic).not.toBe("bohemian");
   });
 });

@@ -301,7 +301,7 @@ center to the target, and 0.1 lifestyle match.
 |---|---|
 | `best_bet` | The best-fitting stated aesthetic preference whose formality suits the occasion, **even when the weather does not suit it** (see below). Otherwise the strongest fit, with ties going to the more versatile (less expressive) aesthetic. |
 | `adjacent` | Fit ≥ 0.6 and distance from the best bet ≥ 0.45. Stated preferences and the lifestyle's aesthetic are favored. Beyond distance 0.6 it is penalized, because it stops being approachable. |
-| `exploration` | Fit ≥ 0.4 and distance ≥ 0.55 from both other directions, then the best fit. Otherwise the most different acceptable fit. |
+| `exploration` | Fit ≥ 0.4 and distance ≥ 0.55 from both other directions, or ≥ 0.4 for a style on the plan's `broader` list (plan-character.ts) that claims today's weather. Then the best fit, plus up to 0.25 for that list. Otherwise the most different acceptable fit. |
 
 **A stated preference comes first, whatever the weather** (since 2026-11-28,
 BUG-20261128-d915).
@@ -339,6 +339,11 @@ direction is never invented.
 | best_bet | relaxed-metropolitan-tailoring 5, rugged-utility 4, artistic-minimal 3, quiet-luxury 3, sport-luxe 2, streetwear 2, romantic 1 |
 | adjacent | sport-luxe 5, quiet-luxury 4, artistic-minimal 3, romantic 3, streetwear 2, eclectic-maximalist 1, relaxed-metropolitan-tailoring 1, rugged-utility 1 |
 | exploration | **eclectic-maximalist 16**, romantic 1, rugged-utility 1, sport-luxe 1, streetwear 1 |
+
+**Changed 2026-12-29.** The plan now steers exploration too (`broader` in `CHARACTER_RULES`): over the
+app's 60 plans the most common third style fell from 39 plans to 12. This departs from the
+advice below, which was to add bold styles rather than code: the plan already steered the first look, and
+the look tester showed the repeat bothers a person trying several plans. The rest describes the engine before.
 
 **Known limitation.** Exploration concentrates on `eclectic-maximalist`. It
 is the only expressiveness-5 aesthetic and its profile is broad, so it is the
