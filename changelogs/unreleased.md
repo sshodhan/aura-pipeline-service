@@ -8,7 +8,7 @@ protects it. Newest first.
 ### Changed: the third look suits the plan
 
 - **The exploration look follows the kind of plan**, as the first look already did. Each plan character lists
-  the styles that still suit it as a broader take. The table is Aura's draft, not approved by an editor.
+  the styles that still suit it as a broader take (BUG-20261229-93ba). The table is Aura's draft, not approved by an editor.
 - **Eclectic maximalist** was the third look for 39 of the app's 60 plans at 8°C and 18°C. It is now 9, and never for
   an office day, a meeting or an interview.
 - **Off** when the person names a style, or when the weather isn't one the style claims.

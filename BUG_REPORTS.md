@@ -6,7 +6,7 @@ Filed: 2026-11-28
 
 ## Open-Bug Triage Index
 
-**Updated:** 2026-12-30 · **Open:** 21 (of 51 filed)
+**Updated:** 2026-12-30 · **Open:** 20 (of 51 filed)
 
 Aura's promise is a recommendation a person can trust and wear today. AGENTS.md
 puts it as **a compelling stylist before a personalized one**. Open bugs are
@@ -95,7 +95,6 @@ Medium or Low) orders rows within a tier. It never moves a bug across tiers.
 | ID | Sev | Bug | Status note |
 |----|-----|-----|-------------|
 | BUG-20261228-3fbc | Medium | An office day or a "smart casual" dinner can get track pants and trail runners as the third look: a garment passes when its formality range touches the band at all | Open: found while merging `main` into PR #16. Needs a decision: which clothes are too casual for smart and business casual |
-| BUG-20261229-93ba | Medium | The third look is nearly always the same style: eclectic maximalist in 39 of the app's 60 plans at 8°C and at 18°C, interviews and rainy errands included | Open: a tuning choice in how the third style is picked |
 | BUG-20261228-9b93 | Low | A first look can score below the third in cool rain or cold: the favored style lacks a piece for that weather (streetwear has no cool-weather top) or mixes too little (all wool) | Open: vocabulary additions, and an editor's look |
 | BUG-20261128-29df | Medium | A stated style the occasion's formality rules out is silently not shown first (23 of 220 sweep requests) | Blocked — Needs Decision: does the store-attendant rule extend to the occasion? Options in the entry |
 | BUG-20261221-7b20 | Medium | The app's persona and style-vibe IDs are hyphenated or underscored, and the engine reads them as spaced words: `elevated-casual` gets casual formality (2, not 3), `business-casual` gets professional (4, not 3), teen personas (`party`, `chill-hangout`, `cute-hangout`, `comfy`) and the `laid_back` vibe are not recognized | Open: found by the S4 taste report; fix with the app's ID list as the source, before the app sends traffic |
@@ -2620,7 +2619,7 @@ for "too casual" and now includes open shoes at business plans. `carriesJacket` 
 ## BUG-20261229-93ba: The third look is nearly always the same style
 
 **Severity:** Medium
-**Status:** Open
+**Status:** Fixed (2026-12-30)
 **Component:** `src/engine/directions.ts` (`explorationScore`)
 
 ### Description
@@ -2638,15 +2637,15 @@ maximalist is far from nearly every other style, so the distance term favors it 
 is. The kind of plan steers the first look (PR 31) but doesn't rule a style out of the third.
 Read from the code and the counts; not yet confirmed by changing the weight.
 
-### Fix (proposed)
+### Fix
 
-Let how well a style suits the plan count for more in the third look, or require a higher fit for
-it on business plans. Then measure how many of the 60 plans share a third look, as was done for
-the first look.
+Each plan character lists the styles that still suit it as a broader take (`broader`, `src/engine/plan-character.ts`),
+and distance beyond "clearly different" earns nothing. Changing the score confirmed the cause: the style now takes 9 of
+60 plans at 8°C and 18°C, and none of the office days, meetings or interviews tested.
 
 ### Regression guard
 
-None yet. Add a limit on how many of the 60 plans may share one third style.
+`tests/unit/plan-character.test.ts`, "the third look": no third style may take more than 20 of the 60 plans.
 
 ### References
 
