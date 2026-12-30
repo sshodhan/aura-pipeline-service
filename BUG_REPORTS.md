@@ -6,7 +6,7 @@ Filed: 2026-11-28
 
 ## Open-Bug Triage Index
 
-**Updated:** 2026-12-29 · **Open:** 20 (of 47 filed)
+**Updated:** 2026-12-29 · **Open:** 21 (of 48 filed)
 
 Aura's promise is a recommendation a person can trust and wear today. AGENTS.md
 puts it as **a compelling stylist before a personalized one**. Open bugs are
@@ -95,6 +95,7 @@ Medium or Low) orders rows within a tier. It never moves a bug across tiers.
 | ID | Sev | Bug | Status note |
 |----|-----|-----|-------------|
 | BUG-20261228-3fbc | Medium | An office day or a "smart casual" dinner can get track pants and trail runners as the third look: a garment passes when its formality range touches the band at all | Open: found while merging `main` into PR #16. Needs a decision: which clothes are too casual for smart and business casual |
+| BUG-20261229-93ba | Medium | The third look is nearly always the same style: eclectic maximalist in 39 of the app's 60 plans at 8°C and at 18°C, interviews and rainy errands included | Open: a tuning choice in how the third style is picked |
 | BUG-20261228-9b93 | Low | A first look can score below the third in cool rain or cold: the favored style lacks a piece for that weather (streetwear has no cool-weather top) or mixes too little (all wool) | Open: vocabulary additions, and an editor's look |
 | BUG-20261128-29df | Medium | A stated style the occasion's formality rules out is silently not shown first (23 of 220 sweep requests) | Blocked — Needs Decision: does the store-attendant rule extend to the occasion? Options in the entry |
 | BUG-20261221-7b20 | Medium | The app's persona and style-vibe IDs are hyphenated or underscored, and the engine reads them as spaced words: `elevated-casual` gets casual formality (2, not 3), `business-casual` gets professional (4, not 3), teen personas (`party`, `chill-hangout`, `cute-hangout`, `comfy`) and the `laid_back` vibe are not recognized | Open: found by the S4 taste report; fix with the app's ID list as the source, before the app sends traffic |
@@ -2537,5 +2538,42 @@ Add head coverings for warm and cold weather, then make hair a body part in `cov
 ### References
 
 - BUG-20261228-3da5.
+
+---
+
+## BUG-20261229-93ba: The third look is nearly always the same style
+
+**Severity:** Medium
+**Status:** Open
+**Component:** `src/engine/directions.ts` (`explorationScore`)
+
+### Description
+
+Found by judging looks on the try-out page, 2026-12-29 (template writers, knowledge
+`fashion-2026-12.10`, a woman aged 36-45, casual, Seattle, clear). Of the app's 60 plans, 39 get
+eclectic maximalist as the third look at 8°C, and 39 at 18°C. At 28°C none do. The clothes barely
+change either: fuchsia, cobalt and emerald pieces come back for errands, an office day, an
+interview and a wedding. Someone trying several plans sees one outfit again and again.
+
+### Root cause
+
+The third style is the one with the highest `fit + 0.3 × distance` from the first two. Eclectic
+maximalist is far from nearly every other style, so the distance term favors it whatever the plan
+is. The kind of plan steers the first look (PR 31) but doesn't rule a style out of the third.
+Read from the code and the counts; not yet confirmed by changing the weight.
+
+### Fix (proposed)
+
+Let how well a style suits the plan count for more in the third look, or require a higher fit for
+it on business plans. Then measure how many of the 60 plans share a third look, as was done for
+the first look.
+
+### Regression guard
+
+None yet. Add a limit on how many of the 60 plans may share one third style.
+
+### References
+
+- PR 31, which spread out the first looks. BUG-20261228-24e2: the same style after a funeral.
 
 ---
