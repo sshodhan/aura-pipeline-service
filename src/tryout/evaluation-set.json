@@ -1,0 +1,14 @@
+{
+  "source": "Plans chosen 2026-12-29 for one person to judge first: seven whose clothes or style choices no stylist has approved, plus a hot interview and a freezing run.",
+  "plans": [
+    { "plan": "Errands", "temperatureF": 50, "sky": "Light Rain" },
+    { "plan": "Class", "temperatureF": 55, "sky": "Cloudy" },
+    { "plan": "Dinner date", "temperatureF": 60, "sky": "Clear" },
+    { "plan": "Festival", "temperatureF": 82, "sky": "Clear" },
+    { "plan": "Interview", "temperatureF": 65, "sky": "Cloudy" },
+    { "plan": "Interview", "temperatureF": 100, "sky": "Clear" },
+    { "plan": "Wedding guest", "temperatureF": 75, "sky": "Clear" },
+    { "plan": "Black tie gala", "temperatureF": 45, "sky": "Clear" },
+    { "plan": "Run club", "temperatureF": 28, "sky": "Clear" }
+  ]
+}

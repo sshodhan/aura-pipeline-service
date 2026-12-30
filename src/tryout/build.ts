@@ -62,6 +62,7 @@ export async function buildPage(store: KnowledgeStore, meta: PageMeta): Promise<
     knowledge: embeddedKnowledge(store),
     styles: store.query({ types: ["aesthetic_reference"], asOf: meta.builtOn }).map((h) => h.evidence.title),
     planGroups: (readJson("plans.json") as { groups: unknown }).groups,
+    evaluationSet: (readJson("evaluation-set.json") as { plans: unknown }).plans,
     benchmarks: loadScenarios().map(({ id, title, context }) => ({ id, title, context })),
   };
   const parts: Record<string, string> = {

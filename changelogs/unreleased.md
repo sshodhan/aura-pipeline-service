@@ -30,6 +30,13 @@ protects it. Newest first.
 - **Knowledge** (`fashion-2026-12.11`): three workout jackets and a running skirt. Drafts nobody has approved.
 - **Guard:** `tests/unit/activity-and-heat.test.ts`.
 
+### Added: nine ready-filled plans on the try-out page
+
+- **One tap fills in the plan and weather** and runs it, keeping the person and tastes in the
+  form. "Next" opens the next plan not yet judged on this build
+  ([`docs/TRYOUT_PAGE.md`](../docs/TRYOUT_PAGE.md)). The engine is unchanged.
+- **Guard:** `tests/unit/tryout.test.ts`.
+
 ### Added: what a person keeps covered
 
 - **`preferences.keepCovered`** takes `shoulders`, `arms`, `knees` and `legs`. "Cover my arms", "no

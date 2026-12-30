@@ -47,6 +47,22 @@ describe("try-out page", () => {
     }
   });
 
+  it("offers plans to judge that the engine understands and can dress", async () => {
+    const engine = engineFromPage();
+    const data = JSON.parse(page.match(/id="data">([\s\S]*?)<\/script>/)![1]!) as { evaluationSet: { plan: string; temperatureF: number; sky: string }[] };
+    expect(data.evaluationSet).toHaveLength(9);
+    for (const { plan, temperatureF, sky } of data.evaluationSet) {
+      expect(page, `${sky} is not one of the form's skies`).toMatch(new RegExp(`['">]${sky}['<]`));
+      const response = await engine.recommend({
+        requestId: "set", city: "Seattle, WA", occasion: plan, lifestyle: "casual",
+        weather: { temperatureC: Math.round((((temperatureF - 32) * 5) / 9) * 10) / 10, condition: sky },
+      });
+      expect(response.status, plan).toBe("ok");
+      expect(response.interpreted.signals.occasionKind, plan).not.toBe("unrecognized");
+      expect(response.recommendations, plan).toHaveLength(3);
+    }
+  });
+
   it("is one complete file: every placeholder filled, three scripts, nothing that ends one early", () => {
     expect(page).not.toContain("/*{{");
     expect(engineFromPage().scripts).toBe(3);
