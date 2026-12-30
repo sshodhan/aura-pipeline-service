@@ -26,6 +26,7 @@ button{width:auto;cursor:pointer;font-weight:600}button:hover{border-color:var(-
 .btns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .pair{display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:6px}
 details{margin-top:14px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;gap:8px}summary::before{content:"+";width:1em}[open]>summary::before{content:"–"}
+#set{padding-bottom:22px}#set h2{font-size:22px;margin-bottom:6px}#chips button{font-weight:400}#chips button[data-done]{background:var(--c)}#chips button[aria-current=true]{border:2px solid var(--act)}
 #read{margin:22px 0 0;padding-block:14px;border-top:1px solid var(--line)}#read p{margin:0 0 4px}
 .bad{background:var(--warn);padding:10px 14px;border-radius:8px;max-width:none}
 #looks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:0}
@@ -48,6 +49,11 @@ footer{padding-bottom:36px!important}
 <body>
 <main>
 <header><h1>What would Aura dress you in?</h1></header>
+<section id="set">
+  <h2 id="setname"></h2>
+  <p>Set "Dressing as", "Age", "Everyday style" and "City" below to match you once. Then open each plan and answer the question under the looks.</p>
+  <div class="btns" id="chips"></div>
+</section>
 <form id="form">
   <div class="top">
     <label>The plan, in your own words<input id="plan" autocomplete="off" maxlength="200"></label>
@@ -80,9 +86,11 @@ footer{padding-bottom:36px!important}
 <section id="looks" aria-label="Looks"></section>
 <section id="judge">
   <h2>Would you wear the first look as shown?</h2>
+  <p id="as"></p>
   <div class="btns" id="votes"><button type="button" data-v="yes">Yes</button><button type="button" data-v="change">With a change</button><button type="button" data-v="no">No</button></div>
   <label>What would you change? (optional)<input id="note" autocomplete="off" maxlength="500"></label>
   <p id="said" role="status"></p>
+  <button type="button" id="next" hidden></button>
 </section>
 <section id="past">
   <h2>Your answers</h2>
@@ -132,6 +140,11 @@ function toContext(v){
 const fromContext=c=>({plan:c.occasion,city:c.city,lifestyle:c.lifestyle,temp:String(c.weather.temperatureC),unit:'°C',sky:c.weather.condition,
   gender:c.demographics?.genderExpression??'',age:c.demographics?.ageRange??'',style:(c.preferences?.preferredAesthetics??[]).join(', '),fit:c.preferences?.fit??'',
   likes:(c.preferences?.preferredColors??[]).join(', '),avoid:(c.preferences?.avoidedColors??[]).join(', '),never:(c.preferences?.avoidedItems??[]).join(', '),comfort:c.preferences?.comfortPriority??''});
+
+// ---- The plans to judge: each keeps the person and tastes in the form and sets only the plan and weather ----
+const SET=D.evaluationSet.map(x=>({...x,label:`${x.plan}, ${x.temperatureF}°F`,form:{plan:x.plan,temp:String(x.temperatureF),unit:'°F',sky:x.sky}}));
+const setKey=c=>JSON.stringify([c.occasion,c.weather.temperatureC,c.weather.condition]);
+for(const x of SET)x.key=setKey(toContext({...START,...x.form}));
 
 // ---- Sketches: one simple shape per kind of garment, in the garment's color ----
 const HEX={'optic white':'#fff',white:'#fbfbf8',cream:'#f3e9d2',ivory:'#f6efdf',ecru:'#e9dfc8',stone:'#c9c1b3',sand:'#d9c4a0','natural linen':'#dccdb2',oatmeal:'#ddd0ba',beige:'#d8c5a5',taupe:'#9a8c7e',camel:'#c1935b',tan:'#c69c6d',cognac:'#9a5325',khaki:'#a99a6b',brown:'#6d4a32',chocolate:'#4a2e22',black:'#1b1a1c',charcoal:'#3d3f45',grey:'#8d9096',gray:'#8d9096',silver:'#bfc3c9',slate:'#5d6a78',navy:'#1f2d50',indigo:'#33416f','ink blue':'#22304f',denim:'#4b6b93','sky blue':'#9cc5e6','powder blue':'#b6cde3',cobalt:'#1f49b6',blue:'#3565b0',teal:'#1f7a7a','washed olive':'#8a8a63',olive:'#6b6b3a','forest green':'#24492f',sage:'#a3b18f',emerald:'#0f7a55',green:'#3b7a47',rust:'#a9482a',terracotta:'#c4664a',ochre:'#c98f2b',mustard:'#d3a02a',gold:'#c9a13c',yellow:'#ecc93f',orange:'#e27a2c',coral:'#ef7f6b','varsity red':'#b3202c',red:'#b8252b',burgundy:'#6b1a2c',blush:'#ecc2bd',pink:'#e79ab0',fuchsia:'#c4217f',lavender:'#b9a7d9',lilac:'#c5aedb',purple:'#6b3f94'};
@@ -208,6 +221,20 @@ async function run(){
 
 // ---- Answers: kept with the page where it has a store, otherwise in this browser ----
 let answers=[],previous=null;
+/** Judged on this version of the service: a plan whose looks may have changed since is open again. */
+const judged=x=>answers.some(a=>a.commit===D.meta.commit&&setKey(a.context)===x.key);
+function renderSet(){
+  const left=SET.filter(x=>!judged(x)),here=current&&setKey(current.context);
+  $('setname').textContent=left.length?`${SET.length-left.length} of ${SET.length} plans judged`:`All ${SET.length} plans judged. Now try a few from your own week.`;
+  $('chips').innerHTML=SET.map((x,i)=>`<button type="button" data-set="${i}" ${judged(x)?'data-done':''} aria-current="${x.key===here}">${judged(x)?'✓ ':''}${esc(x.label)}</button>`).join('');
+  const next=SET[(SET.findIndex(x=>x.key===here)+1+SET.length)%SET.length],after=[...SET.slice(SET.indexOf(next)),...SET].find(x=>!judged(x));
+  $('next').hidden=!mine()||!after;
+  if(after){$('next').textContent=`Next: ${after.label}`;$('next').dataset.set=SET.indexOf(after)}
+}
+async function openSet(i){
+  previous=null;fill({...read(),...SET[i].form});$('pick').value=$('bench').value='';
+  await run();$('looks').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+}
 const local={where:'Saved in this browser only.',async all(){return disk.get('aura-tryout-answers')??[]},
   async put(a){const l=(await this.all()).filter(x=>x.id!==a.id);if(!disk.set('aura-tryout-answers',[...l,a]))throw Error('this browser blocks saving')},
   async drop(id){disk.set('aura-tryout-answers',(await this.all()).filter(x=>x.id!==id))}};
@@ -223,7 +250,8 @@ const VERDICT={yes:'Would wear it',change:'Would wear it with a change',no:'Woul
 const situation=c=>JSON.stringify([c.occasion,c.city,c.weather,c.demographics??null]);
 const corrects=()=>previous&&current&&previous.key!==current.key&&previous.verdict!=='yes'&&situation(previous.context)===situation(current.context);
 const mine=()=>answers.find(a=>current&&a.key===current.key&&a.commit===D.meta.commit);
-function mark(){const m=mine();for(const b of $('votes').children)b.setAttribute('aria-pressed',m?.verdict===b.dataset.v);if(m&&!$('note').value)$('note').value=m.note;$('said').textContent=m?'Saved.':corrects()?'You changed the request. Is it right now?':''}
+function mark(){const m=mine();renderSet();
+  const chosen=id=>$(id).selectedOptions[0].textContent;$('as').textContent=`Judging as: ${chosen('gender')}, age ${chosen('age')}, ${chosen('lifestyle')}, ${$('city').value}.`;for(const b of $('votes').children)b.setAttribute('aria-pressed',m?.verdict===b.dataset.v);if(m&&!$('note').value)$('note').value=m.note;$('said').textContent=m?'Saved.':corrects()?'You changed the request. Is it right now?':''}
 function renderAnswers(){
   const first=answers.filter(a=>!a.correctionOf),ids=new Set(first.map(a=>a.id)),second=answers.filter(a=>ids.has(a.correctionOf));
   const rate=(l,t)=>`<div><b>${l.length?`${l.filter(a=>a.verdict==='yes').length} of ${l.length}`:'–'}</b>${t}</div>`;
@@ -262,19 +290,20 @@ $('random').onclick=()=>{
   $('pick').value=$('plan').value;$('bench').value='';run()};
 $('votes').onclick=e=>{const v=e.target.dataset.v;if(v)vote(v)};
 $('note').addEventListener('change',()=>{const m=mine();if(m&&m.note!==$('note').value.trim())vote(m.verdict)});
+$('chips').onclick=$('next').onclick=e=>{const i=e.target.dataset.set;if(i)openSet(+i)};
 $('copy').onclick=e=>copy(JSON.stringify(answers,null,2),e.target);
 $('copyraw').onclick=e=>copy($('raw').textContent,e.target);
 $('list').onclick=async e=>{
   const {open,drop}=e.target.dataset;
   if(open){previous=answers.find(a=>a.id===open);fill(fromContext(previous.context));$('pick').value=$('bench').value='';await run();scrollTo({top:0})}
-  if(drop){try{await (await store).drop(drop);answers=answers.filter(a=>a.id!==drop);if(previous?.id===drop)previous=null;renderAnswers();mark()}catch(err){e.target.textContent='Not deleted'}}};
+  if(drop){try{await (await store).drop(drop);answers=answers.filter(a=>a.id!==drop);if(previous?.id===drop)previous=null;renderAnswers();if(current)mark();else renderSet()}catch(err){e.target.textContent='Not deleted'}}};
 $('build').textContent=`Engine ${D.meta.engineVersion}, knowledge ${D.meta.knowledgeVersion}, code ${D.meta.commit??'unknown'}, built ${D.meta.builtOn}.`;
 
 const start=s=>{fill(s?.form??disk.get('aura-tryout-form')??START);run().then(()=>{if(s?.note)$('note').value=s.note})};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({form:read(),note:$('note').value}));
 if(hot?.ready)hot.ready(start);else start(hot?.data);
-renderAnswers();
-store.then(async s=>{const saved=await s.all();const have=new Set(answers.map(a=>a.id));answers=[...saved.filter(a=>!have.has(a.id)),...answers];$('where').textContent=s.where;renderAnswers();if(current)mark()}).catch(e=>{$('where').textContent='Could not load earlier answers: '+e.message});
+renderAnswers();renderSet();
+store.then(async s=>{const saved=await s.all();const have=new Set(answers.map(a=>a.id));answers=[...saved.filter(a=>!have.has(a.id)),...answers];$('where').textContent=s.where;renderAnswers();if(current)mark();else renderSet()}).catch(e=>{$('where').textContent='Could not load earlier answers: '+e.message});
 }
 </script>
 </body>

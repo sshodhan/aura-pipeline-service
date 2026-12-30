@@ -27,6 +27,18 @@ falls back to the system's when offline).
 Answers stay in the browser, or in the page's own store when it is published as
 a private Claude artifact. They never reach the service or its knowledge.
 
+## The plans to judge first
+
+Nine buttons at the top each fill in a plan and its weather and run it
+(`evaluation-set.json`). They keep the person, everyday style and tastes already in the
+form, so those are set once. After an answer, "Next" opens the next plan without one.
+
+- **"Judged" means judged on this build.** An answer counts only if it was given on the
+  commit in the footer. After a rebuild every plan is open again, because its looks may
+  have changed. Earlier answers stay in the list.
+- **Only the person using the page answers.** Nothing is answered for them, and a
+  model's opinion of a look is never saved as an answer.
+
 ## Limits
 
 - **No AI model.** Only the template writers run, so the page says nothing about
